@@ -1,5 +1,8 @@
 """Write the Relate stores: the full graph and the sealed capsules.
 
+Routes are learned inside Relate (queries/learn/). Each sealed capsule learns its own routes from
+its own records, so a capsule's routes cannot depend on anything after its year.
+
 data/stowaway.rl          every first record up to 2023, routes for every capsule year, indexes
 data/capsules/<T>.rl      sealed: only records up to T and the routes for T, nothing after
 """
@@ -18,7 +21,7 @@ import relate
 
 from . import config as C
 from .data import Data
-from .model import Routes, learn_routes
+from . import learn_relate
 
 BATCH = 5000
 
@@ -63,8 +66,7 @@ def _batches(rows: list, size: int = BATCH):
         yield rows[i:i + size]
 
 
-def write_store(path: Path, d: Data, years: list[int], routes: dict[int, Routes], upto: int | None,
-                sealed: bool) -> dict:
+def write_store(path: Path, d: Data, years: list[int], upto: int | None, sealed: bool) -> dict:
     """Write one .rl store. upto=None keeps every record; otherwise only records up to that year."""
     if path.exists():
         path.unlink()
@@ -124,25 +126,16 @@ def write_store(path: Path, d: Data, years: list[int], routes: dict[int, Routes]
               CREATE (t)-[:RECORDED_IN {year: e.y, confidence: e.c}]->(r)""", {"rows": chunk})
 
     n_routes = 0
+    learned = []
     for T in years:
-        rt = routes[T]
-        route_rows = []
-        for g, gname in enumerate(C.GROUP_ORDER):
-            a_idx, b_idx = np.nonzero(rt.q[g])
-            for a, b in zip(a_idx.tolist(), b_idx.tolist()):
-                route_rows.append({"a": int(rid[a]), "b": int(rid[b]), "g": gname,
-                                   "q": round(float(min(rt.q[g, a, b], C.Q_CAP)), 6),
-                                   "m": int(rt.moved[g, a, b]), "e": int(rt.eligible[g, a, b])})
-        for chunk in _batches(route_rows):
-            ex(f"""UNWIND $rows AS e MATCH (a:Region {{id: e.a}}), (b:Region {{id: e.b}})
-                  CREATE (a)-[:ROUTE {{asOf: {T}, learnedFrom: {rt.learned_until - C.WINDOW + 1},
-                  learnedUntil: {rt.learned_until}, group: e.g, q: e.q, moved: e.m, eligible: e.e}}]->(b)""",
-               {"rows": chunk})
-        n_routes += len(route_rows)
+        info = learn_relate.learn(conn, T, verbose=True)
+        learned.append(info)
+        n_routes += info["routes"]
+        until = min(T, C.ROUTES_LEARNED_UNTIL)
         ex("""CREATE (:Capsule {year: $T, role: $role, windowStart: $ws, windowEnd: $we,
-                               routesFrom: $rf, routesUntil: $ru})""",
+                               routesFrom: $rf, routesUntil: $ru, baseRate: $base})""",
            {"T": T, "role": capsule_role(T), "ws": T + 1, "we": T + C.WINDOW,
-            "rf": rt.learned_until - C.WINDOW + 1, "ru": rt.learned_until})
+            "rf": until - C.WINDOW + 1, "ru": until, "base": info["base"]})
 
     ex("CREATE FULLTEXT INDEX taxon_name FOR (t:Taxon) ON EACH [t.name, t.family, t.taxOrder]")
     ex("CREATE FULLTEXT INDEX region_name FOR (r:Region) ON EACH [r.name, r.subregion]")
@@ -160,6 +153,7 @@ def write_store(path: Path, d: Data, years: list[int], routes: dict[int, Routes]
                          sealed: $sealed, recordsUpTo: $recordsUpTo, params: $params, capsules: $capsules})""", meta)
     counts = {
         "regions": len(region_rows), "taxa": len(taxa_rows), "records": len(rec_rows), "routes": n_routes,
+        "learning": learned,
     }
     conn.commit() if not conn.autocommit else None
     conn.close()
@@ -184,12 +178,13 @@ def compact(scratch: Path, final: Path) -> None:
 
 def build_all(d: Data) -> dict:
     years = capsule_years()
-    routes = {T: learn_routes(d, T) for T in years}
     scratch = C.ROOT / "scratch"
-    report = {"full": write_store(scratch / "stowaway.rl", d, years, routes, upto=None, sealed=False)}
+    print("full store")
+    report = {"full": write_store(scratch / "stowaway.rl", d, years, upto=None, sealed=False)}
     compact(scratch / "stowaway.rl", C.DATA / "stowaway.rl")
     for T in C.CAPSULES:
-        report[str(T)] = write_store(scratch / f"{T}.rl", d, [T], routes, upto=T, sealed=True)
+        print(f"capsule {T}: routes learned inside the sealed store")
+        report[str(T)] = write_store(scratch / f"{T}.rl", d, [T], upto=T, sealed=True)
         compact(scratch / f"{T}.rl", C.DATA / "capsules" / f"{T}.rl")
     for p in sorted(C.DATA.glob("**/*.rl")):
         report.setdefault("sha256", {})[str(p.relative_to(C.ROOT))] = hashlib.sha256(p.read_bytes()).hexdigest()

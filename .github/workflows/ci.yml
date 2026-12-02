@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    name: Stores, capsules and back-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pipeline
+        run: pip install -e "pipeline[dev]"
+      - name: Install the Relate CLI (signature-checked)
+        run: |
+          curl -sSfL https://relatedb.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Turn off Relate telemetry
+        run: relate telemetry off
+      - name: Test the committed stores and model
+        run: pytest -q pipeline/tests
+      - name: Check the agent recipes run on the sealed capsule
+        run: python agent/check_recipes.py
+
+  web:
+    name: Site, docs and browser parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Type-check the site
+        run: pnpm --filter @stowaway/web typecheck
+      - name: Browser graph answers exactly like data/stowaway.rl
+        run: pnpm --filter @stowaway/web test
+      - name: Build the site and docs
+        run: pnpm build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: apps/web/dist
+          retention-days: 7
+
+  rebuild:
+    name: Rebuild from source and re-run the test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "pipeline[dev]"
+      - run: |
+          curl -sSfL https://relatedb.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: relate telemetry off
+      - name: Download, build, evaluate, export
+        run: stowaway all
+      - name: Same verdict and numbers as committed
+        run: git diff --stat -- results/scorecard.json && python -c "import json; c=json.load(open('results/scorecard.json')); print(c['verdict']['result']); assert c['verdict']['result']=='PASS'"

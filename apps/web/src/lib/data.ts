@@ -57,6 +57,26 @@ export interface Scorecard {
 }
 export const useScorecard = () => useJson<Scorecard>("scorecard.json");
 
+type Interval = { mean: number; ci: [number, number] };
+type Sign = { wins: number; ties: number; losses: number; p: number };
+export interface Robustness {
+  seed: number;
+  years: number[];
+  sensitivity: {
+    grid: { SHRINK: number[]; OLD_WEIGHT: number[]; RECENT_YEARS: number[] };
+    cells: { SHRINK: number; OLD_WEIGHT: number; RECENT_YEARS: number; pass: boolean; years: Record<string, { graph: number; vsSize: number; vsNeighbour: number; pass: boolean }> }[];
+    passed: number;
+    total: number;
+    worst: Record<string, { vsSize: number; vsNeighbour: number }>;
+  };
+  uncertainty: Record<string, { graph: Interval; size: Interval; neighbour: Interval; vsSize: Interval; vsNeighbour: Interval; signVsSize: Sign; signVsNeighbour: Sign }>;
+  placebo: Record<string, { real: number; placeboMean: number; placeboMax: number; runs: number; size: number; neighbour: number }>;
+  ablations: Record<string, Record<string, number>>;
+  breadth: Record<string, Record<string, { places: number; graph: number; size: number; neighbour: number; vsSize: number; vsNeighbour: number }>>;
+  byContinent: Record<string, Record<string, { places: number; graph: number; size: number; neighbour: number }>>;
+}
+export const useRobustness = () => useJson<Robustness>("robustness.json");
+
 export const YEARS = [1980, 1990, 2000, 2010, 2023] as const;
 export const yearLabel = (y: number) => (y === 2023 ? "Today" : String(y));
 export const GROUP_LABEL: Record<string, string> = { plants: "Plants", insects: "Insects", other: "Other animals and more" };

@@ -304,3 +304,16 @@ tr:last-child td { border-bottom: 0; }
   .wrap { width: calc(100% - 32px); }
 }
 html, body { overflow-x: clip; }
+
+/* ------------------------------------------------------------------ stress tests */
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+.ci { display: grid; gap: 10px; }
+.ci-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 14px; }
+.ci-track { position: relative; height: 14px; border-radius: 7px; background: var(--surface-2); }
+.ci-range { position: absolute; top: 5px; height: 4px; border-radius: 2px; opacity: 0.55; }
+.ci-dot { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--surface); }
+table.heat caption { caption-side: top; text-align: left; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+table.heat td.ok { background: color-mix(in srgb, var(--good) calc(10% + var(--heat) * 28%), transparent); }
+table.heat td.bad { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+table.heat td.reg { outline: 2px solid var(--text); outline-offset: -2px; font-weight: 600; }

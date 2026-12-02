@@ -128,7 +128,7 @@ export const stowawayTheme = {
     "--color-text-primary": "light-dark(#0F1B2D, #F4F1EA)",
     "--color-text-secondary": "light-dark(#4A5D78, #9DB0C9)",
     "--color-text-disabled": "light-dark(#8D99AB, #62769A)",
-    "--color-text-accent": "light-dark(#C2372B, #FF6B5E)",
+    "--color-text-accent": "light-dark(#B02E22, #FF6B5E)",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
     "--color-on-accent": "light-dark(#FFFFFF, #0F1B2D)",

@@ -42,12 +42,11 @@ test("the watch list downloads as CSV with credits", async ({ page }) => {
 });
 
 test("today's list is checked against GBIF and sets present species aside", async ({ page }) => {
-  await page.goto("/watch?place=2&year=2023&group=all");
+  await page.goto("/watch?place=67&year=2023&group=all");
   await ready(page);
-  const germany = await page.locator("h1").innerText();
-  test.skip(!/Germany/.test(germany), "place 2 is not Germany in this build");
+  await expect(page.locator("h1")).toContainText("Germany");
   await expect(page.getByText("Checked against GBIF")).toBeVisible();
-  await expect(page.getByRole("button", { name: /species GBIF already holds records of in Germany/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /already recorded in Germany, per GBIF/ })).toBeVisible();
   await expect(page.locator("ol.cards li").first()).toContainText(/GBIF: none in Germany/);
 });
 

@@ -106,7 +106,8 @@ Dark is the default: a ship's hold at night. Light is paper and ink, for print, 
 | `--color-background-card`, `-surface` | card | deck |
 | `--color-background-popover` | card | hold |
 | `--color-text-primary` / `-secondary` | ink / slate | paper / fog |
-| `--color-accent`, `--color-text-accent`, focus ring | stampInk | stamp |
+| `--color-accent`, focus ring | stampInk | stamp |
+| `--color-text-accent` (links, stamps) | `#B02E22`, a shade darker so links pass on muted cards | stamp |
 | `--color-on-accent` | white | ink |
 | `--color-success`, green family | tideInk | tide |
 | `--color-warning`, yellow family | amber, amberInk | amber |
@@ -125,8 +126,10 @@ Every pair the interface relies on, measured with the WCAG 2.2 formula from the 
 | Secondary text on the page | 4.5:1 | 7.8:1 | 6.0:1 |
 | Secondary text on a card | 4.5:1 | 6.9:1 | 6.7:1 |
 | Secondary text on a muted card | 4.5:1 | 6.7:1 | 5.3:1 |
-| Accent text and stamps on the page | 4.5:1 | 6.2:1 | 4.8:1 |
-| Accent text and stamps on a card | 4.5:1 | 5.5:1 | 5.4:1 |
+| Accent text and stamps on the page | 4.5:1 | 6.2:1 | 5.7:1 |
+| Accent text and stamps on a card | 4.5:1 | 5.5:1 | 6.4:1 |
+| Accent text on a muted card | 4.5:1 | 5.3:1 | 5.1:1 |
+| Text on a muted card | 4.5:1 | 13.2:1 | 13.7:1 |
 | Label on the primary button | 4.5:1 | 6.2:1 | 5.4:1 |
 | Primary button against the page | 3:1 | 6.2:1 | 4.8:1 |
 | Focus ring against the page | 3:1 | 6.2:1 | 4.8:1 |
@@ -240,6 +243,7 @@ With `prefers-reduced-motion`, nothing scales, draws or peeks: everything appear
 - Astryx supplies the hard parts: focus management in menus and the mobile drawer, the skip link, ARIA for the selector, typeahead, segmented controls and tables.
 - Our own interactive pieces are real buttons with `aria-pressed`; the map has an `aria-label` and a text equivalent.
 - The focus ring is the accent colour at 4.8:1 or better on every surface (section 3).
+- axe found two things our own contrast table had missed, both fixed: a heading level skipped on the landing page, and accent links on a muted card in light mode (4.4:1, now 5.1:1).
 - Results that change announce themselves through polite live regions.
 - **Tested:** `apps/web/e2e/` opens every page in both colour modes and runs axe-core on each; the contrast pairs run as unit tests. CI fails on any violation.
 

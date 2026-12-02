@@ -47,6 +47,8 @@ export const PAIRS: [string, string, string[], number][] = [
   ["Secondary text on a muted card", "--color-text-secondary", ["--color-background-muted", BODY], 4.5],
   ["Accent text and stamps on the page", "--color-text-accent", [BODY], 4.5],
   ["Accent text and stamps on a card", "--color-text-accent", [CARD], 4.5],
+  ["Accent text on a muted card", "--color-text-accent", ["--color-background-muted", BODY], 4.5],
+  ["Text on a muted card", "--color-text-primary", ["--color-background-muted", BODY], 4.5],
   ["Label on the primary button", "--color-on-accent", ["--color-accent"], 4.5],
   ["Primary button against the page", "--color-accent", [BODY], 3],
   ["Focus ring against the page", "--color-accent", [BODY], 3],

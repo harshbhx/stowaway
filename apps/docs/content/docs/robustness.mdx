@@ -1,0 +1,76 @@
+---
+title: Robustness
+description: Stress tests on the registered result. Other settings, uncertainty, shuffled routes, ablations, and where it fails.
+---
+
+<Callout type="info" title="Exploratory, not pre-registered">
+Everything on this page was defined after the registered test ran. It can't make the result stronger than the registered claim; it can only show whether that claim is fragile.
+</Callout>
+
+Three model settings were carried over from a prototype that had seen the test years ([PREREG.md](https://github.com/harshbhx/stowaway/blob/main/docs/PREREG.md) says which). A sceptic's first question is whether the pass depends on them. Full tables are in [`results/ROBUSTNESS.md`](https://github.com/harshbhx/stowaway/blob/main/results/ROBUSTNESS.md).
+
+## Other settings: 75 of 75 pass
+
+We re-ran the test at every combination of smoothing (5, 10, 20, 40, 80), old-source weight (0, 0.15, 0.3, 0.6, 1) and recency window (10, 20, 30 years).
+
+| Test year | Graph ÷ size rule: registered | Worst of 75 | Graph ÷ neighbour rule: registered | Worst of 75 |
+| --- | --- | --- | --- | --- |
+| 1990 | 2.36 | 1.79 (bar: 1.5) | 2.08 | 1.58 (bar: 1.25) |
+| 2000 | 2.68 | 1.98 (bar: 1.5) | 1.95 | 1.45 (bar: 1.25) |
+
+Keeping 10, 20, 80 or all routes per place instead of 40 also passes.
+
+## Uncertainty
+
+Resampling the 30 places 10,000 times gives these 95% intervals.
+
+| Test year | Graph | Size rule | Neighbour rule | Graph ÷ size | Graph ÷ neighbour |
+| --- | --- | --- | --- | --- | --- |
+| 1990 | 8.17 (6.30 to 10.13) | 3.47 (2.73 to 4.27) | 3.93 (2.83 to 5.17) | 2.36 (1.78 to 3.10) | 2.08 (1.56 to 2.90) |
+| 2000 | 5.53 (3.73 to 7.53) | 2.07 (1.17 to 3.17) | 2.83 (1.93 to 3.90) | 2.68 (1.83 to 4.40) | 1.95 (1.33 to 2.92) |
+
+Place by place, the graph beats the size rule in 23 of 30 places in 1990 and 20 of 30 in 2000 (it loses in 4 each time). Against the neighbour rule it wins 22 and 19, and loses 5 and 8.
+
+The intervals are wide: 30 places is a small sample. The direction is consistent; the size of the gain is not pinned down.
+
+## Shuffled routes
+
+If any set of routes did as well, the graph would be decoration. We kept every route's strength and pointed it from a random place, 200 times.
+
+| Test year | Real routes | Shuffled, average | Best shuffle | Neighbour rule | Size rule |
+| --- | --- | --- | --- | --- | --- |
+| 1990 | **8.17** | 3.96 | 4.80 | 3.93 | 3.47 |
+| 2000 | **5.53** | 2.67 | 3.53 | 2.83 | 2.07 |
+
+Shuffled routes fall to the level of the simple rules.
+
+## What each part adds
+
+| Variant | 1990 | 2000 |
+| --- | --- | --- |
+| Full model (registered) | 8.17 | 5.53 |
+| No recency: old and new sources count the same | 7.40 | 4.73 |
+| One set of routes for all species groups | 7.00 | 5.17 |
+| No pruning: every route kept | 8.17 | 5.43 |
+| No smoothing of small samples | 7.73 | 4.63 |
+| Same strength on every kept route | 7.67 | 5.33 |
+
+Each part helps a little and none is essential. Giving every kept route the same strength costs little, so most of the signal is in *which* routes exist.
+
+## More places
+
+The registered test scores the 30 places with the most records. Scoring every place with at least five arrivals (114 in 1990, 105 in 2000) lowers every method's hit rate and keeps both ratios above the bars: 2.10 and 1.65 in 1990, 2.54 and 1.64 in 2000.
+
+## Where it fails
+
+<Callout type="warn" title="Mostly a European result">
+17 of the 30 scored places are in Europe, where records are densest and the graph does best (10.5 hits per 100 in 1990 against 3.2 and 4.2 for the rules). In the two African places the graph loses to a simple rule in both years. Outside Europe the samples are too small to claim much.
+</Callout>
+
+## Reproduce
+
+```sh
+stowaway robustness   # about 3 minutes; writes results/robustness.json and results/ROBUSTNESS.md
+```
+
+The random seed is fixed (20261203), so the numbers come out the same.

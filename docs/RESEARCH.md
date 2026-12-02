@@ -29,4 +29,7 @@ What we read, what we tried, and what we took from each. Newest experiments last
 | E6 | 3 Dec | Can route learning run inside Relate? | Yes: about 27 s per capsule; same counts as numpy, strengths within 0.000001 | Stores now built by the Cypher learner (issue 1) |
 | E7 | 3 Dec | Does the registered result survive the switch to Relate-learned routes? | Identical for every method and capsule | Recorded in results |
 
+| E8 | 3 Dec | Does the pass survive other settings, resampling and shuffled routes? | 75 of 75 settings pass; shuffled routes drop to baseline level; intervals are wide | Published as exploratory |
+| E9 | 3 Dec | Where does it fail? | Africa (2 places): the graph loses to a simple rule. 17 of 30 scored places are European | Stated as a limit |
+
 Later experiments are logged in [results/ROBUSTNESS.md](../results/ROBUSTNESS.md).

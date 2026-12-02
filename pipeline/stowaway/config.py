@@ -63,3 +63,12 @@ MIN_ARRIVALS = 5       # skip a place with fewer arrivals than this in the windo
 TOP_K = (20, 100)
 PASS_VS_SIZE = 1.5
 PASS_VS_NEIGHBOUR = 1.25
+
+# GBIF counts occurrence records by ISO country code. Where FirstRecords lists a country's islands or
+# territories as separate places under the same code, the counts are attached to the country itself only.
+COUNTRY_PROPER = {
+    "GB": "United Kingdom", "US": "United States of America", "AU": "Australia", "ES": "Spain", "GR": "Greece",
+    "IT": "Italy", "NZ": "New Zealand", "PT": "Portugal", "EC": "Ecuador", "FR": "France", "MU": "Mauritius",
+    "TZ": "Tanzania", "YE": "Yemen",
+}
+GBIF_MIN_RECORDS = 10   # fewer is treated as noise: misidentifications, captive animals, herbarium strays

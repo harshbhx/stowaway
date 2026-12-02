@@ -1,0 +1,95 @@
+"""Export data/stowaway.rl for the browser.
+
+Relate's WebAssembly build cannot open a .rl bundle, so the site rebuilds the same
+graph in a worker from this export. Everything here is read out of the store with
+Cypher, so the browser graph is the store's own content, not a parallel copy.
+
+apps/web/public/graph/
+  core.json          places, species, first records, capsules, store fingerprint
+  routes-<T>.json    the kept routes for capsule T (loaded when that year is picked)
+  genome.json        the 24-number spread profile per species, for "spreads like this"
+  map.json           world land outline, pre-projected (equirectangular, 1000 x 500)
+  scorecard.json     the back-test results
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+
+import relate
+
+from . import config as C
+
+
+def _land_path() -> str:
+    gj = json.loads((C.RAW / "ne_110m_land.geojson").read_text())
+    parts = []
+
+    def ring(coords):
+        pts = [f"{(lon + 180) / 360 * 1000:.1f} {(90 - lat) / 180 * 500:.1f}" for lon, lat in coords]
+        return "M" + "L".join(pts) + "Z"
+
+    for f in gj["features"]:
+        g = f["geometry"]
+        polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+        for poly in polys:
+            parts.append(ring(poly[0]))
+    return "".join(parts)
+
+
+def run() -> None:
+    out = C.WEB_PUBLIC
+    out.mkdir(parents=True, exist_ok=True)
+    store = C.DATA / "stowaway.rl"
+    conn = relate.connect(str(store), read_only=True)
+    q = lambda s, p=None: conn.execute(s, p or {}).fetchall()
+
+    regions = q("""MATCH (r:Region) RETURN r.id AS id, r.name AS name, r.subregion AS sub, r.continent AS cont,
+                   r.lat AS lat, r.lon AS lon, r.iso2 AS iso2 ORDER BY id""")
+    taxa = q("MATCH (t:Taxon) RETURN t.id AS id, t.name AS name, t.group AS g, t.taxaGroup AS tg ORDER BY id")
+    rix = {r["id"]: i for i, r in enumerate(regions)}
+    tix = {t["id"]: i for i, t in enumerate(taxa)}
+    recs = q("MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region) RETURN t.id AS t, p.id AS p, r.year AS y")
+    capsules = q("""MATCH (c:Capsule) RETURN c.year AS year, c.role AS role, c.windowStart AS from,
+                    c.windowEnd AS to, c.routesFrom AS routesFrom, c.routesUntil AS routesUntil ORDER BY year""")
+    meta = q("MATCH (m:Meta) RETURN m.source AS source, m.doi AS doi, m.licence AS licence, "
+             "m.citation AS citation, m.builtAt AS builtAt, m.params AS params")[0]
+    groups = sorted({t["tg"] for t in taxa})
+    core = {
+        "v": 1,
+        "store": {"file": "data/stowaway.rl", "sha256": hashlib.sha256(store.read_bytes()).hexdigest(),
+                  **{k: meta[k] for k in ("source", "doi", "licence", "citation", "builtAt")},
+                  "params": json.loads(meta["params"])},
+        "capsules": capsules,
+        "regions": [[r["id"], r["name"], r["sub"], r["cont"], round(r["lat"], 2), round(r["lon"], 2), r["iso2"]]
+                    for r in regions],
+        "groups": C.GROUP_ORDER,
+        "taxaGroups": groups,
+        # [id, name, group index, taxaGroup index]
+        "taxa": [[t["id"], t["name"], C.GROUP_ORDER.index(t["g"]), groups.index(t["tg"])] for t in taxa],
+        # [taxon index, region index, year], sorted by taxon so the loader can group them
+        "records": sorted([[tix[r["t"]], rix[r["p"]], int(r["y"])] for r in recs]),
+    }
+    (out / "core.json").write_text(json.dumps(core, separators=(",", ":"), ensure_ascii=False))
+
+    for c in capsules:
+        T = c["year"]
+        rows = q("""MATCH (a:Region)-[rt:ROUTE {asOf: $T}]->(b:Region)
+                    RETURN a.id AS a, b.id AS b, rt.group AS g, rt.q AS q, rt.moved AS m, rt.eligible AS e""",
+                 {"T": T})
+        routes = [[rix[r["a"]], rix[r["b"]], C.GROUP_ORDER.index(r["g"]), r["q"], int(r["m"]), int(r["e"])]
+                  for r in rows]
+        (out / f"routes-{T}.json").write_text(json.dumps({"asOf": T, "routes": routes}, separators=(",", ":")))
+
+    gen = q("""MATCH (t:Taxon)-[:RECORDED_IN]->(p) WITH t, count(p) AS n WHERE n >= 2
+               RETURN t.id AS id, t.genome AS g""")
+    genome = {"dim": 24, "rows": [[tix[r["id"]], [round(float(x), 3) for x in (r["g"].values if hasattr(r["g"], "values") else r["g"])]]
+                                  for r in gen]}
+    (out / "genome.json").write_text(json.dumps(genome, separators=(",", ":")))
+    (out / "map.json").write_text(json.dumps({"viewBox": "0 0 1000 500", "land": _land_path()}))
+    shutil.copy(C.RESULTS / "scorecard.json", out / "scorecard.json")
+    conn.close()
+    sizes = {p.name: p.stat().st_size for p in sorted(out.iterdir())}
+    print("exported:", {k: f"{v / 1e6:.2f} MB" for k, v in sizes.items()},
+          f"| {len(regions)} places, {len(taxa)} species, {len(recs)} records")

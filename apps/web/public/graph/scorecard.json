@@ -1,0 +1,762 @@
+{
+  "prereg": {
+    "file": "docs/PREREG.md",
+    "sha256": "51413d7602249e6d3aa418c7303dd6fcfb7b3fa35a52a8e370cd4d238509311c"
+  },
+  "data": {
+    "source": "FirstRecords v4.0",
+    "doi": "10.5281/zenodo.18759840",
+    "licence": "CC BY 4.0",
+    "records": 79621,
+    "species": 26303,
+    "places": 267
+  },
+  "years": {
+    "1980": {
+      "year": 1980,
+      "window": [
+        1981,
+        1990
+      ],
+      "places": [
+        {
+          "id": 256,
+          "name": "United States of America"
+        },
+        {
+          "id": 20,
+          "name": "Australia"
+        },
+        {
+          "id": 188,
+          "name": "New Zealand"
+        },
+        {
+          "id": 91,
+          "name": "United Kingdom"
+        },
+        {
+          "id": 25,
+          "name": "Belgium"
+        },
+        {
+          "id": 185,
+          "name": "Norway"
+        },
+        {
+          "id": 255,
+          "name": "Hawaii"
+        },
+        {
+          "id": 132,
+          "name": "Japan"
+        },
+        {
+          "id": 66,
+          "name": "Czech Republic"
+        },
+        {
+          "id": 67,
+          "name": "Germany"
+        },
+        {
+          "id": 273,
+          "name": "South Africa"
+        },
+        {
+          "id": 48,
+          "name": "Canada"
+        },
+        {
+          "id": 231,
+          "name": "Sweden"
+        },
+        {
+          "id": 121,
+          "name": "Ireland"
+        },
+        {
+          "id": 118,
+          "name": "India"
+        },
+        {
+          "id": 197,
+          "name": "Poland"
+        },
+        {
+          "id": 200,
+          "name": "Azores"
+        },
+        {
+          "id": 81,
+          "name": "Estonia"
+        },
+        {
+          "id": 51,
+          "name": "Chile"
+        },
+        {
+          "id": 115,
+          "name": "Hungary"
+        },
+        {
+          "id": 52,
+          "name": "China"
+        },
+        {
+          "id": 86,
+          "name": "France"
+        },
+        {
+          "id": 229,
+          "name": "Slovakia"
+        },
+        {
+          "id": 22,
+          "name": "Austria"
+        },
+        {
+          "id": 70,
+          "name": "Denmark"
+        },
+        {
+          "id": 159,
+          "name": "Mexico"
+        },
+        {
+          "id": 202,
+          "name": "Portugal"
+        },
+        {
+          "id": 251,
+          "name": "Ukraine"
+        },
+        {
+          "id": 248,
+          "name": "Taiwan"
+        },
+        {
+          "id": 116,
+          "name": "Indonesia"
+        }
+      ],
+      "arrivals": 1785,
+      "chance_per_100": 0.3635623910951209,
+      "methods": {
+        "graph": {
+          "p20": 9.666666666666666,
+          "p100": 6.5,
+          "auc": 0.7894048807811964,
+          "hits20": 58,
+          "hits100": 195,
+          "places": 30
+        },
+        "size": {
+          "p20": 3.166666666666667,
+          "p100": 2.7333333333333334,
+          "auc": 0.750223511003507,
+          "hits20": 19,
+          "hits100": 82,
+          "places": 30
+        },
+        "neighbour": {
+          "p20": 3.833333333333334,
+          "p100": 3.8333333333333344,
+          "auc": 0.7976065066919097,
+          "hits20": 23,
+          "hits100": 115,
+          "places": 30
+        }
+      },
+      "role": "tune",
+      "relate": {
+        "p20": 9.666666666666666,
+        "p100": 6.5,
+        "medianQueryMs": 541.9955870000877,
+        "parityTop100Overlap": 1.0
+      },
+      "byGroup": {
+        "plants": {
+          "graph": 3.923076923076923,
+          "size": 2.9615384615384617,
+          "neighbour": 3.5384615384615388,
+          "places": 26
+        },
+        "insects": {
+          "graph": 4.000000000000001,
+          "size": 2.954545454545454,
+          "neighbour": 3.3181818181818192,
+          "places": 22
+        },
+        "other": {
+          "graph": 5.2,
+          "size": 3.92,
+          "neighbour": 4.48,
+          "places": 25
+        }
+      }
+    },
+    "1990": {
+      "year": 1990,
+      "window": [
+        1991,
+        2000
+      ],
+      "places": [
+        {
+          "id": 256,
+          "name": "United States of America"
+        },
+        {
+          "id": 20,
+          "name": "Australia"
+        },
+        {
+          "id": 188,
+          "name": "New Zealand"
+        },
+        {
+          "id": 91,
+          "name": "United Kingdom"
+        },
+        {
+          "id": 25,
+          "name": "Belgium"
+        },
+        {
+          "id": 185,
+          "name": "Norway"
+        },
+        {
+          "id": 255,
+          "name": "Hawaii"
+        },
+        {
+          "id": 132,
+          "name": "Japan"
+        },
+        {
+          "id": 66,
+          "name": "Czech Republic"
+        },
+        {
+          "id": 67,
+          "name": "Germany"
+        },
+        {
+          "id": 273,
+          "name": "South Africa"
+        },
+        {
+          "id": 231,
+          "name": "Sweden"
+        },
+        {
+          "id": 48,
+          "name": "Canada"
+        },
+        {
+          "id": 121,
+          "name": "Ireland"
+        },
+        {
+          "id": 52,
+          "name": "China"
+        },
+        {
+          "id": 86,
+          "name": "France"
+        },
+        {
+          "id": 118,
+          "name": "India"
+        },
+        {
+          "id": 197,
+          "name": "Poland"
+        },
+        {
+          "id": 200,
+          "name": "Azores"
+        },
+        {
+          "id": 51,
+          "name": "Chile"
+        },
+        {
+          "id": 81,
+          "name": "Estonia"
+        },
+        {
+          "id": 229,
+          "name": "Slovakia"
+        },
+        {
+          "id": 115,
+          "name": "Hungary"
+        },
+        {
+          "id": 22,
+          "name": "Austria"
+        },
+        {
+          "id": 202,
+          "name": "Portugal"
+        },
+        {
+          "id": 70,
+          "name": "Denmark"
+        },
+        {
+          "id": 159,
+          "name": "Mexico"
+        },
+        {
+          "id": 126,
+          "name": "Italy"
+        },
+        {
+          "id": 248,
+          "name": "Taiwan"
+        },
+        {
+          "id": 251,
+          "name": "Ukraine"
+        }
+      ],
+      "arrivals": 2413,
+      "chance_per_100": 0.43775885064448056,
+      "methods": {
+        "graph": {
+          "p20": 13.499999999999998,
+          "p100": 8.16666666666667,
+          "auc": 0.8000018175587927,
+          "hits20": 81,
+          "hits100": 245,
+          "places": 30
+        },
+        "size": {
+          "p20": 6.166666666666668,
+          "p100": 3.4666666666666672,
+          "auc": 0.7571270686366526,
+          "hits20": 37,
+          "hits100": 104,
+          "places": 30
+        },
+        "neighbour": {
+          "p20": 5.166666666666667,
+          "p100": 3.933333333333334,
+          "auc": 0.7970594944460397,
+          "hits20": 31,
+          "hits100": 118,
+          "places": 30
+        }
+      },
+      "role": "test",
+      "relate": {
+        "p20": 13.499999999999998,
+        "p100": 8.16666666666667,
+        "medianQueryMs": 578.9880859999812,
+        "parityTop100Overlap": 1.0
+      },
+      "byGroup": {
+        "plants": {
+          "graph": 4.4444444444444455,
+          "size": 2.9629629629629632,
+          "neighbour": 3.185185185185185,
+          "places": 27
+        },
+        "insects": {
+          "graph": 5.8695652173913055,
+          "size": 3.9565217391304355,
+          "neighbour": 4.391304347826088,
+          "places": 23
+        },
+        "other": {
+          "graph": 5.481481481481482,
+          "size": 4.518518518518518,
+          "neighbour": 5.111111111111112,
+          "places": 27
+        }
+      }
+    },
+    "2000": {
+      "year": 2000,
+      "window": [
+        2001,
+        2010
+      ],
+      "places": [
+        {
+          "id": 256,
+          "name": "United States of America"
+        },
+        {
+          "id": 20,
+          "name": "Australia"
+        },
+        {
+          "id": 188,
+          "name": "New Zealand"
+        },
+        {
+          "id": 91,
+          "name": "United Kingdom"
+        },
+        {
+          "id": 25,
+          "name": "Belgium"
+        },
+        {
+          "id": 185,
+          "name": "Norway"
+        },
+        {
+          "id": 255,
+          "name": "Hawaii"
+        },
+        {
+          "id": 132,
+          "name": "Japan"
+        },
+        {
+          "id": 67,
+          "name": "Germany"
+        },
+        {
+          "id": 66,
+          "name": "Czech Republic"
+        },
+        {
+          "id": 273,
+          "name": "South Africa"
+        },
+        {
+          "id": 231,
+          "name": "Sweden"
+        },
+        {
+          "id": 121,
+          "name": "Ireland"
+        },
+        {
+          "id": 48,
+          "name": "Canada"
+        },
+        {
+          "id": 86,
+          "name": "France"
+        },
+        {
+          "id": 52,
+          "name": "China"
+        },
+        {
+          "id": 200,
+          "name": "Azores"
+        },
+        {
+          "id": 197,
+          "name": "Poland"
+        },
+        {
+          "id": 51,
+          "name": "Chile"
+        },
+        {
+          "id": 202,
+          "name": "Portugal"
+        },
+        {
+          "id": 118,
+          "name": "India"
+        },
+        {
+          "id": 126,
+          "name": "Italy"
+        },
+        {
+          "id": 22,
+          "name": "Austria"
+        },
+        {
+          "id": 229,
+          "name": "Slovakia"
+        },
+        {
+          "id": 81,
+          "name": "Estonia"
+        },
+        {
+          "id": 70,
+          "name": "Denmark"
+        },
+        {
+          "id": 115,
+          "name": "Hungary"
+        },
+        {
+          "id": 80,
+          "name": "Spain"
+        },
+        {
+          "id": 248,
+          "name": "Taiwan"
+        },
+        {
+          "id": 159,
+          "name": "Mexico"
+        }
+      ],
+      "arrivals": 2118,
+      "chance_per_100": 0.33947942723558966,
+      "methods": {
+        "graph": {
+          "p20": 6.000000000000001,
+          "p100": 5.533333333333334,
+          "auc": 0.7659200051545624,
+          "hits20": 36,
+          "hits100": 166,
+          "places": 30
+        },
+        "size": {
+          "p20": 2.333333333333333,
+          "p100": 2.0666666666666664,
+          "auc": 0.7331366014423101,
+          "hits20": 14,
+          "hits100": 62,
+          "places": 30
+        },
+        "neighbour": {
+          "p20": 3.5000000000000004,
+          "p100": 2.8333333333333335,
+          "auc": 0.7696765039969471,
+          "hits20": 21,
+          "hits100": 85,
+          "places": 30
+        }
+      },
+      "role": "test",
+      "relate": {
+        "p20": 6.000000000000001,
+        "p100": 5.533333333333334,
+        "medianQueryMs": 373.2508274999873,
+        "parityTop100Overlap": 1.0
+      },
+      "byGroup": {
+        "plants": {
+          "graph": 2.551724137931035,
+          "size": 1.6551724137931034,
+          "neighbour": 2.2758620689655173,
+          "places": 29
+        },
+        "insects": {
+          "graph": 4.285714285714286,
+          "size": 3.2380952380952386,
+          "neighbour": 3.476190476190477,
+          "places": 21
+        },
+        "other": {
+          "graph": 4.720000000000001,
+          "size": 3.7600000000000002,
+          "neighbour": 4.320000000000001,
+          "places": 25
+        }
+      }
+    },
+    "2010": {
+      "year": 2010,
+      "window": [
+        2011,
+        2020
+      ],
+      "places": [
+        {
+          "id": 256,
+          "name": "United States of America"
+        },
+        {
+          "id": 20,
+          "name": "Australia"
+        },
+        {
+          "id": 91,
+          "name": "United Kingdom"
+        },
+        {
+          "id": 25,
+          "name": "Belgium"
+        },
+        {
+          "id": 185,
+          "name": "Norway"
+        },
+        {
+          "id": 255,
+          "name": "Hawaii"
+        },
+        {
+          "id": 132,
+          "name": "Japan"
+        },
+        {
+          "id": 66,
+          "name": "Czech Republic"
+        },
+        {
+          "id": 67,
+          "name": "Germany"
+        },
+        {
+          "id": 231,
+          "name": "Sweden"
+        },
+        {
+          "id": 273,
+          "name": "South Africa"
+        },
+        {
+          "id": 121,
+          "name": "Ireland"
+        },
+        {
+          "id": 86,
+          "name": "France"
+        },
+        {
+          "id": 202,
+          "name": "Portugal"
+        },
+        {
+          "id": 52,
+          "name": "China"
+        },
+        {
+          "id": 48,
+          "name": "Canada"
+        },
+        {
+          "id": 126,
+          "name": "Italy"
+        },
+        {
+          "id": 80,
+          "name": "Spain"
+        },
+        {
+          "id": 51,
+          "name": "Chile"
+        },
+        {
+          "id": 197,
+          "name": "Poland"
+        },
+        {
+          "id": 248,
+          "name": "Taiwan"
+        },
+        {
+          "id": 229,
+          "name": "Slovakia"
+        },
+        {
+          "id": 22,
+          "name": "Austria"
+        },
+        {
+          "id": 118,
+          "name": "India"
+        },
+        {
+          "id": 70,
+          "name": "Denmark"
+        },
+        {
+          "id": 115,
+          "name": "Hungary"
+        }
+      ],
+      "arrivals": 666,
+      "chance_per_100": 0.11523821718289083,
+      "methods": {
+        "graph": {
+          "p20": 3.6538461538461546,
+          "p100": 2.576923076923077,
+          "auc": 0.8143269187622635,
+          "hits20": 19,
+          "hits100": 67,
+          "places": 26
+        },
+        "size": {
+          "p20": 0.0,
+          "p100": 0.7307692307692307,
+          "auc": 0.7622760817161258,
+          "hits20": 0,
+          "hits100": 19,
+          "places": 26
+        },
+        "neighbour": {
+          "p20": 1.346153846153846,
+          "p100": 1.0,
+          "auc": 0.7957273483134328,
+          "hits20": 7,
+          "hits100": 26,
+          "places": 26
+        }
+      },
+      "role": "partial",
+      "relate": {
+        "p20": 3.6538461538461546,
+        "p100": 2.576923076923077,
+        "medianQueryMs": 895.9132285000351,
+        "parityTop100Overlap": 1.0
+      },
+      "byGroup": {
+        "plants": {
+          "graph": 1.5714285714285716,
+          "size": 1.2142857142857144,
+          "neighbour": 1.7857142857142856,
+          "places": 14
+        },
+        "insects": {
+          "graph": 3.909090909090909,
+          "size": 2.4545454545454546,
+          "neighbour": 2.3636363636363638,
+          "places": 11
+        },
+        "other": {
+          "graph": 3.923076923076923,
+          "size": 0.8461538461538461,
+          "neighbour": 2.3076923076923084,
+          "places": 13
+        }
+      }
+    }
+  },
+  "verdict": {
+    "result": "PASS",
+    "rule": "graph >= 1.5x size rule and >= 1.25x neighbour rule in hits per 100 picks, in both [1990, 2000]",
+    "checks": [
+      {
+        "year": 1990,
+        "graph": 8.16666666666667,
+        "size": 3.4666666666666672,
+        "neighbour": 3.933333333333334,
+        "vsSize": 2.3557692307692313,
+        "vsNeighbour": 2.076271186440678,
+        "passSize": true,
+        "passNeighbour": true
+      },
+      {
+        "year": 2000,
+        "graph": 5.533333333333334,
+        "size": 2.0666666666666664,
+        "neighbour": 2.8333333333333335,
+        "vsSize": 2.6774193548387104,
+        "vsNeighbour": 1.9529411764705884,
+        "passSize": true,
+        "passNeighbour": true
+      }
+    ]
+  }
+}

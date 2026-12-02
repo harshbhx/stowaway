@@ -1,14 +1,22 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes as Switch } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { AppTheme } from "./ui/theme";
 import { Shell } from "./ui/Shell";
 import { Landing } from "./pages/Landing";
-import { Watch } from "./pages/Watch";
-import { Routes } from "./pages/Routes";
-import { Species } from "./pages/Species";
-import { Scorecard } from "./pages/Scorecard";
-import { Engine } from "./pages/Engine";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+
+// The landing page ships in the first bundle; every other page loads when it is first opened.
+const Watch = lazy(() => import("./pages/Watch").then((m) => ({ default: m.Watch })));
+const Routes = lazy(() => import("./pages/Routes").then((m) => ({ default: m.Routes })));
+const Species = lazy(() => import("./pages/Species").then((m) => ({ default: m.Species })));
+const Scorecard = lazy(() => import("./pages/Scorecard").then((m) => ({ default: m.Scorecard })));
+const Engine = lazy(() => import("./pages/Engine").then((m) => ({ default: m.Engine })));
+
+function PageFallback() {
+  return <div className="wrap" style={{ paddingBlock: 48 }} role="status" aria-label="Loading the page"><Skeleton height={320} /></div>;
+}
 
 function NotFound() {
   return (
@@ -29,7 +37,8 @@ export function App() {
     <BrowserRouter>
       <AppTheme>
         <Shell>
-          <Switch>
+          <Suspense fallback={<PageFallback />}>
+            <Switch>
             <Route path="/" element={<Landing />} />
             <Route path="/watch" element={<Watch />} />
             <Route path="/species" element={<Species />} />
@@ -37,7 +46,8 @@ export function App() {
             <Route path="/scorecard" element={<Scorecard />} />
             <Route path="/engine" element={<Engine />} />
             <Route path="*" element={<NotFound />} />
-          </Switch>
+            </Switch>
+          </Suspense>
         </Shell>
       </AppTheme>
     </BrowserRouter>

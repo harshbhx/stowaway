@@ -7,17 +7,17 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Table } from "@astryxdesign/core/Table";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, SeenRow, WatchRow } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
-import { GROUP_LABEL, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
+import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
 import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { Download, Layers, LinkIcon } from "../ui/icons";
-import { A, Eyebrow, Loader, Note, QueryStrip, Tally } from "../ui/kit";
+import { A, Eyebrow, Loader, Note, Tally } from "../ui/kit";
+import { QueryStrip } from "../ui/query";
 import { RouteMap } from "../ui/RouteMap";
 import { WatchCard } from "../ui/WatchCard";
 
@@ -37,6 +37,7 @@ export function Watch() {
   const wantReveal = sp.get("reveal") === "1";
   const today = year === 2023;
   const showToast = useToast();
+  const seal = useForecastSeal();
   /** Change one setting. Anything that changes the list also clears a narrower group and a shared reveal. */
   const set = (changes: Record<string, string | null>, keep: string[] = []) => {
     const next = new URLSearchParams(sp);
@@ -187,7 +188,9 @@ export function Watch() {
         )}
         {today ? (
           <>
-            <Note title="Today's list can't be revealed yet">Its ten years haven't happened. It uses routes learned from 2001 to 2010, the last full decade of records.</Note>
+            <Note title="Today's list can't be revealed yet">
+              Its ten years haven't happened. It uses routes learned from 2001 to 2010, the last full decade of records.{seal && !fine ? <> The top {SHOW} here {group ? `for ${GROUP_LABEL[group].toLowerCase()}` : "for all species"} is on record: <A href="/scorecard#sealed" color="inherit" hasUnderline>sealed on {seal.sealedOn}</A>.</> : null}
+            </Note>
             {target?.gbif ? (
               <Note title="Checked against GBIF">
                 Species GBIF already holds 10 or more occurrence records of in {target.name} are moved off the list{there.length ? ` (${there.length} here)` : ""}. GBIF counts by country, so islands and territories under the same country code are included.
@@ -265,7 +268,7 @@ export function Watch() {
           )}
           {there.length > 0 && (
             <VStack gap={2}>
-              <div><Button variant="ghost" size="sm" label={`${showThere ? "Hide" : "Show"} ${there.length} species GBIF already holds records of in ${target?.name}`} onClick={() => setShowThere((s) => !s)} /></div>
+              <div><Button variant="ghost" size="sm" label={`${showThere ? "Hide" : "Show"} ${there.length} already recorded in ${target?.name}, per GBIF`} onClick={() => setShowThere((s) => !s)} /></div>
               {showThere && (
                 <ol className="cards">
                   {there.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} seen={seen?.rows.get(r.id)} country={target?.name} />)}
@@ -275,7 +278,7 @@ export function Watch() {
           )}
           {natives.length > 0 && (
             <VStack gap={2}>
-              <div><Button variant="ghost" size="sm" label={`${showNative ? "Hide" : "Show"} ${natives.length} species that are possibly native here`} onClick={() => setShowNative((s) => !s)} /></div>
+              <div><Button variant="ghost" size="sm" label={`${showNative ? "Hide" : "Show"} ${natives.length} possibly native here`} onClick={() => setShowNative((s) => !s)} /></div>
               {showNative && (
                 <ol className="cards">
                   {natives.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} />)}
@@ -355,12 +358,18 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
             <Text as="p" display="block">
               In the ten years before {year === 2023 ? "2010" : year}, species found in these places often turned up next in your chosen place. This species is already in {row.via.length} of them.
             </Text>
-            <Table
-              density="compact"
-              idKey="placeId"
-              data={via.slice(0, 6).map((v) => ({ placeId: v.placeId, place: v.place, q: v.q.toFixed(3), since: String(v.since) }))}
-              columns={[{ key: "place", header: "Route from" }, { key: "q", header: "Strength", align: "end" }, { key: "since", header: "There since", align: "end" }]}
-            />
+            <VStack gap={1}>
+              <HStack hAlign="between" gap={3}>
+                <Text type="label" color="secondary">Route from</Text>
+                <Text type="label" color="secondary">Strength</Text>
+              </HStack>
+              {via.slice(0, 6).map((v) => (
+                <HStack key={v.placeId} hAlign="between" gap={3}>
+                  <Text>{v.place} <Text color="secondary" type="supporting">since {v.since}</Text></Text>
+                  <span className="num">{v.q.toFixed(3)}</span>
+                </HStack>
+              ))}
+            </VStack>
           </VStack>
           <VStack gap={2}>
             <Eyebrow>Its journey so far</Eyebrow>

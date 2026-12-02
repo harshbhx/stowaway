@@ -16,7 +16,8 @@ import { usePlaces, yearLabel } from "../lib/data";
 import { toFulltext } from "../lib/search";
 import { YearControl } from "../ui/controls";
 import { Layers } from "../ui/icons";
-import { A, Eyebrow, Loader, Note, QueryStrip, Stamp } from "../ui/kit";
+import { A, Eyebrow, Loader, Note, Stamp } from "../ui/kit";
+import { QueryStrip } from "../ui/query";
 import { RouteMap, type Mark } from "../ui/RouteMap";
 import { GROUP_NAME } from "../ui/WatchCard";
 

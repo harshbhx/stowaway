@@ -11,7 +11,8 @@ import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult } from "../engine/types";
 import { useJson } from "../lib/data";
 import { Play } from "../ui/icons";
-import { Cypher, Loader, Note, PageHeader, QueryStrip, ResultTable, SectionHeader, Stat } from "../ui/kit";
+import { Loader, Note, PageHeader, SectionHeader, Stat } from "../ui/kit";
+import { Cypher, QueryStrip, ResultTable } from "../ui/query";
 
 const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown>; needs?: number; genome?: boolean; seen?: boolean }[] = [
   { name: "watchlist", title: "Watch list: Spain, insects, as of 2000", params: { place: 80, asOf: 2000, limit: 10, group: "insects", fine: null }, needs: 2000 },

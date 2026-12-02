@@ -1,0 +1,61 @@
+// Everything that shows a Relate query and its answer. Kept apart from kit.tsx so the landing page
+// doesn't have to load the code highlighter and the table.
+import { useState } from "react";
+import { Card } from "@astryxdesign/core/Card";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { HStack } from "@astryxdesign/core/HStack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Table } from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import type { QueryResult } from "../engine/types";
+import { cypher } from "./cypher";
+
+/* ------------------------------------------------------------------ Cypher */
+export function Cypher({ code, title }: { code: string; title?: string }) {
+  return <CodeBlock code={code.trim()} language={cypher} title={title} size="sm" width="100%" maxHeight={420} />;
+}
+
+/** "Relate ran this": the query file, its parameters, row count and time, with the Cypher behind it. */
+export function QueryStrip({ result, note }: { result: QueryResult | null; note?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!result) return null;
+  const params = Object.entries(result.params)
+    .filter(([, v]) => v !== null && v !== undefined)
+    .map(([k, v]) => `$${k}=${Array.isArray(v) ? `[${v.length} ids]` : JSON.stringify(v)}`)
+    .join("  ");
+  return (
+    <Card padding={3} variant="muted">
+      <Collapsible
+        isOpen={open}
+        onOpenChange={setOpen}
+        trigger={
+          <HStack gap={3} vAlign="center" wrap="wrap">
+            <StatusDot variant="success" label="Ran in Relate, in this tab" />
+            <Text type="code" size="sm">queries/{result.name}.cypher</Text>
+            <Text type="supporting" color="secondary" hasTabularNumbers>{result.rows.length} rows · {result.ms.toFixed(0)} ms{note ? ` · ${note}` : ""}</Text>
+          </HStack>
+        }
+      >
+        <VStack gap={2} paddingBlockStart={3}>
+          {params && <Text type="code" size="xsm" color="secondary" wordBreak="break-all">{params}</Text>}
+          <Cypher code={result.query} />
+        </VStack>
+      </Collapsible>
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ result table for arbitrary rows */
+export function ResultTable({ result, max = 50 }: { result: QueryResult; max?: number }) {
+  if (!result.rows.length) return <Text color="secondary">No rows.</Text>;
+  const cols = result.columns.length ? result.columns : Object.keys(result.rows[0]);
+  const show = (v: unknown) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v).slice(0, 110) : typeof v === "number" && !Number.isInteger(v) ? v.toFixed(4) : String(v));
+  const data = result.rows.slice(0, max).map((r, i) => ({ __row: String(i), ...Object.fromEntries(cols.map((c) => [c, show((r as Record<string, unknown>)[c])])) }));
+  return (
+    <div className="scroll-x">
+      <Table data={data} idKey="__row" density="compact" columns={cols.map((c) => ({ key: c, header: c }))} />
+    </div>
+  );
+}

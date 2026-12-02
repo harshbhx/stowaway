@@ -8,7 +8,8 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { usePlaces, yearLabel } from "../lib/data";
 import { PlacePicker, YearControl } from "../ui/controls";
-import { Eyebrow, Loader, Note, QueryStrip } from "../ui/kit";
+import { Eyebrow, Loader, Note } from "../ui/kit";
+import { QueryStrip } from "../ui/query";
 import { RouteMap } from "../ui/RouteMap";
 
 interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number; lat: number; lon: number }

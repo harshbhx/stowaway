@@ -80,7 +80,7 @@ function HeroDemo() {
 }
 
 const FEATURES: [typeof FileIcon, string, string][] = [
-  [FileIcon, "A single file you can open", "data/stowaway.rl holds the whole graph in about 6 MB. Sealed capsules for 1980 to 2010 hold nothing after their year."],
+  [FileIcon, "A single file you can open", "data/stowaway.rl holds the whole graph in under 8 MB. Sealed capsules for 1980 to 2010 hold nothing after their year."],
   [Route, "The model is Cypher", "Routes are learned and species are ranked by queries running inside Relate. Each sealed capsule learns from its own records."],
   [Bolt, "WebAssembly in this tab", "The site rebuilds the same graph in a worker and keeps it in browser storage. No server, no account, no tracking."],
   [Globe, "Full-text and vector search", "Find a species by scientific or common name; find species whose spread across the world looks like another's."],
@@ -172,8 +172,30 @@ export function Landing() {
             )}
             <div className="prose">
               <Text color="secondary" as="p" display="block">
-                Most picks still miss, and we show the misses. A first sighting needs a species to arrive, survive and be noticed and published. <A href="/scorecard">Read the full scorecard</A>, including where the method fails.
+                Then we tried to break it: it passes at 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and we show the misses. <A href="/scorecard">Read the full scorecard</A>, including where the method fails.
               </Text>
+            </div>
+          </VStack>
+        </section>
+
+        <section aria-labelledby="do">
+          <VStack gap={5}>
+            <SectionHeader eyebrow="What you can do" id="do" title="A list you can question, check and take away." />
+            <div className="cols-4">
+              {[
+                ["Watch list", "Pick a place, a year and a group. Press Reveal to see what really arrived, next to two simple rules.", "/watch", "Open the watch list"],
+                ["Checked against GBIF", "Today's lists set aside species GBIF already holds records of in that country, and show the count.", "/watch?place=67&year=2023&group=all", "See Germany today"],
+                ["Follow one species", "Search by scientific or common name and see where it is likely to turn up next.", "/species", "Open a species"],
+                ["Take it with you", "Download a list as CSV with its routes and credits, or copy a link that reopens it.", "/watch?place=80&year=2000&group=insects&reveal=1", "Open a revealed list"],
+              ].map(([title, body, href, cta]) => (
+                <Card key={title}>
+                  <VStack gap={2}>
+                    <Heading level={3}>{title}</Heading>
+                    <Text color="secondary" as="p" display="block">{body}</Text>
+                    <A href={href}>{cta}</A>
+                  </VStack>
+                </Card>
+              ))}
             </div>
           </VStack>
         </section>

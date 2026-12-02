@@ -210,7 +210,7 @@ export function Landing() {
                 <div className="feature" key={title}>
                   <Icon icon={icon} size="lg" color="accent" />
                   <VStack gap={1}>
-                    <Heading level={4}>{title}</Heading>
+                    <Heading level={3}>{title}</Heading>
                     <Text color="secondary" as="p" display="block">{body}</Text>
                   </VStack>
                 </div>

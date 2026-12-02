@@ -1,0 +1,28 @@
+// Every page opens, shows live results from Relate, logs no errors and has no accessibility violations,
+// in both colour modes.
+import { expect, test } from "@playwright/test";
+import { expectAccessible, ready, setMode, watchConsole } from "./helpers";
+
+const PAGES: { name: string; path: string; ready: string }[] = [
+  { name: "landing", path: "/", ready: ".stamp" },
+  { name: "watch list", path: "/watch?place=80&year=2000&group=insects", ready: "ol.cards li" },
+  { name: "species", path: "/species?taxon=6178&year=2000", ready: "ol.cards li" },
+  { name: "routes", path: "/routes?place=80&year=2000", ready: "table tbody tr" },
+  { name: "scorecard", path: "/scorecard", ready: ".verdict" },
+  { name: "engine", path: "/engine", ready: "h2#queries" },
+  { name: "not found", path: "/no-such-page", ready: "h1" },
+];
+
+for (const mode of ["dark", "light"] as const) {
+  for (const p of PAGES) {
+    test(`${p.name} (${mode})`, async ({ page }) => {
+      const problems = watchConsole(page);
+      await setMode(page, mode);
+      await page.goto(p.path);
+      await ready(page, p.ready);
+      await page.waitForTimeout(1200); // let entrance animations finish: axe measures contrast on the final frame
+      await expectAccessible(page);
+      expect(problems).toEqual([]);
+    });
+  }
+}

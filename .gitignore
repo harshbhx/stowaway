@@ -24,3 +24,7 @@ scratch/
 # os
 .DS_Store
 *.egg-info/
+
+# playwright
+test-results/
+playwright-report/

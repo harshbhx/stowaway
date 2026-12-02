@@ -1,0 +1,72 @@
+// The things a visitor actually does.
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { expectAccessible, ready, watchConsole } from "./helpers";
+
+test("reveal stamps what arrived and scores the list against both rules", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("/watch?place=80&year=2000&group=insects");
+  await ready(page);
+  await expect(page.locator("ol.cards li").first()).toContainText("Aedes albopictus");
+  await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
+  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("ARRIVED 2004");
+  await expect(page.locator(".tally")).toContainText("Route graph");
+  await expect(page.locator(".tally")).toContainText("Size rule");
+  await expect(page.locator(".stamp.notyet").first()).toHaveText("not recorded by 2010");
+  await page.waitForTimeout(2500);
+  await expectAccessible(page);
+  expect(problems).toEqual([]);
+});
+
+test("a shared link opens the list already revealed", async ({ page }) => {
+  await page.goto("/watch?place=80&year=2000&group=insects&reveal=1");
+  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("ARRIVED 2004", { timeout: 150_000 });
+});
+
+test("the query strip shows the Cypher that ran", async ({ page }) => {
+  await page.goto("/watch?place=80&year=2000&group=insects");
+  await ready(page);
+  await page.getByText("queries/watchlist.cypher").click();
+  await expect(page.locator("pre").filter({ hasText: "MATCH (b:Region {id: $place})" }).first()).toBeVisible();
+});
+
+test("the watch list downloads as CSV with credits", async ({ page }) => {
+  await page.goto("/watch?place=80&year=2000&group=insects");
+  await ready(page);
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()]);
+  expect(file.suggestedFilename()).toBe("stowaway-spain-2000-insects.csv");
+  const text = readFileSync((await file.path())!, "utf8");
+  expect(text).toContain("doi:10.5281/zenodo.18759840");
+  expect(text.split("\n").filter((l) => /^\d+,/.test(l))).toHaveLength(20);
+  expect(text).toMatch(/^1,Aedes albopictus,Asian tiger mosquito,Insects,/m);
+});
+
+test("today's list is checked against GBIF and sets present species aside", async ({ page }) => {
+  await page.goto("/watch?place=2&year=2023&group=all");
+  await ready(page);
+  const germany = await page.locator("h1").innerText();
+  test.skip(!/Germany/.test(germany), "place 2 is not Germany in this build");
+  await expect(page.getByText("Checked against GBIF")).toBeVisible();
+  await expect(page.getByRole("button", { name: /species GBIF already holds records of in Germany/ })).toBeVisible();
+  await expect(page.locator("ol.cards li").first()).toContainText(/GBIF: none in Germany/);
+});
+
+test("species search finds a species by its common name", async ({ page }) => {
+  await page.goto("/species");
+  await ready(page);
+  const box = page.getByRole("combobox", { name: "Species" });
+  await box.fill("harlequin");
+  await page.getByRole("option", { name: /Harmonia axyridis/ }).click();
+  await expect(page.locator("h2")).toContainText("Harmonia axyridis");
+  await expect(page).toHaveURL(/taxon=\d+/);
+});
+
+test("the engine console answers a read query and refuses a write", async ({ page }) => {
+  await page.goto("/engine");
+  await page.waitForSelector("h2#queries", { timeout: 150_000 });
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator("table").last()).toContainText("species");
+  await page.locator("#console-input").fill("MATCH (n) DETACH DELETE n");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText("The console runs read queries only")).toBeVisible();
+});

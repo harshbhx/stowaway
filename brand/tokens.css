@@ -1,0 +1,38 @@
+:root {
+  --sw-ink: #0F1B2D;
+  --sw-deck: #16263D;
+  --sw-hold: #1D3150;
+  --sw-rule: #2A4363;
+  --sw-fog: #9DB0C9;
+  --sw-paper: #F4F1EA;
+  --sw-card: #FFFFFF;
+  --sw-stamp: #FF6B5E;
+  --sw-stampInk: #C2372B;
+  --sw-tide: #5FD0A0;
+  --sw-tideInk: #1E7A55;
+  --sw-amber: #E8B45A;
+  --sw-amberInk: #8A5A00;
+  --sw-slate: #4A5D78;
+  --sw-font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --sw-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sw-radius-sm: 6px;
+  --sw-radius-md: 10px;
+  --sw-radius-lg: 16px;
+  --sw-radius-xl: 24px;
+  --sw-space-0: 0px;
+  --sw-space-1: 4px;
+  --sw-space-2: 8px;
+  --sw-space-3: 12px;
+  --sw-space-4: 16px;
+  --sw-space-5: 24px;
+  --sw-space-6: 32px;
+  --sw-space-7: 48px;
+  --sw-space-8: 64px;
+  --sw-space-9: 96px;
+  --sw-space-10: 128px;
+  --sw-motion-fast: 120ms;
+  --sw-motion-base: 220ms;
+  --sw-motion-slow: 420ms;
+  --sw-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sw-motion-stamp: cubic-bezier(0.3, 1.6, 0.5, 1);
+}

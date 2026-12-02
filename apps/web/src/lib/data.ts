@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import type { Place } from "../engine/types";
+
+const cache = new Map<string, Promise<unknown>>();
+
+export function fetchJson<T>(name: string): Promise<T> {
+  if (!cache.has(name)) {
+    cache.set(
+      name,
+      fetch(`${import.meta.env.BASE_URL}graph/${name}`).then((r) => {
+        if (!r.ok) throw new Error(`${name}: ${r.status}`);
+        return r.json();
+      }),
+    );
+  }
+  return cache.get(name) as Promise<T>;
+}
+
+export function useJson<T>(name: string): T | null {
+  const [v, setV] = useState<T | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchJson<T>(name).then((x) => live && setV(x)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [name]);
+  return v;
+}
+
+export type PlaceRow = Place & { records: number };
+export const usePlaces = () => useJson<PlaceRow[]>("places.json");
+export const useMap = () => useJson<{ viewBox: string; land: string }>("map.json");
+
+export interface Scorecard {
+  prereg: { file: string; sha256: string };
+  data: { source: string; doi: string; licence: string; records: number; species: number; places: number };
+  years: Record<
+    string,
+    {
+      year: number;
+      role: string;
+      window: [number, number];
+      arrivals: number;
+      chance_per_100: number;
+      places: { id: number; name: string }[];
+      methods: Record<"graph" | "size" | "neighbour", { p20: number; p100: number; auc: number; hits20: number; hits100: number; places: number }>;
+      relate: { p20: number; p100: number; medianQueryMs: number; parityTop100Overlap: number };
+      byGroup: Record<string, { graph: number | null; size: number | null; neighbour: number | null; places: number }>;
+    }
+  >;
+  verdict: {
+    result: "PASS" | "FAIL";
+    rule: string;
+    checks: { year: number; graph: number; size: number; neighbour: number; vsSize: number; vsNeighbour: number; passSize: boolean; passNeighbour: boolean }[];
+  };
+}
+export const useScorecard = () => useJson<Scorecard>("scorecard.json");
+
+export const YEARS = [1980, 1990, 2000, 2010, 2023] as const;
+export const yearLabel = (y: number) => (y === 2023 ? "Today" : String(y));
+export const GROUP_LABEL: Record<string, string> = { plants: "Plants", insects: "Insects", other: "Other animals and more" };
+
+/** Equirectangular projection into the 1000 x 500 map. */
+export const project = (lat: number, lon: number): [number, number] => [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
+
+export const fmt = (n: number, d = 1) => n.toLocaleString("en", { minimumFractionDigits: d, maximumFractionDigits: d });

@@ -87,8 +87,16 @@ def run() -> None:
     genome = {"dim": 24, "rows": [[tix[r["id"]], [round(float(x), 3) for x in (r["g"].values if hasattr(r["g"], "values") else r["g"])]]
                                   for r in gen]}
     (out / "genome.json").write_text(json.dumps(genome, separators=(",", ":")))
+    counts = {r["id"]: r["n"] for r in q("MATCH (p:Region)<-[r:RECORDED_IN]-() RETURN p.id AS id, count(r) AS n")}
+    places = [{"id": r["id"], "name": r["name"], "subregion": r["sub"], "continent": r["cont"], "lat": round(r["lat"], 2),
+               "lon": round(r["lon"], 2), "iso2": r["iso2"], "records": counts.get(r["id"], 0)} for r in regions]
+    (out / "places.json").write_text(json.dumps(sorted(places, key=lambda p: p["name"]), separators=(",", ":"), ensure_ascii=False))
     (out / "map.json").write_text(json.dumps({"viewBox": "0 0 1000 500", "land": _land_path()}))
     shutil.copy(C.RESULTS / "scorecard.json", out / "scorecard.json")
+    manifest = {"sha256": core["store"]["sha256"], "builtAt": core["store"]["builtAt"],
+                "capsules": [c["year"] for c in capsules],
+                "counts": {"places": len(regions), "species": len(taxa), "records": len(recs)}}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     conn.close()
     sizes = {p.name: p.stat().st_size for p in sorted(out.iterdir())}
     print("exported:", {k: f"{v / 1e6:.2f} MB" for k, v in sizes.items()},

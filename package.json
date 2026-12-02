@@ -1,0 +1,18 @@
+{
+  "name": "stowaway",
+  "private": true,
+  "description": "Which invasive species reaches your country next? A Relate graph of 79,621 first sightings, graded against the ten years that followed.",
+  "license": "MIT",
+  "author": "Harsh Bhanushali",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @stowaway/web dev",
+    "dev:docs": "pnpm --filter @stowaway/docs dev",
+    "build": "pnpm --filter @stowaway/docs build && pnpm --filter @stowaway/web build && node scripts/merge-docs.mjs",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -172,7 +172,7 @@
       "relate": {
         "p20": 9.666666666666666,
         "p100": 6.5,
-        "medianQueryMs": 541.9955870000877,
+        "medianQueryMs": 625.908308499902,
         "parityTop100Overlap": 1.0
       },
       "byGroup": {
@@ -356,7 +356,7 @@
       "relate": {
         "p20": 13.499999999999998,
         "p100": 8.16666666666667,
-        "medianQueryMs": 578.9880859999812,
+        "medianQueryMs": 660.2241540000477,
         "parityTop100Overlap": 1.0
       },
       "byGroup": {
@@ -540,7 +540,7 @@
       "relate": {
         "p20": 6.000000000000001,
         "p100": 5.533333333333334,
-        "medianQueryMs": 373.2508274999873,
+        "medianQueryMs": 401.6766605000157,
         "parityTop100Overlap": 1.0
       },
       "byGroup": {
@@ -708,7 +708,7 @@
       "relate": {
         "p20": 3.6538461538461546,
         "p100": 2.576923076923077,
-        "medianQueryMs": 895.9132285000351,
+        "medianQueryMs": 1028.6169620001147,
         "parityTop100Overlap": 1.0
       },
       "byGroup": {

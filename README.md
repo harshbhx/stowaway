@@ -79,7 +79,7 @@ curl -sSfL https://relatedb.ai/install.sh | bash
 git clone https://github.com/harshbhx/stowaway && cd stowaway
 
 # Spain's insect watch list as of 2000 (top: Aedes albopictus, the Asian tiger mosquito; first recorded in Spain in 2004)
-relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects \
+relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
 
 # a sealed capsule knows nothing after its year

@@ -22,8 +22,8 @@ wl = (ROOT / "queries" / "watchlist.cypher").read_text()
 size = (ROOT / "queries" / "size_rule.cypher").read_text()
 places = sorted({f["place"] for f in forecasts})
 for p in places:
-    picks["route graph"][p] = [r["id"] for r in F.execute(wl, {"place": p, "asOf": 2000, "limit": 40, "group": None}).fetchall() if not r["possiblyNative"]][:10]
-    picks["size rule"][p] = [r["id"] for r in F.execute(size, {"place": p, "asOf": 2000, "limit": 10, "group": None}).fetchall()]
+    picks["route graph"][p] = [r["id"] for r in F.execute(wl, {"place": p, "asOf": 2000, "limit": 40, "group": None, "fine": None}).fetchall() if not r["possiblyNative"]][:10]
+    picks["size rule"][p] = [r["id"] for r in F.execute(size, {"place": p, "asOf": 2000, "limit": 10, "group": None, "fine": None}).fetchall()]
 lines = ["# Agent forecasts, as of 2000, graded on 2001 to 2010", "", "| Forecaster | Places | Picks | Arrived |", "| --- | --- | --- | --- |"]
 for who, by_place in picks.items():
     n = sum(len(v[:10]) for v in by_place.values())

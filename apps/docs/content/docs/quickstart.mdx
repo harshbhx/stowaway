@@ -46,7 +46,7 @@ relate -d data/stowaway.rl --param name="Aedes albopictus" \
 Spain's insect watch list as of 2000, using the same file the site uses:
 
 ```sh
-relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects \
+relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
 ```
 

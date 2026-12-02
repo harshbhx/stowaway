@@ -9,13 +9,18 @@ import relate
 from stowaway import config as C
 
 CASES = [
-    ("UK watch list, 2000, all groups", "watchlist", {"place": 91, "asOf": 2000, "limit": 30, "group": None}),
-    ("UK watch list, 2000, insects", "watchlist", {"place": 91, "asOf": 2000, "limit": 30, "group": "insects"}),
-    ("Italy watch list, 1990, insects", "watchlist", {"place": None, "asOf": 1990, "limit": 30, "group": "insects", "_name": "Italy"}),
-    ("India watch list, today, plants", "watchlist", {"place": None, "asOf": 2023, "limit": 30, "group": "plants", "_name": "India"}),
-    ("UK size rule, 2000", "size_rule", {"place": 91, "asOf": 2000, "limit": 30, "group": None}),
-    ("UK neighbour rule, 2000, insects", "neighbour_rule", {"place": 91, "asOf": 2000, "limit": 30, "group": "insects"}),
+    ("UK watch list, 2000, all groups", "watchlist", {"place": 91, "asOf": 2000, "limit": 30, "group": None, "fine": None}),
+    ("UK watch list, 2000, insects", "watchlist", {"place": 91, "asOf": 2000, "limit": 30, "group": "insects", "fine": None}),
+    ("Italy watch list, 1990, insects", "watchlist", {"place": None, "asOf": 1990, "limit": 30, "group": "insects", "fine": None, "_name": "Italy"}),
+    ("India watch list, today, plants", "watchlist", {"place": None, "asOf": 2023, "limit": 30, "group": "plants", "fine": None, "_name": "India"}),
+    ("UK size rule, 2000", "size_rule", {"place": 91, "asOf": 2000, "limit": 30, "group": None, "fine": None}),
+    ("UK neighbour rule, 2000, insects", "neighbour_rule", {"place": 91, "asOf": 2000, "limit": 30, "group": "insects", "fine": None}),
+    ("UK watch list, today, birds only", "watchlist", {"place": 91, "asOf": 2023, "limit": 30, "group": "other", "fine": "Birds"}),
     ("Harmonia search", "search_species", {"text": "Harmonia axyridis", "limit": 5}),
+    ("Search by common name", "search_species", {"text": "tiger mosquito", "limit": 5}),
+    ("Where next for the tiger mosquito, 2000", "where_next", {"taxon": None, "asOf": 2000, "limit": 30, "_taxon": "Aedes albopictus"}),
+    ("Tiger mosquito arrivals, 2001 to 2010", "arrivals_of", {"taxon": None, "asOf": 2000, "_taxon": "Aedes albopictus"}),
+    ("GBIF evidence, Germany, today", "seen_in", {"place": None, "ids": None, "_name": "Germany", "_ids_from": {"asOf": 2023, "limit": 40, "group": None, "fine": None}}),
     ("Near the UK border, 2000", "near_border", {"place": 91, "asOf": 2000, "km": 800, "limit": 20}),
 ]
 
@@ -27,8 +32,17 @@ def main() -> None:
         p = dict(params)
         if "_name" in p:
             p["place"] = conn.execute("MATCH (r:Region {name: $n}) RETURN r.id AS id", {"n": p.pop("_name")}).fetchone()["id"]
+        if "_taxon" in p:
+            p["taxon"] = conn.execute("MATCH (t:Taxon {name: $n}) RETURN t.id AS id", {"n": p.pop("_taxon")}).fetchone()["id"]
+        if "_ids_from" in p:
+            wl = conn.execute((C.QUERIES / "watchlist.cypher").read_text(), {"place": p["place"], **p.pop("_ids_from")}).fetchall()
+            p["ids"] = [int(r["id"]) for r in wl]
         rows = conn.execute((C.QUERIES / f"{query}.cypher").read_text(), p).fetchall()
-        out.append({"name": name, "query": query, "params": p, "ids": [int(r["id"]) for r in rows]})
+        case = {"name": name, "query": query, "params": p, "ids": [int(r["id"]) for r in rows]}
+        if query == "seen_in":   # ids alone would pass trivially: also pin the record counts
+            case["values"] = [int(r["records"]) for r in rows]
+            case["valueColumn"] = "records"
+        out.append(case)
     uk = conn.execute("MATCH (r:Region {name: 'United Kingdom'}) RETURN r.id AS id").fetchone()["id"]
     assert uk == 91, uk
     path = C.ROOT / "tests" / "fixtures" / "expected.json"

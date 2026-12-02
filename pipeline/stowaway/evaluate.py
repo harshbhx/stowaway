@@ -22,7 +22,7 @@ from .data import Data
 
 def cypher_topk(conn, place_id: int, T: int, k: int) -> list[int]:
     q = (C.QUERIES / "watchlist.cypher").read_text()
-    rows = conn.execute(q, {"place": place_id, "asOf": T, "limit": k + 60, "group": None}).fetchall()
+    rows = conn.execute(q, {"place": place_id, "asOf": T, "limit": k + 60, "group": None, "fine": None}).fetchall()
     return [int(r["id"]) for r in rows if not r["possiblyNative"]][:k]
 
 

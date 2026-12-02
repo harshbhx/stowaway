@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 
 import relate
@@ -45,13 +46,16 @@ def _chunk(places: list[int]) -> list[dict]:
         conn.close()
 
 
-def build(workers: int = 4) -> dict:
+def build(workers: int = 2) -> dict:
     store = C.DATA / "stowaway.rl"
     conn = relate.connect(str(store), read_only=True)
     places = conn.execute("MATCH (r:Region) RETURN r.id AS id, r.name AS name, r.gbifScope IS NOT NULL AS checked ORDER BY id").fetchall()
+    conn.close()
     ids = [p["id"] for p in places]
-    with ProcessPoolExecutor(workers) as pool:
+    # fresh processes, not forks: a forked child inherits Relate's native state and hangs on its first query
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
         lists = [row for part in pool.map(_chunk, [ids[i::workers] for i in range(workers)]) for row in part]
+    conn = relate.connect(str(store), read_only=True)
     lists = sorted((l for l in lists if l["picks"]), key=lambda l: (l["place"], ["all", *C.GROUP_ORDER].index(l["group"])))
     used = sorted({t for l in lists for t, _ in l["picks"]})
     names = {r["id"]: r["name"] for r in conn.execute("MATCH (t:Taxon) WHERE t.id IN $ids RETURN t.id AS id, t.name AS name", {"ids": used}).fetchall()}

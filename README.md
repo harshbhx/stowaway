@@ -132,6 +132,8 @@ Hits per 100 picks in each place's top 100, averaged over the 30 places with the
 
 Pass rule, fixed in advance: at least 1.5 times the size rule and 1.25 times the neighbour rule in both years. [`docs/PREREG.md`](docs/PREREG.md) SHA-256: `51413d7602249e6d3aa418c7303dd6fcfb7b3fa35a52a8e370cd4d238509311c`.
 
+**Sealed forecasts.** [`results/forecasts-2023.json`](results/forecasts-2023.json) holds Today's top 20 for every place and group, for 2024 to 2033. SHA-256: `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5`. [How to check and grade it](results/FORECASTS.md).
+
 Read with care: within one species group the gain is smaller; over the whole list the neighbour rule ranks about as well; some settings came from a prototype that had seen every year (PREREG.md says which). See [Limits](https://stowaway.byharsh.cv/docs/limits).
 
 ## Statement of tools used

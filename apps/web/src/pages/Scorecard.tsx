@@ -4,7 +4,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { fmt, useRobustness, useScorecard, type Robustness } from "../lib/data";
+import { fmt, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
 import { A, Eyebrow, Intervals, Note, PageHeader, SectionHeader, Stat, Tally, Verdict } from "../ui/kit";
 import { REPO } from "../ui/Shell";
 
@@ -97,6 +97,8 @@ export function Scorecard() {
       </section>
 
       <StressTests />
+
+      <Sealed />
 
       <section aria-labelledby="honest">
         <VStack gap={3}>
@@ -231,5 +233,28 @@ function SettingsGrid({ r }: { r: Robustness }) {
         ))}
       </div>
     </VStack>
+  );
+}
+
+function Sealed() {
+  const seal = useForecastSeal();
+  if (!seal) return null;
+  return (
+    <section aria-labelledby="sealed">
+      <VStack gap={4}>
+        <SectionHeader id="sealed" eyebrow="Looking forwards" title={`Sealed forecasts for ${seal.window[0]} to ${seal.window[1]}`}>
+          A back-test looks backwards. On {new Date(seal.sealedOn + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} we committed {seal.lists.toLocaleString()} of Today's lists ({seal.picks.toLocaleString()} picks across {seal.places} places) with their hash, so nobody, including us, can adjust them once the records come in.
+        </SectionHeader>
+        <Card variant="muted">
+          <VStack gap={2}>
+            <Eyebrow>results/forecasts-2023.json · SHA-256</Eyebrow>
+            <Text type="code" size="sm" wordBreak="break-all">{seal.sha256}</Text>
+            <Text type="supporting" color="secondary">
+              Grade it with a later release of FirstRecords: a pick is a hit if the species has a first record in that place dated {seal.window[0]} to {seal.window[1]}. Records take years to be published, so that is a job for the mid-2030s. <A href={`${REPO}/blob/main/results/FORECASTS.md`}>How to check and grade it</A>.
+            </Text>
+          </VStack>
+        </Card>
+      </VStack>
+    </section>
   );
 }

@@ -112,6 +112,14 @@ def run() -> None:
         for y in rb["uncertainty"].values():
             y.pop("perPlace", None)
         (out / "robustness.json").write_text(json.dumps(rb, separators=(",", ":")))
+    fc = C.RESULTS / "forecasts-2023.json"
+    if fc.exists():
+        doc = json.loads(fc.read_text())
+        (out / "forecast.json").write_text(json.dumps({
+            "sha256": hashlib.sha256(fc.read_bytes()).hexdigest(), "sealedOn": doc["sealedOn"], "window": doc["window"],
+            "lists": len(doc["lists"]), "picks": sum(len(l["picks"]) for l in doc["lists"]),
+            "places": len({l["place"] for l in doc["lists"]}), "store": doc["store"]["sha256"],
+        }, indent=1))
     manifest = {"sha256": core["store"]["sha256"], "builtAt": core["store"]["builtAt"],
                 "capsules": [c["year"] for c in capsules],
                 "counts": {"places": len(regions), "species": len(taxa), "records": len(recs)}}

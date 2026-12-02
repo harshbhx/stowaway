@@ -1,0 +1,13 @@
+# kind	last-commit	branch	issue
+direct	b64dec3
+pr	ad3fd79	feat/001-learn-routes-in-relate	001
+direct	c613b64
+pr	3ed15a4	feat/002-robustness-report	002
+pr	c39ba0d	feat/003-gbif-evidence	003
+pr	99f301f	feat/007-astryx-design-system	007
+pr	f6663b7	feat/004-species-page	004
+pr	09e8334	feat/005-export-share-links	005
+pr	60b4c7d	feat/006-sealed-forecasts	006
+direct	71beb47
+pr	4e0674c	test/008-e2e-accessibility-tests	008
+direct	main

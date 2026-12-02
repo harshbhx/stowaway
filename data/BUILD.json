@@ -4,36 +4,38 @@
     "taxa": 26303,
     "records": 79621,
     "routes": 160200,
+    "seenIn": 109031,
+    "commonNames": 4986,
     "learning": [
       {
         "asOf": 1980,
         "base": 0.0023805839438976093,
         "routes": 32040,
-        "seconds": 23.8
+        "seconds": 20.9
       },
       {
         "asOf": 1990,
         "base": 0.0025571995199356167,
         "routes": 32040,
-        "seconds": 27.2
+        "seconds": 25.2
       },
       {
         "asOf": 2000,
         "base": 0.00269555210145851,
         "routes": 32040,
-        "seconds": 33.2
+        "seconds": 27.9
       },
       {
         "asOf": 2010,
         "base": 0.00212905319281867,
         "routes": 32040,
-        "seconds": 35.6
+        "seconds": 32.4
       },
       {
         "asOf": 2023,
         "base": 0.00212905319281867,
         "routes": 32040,
-        "seconds": 38.5
+        "seconds": 34.5
       }
     ]
   },
@@ -42,12 +44,14 @@
     "taxa": 19512,
     "records": 57600,
     "routes": 32040,
+    "seenIn": 0,
+    "commonNames": 0,
     "learning": [
       {
         "asOf": 1980,
         "base": 0.0023805839438976093,
         "routes": 32040,
-        "seconds": 22.2
+        "seconds": 20.0
       }
     ]
   },
@@ -56,12 +60,14 @@
     "taxa": 21478,
     "records": 63987,
     "routes": 32040,
+    "seenIn": 0,
+    "commonNames": 0,
     "learning": [
       {
         "asOf": 1990,
         "base": 0.0025571995199356167,
         "routes": 32040,
-        "seconds": 24.3
+        "seconds": 22.3
       }
     ]
   },
@@ -70,12 +76,14 @@
     "taxa": 23750,
     "records": 71334,
     "routes": 32040,
+    "seenIn": 0,
+    "commonNames": 0,
     "learning": [
       {
         "asOf": 2000,
         "base": 0.00269555210145851,
         "routes": 32040,
-        "seconds": 27.5
+        "seconds": 24.8
       }
     ]
   },
@@ -84,20 +92,22 @@
     "taxa": 25616,
     "records": 77587,
     "routes": 32040,
+    "seenIn": 0,
+    "commonNames": 0,
     "learning": [
       {
         "asOf": 2010,
         "base": 0.00212905319281867,
         "routes": 32040,
-        "seconds": 29.7
+        "seconds": 30.0
       }
     ]
   },
   "sha256": {
-    "data/capsules/1980.rl": "411e91f9d51cd99e4058c05e61b1e3e076f5317e2b4fcab94a0f2be485ee1ad4",
-    "data/capsules/1990.rl": "71f213ffe5f887403146caf6485044110a693011f30fba6376849f6b5529639c",
-    "data/capsules/2000.rl": "53c46aff82da57a8c026a16ea705e19ab1163167f450d7e01a15328a61f0664c",
-    "data/capsules/2010.rl": "1dbdb40e70bd964bd0b0eb4a69d1253e0efc29657d8b64f255f46f4ef66e3058",
-    "data/stowaway.rl": "48f40c7138ff91c1de721bdcc86f7eab5bac6b49b3cc86919785ad45888b9472"
+    "data/capsules/1980.rl": "2cefc58d50cf88dfcdaf0349944f7daaca58ef1bb115bbe65d240b7330e3a6a6",
+    "data/capsules/1990.rl": "0b6afcba8b3c5c3e244ac2a5b924455895d0c5c27709bed8c19b53382eb63cd8",
+    "data/capsules/2000.rl": "ebaace17ac54bddc67be6c41b199be0d7f28ca517239ce9bf90f44846c6de2d4",
+    "data/capsules/2010.rl": "9c355602f110eae3f27234c5db222086108712d0d5077d72e8d309d51efaecc1",
+    "data/stowaway.rl": "1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d"
   }
 }

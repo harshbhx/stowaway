@@ -33,22 +33,30 @@ MIN_RECORDS = C.GBIF_MIN_RECORDS
 CHECKED = C.DATA / "gbif" / "checked.txt"
 
 
-def candidates_today(d: Data) -> list[int]:
-    """Taxon indices that appear in the top TOP_PER_LIST of any place's Today list, for any group filter."""
+def best_rank_today(d: Data) -> dict[int, int]:
+    """Taxon index -> its best rank on any place's Today list (all species or one group), for ranks up to TOP_PER_LIST."""
     T = C.TODAY
     G = model.graph_score(d, model.learn_routes(d, T), T)
     P = model.present(d, T)
     g = d.group_idx
-    keep = np.zeros(d.Y.shape[0], dtype=bool)
+    best: dict[int, int] = {}
+    everything = np.ones(d.Y.shape[0], dtype=bool)
     for b in range(d.Y.shape[1]):
         s = np.where(P[:, b], -1.0, G[:, b])
-        for mask in [np.ones_like(keep)] + [g == k for k in range(len(C.GROUP_ORDER))]:
+        for mask in [everything] + [g == k for k in range(len(C.GROUP_ORDER))]:
             idx = np.where(mask & (s > C.TIEBREAK * 300))[0]   # has at least one kept route
-            keep[idx[np.argsort(-s[idx], kind="stable")][:TOP_PER_LIST]] = True
-    return np.where(keep)[0].tolist()
+            for rank, t in enumerate(idx[np.argsort(-s[idx], kind="stable")][:TOP_PER_LIST], 1):
+                if rank < best.get(int(t), 10**9):
+                    best[int(t)] = rank
+    return best
 
 
-def _fetch(key: str) -> list[tuple[str, int]]:
+def candidates_today(d: Data) -> list[int]:
+    """Taxon indices that appear in the top TOP_PER_LIST of any place's Today list, for any group filter."""
+    return sorted(best_rank_today(d))
+
+
+def _fetch(key: str) -> list[tuple[str, int]] | None:
     for attempt in range(6):
         try:
             req = urllib.request.Request(API.format(key=key), headers={"User-Agent": "stowaway-hackathon/0.2 (github.com/harshbhx/stowaway)"})
@@ -57,47 +65,93 @@ def _fetch(key: str) -> list[tuple[str, int]]:
             facets = body.get("facets") or []
             return [(c["name"], int(c["count"])) for c in (facets[0]["counts"] if facets else [])]
         except urllib.error.HTTPError as e:
-            if e.code in (429, 503):
-                time.sleep(5 * (attempt + 1))
+            if e.code in (429, 503):       # GBIF asks us to slow down: wait, then ask again
+                time.sleep(4 + 3 * attempt)
                 continue
             if e.code == 404:
                 return []
             time.sleep(2)
         except Exception:  # noqa: BLE001  network hiccup: back off and retry
             time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"GBIF fetch failed for taxonKey {key}")
+    return None   # still failing after six tries: leave it unchecked so the next run asks again
 
 
-def fetch(d: Data, workers: int = 5) -> None:
+def fetch(d: Data, workers: int = 4) -> None:
     CACHE.parent.mkdir(parents=True, exist_ok=True)
-    done: set[str] = set()
-    if CACHE.exists():
-        with open(CACHE) as f:
-            done = {row["gbifKey"] for row in csv.DictReader(f)}
     donefile = CHECKED
-    if donefile.exists():
-        done |= set(donefile.read_text().split())
-    keys = sorted({d.taxa.gbif.iloc[i] for i in candidates_today(d)} - {""} - done)
-    print(f"GBIF: {len(keys)} species to fetch ({len(done)} cached)", flush=True)
+    done: set[str] = set(donefile.read_text().split()) if donefile.exists() else set()
+    if CACHE.exists():
+        # A run that was stopped can leave rows for a species it never finished: keep finished species only.
+        with open(CACHE) as f:
+            rows = [r for r in csv.reader(f)][1:]
+        kept = [r for r in rows if len(r) == 3 and r[0] in done]
+        if len(kept) != len(rows):
+            with open(CACHE, "w", newline="") as f:
+                csv.writer(f).writerows([["gbifKey", "iso2", "records"], *kept])
+    # ask about the species nearest the top of a list first, so a run that is cut short covers what matters most
+    rank: dict[str, int] = {}
+    for i, r in best_rank_today(d).items():
+        k = d.taxa.gbif.iloc[i]
+        if k and k not in done:
+            rank[k] = min(r, rank.get(k, 10**9))
+    keys = sorted(rank, key=lambda k: (rank[k], k))
+    print(f"GBIF: {len(keys)} species to fetch ({len(done)} cached); {sum(r <= 60 for r in rank.values())} of them in a top 60", flush=True)
     new = not CACHE.exists()
     with open(CACHE, "a", newline="") as f, open(donefile, "a") as df, ThreadPoolExecutor(workers) as pool:
         w = csv.writer(f)
         if new:
             w.writerow(["gbifKey", "iso2", "records"])
+        failed = 0
         for n, (key, rows) in enumerate(zip(keys, pool.map(_fetch, keys)), 1):
+            if rows is None:
+                failed += 1
+                continue
             for iso2, count in rows:
                 w.writerow([key, iso2, count])
             df.write(key + "\n")
-            if n % 250 == 0:
+            if n % 25 == 0:
                 f.flush(); df.flush()
                 print(f"  {n}/{len(keys)}", flush=True)
-    META.write_text(json.dumps({
+    write_meta(d)
+    print(f"GBIF fetch complete ({failed} species could not be fetched; run again to retry)", flush=True)
+
+
+def coverage(d: Data) -> dict[str, dict]:
+    """How much of each rank band GBIF has been asked about: {"top20": {"species": n, "checked": m}, ...}."""
+    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()
+    rank: dict[str, int] = {}
+    for i, r in best_rank_today(d).items():
+        k = d.taxa.gbif.iloc[i]
+        if k:
+            rank[k] = min(r, rank.get(k, 10**9))
+    return {f"top{cut}": {"species": sum(r <= cut for r in rank.values()),
+                          "checked": sum(r <= cut and k in asked for k, r in rank.items())}
+            for cut in (20, 40, 60, TOP_PER_LIST)}
+
+
+def write_meta(d: Data) -> dict:
+    """Record what the cache holds. Call after a fetch, complete or cut short."""
+    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()
+    meta = {
         "source": "GBIF occurrence search API, facet=country", "url": "https://api.gbif.org/v1/occurrence/search",
         "fetchedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-        "species": len(done) + len(keys), "minRecords": MIN_RECORDS, "topPerList": TOP_PER_LIST,
+        "species": len(asked), "minRecords": MIN_RECORDS, "topPerList": TOP_PER_LIST,
+        "coverage": coverage(d),
         "citation": "GBIF.org, GBIF Occurrence Search (counts by country), accessed on the fetch date. https://www.gbif.org",
-    }, indent=1) + "\n")
-    print("GBIF fetch complete", flush=True)
+    }
+    META.write_text(json.dumps(meta, indent=1) + "\n")
+    return meta
+
+
+def sanitize() -> int:
+    """Drop cached rows of species whose fetch never finished. Returns the number of rows kept."""
+    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()
+    with open(CACHE) as f:
+        rows = [r for r in csv.reader(f)][1:]
+    kept = [r for r in rows if len(r) == 3 and r[0] in asked and r[2].isdigit()]
+    with open(CACHE, "w", newline="") as f:
+        csv.writer(f).writerows([["gbifKey", "iso2", "records"], *kept])
+    return len(kept)
 
 
 def region_map(d: Data) -> dict[str, int]:
@@ -129,6 +183,7 @@ def load_presence(d: Data) -> list[dict]:
     if not CACHE.exists():
         return []
     region_of = region_map(d)
+    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()   # rows of an unfinished species are ignored
     taxa_of: dict[str, list[int]] = {}
     for t in d.taxa.itertuples():
         if t.gbif:
@@ -136,6 +191,8 @@ def load_presence(d: Data) -> list[dict]:
     rows = []
     with open(CACHE) as f:
         for row in csv.DictReader(f):
+            if row["gbifKey"] not in asked or not (row["records"] or "").isdigit():
+                continue
             n = int(row["records"])
             if n >= MIN_RECORDS and row["iso2"] in region_of:
                 for tid in taxa_of.get(row["gbifKey"], []):
@@ -200,7 +257,7 @@ def _fetch_name(key: str) -> str:
     raise RuntimeError(f"GBIF names fetch failed for {key}")
 
 
-def fetch_names(d: Data, workers: int = 8) -> None:
+def fetch_names(d: Data, workers: int = 6) -> None:
     NAMES.parent.mkdir(parents=True, exist_ok=True)
     done: set[str] = set()
     if NAMES.exists():

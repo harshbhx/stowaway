@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { engine, useEngine } from "../engine/client";
-import type { QueryResult, WatchRow } from "../engine/types";
+import type { QueryResult, SeenRow, WatchRow } from "../engine/types";
 import { CountryPicker, GroupTabs, YearRail } from "../components/controls";
 import { RouteMap } from "../components/RouteMap";
 import { WatchCard } from "../components/WatchCard";
 import { EngineStrip, Icon, Loader, Note, Tally } from "../components/ui";
 import { GROUP_LABEL, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
-import { common } from "../lib/common";
 
 const SHOW = 20;
 
@@ -36,6 +35,9 @@ export function Watch() {
   const [reveal, setReveal] = useState<RevealState>(null);
   const [revealing, setRevealing] = useState(false);
   const [showNative, setShowNative] = useState(false);
+  const [seen, setSeen] = useState<{ rows: Map<number, SeenRow>; result: QueryResult } | null>(null);
+  const [showThere, setShowThere] = useState(false);
+  const today = year === 2023;
 
   useEffect(() => {
     if (!info) return;
@@ -45,12 +47,20 @@ export function Watch() {
     setReveal(null);
     engine
       .routes(year)
-      .then(() => engine.query<WatchRow>("watchlist", { place, asOf: year, limit: 60, group }))
-      .then((r) => {
+      // Today's list asks for more rows: some will turn out to be in the country already, per GBIF
+      .then(() => engine.query<WatchRow>("watchlist", { place, asOf: year, limit: today ? 140 : 60, group, fine: null }))
+      .then(async (r) => {
+        let ev: typeof seen = null;
+        if (today) {
+          await engine.seen();
+          const s = await engine.query<SeenRow>("seen_in", { place, ids: r.rows.map((x) => x.id) });
+          ev = { rows: new Map(s.rows.map((x) => [x.id, x])), result: s as unknown as QueryResult };
+        }
         if (!live) return;
         setRows(r.rows);
+        setSeen(ev);
         setResult(r as unknown as QueryResult);
-        setSelected(r.rows.find((x) => !x.possiblyNative)?.id ?? null);
+        setSelected(r.rows.find((x) => !x.possiblyNative && !(ev?.rows.get(x.id)?.records))?.id ?? null);
         setLoading(false);
       })
       .catch((e: Error) => live && (setError(e.message), setLoading(false)));
@@ -59,8 +69,16 @@ export function Watch() {
     };
   }, [info, place, year, group]);
 
-  const ranked = useMemo(() => (rows ?? []).filter((r) => !r.possiblyNative).slice(0, SHOW), [rows]);
-  const natives = useMemo(() => (rows ?? []).filter((r) => r.possiblyNative), [rows]);
+  const isThere = (r: WatchRow) => (seen?.rows.get(r.id)?.records ?? 0) > 0;
+  const ranked = useMemo(() => (rows ?? []).filter((r) => !r.possiblyNative && !isThere(r)).slice(0, SHOW), [rows, seen]);
+  const natives = useMemo(() => (rows ?? []).filter((r) => r.possiblyNative && !isThere(r)).slice(0, 40), [rows, seen]);
+  // species that would have made the top of the list, but GBIF already holds records of them here
+  const there = useMemo(() => {
+    const all = (rows ?? []).filter((r) => !r.possiblyNative);
+    const cut = ranked.length ? all.findIndex((r) => r.id === ranked[ranked.length - 1].id) : all.length;
+    return all.slice(0, cut + 1).filter(isThere);
+  }, [rows, seen, ranked]);
+  const scoped = !!target_gbif(places, place);
   const max = ranked[0]?.score ?? 1;
   const target = places?.find((p) => p.id === place);
   const sel = rows?.find((r) => r.id === selected) ?? null;
@@ -71,8 +89,8 @@ export function Watch() {
       const ids = ranked.map((r) => r.id);
       const [rev, size, nb] = await Promise.all([
         engine.query<{ id: number; arrived: number }>("reveal", { place, asOf: year, ids }),
-        engine.query<{ id: number }>("size_rule", { place, asOf: year, limit: SHOW, group }),
-        engine.query<{ id: number }>("neighbour_rule", { place, asOf: year, limit: SHOW, group }),
+        engine.query<{ id: number }>("size_rule", { place, asOf: year, limit: SHOW, group, fine: null }),
+        engine.query<{ id: number }>("neighbour_rule", { place, asOf: year, limit: SHOW, group, fine: null }),
       ]);
       const sizeIds = size.rows.map((r) => r.id);
       const nbIds = nb.rows.map((r) => r.id);
@@ -103,7 +121,14 @@ export function Watch() {
         <YearRail value={year} onChange={(y) => set("year", String(y))} />
         <GroupTabs value={group} onChange={(g) => set("group", g ?? "all")} />
         {year === 2023 ? (
-          <Note>Today's list can't be revealed yet: its ten years haven't happened. It uses routes learned from 2001 to 2010, the last full decade of records.</Note>
+          <>
+            <Note>Today's list can't be revealed yet: its ten years haven't happened. It uses routes learned from 2001 to 2010, the last full decade of records.</Note>
+            {scoped ? (
+              <Note>Checked against <a href="https://www.gbif.org">GBIF</a>: species it already holds 10 or more occurrence records of in {target?.name} are moved off the list{there.length ? ` (${there.length} here)` : ""}. GBIF counts by country, so islands and territories under the same country code are included.</Note>
+            ) : (
+              <Note tone="caution">No GBIF check for {target?.name}: GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here.</Note>
+            )}
+          </>
         ) : (
           <button type="button" className="btn btn-primary" onClick={doReveal} disabled={!ranked.length || revealing || !!reveal}>
             <Icon name="layers" /> {reveal ? "Revealed" : revealing ? "Checking the record" : `Reveal ${year + 1} to ${year + 10}`}
@@ -156,9 +181,25 @@ export function Watch() {
                   arrived={reveal?.arrived.get(r.id) ?? null}
                   stampDelay={i * 90}
                   windowEnd={year + 10}
+                  seen={seen?.rows.get(r.id)}
+                  country={target?.name}
                 />
               ))}
             </ol>
+          )}
+          {there.length > 0 && (
+            <div className="stack gap-8">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowThere((s) => !s)} aria-expanded={showThere}>
+                {showThere ? "Hide" : "Show"} {there.length} species GBIF already holds records of in {target?.name}
+              </button>
+              {showThere && (
+                <ol className="cards">
+                  {there.map((r) => (
+                    <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} seen={seen?.rows.get(r.id)} country={target?.name} />
+                  ))}
+                </ol>
+              )}
+            </div>
           )}
           {natives.length > 0 && (
             <div className="stack gap-8">
@@ -175,6 +216,7 @@ export function Watch() {
             </div>
           )}
           <EngineStrip result={result} />
+          {seen && <EngineStrip result={seen.result} extra="GBIF evidence" />}
           {reveal && <EngineStrip result={reveal.result} />}
         </div>
         <Detail row={sel} rank={sel ? ranked.findIndex((r) => r.id === sel.id) + 1 : 0} places={places} place={place} year={year} group={group} />
@@ -182,6 +224,8 @@ export function Watch() {
     </div>
   );
 }
+
+const target_gbif = (places: PlaceRow[] | null, id: number) => places?.find((p) => p.id === id)?.gbif;
 
 function Detail({ row, rank, places, place, year, group }: { row: WatchRow | null; rank: number; places: PlaceRow[]; place: number; year: number; group: string | null }) {
   const [path, setPath] = useState<{ id: number; name: string; year: number }[] | null>(null);
@@ -229,7 +273,7 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
       <div>
         <span className="label">{rank > 0 ? `#${rank} on the list` : "Possibly native here"}</span>
         <h2 className="sci" style={{ fontSize: 24, marginTop: 4 }}>{row.name}</h2>
-        {common(row.name) && <p style={{ marginTop: 2 }}>{common(row.name)}</p>}
+        {row.common && <p style={{ marginTop: 2 }}>{row.common}</p>}
         <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>
           Recorded in {row.spread} places by {year === 2023 ? "today" : year}, first in {row.firstSeen}.
         </p>

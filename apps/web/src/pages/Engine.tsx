@@ -5,15 +5,17 @@ import type { QueryName, QueryResult } from "../engine/types";
 import { CypherBlock, EngineStrip, Loader, Note } from "../components/ui";
 import { useJson } from "../lib/data";
 
-const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown>; needs?: number; genome?: boolean }[] = [
-  { name: "watchlist", title: "Watch list: Spain, insects, as of 2000", params: { place: 80, asOf: 2000, limit: 10, group: "insects" }, needs: 2000 },
+const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown>; needs?: number; genome?: boolean; seen?: boolean }[] = [
+  { name: "watchlist", title: "Watch list: Spain, insects, as of 2000", params: { place: 80, asOf: 2000, limit: 10, group: "insects", fine: null }, needs: 2000 },
   { name: "reveal", title: "Reveal: which of these arrived 2001 to 2010", params: { place: 80, asOf: 2000, ids: [] }, needs: 2000 },
-  { name: "neighbour_rule", title: "Baseline: the neighbour rule", params: { place: 80, asOf: 2000, limit: 10, group: "insects" } },
+  { name: "neighbour_rule", title: "Baseline: the neighbour rule", params: { place: 80, asOf: 2000, limit: 10, group: "insects", fine: null } },
   { name: "routes_into", title: "Strongest routes into Spain", params: { place: 80, asOf: 2000, limit: 10 }, needs: 2000 },
   { name: "search_species", title: "Full-text search: Harmonia", params: { text: "Harmonia", limit: 5 } },
   { name: "species_path", title: "A species' journey (Asian tiger mosquito)", params: { id: 0 } },
   { name: "near_border", title: "Within 800 km of Spain, as of 2000", params: { place: 80, asOf: 2000, km: 800, limit: 10 } },
   { name: "spreads_like", title: "Vector search: spreads like the Asian tiger mosquito", params: { id: 0, limit: 6 }, genome: true },
+  { name: "where_next", title: "Where next for the Asian tiger mosquito, as of 2000", params: { taxon: 0, asOf: 2000, limit: 10 }, needs: 2000 },
+  { name: "seen_in", title: "GBIF evidence: Germany's list today", params: { place: 2, ids: [] }, needs: 2023, seen: true },
   { name: "capsule_info", title: "The capsules", params: {} },
 ];
 
@@ -32,12 +34,20 @@ export function Engine() {
       if (ex.needs) await engine.routes(ex.needs);
       if (ex.genome) await engine.genome();
       const params = { ...ex.params };
-      if ("id" in params) {
+      if (ex.seen) await engine.seen();
+      if ("id" in params || "taxon" in params) {
         const s = await engine.query<{ id: number }>("search_species", { text: "Aedes albopictus", limit: 1 });
-        params.id = s.rows[0]?.id;
+        if ("id" in params) params.id = s.rows[0]?.id;
+        else params.taxon = s.rows[0]?.id;
+      }
+      if (ex.name === "seen_in") {
+        const de = await engine.query<{ id: number }>("search_place", { text: "Germany", limit: 1 });
+        params.place = de.rows[0]?.id;
+        const wl = await engine.query<{ id: number }>("watchlist", { place: params.place, asOf: 2023, limit: 12, group: null, fine: null });
+        params.ids = wl.rows.map((r) => r.id);
       }
       if (ex.name === "reveal") {
-        const wl = await engine.query<{ id: number }>("watchlist", { place: 80, asOf: 2000, limit: 10, group: "insects" });
+        const wl = await engine.query<{ id: number }>("watchlist", { place: 80, asOf: 2000, limit: 10, group: "insects", fine: null });
         params.ids = wl.rows.map((r) => r.id);
       }
       const r = await engine.query(ex.name, params);

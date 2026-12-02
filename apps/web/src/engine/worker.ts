@@ -2,7 +2,7 @@
 // Relate runs here, in a dedicated worker, so the page never blocks and OPFS storage is allowed.
 import init, { RelateDb } from "@relate/relate-wasm";
 import wasmUrl from "@relate/relate-wasm/relate_bg.wasm?url";
-import { QUERIES, loadCore, loadRoutes, routesLoaded, loadGenome, genomeLoaded, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile } from "./graph";
+import { QUERIES, loadCore, loadRoutes, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
 import type { EngineInfo, FromWorker, Stage, ToWorker } from "./types";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -17,6 +17,7 @@ let ready: Promise<EngineInfo> | null = null;
 // two concurrent loads would create every route twice and double its weight in the score.
 const routeLoads = new Map<number, Promise<number>>();
 let genomeLoad: Promise<void> | null = null;
+let seenLoad: Promise<void> | null = null;
 
 const post = (m: FromWorker) => self.postMessage(m);
 const progress = (id: number, stage: Stage["stage"], label: string, pct: number) =>
@@ -34,7 +35,7 @@ async function boot(id: number): Promise<EngineInfo> {
   await init({ module_or_path: wasmUrl });
   const manifest = await json<{ sha256: string; builtAt: string; capsules: number[]; counts: Record<string, number> }>("manifest.json");
   // bump LOADER when the browser graph changes shape, so an old cached store is not reused
-  const LOADER = 2;
+  const LOADER = 3;
   const name = `opfs://stowaway-${manifest.sha256.slice(0, 16)}-v${LOADER}`;
   let storage: EngineInfo["storage"] = "browser storage (OPFS)";
   progress(id, "open", "Opening browser storage", 0.02);
@@ -123,6 +124,18 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
         throw e;
       });
       await genomeLoad;
+      post({ id: m.id, type: "ok", result: true });
+    } else if (m.type === "seen") {
+      seenLoad ??= (async () => {
+        if (!seenLoaded(exec)) {
+          loadSeen(exec, await json<SeenFile>("seen.json"));
+          if (info) Object.assign(info, stats(exec));
+        }
+      })().catch((e) => {
+        seenLoad = null;
+        throw e;
+      });
+      await seenLoad;
       post({ id: m.id, type: "ok", result: true });
     } else if (m.type === "query") {
       post({ id: m.id, type: "ok", result: run(m.name, QUERIES[m.name], m.params) });

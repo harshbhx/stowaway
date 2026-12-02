@@ -1,0 +1,15 @@
+records 79621  taxa 26303  places 267  (tuning on 1980 only)
+K= 10 native_filter=False graph P@20  7.17 P@100  4.47 AUC 0.593 | size P@100  2.40 AUC 0.751 | neighbour P@100  3.83 | chance 0.39 | places 30 arrivals 1996
+K= 10 native_filter=True  graph P@20  7.83 P@100  4.60 AUC 0.594 | size P@100  2.73 AUC 0.750 | neighbour P@100  3.83 | chance 0.36 | places 30 arrivals 1785
+K= 20 native_filter=False graph P@20  7.67 P@100  5.67 AUC 0.656 | size P@100  2.40 AUC 0.751 | neighbour P@100  3.83 | chance 0.39 | places 30 arrivals 1996
+K= 20 native_filter=True  graph P@20  8.50 P@100  5.83 AUC 0.656 | size P@100  2.73 AUC 0.750 | neighbour P@100  3.83 | chance 0.36 | places 30 arrivals 1785
+K= 40 native_filter=False graph P@20  8.83 P@100  6.10 AUC 0.739 | size P@100  2.40 AUC 0.751 | neighbour P@100  3.83 | chance 0.39 | places 30 arrivals 1996
+K= 40 native_filter=True  graph P@20  9.67 P@100  6.53 AUC 0.738 | size P@100  2.73 AUC 0.750 | neighbour P@100  3.83 | chance 0.36 | places 30 arrivals 1785
+K= 80 native_filter=False graph P@20  8.83 P@100  5.97 AUC 0.805 | size P@100  2.40 AUC 0.751 | neighbour P@100  3.83 | chance 0.39 | places 30 arrivals 1996
+K= 80 native_filter=True  graph P@20 10.00 P@100  6.07 AUC 0.802 | size P@100  2.73 AUC 0.750 | neighbour P@100  3.83 | chance 0.36 | places 30 arrivals 1785
+K=268 native_filter=False graph P@20  7.83 P@100  6.00 AUC 0.821 | size P@100  2.40 AUC 0.751 | neighbour P@100  3.83 | chance 0.39 | places 30 arrivals 1996
+K=268 native_filter=True  graph P@20  9.00 P@100  6.20 AUC 0.818 | size P@100  2.73 AUC 0.750 | neighbour P@100  3.83 | chance 0.36 | places 30 arrivals 1785
+
+Tie-break: graph score + 1e-6 x number of places the species is in (falls back to the size rule where no kept route reaches)
+K= 40 tiebreak graph P@20  9.67 P@100  6.50 AUC 0.789 | size P@100  2.73 AUC 0.750 | neighbour P@100  3.83 AUC 0.798
+K= 80 tiebreak graph P@20 10.00 P@100  6.10 AUC 0.810 | size P@100  2.73 AUC 0.750 | neighbour P@100  3.83 AUC 0.798

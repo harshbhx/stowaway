@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "stowaway-capsule-2000": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "data/capsules/2000.rl", "--read-only"],
+      "env": { "DO_NOT_TRACK": "1" }
+    },
+    "stowaway-ledger": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "results/ledger.rl"],
+      "env": { "DO_NOT_TRACK": "1" }
+    }
+  }
+}

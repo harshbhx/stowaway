@@ -126,3 +126,14 @@ The registered test scores the 30 places with the most records. Scoring more pla
 | 2000 | Without it | 5.53 | 2.03 | 2.83 |
 
 No. Removing flagged species barely moves the graph and helps the size rule slightly.
+
+## 9. The model turned around: one species, which places next?
+
+The Species page asks the reverse question, which was never part of the registered test. For every species with three or more arrivals in the window, we took the top 20 places and counted the share of the hits a top 20 could hold.
+
+| Test year | Species | Route graph | Places whose neighbours have it | Busiest places |
+| --- | --- | --- | --- | --- |
+| 1990 | 309 | 52% | 46% | 45% |
+| 2000 | 217 | 46% | 46% | 39% |
+
+**Turned around, the graph is only a little better than a simple rule, and in 2000 it is no better.** Routes are pruned to the 40 strongest into each place, which suits a watch list for one place and loses detail for one species across all places. The Species page says so.

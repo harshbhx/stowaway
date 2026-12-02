@@ -21,6 +21,8 @@ moved(a, b)    = of those, the ones first recorded in b from T − 9 to T
 q(a, b)        = (moved + 20 × q_all(a, b)) / (eligible + 20)
 ```
 
+This runs inside Relate: the Cypher is in [`queries/learn/`](https://github.com/harshbhx/stowaway/tree/main/queries/learn), and each sealed capsule learns its routes from its own records. A test checks a capsule's routes equal the full store's for the same year.
+
 The pseudo-count of 20 pulls small samples towards the all-species route `q_all`, which is itself pulled towards the global average. Only the 40 strongest routes into each place, per group, are kept.
 
 ## The score

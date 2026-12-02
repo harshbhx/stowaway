@@ -4,6 +4,8 @@
 
 Tracked in [docs/REDTEAM.md](docs/REDTEAM.md) and [docs/issues/](docs/issues).
 
+- Route learning runs inside Relate as Cypher (`queries/learn/`); each sealed capsule learns from its own records. Back-test unchanged. (Issue 1)
+
 ## v1 (3 December 2026)
 
 - Brand kit and design system.

@@ -176,7 +176,7 @@ Read with care: most picks miss; within one species group the gain is smaller; o
 | | |
 | --- | --- |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
-| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Two rounds of attacking our own entry: 34 findings, each fixed with a check, accepted as a limit, or still open |
+| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Two rounds of attacking our own entry: 35 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) | Sources, twelve experiments including the ideas that failed, and fifteen decisions with what was turned down |
 | [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system on Astryx and the brand kit |

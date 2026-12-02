@@ -9,7 +9,7 @@ export interface Arc {
 /** World map with the target place in stamp red, dotted routes drawn in from source places, and optional marks. */
 export interface Mark {
   id: number; // place id
-  kind: "hit" | "miss" | "cand";
+  kind: "hit" | "miss" | "cand" | "src";
   label?: string;
 }
 
@@ -44,7 +44,7 @@ export function RouteMap({ places, target, arcs, marks = [], height, label }: { 
         const p = byId.get(m.id);
         if (!p) return null;
         const [x, y] = project(p.lat, p.lon);
-        return <circle key={`${m.kind}${m.id}`} className={m.kind} cx={x} cy={y} r={m.kind === "cand" ? 3.2 : 4}><title>{m.label ?? p.name}</title></circle>;
+        return <circle key={`${m.kind}${m.id}`} className={m.kind} cx={x} cy={y} r={m.kind === "src" ? 2.6 : m.kind === "cand" ? 3.4 : 4.4}><title>{m.label ?? p.name}</title></circle>;
       })}
       {t && (
         <g>

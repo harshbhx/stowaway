@@ -15,6 +15,7 @@ export const REPO = "https://github.com/harshbhx/stowaway";
 
 const NAV: [string, string][] = [
   ["/watch", "Watch list"],
+  ["/species", "Species"],
   ["/routes", "Routes"],
   ["/scorecard", "Scorecard"],
   ["/engine", "Engine"],

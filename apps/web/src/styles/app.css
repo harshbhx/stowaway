@@ -95,6 +95,7 @@ body { background: var(--color-background-body); color: var(--color-text-primary
 .map .hit { fill: var(--color-icon-green); }
 .map .miss { fill: none; stroke: var(--color-text-secondary); stroke-width: 1.4; }
 .map .cand { fill: var(--color-icon-yellow); }
+.map circle.src { fill: var(--color-text-primary); opacity: 0.85; }
 
 /* ---------------------------------------------------------------- tally, interval and score bars */
 .tally { display: grid; gap: var(--spacing-2); }

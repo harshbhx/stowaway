@@ -13,7 +13,9 @@ export type QueryName =
   | "capsule_info"
   | "seen_in"
   | "where_next"
-  | "arrivals_of";
+  | "arrivals_of"
+  | "species_card"
+  | "fine_groups";
 
 export type Params = Record<string, unknown>;
 
@@ -88,6 +90,27 @@ export interface SeenRow {
   checked: boolean;
   records: number;
   scope: string | null;
+}
+
+export interface SpeciesCard {
+  id: number;
+  name: string;
+  common: string | null;
+  gbifKey: string | null;
+  group: "plants" | "insects" | "other";
+  fine: string;
+  spread: number;
+  firstSeen: number | null;
+  places: number[];
+}
+
+export interface SearchRow {
+  id: number;
+  name: string;
+  common: string | null;
+  group: string;
+  places: number;
+  firstSeen: number;
 }
 
 export interface WhereRow {

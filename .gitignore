@@ -1,0 +1,25 @@
+# data downloads (rebuilt by the pipeline)
+data/raw/
+data/cache/
+*.tmp
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# node
+node_modules/
+dist/
+.next/
+out/
+.source/
+*.tsbuildinfo
+
+# relate write-ahead logs and local scratch stores
+*.rl.wal
+scratch/
+
+# os
+.DS_Store

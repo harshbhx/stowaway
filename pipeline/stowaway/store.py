@@ -21,7 +21,7 @@ import relate
 
 from . import config as C
 from .data import Data
-from . import learn_relate
+from . import gbif, learn_relate
 
 BATCH = 5000
 
@@ -67,7 +67,10 @@ def _batches(rows: list, size: int = BATCH):
 
 
 def write_store(path: Path, d: Data, years: list[int], upto: int | None, sealed: bool) -> dict:
-    """Write one .rl store. upto=None keeps every record; otherwise only records up to that year."""
+    """Write one .rl store. upto=None keeps every record; otherwise only records up to that year.
+
+    Only the unsealed store carries present-day extras from GBIF (common names and occurrence evidence).
+    Sealed capsules never do: a common name or a present-day record could hint at what happened later."""
     if path.exists():
         path.unlink()
     for side in path.parent.glob(path.name + "*"):
@@ -105,17 +108,19 @@ def write_store(path: Path, d: Data, years: list[int], upto: int | None, sealed:
     keep_taxa = np.zeros(len(d.taxa), dtype=bool)
     keep_taxa[recs.taxon_idx.to_numpy()] = True
     taxa_rows = []
+    common = {} if sealed else gbif.load_names(d)
     for i, t in enumerate(d.taxa.itertuples(index=False)):
         if not keep_taxa[i]:
             continue
         taxa_rows.append({"id": int(t.id), "name": t.name, "group": t.group, "taxaGroup": t.taxaGroup,
                           "kingdom": t.kingdom, "class": getattr(t, "_5"), "order": t.order, "family": t.family,
-                          "gbif": t.gbif, "genome": [round(float(x), 5) for x in gen[i]]})
+                          "gbif": t.gbif, "common": common.get(int(t.id)),
+                          "genome": [round(float(x), 5) for x in gen[i]]})
     dim = gen.shape[1]
     for chunk in _batches(taxa_rows):
         ex(f"""UNWIND $rows AS t CREATE (:Taxon {{id: t.id, name: t.name, group: t.group, taxaGroup: t.taxaGroup,
               kingdom: t.kingdom, taxClass: t.class, taxOrder: t.order, family: t.family, gbif: t.gbif,
-              genome: vector(t.genome, {dim}, FLOAT32)}})""", {"rows": chunk})
+              common: t.common, genome: vector(t.genome, {dim}, FLOAT32)}})""", {"rows": chunk})
 
     tid = d.taxa.id.astype(int).to_numpy()
     rid = d.regions.id.astype(int).to_numpy()
@@ -137,7 +142,24 @@ def write_store(path: Path, d: Data, years: list[int], upto: int | None, sealed:
            {"T": T, "role": capsule_role(T), "ws": T + 1, "we": T + C.WINDOW,
             "rf": until - C.WINDOW + 1, "ru": until, "base": info["base"]})
 
-    ex("CREATE FULLTEXT INDEX taxon_name FOR (t:Taxon) ON EACH [t.name, t.family, t.taxOrder]")
+    n_seen = 0
+    if not sealed:
+        seen = gbif.load_presence(d)
+        for chunk in _batches(seen):
+            ex("""UNWIND $rows AS e MATCH (t:Taxon {id: e.t}), (r:Region {id: e.r})
+                  CREATE (t)-[:SEEN_IN {records: e.n, source: 'GBIF'}]->(r)""", {"rows": chunk})
+        n_seen = len(seen)
+        for chunk in _batches(gbif.checked_taxa(d)):
+            ex("UNWIND $ids AS id MATCH (t:Taxon {id: id}) SET t.gbifChecked = true", {"ids": chunk})
+        ex("UNWIND $ids AS id MATCH (r:Region {id: id}) SET r.gbifScope = 'country'",
+           {"ids": sorted(gbif.region_map(d).values())})
+        ev = gbif.evidence_meta()
+        if ev:
+            ex("""CREATE (:Evidence {source: 'GBIF', kind: 'occurrence records by country', url: $url,
+                                     fetchedAt: $fetchedAt, minRecords: $minRecords, citation: $citation})""",
+               {k: ev[k] for k in ("url", "fetchedAt", "minRecords", "citation")})
+
+    ex("CREATE FULLTEXT INDEX taxon_name FOR (t:Taxon) ON EACH [t.name, t.common, t.family, t.taxOrder]")
     ex("CREATE FULLTEXT INDEX region_name FOR (r:Region) ON EACH [r.name, r.subregion]")
     ex(f"""CREATE VECTOR INDEX taxon_genome FOR (t:Taxon) ON t.genome
           OPTIONS {{indexConfig: {{`vector.dimensions`: {dim}, `vector.similarity_function`: 'cosine'}}}}""")
@@ -153,6 +175,7 @@ def write_store(path: Path, d: Data, years: list[int], upto: int | None, sealed:
                          sealed: $sealed, recordsUpTo: $recordsUpTo, params: $params, capsules: $capsules})""", meta)
     counts = {
         "regions": len(region_rows), "taxa": len(taxa_rows), "records": len(rec_rows), "routes": n_routes,
+        "seenIn": n_seen, "commonNames": sum(1 for t in taxa_rows if t["common"]),
         "learning": learned,
     }
     conn.commit() if not conn.autocommit else None

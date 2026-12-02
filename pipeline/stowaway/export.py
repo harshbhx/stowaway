@@ -47,7 +47,8 @@ def run() -> None:
 
     regions = q("""MATCH (r:Region) RETURN r.id AS id, r.name AS name, r.subregion AS sub, r.continent AS cont,
                    r.lat AS lat, r.lon AS lon, r.iso2 AS iso2 ORDER BY id""")
-    taxa = q("MATCH (t:Taxon) RETURN t.id AS id, t.name AS name, t.group AS g, t.taxaGroup AS tg ORDER BY id")
+    taxa = q("""MATCH (t:Taxon) RETURN t.id AS id, t.name AS name, t.group AS g, t.taxaGroup AS tg,
+                coalesce(t.common, '') AS common, t.gbif AS gbif, coalesce(t.gbifChecked, false) AS checked ORDER BY id""")
     rix = {r["id"]: i for i, r in enumerate(regions)}
     tix = {t["id"]: i for i, t in enumerate(taxa)}
     recs = q("MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region) RETURN t.id AS t, p.id AS p, r.year AS y")
@@ -57,7 +58,7 @@ def run() -> None:
              "m.citation AS citation, m.builtAt AS builtAt, m.params AS params")[0]
     groups = sorted({t["tg"] for t in taxa})
     core = {
-        "v": 1,
+        "v": 2,
         "store": {"file": "data/stowaway.rl", "sha256": hashlib.sha256(store.read_bytes()).hexdigest(),
                   **{k: meta[k] for k in ("source", "doi", "licence", "citation", "builtAt")},
                   "params": json.loads(meta["params"])},
@@ -66,8 +67,9 @@ def run() -> None:
                     for r in regions],
         "groups": C.GROUP_ORDER,
         "taxaGroups": groups,
-        # [id, name, group index, taxaGroup index]
-        "taxa": [[t["id"], t["name"], C.GROUP_ORDER.index(t["g"]), groups.index(t["tg"])] for t in taxa],
+        # [id, name, group index, taxaGroup index, English common name or "", GBIF taxon key or ""]
+        "taxa": [[t["id"], t["name"], C.GROUP_ORDER.index(t["g"]), groups.index(t["tg"]), t["common"], t["gbif"] or ""]
+                 for t in taxa],
         # [taxon index, region index, year], sorted by taxon so the loader can group them
         "records": sorted([[tix[r["t"]], rix[r["p"]], int(r["y"])] for r in recs]),
     }
@@ -87,9 +89,21 @@ def run() -> None:
     genome = {"dim": 24, "rows": [[tix[r["id"]], [round(float(x), 3) for x in (r["g"].values if hasattr(r["g"], "values") else r["g"])]]
                                   for r in gen]}
     (out / "genome.json").write_text(json.dumps(genome, separators=(",", ":")))
+    # GBIF evidence for Today's lists, loaded by the browser only when Today is opened
+    seen = q("MATCH (t:Taxon)-[s:SEEN_IN]->(r:Region) RETURN t.id AS t, r.id AS r, s.records AS n")
+    ev = q("MATCH (e:Evidence) RETURN e.source AS source, e.kind AS kind, e.url AS url, e.fetchedAt AS fetchedAt, "
+           "e.minRecords AS minRecords, e.citation AS citation")
+    scoped = {r["id"] for r in q("MATCH (r:Region) WHERE r.gbifScope IS NOT NULL RETURN r.id AS id")}
+    (out / "seen.json").write_text(json.dumps({
+        "evidence": ev[0] if ev else None,
+        "rows": sorted([tix[s["t"]], rix[s["r"]], int(s["n"])] for s in seen),
+        "checked": [tix[t["id"]] for t in taxa if t["checked"]],
+        "scoped": sorted(rix[i] for i in scoped),
+    }, separators=(",", ":")))
     counts = {r["id"]: r["n"] for r in q("MATCH (p:Region)<-[r:RECORDED_IN]-() RETURN p.id AS id, count(r) AS n")}
     places = [{"id": r["id"], "name": r["name"], "subregion": r["sub"], "continent": r["cont"], "lat": round(r["lat"], 2),
-               "lon": round(r["lon"], 2), "iso2": r["iso2"], "records": counts.get(r["id"], 0)} for r in regions]
+               "lon": round(r["lon"], 2), "iso2": r["iso2"], "records": counts.get(r["id"], 0),
+               "gbif": r["id"] in scoped} for r in regions]
     (out / "places.json").write_text(json.dumps(sorted(places, key=lambda p: p["name"]), separators=(",", ":"), ensure_ascii=False))
     (out / "map.json").write_text(json.dumps({"viewBox": "0 0 1000 500", "land": _land_path()}))
     shutil.copy(C.RESULTS / "scorecard.json", out / "scorecard.json")

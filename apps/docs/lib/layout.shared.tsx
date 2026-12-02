@@ -17,6 +17,7 @@ export function baseOptions(): BaseLayoutProps {
     },
     links: [
       { text: 'Watch list', url: '/watch', external: true },
+      { text: 'Species', url: '/species', external: true },
       { text: 'Scorecard', url: '/scorecard', external: true },
       { text: 'Engine', url: '/engine', external: true },
     ],

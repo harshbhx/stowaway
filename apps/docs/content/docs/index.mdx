@@ -5,13 +5,15 @@ description: Which invasive species reaches your country next? A Relate graph of
 
 STOWAWAY ranks the foreign species most likely to be recorded in a country next, shows the routes that put each one on the list, and checks its own past lists against what really arrived.
 
-It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole graph is one 6 MB file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. There is no server.
+It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole model is Cypher: Relate learns the routes and ranks the species. The graph is one file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. There is no server.
 
 <Cards>
   <Card title="Quickstart" href="/docs/quickstart" description="Three ways to run it: the live site, the CLI on the committed file, or an agent over MCP." />
   <Card title="How the model works" href="/docs/model" description="Routes between places, learned from the ten years before, and the score that combines them." />
   <Card title="How it uses Relate" href="/docs/relate" description="Mode, graph model and every Relate feature in use, with the query that uses it." />
   <Card title="Results" href="/docs/results" description="The pre-registered back-test: PASS in 1990 and 2000, with the misses shown." />
+  <Card title="Robustness" href="/docs/robustness" description="We tried to break it: 75 other settings, shuffled routes, more places, and where it fails." />
+  <Card title="Sealed forecasts" href="/docs/forecasts" description="What it expects for 2024 to 2033, committed with a hash so nobody can adjust it later." />
 </Cards>
 
 ## The problem
@@ -33,7 +35,7 @@ The graph is cut at the end of 1990 and of 2000 with nothing after it, then scor
 | 1990 | **8.17** | 3.47 | 3.93 | 0.44 |
 | 2000 | **5.53** | 2.07 | 2.83 | 0.34 |
 
-That passes the test written down before it ran: at least 1.5 times the size rule and 1.25 times the neighbour rule in both years. Most picks still miss; see [Results](/docs/results) and [Limits](/docs/limits).
+That passes the test written down before it ran: at least 1.5 times the size rule and 1.25 times the neighbour rule in both years. It also passes at 75 other settings, and routes pointed from random places fall to the level of the simple rules ([Robustness](/docs/robustness)). Most picks still miss; see [Results](/docs/results) and [Limits](/docs/limits).
 
 ## Who it is for
 

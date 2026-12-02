@@ -67,6 +67,17 @@ The registered test scores the 30 places with the most records. Scoring every pl
 17 of the 30 scored places are in Europe, where records are densest and the graph does best (10.5 hits per 100 in 1990 against 3.2 and 4.2 for the rules). In the two African places the graph loses to a simple rule in both years. Outside Europe the samples are too small to claim much.
 </Callout>
 
+## The model turned around
+
+The Species page asks the reverse question, which was never part of the registered test: for one species, which places next? For every species with three or more arrivals in the window, we counted the share of possible hits its top 20 places held.
+
+| Test year | Species | Route graph | Places whose neighbours have it | Busiest places |
+| --- | --- | --- | --- | --- |
+| 1990 | 309 | 52% | 46% | 45% |
+| 2000 | 217 | 46% | 46% | 39% |
+
+Turned around, the graph is only a little better than a simple rule, and in 2000 it is no better. Routes are pruned to the 40 strongest into each place, which suits one place's watch list and loses detail for one species across all places. The Species page carries this caveat.
+
 ## Reproduce
 
 ```sh

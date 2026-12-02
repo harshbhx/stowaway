@@ -12,9 +12,13 @@ A watch list can't leave the page, a species name leads nowhere, and three coars
 
 ## Done when
 
-- [ ] Download the current list as CSV with scores, routes and data credits
-- [ ] Copy a link that reopens the same place, year and group
-- [ ] Each species links to its GBIF page
-- [ ] Filter by the dataset's finer groups (birds, fishes, fungi, molluscs and so on) as well as the three route groups
+- [x] Download the current list as CSV with scores, routes and data credits
+- [x] Copy a link that reopens the same place, year and group
+- [x] Each species links to its GBIF page
+- [x] Filter by the dataset's finer groups (birds, fishes, fungi, molluscs and so on) as well as the three route groups
 
 Red-team finding: C3, C4, C6 in [docs/REDTEAM.md](../REDTEAM.md).
+
+## Outcome
+
+CSV with credits, a share link that can carry the reveal, GBIF and Species links on every species, and a filter for the dataset's 20 groups.

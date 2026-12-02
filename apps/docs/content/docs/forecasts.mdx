@@ -1,0 +1,41 @@
+---
+title: Sealed forecasts
+description: What STOWAWAY expects to be first recorded in each place from 2024 to 2033, committed with a hash.
+---
+
+A back-test looks backwards. This file looks forwards.
+
+[`results/forecasts-2023.json`](https://github.com/harshbhx/stowaway/blob/main/results/forecasts-2023.json) holds 1,068 lists (18,319 picks): the top 20 species STOWAWAY expects to be first recorded in each place in 2024 to 2033: for all species together and for plants, insects and everything else. It was sealed on 3 December 2026. Its SHA-256 is:
+
+```
+33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5
+```
+
+The hash is also in the README and in [`results/FORECASTS.md`](https://github.com/harshbhx/stowaway/blob/main/results/FORECASTS.md). Once the commit is public, nobody, including us, can adjust a forecast without the hash changing.
+
+## What is in it
+
+Each list is exactly what the site shows for "Today":
+
+1. `queries/watchlist.cypher` on `data/stowaway.rl`, as of 2023.
+2. Minus species flagged as possibly native.
+3. Minus species GBIF already holds 10 or more occurrence records of in that country ([Data](/docs/data)).
+4. The first 20 that remain.
+
+The file names the store it was made from by its SHA-256, and carries no timestamps, so the same store always produces the same bytes.
+
+## How to grade it
+
+Take a later release of [FirstRecords](https://doi.org/10.5281/zenodo.18759840). A pick is a hit if that species has a first record in that place dated 2024 to 2033. Score the size rule and the neighbour rule on the same places for comparison.
+
+<Callout type="warn" title="Not before the mid-2030s">
+First records take years to be published. In the back-test, 5 to 8 of every 100 top picks were recorded within ten years, so most of these picks will miss. The point of sealing them is that they can't be changed, not that they can be graded soon.
+</Callout>
+
+## Check it yourself
+
+```sh
+sha256sum results/forecasts-2023.json       # must print the hash above
+pytest pipeline/tests/test_forecasts.py     # re-derives a sample of lists from the store
+stowaway forecasts                          # re-derives every list (about 10 minutes)
+```

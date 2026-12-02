@@ -7,12 +7,17 @@ All queries live in [`queries/`](https://github.com/harshbhx/stowaway/tree/main/
 
 | File | Parameters | Answers |
 | --- | --- | --- |
-| `watchlist.cypher` | `$place`, `$asOf`, `$limit`, `$group` | The ranked watch list with routes, spread, first year and the native flag |
+| `watchlist.cypher` | `$place`, `$asOf`, `$limit`, `$group`, `$fine` | The ranked watch list with names, routes, spread, first year and the native flag |
 | `reveal.cypher` | `$place`, `$asOf`, `$ids` | Which of these species were first recorded in the place in the next ten years |
-| `size_rule.cypher` | `$place`, `$asOf`, `$limit`, `$group` | Baseline 1: the most widespread species not yet in the place |
-| `neighbour_rule.cypher` | `$place`, `$asOf`, `$limit`, `$group` | Baseline 2: species already in the most places of the same world region |
+| `size_rule.cypher` | `$place`, `$asOf`, `$limit`, `$group`, `$fine` | Baseline 1: the most widespread species not yet in the place |
+| `neighbour_rule.cypher` | `$place`, `$asOf`, `$limit`, `$group`, `$fine` | Baseline 2: species already in the most places of the same world region |
+| `where_next.cypher` | `$taxon`, `$asOf`, `$limit` | The watch list turned around: for one species, the places it is most likely to reach |
+| `arrivals_of.cypher` | `$taxon`, `$asOf` | Where one species was first recorded in the next ten years |
+| `species_card.cypher` | `$taxon`, `$asOf` | One species: names, group, and where it had been recorded by a year |
+| `seen_in.cypher` | `$place`, `$ids` | GBIF evidence: occurrence records of these species in the place's country (Today only) |
+| `fine_groups.cypher` | none | The dataset's 20 finer groups with their species counts |
 | `routes_into.cypher` | `$place`, `$asOf`, `$limit` | The strongest routes into a place, with `moved` and `eligible` counts |
-| `search_species.cypher` | `$text`, `$limit` | Full-text search on species names |
+| `search_species.cypher` | `$text`, `$limit` | Full-text search on scientific and common names |
 | `search_place.cypher` | `$text`, `$limit` | Full-text search on place and region names |
 | `species_path.cypher` | `$id` | Every place a species was recorded in, in order |
 | `spreads_like.cypher` | `$id`, `$limit` | Vector search: species whose spread across 12 world regions looks most alike |
@@ -20,13 +25,16 @@ All queries live in [`queries/`](https://github.com/harshbhx/stowaway/tree/main/
 | `whatif.cypher` | `$taxon`, `$at`, `$place`, `$asOf`, `$limit` | The watch list if a species turned up somewhere new, without changing the graph |
 | `capsule_info.cypher` | none | The capsules and the data source |
 
-`$group` is `'plants'`, `'insects'`, `'other'` or null for all. `$asOf` is a capsule year: 1980, 1990, 2000, 2010 or 2023.
+`$group` is `'plants'`, `'insects'`, `'other'` or null for all. `$fine` narrows further to one of the dataset's groups (`'Birds'`, `'Fungi'`, `'Molluscs'` and so on) or is null. `$asOf` is a capsule year: 1980, 1990, 2000, 2010 or 2023. Relate requires every parameter a query names, so pass `null` rather than leaving one out.
+
+Route learning has its own four files in [`queries/learn/`](https://github.com/harshbhx/stowaway/tree/main/queries/learn), run by the pipeline when a store is built.
 
 ## The watch list
 
 ```cypher
 MATCH (b:Region {id: $place})<-[rt:ROUTE {asOf: $asOf}]-(a:Region)<-[r:RECORDED_IN]-(t:Taxon)
 WHERE r.year <= $asOf AND rt.group = t.group AND ($group IS NULL OR t.group = $group)
+  AND ($fine IS NULL OR t.taxaGroup = $fine)
   AND NOT EXISTS { MATCH (t)-[r2:RECORDED_IN]->(b) WHERE r2.year <= $asOf }
 WITH b, t,
      sum(log(1 - rt.q) * CASE WHEN r.year > $asOf - 20 THEN 1.0 ELSE 0.3 END) AS lq,
@@ -38,10 +46,27 @@ WITH b, t, lq, via, count(p) AS spread, min(s.year) AS firstSeen,
 WITH t, via, spread, firstSeen,
      (spread >= 5 AND firstSeen <= $asOf - 50 AND inSubregion = 0) AS possiblyNative,
      1 - exp(lq) + 0.000001 * spread AS score
-RETURN t.id AS id, t.name AS name, t.group AS group, score, spread, firstSeen, possiblyNative, via
+RETURN t.id AS id, t.name AS name, t.common AS common, t.gbif AS gbifKey, t.group AS group, t.taxaGroup AS fine,
+       score, spread, firstSeen, possiblyNative, via
 ORDER BY possiblyNative ASC, score DESC, id ASC
 LIMIT $limit
 ```
+
+## Where next, for one species
+
+```cypher
+MATCH (t:Taxon {id: $taxon})-[r:RECORDED_IN]->(a:Region)-[rt:ROUTE {asOf: $asOf}]->(b:Region)
+WHERE r.year <= $asOf AND rt.group = t.group
+  AND NOT EXISTS { MATCH (t)-[r2:RECORDED_IN]->(b) WHERE r2.year <= $asOf }
+WITH b, sum(log(1 - rt.q) * CASE WHEN r.year > $asOf - 20 THEN 1.0 ELSE 0.3 END) AS lq,
+     collect({place: a.name, placeId: a.id, q: rt.q, since: r.year}) AS via
+RETURN b.id AS id, b.name AS name, b.subregion AS subregion, b.lat AS lat, b.lon AS lon,
+       1 - exp(lq) AS score, via
+ORDER BY score DESC, id ASC
+LIMIT $limit
+```
+
+Same routes, same score, pivoted. It is weaker than the watch list ([Robustness](/docs/robustness)): routes are pruned to the 40 strongest into each place, which loses detail when one species is followed across every place.
 
 ## The what-if
 

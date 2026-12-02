@@ -14,7 +14,7 @@ Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `o
 | --- | --- | --- | --- | --- |
 | A1 | High | Route strengths are computed in numpy; Relate only stores them | [Issue 1](issues/001-learn-routes-in-relate.md): learning is Cypher in `queries/learn/`. Check: `pytest pipeline/tests/test_learn_parity.py` | fixed |
 | A2 | Med | The size-rule query takes 4.5 s in the browser | Sort before the existence check: about 45% faster on the file, same rows. Check: parity test | fixed |
-| A3 | Med | DESIGN.md claims axe runs in CI; it doesn't, and no test opens the real site | [Issue 8](issues/008-e2e-accessibility-tests.md) | open |
+| A3 | Med | DESIGN.md claims axe runs in CI; it doesn't, and no test opens the real site | [Issue 8](issues/008-e2e-accessibility-tests.md): Playwright opens every page in both modes and runs axe-core; 22 contrast pairs run as unit tests. Check: `pnpm --filter @stowaway/web e2e` | fixed |
 | A4 | Low | Social image URL is relative, so link previews break | Absolute URLs for the image, page and canonical link | fixed |
 | A5 | High | The blinded agent run has not happened | Needs a fresh agent session that has never seen the answers | needs Harsh |
 | A6 | Low | The spread vector is hand-made and only used in the Today view | Documented in the Queries page | accepted |
@@ -24,17 +24,48 @@ Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `o
 | B4 | Med | No ablation: what do recency and group-specific routes add? | Issue 2: five ablations; each part adds a little | fixed |
 | B5 | Med | Within one species group the gain is smaller | Stated in Results and Limits | accepted |
 | B6 | Med | First records measure detection as well as arrival | Stated in Limits | accepted |
-| B7 | Low | No forward forecast is on record | [Issue 6](issues/006-sealed-forecasts.md) | open |
-| C1 | High | Today's lists include species that are native or already present | [Issue 3](issues/003-gbif-evidence.md) | open |
-| C2 | Med | Can't ask where one species is heading | [Issue 4](issues/004-species-page.md) | open |
-| C3 | Med | A list can't leave the page | [Issue 5](issues/005-export-share-links.md) | open |
-| C4 | Low | Species names lead nowhere | Issue 5 | open |
-| C5 | Med | Hand-written controls: uneven focus, native select, no tooltips | [Issue 7](issues/007-astryx-design-system.md) | open |
-| C6 | Low | Only three coarse species groups | Issue 5 | open |
+| B7 | Low | No forward forecast is on record | [Issue 6](issues/006-sealed-forecasts.md): `results/forecasts-2023.json`, hash in the README. Check: `pytest pipeline/tests/test_forecasts.py` | fixed |
+| C1 | High | Today's lists include species that are native or already present | [Issue 3](issues/003-gbif-evidence.md): Today's lists are checked against GBIF occurrence records by country; present species are set aside with the count shown. Check: `pytest pipeline/tests/test_gbif_evidence.py` | fixed |
+| C2 | Med | Can't ask where one species is heading | [Issue 4](issues/004-species-page.md): Species page with search, ranked places and Reveal | fixed |
+| C3 | Med | A list can't leave the page | [Issue 5](issues/005-export-share-links.md): CSV download with credits, and a link that reopens the list (revealed if it was) | fixed |
+| C4 | Low | Species names lead nowhere | Issue 5: every species links to its GBIF page and its own Species page; common names from GBIF | fixed |
+| C5 | Med | Hand-written controls: uneven focus, native select, no tooltips | [Issue 7](issues/007-astryx-design-system.md): Astryx components throughout: searchable selector, segmented controls, tooltips, focus rings from one token | fixed |
+| C6 | Low | Only three coarse species groups | Issue 5: a second filter narrows to one of the dataset's 20 groups | fixed |
 | C7 | High | Not live and not public | Laptop agent: push and deploy | needs Harsh |
 | C8 | Low | "Not by window end" on a missed pick is unclear | Now reads "not recorded by 2010" | fixed |
-| C9 | Low | The header takes a third of a phone screen | Issue 7 | open |
+| C9 | Low | The header takes a third of a phone screen | Issue 7: Astryx app shell; links collapse into a drawer on phones | fixed |
 
 | B8 | Med | Found by issue 2: 17 of the 30 scored places are European; the graph loses in the two African places | Stated on the Scorecard, the Robustness page and Limits | accepted |
 
 Ideas tested and rejected in this round are in [RESEARCH.md](RESEARCH.md) (E4, E5).
+
+## Round 2 (3 December 2026, against v2)
+
+The same three readers, attacking what round 1 built.
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| A7 | Med | Does the watch list now depend on present-day data? If GBIF leaks into scoring, the back-test is void | GBIF data is only in the unsealed store and only read by `seen_in.cypher`. Tests check that no capsule holds it and that no scoring query or module names it | fixed |
+| A8 | Med | Common names in a sealed capsule would hint at which species became notorious | Capsules carry no common names; a test checks it | fixed |
+| A9 | Low | `watchlist.cypher` changed after the test was registered (it now returns names and takes `$fine`) | With `$fine` null the ranking is identical: the back-test was re-run and every number matches; the parity test covers it | fixed |
+| A10 | Low | The interface is now about 400 kB of JavaScript gzipped, most of it the component library | First load is still under 10 s to a live result; routes split by page would help | accepted |
+| B9 | High | The new Species view looks like a second validated result. Is it? | No. Measured: 52% against 46% in 1990, 46% against 46% in 2000. Said on the page, in Robustness and in Limits | fixed |
+| B10 | Med | GBIF's 10-record threshold is arbitrary | Stated with its reason; the count is shown on every card so a reader can apply their own | accepted |
+| B11 | Med | GBIF counts are by country, so Hawaii's records count against the mainland United States | Stated on the page and in Data. Places that share a code with others get no check and say so | accepted |
+| B12 | Low | Not every species was checked against GBIF | Each species carries a `gbifChecked` flag; an unchecked one shows no GBIF badge, and the CSV says "not checked" | fixed |
+| C10 | Med | The sealed forecasts can't be graded for a decade | True, and said in FORECASTS.md. The point is that they can't be changed | accepted |
+| C11 | Low | The Species page's default example finds 1 of 14 arrivals | Kept: it is the honest picture, and the page lists every miss with its rank or "no route" | accepted |
+| C12 | High | Still not public or live; no blinded agent run; no film | Hand-off prompt for the laptop agent covers push, issues, pull requests and deploy. The agent run needs a session that has never seen the answers | needs Harsh |
+
+## What "worth winning" means here
+
+Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.
+
+| Criterion | Where STOWAWAY stands |
+| --- | --- |
+| Uses Relate in a real way | The model is Cypher: route learning, ranking, what-if, vector, full-text and point queries, sealed capsules, WebAssembly with OPFS, MCP |
+| Useful | A named user, a ranked and explained list, CSV out, present-day cross-check, a species view |
+| Proven | Registered test passed; 75 other settings pass; placebo fails as it should; limits found and published |
+| Runs for a judge | One click on the live site; one CLI command on the committed file; 26 browser tests with axe on every page |
+| Honest | Every caveat is where the number is; a weaker view is labelled weaker |
+

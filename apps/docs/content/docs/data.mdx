@@ -32,10 +32,32 @@ New records take years to be published, so the 2010s are undercounted. That is w
 
 Coordinates come from [Natural Earth](https://www.naturalearthdata.com) (public domain), matched by name. Sixteen islands and archipelagos Natural Earth has no polygon for were placed by hand at approximate centres; `Region.coordSource` says which. Coordinates are used for the map and the distance query only, never in the model.
 
+## Present-day evidence from GBIF
+
+FirstRecords only lists species recorded as *foreign* arrivals. So a species can top a watch list for a place where it is native, or where it is established but was never published as a first record. To catch both, "Today's" lists are checked against [GBIF](https://www.gbif.org) occurrence records.
+
+| | |
+| --- | --- |
+| What was asked | How many occurrence records GBIF holds per country (`occurrence/search`, `facet=country`), for 4,679 species: every species in the top 40 of any place's Today list, 98% of those in a top 60 and 88% of those in a top 150. GBIF throttles this query hard, so species were asked in rank order |
+| Threshold | 10 or more records in the country counts as "already recorded here". Fewer is treated as noise: misidentifications, captive animals, herbarium strays |
+| In the graph | `(:Taxon)-[:SEEN_IN {records, source: 'GBIF'}]->(:Region)`, a `gbifChecked` flag on each species asked about, and one `(:Evidence)` node with the source and fetch date |
+| On the site | Species GBIF already holds records of are moved off Today's list into a collapsed group, with the count on each card |
+| Cache | `data/gbif/` (CSV), so a rebuild needs no network. `stowaway gbif` refreshes it |
+
+Three limits, stated plainly:
+
+- **Country level.** GBIF counts by ISO country code. Where FirstRecords lists a country's islands separately (the Canary Islands, Hawaii, Sicily), the counts go to the country itself and the islands get no check. The site says so on those places.
+- **Presence, not origin.** GBIF can't say whether a species is native or established, only that it has been recorded.
+- **Not every species.** A species GBIF wasn't asked about carries no `gbifChecked` flag and shows no GBIF badge. `data/gbif/FETCHED.json` records the coverage, and `stowaway gbif` picks up where the last run stopped.
+- **Today only.** The counts are from December 2026. They are never loaded into a sealed capsule and never used in the back-test; a test checks that no scoring query or module reads them.
+
 ## Common names
 
-The dataset has scientific names only. The site adds common English names for about 30 well-known species (`apps/web/src/lib/common.ts`) for readability; the model never sees them.
+FirstRecords has scientific names only. English common names come from GBIF's vernacular-name lists: the name most sources agree on, skipping lists and bracketed notes, with 13 hand-checked overrides for the species the site shows first. They are in the full store as `Taxon.common` and in its full-text index, so "tiger mosquito" finds *Aedes albopictus*. The model never reads them, and sealed capsules don't carry them.
 
 ## Licence of what we publish
+
+GBIF-mediated data: GBIF.org (December 2026), GBIF Occurrence Search and species vernacular names, [gbif.org](https://www.gbif.org). Occurrence counts are aggregate facts; the underlying records carry their publishers' own licences.
+
 
 The stores in `data/` are adapted from FirstRecords and shared under CC BY 4.0. Please credit the dataset's authors. The code is MIT.

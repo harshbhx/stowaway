@@ -15,7 +15,9 @@ What we read, what we tried, and what we took from each. Newest experiments last
 | [Groundwork](https://github.com/Farouk1901/groundwork) (hackathon entry) | Sealed forecasts with hashes, ablations, a live in-browser Relate demo. |
 | [Relate docs](https://relatedb.ai/docs/get-started/install), v1.5.0 | Store layouts, WebAssembly and OPFS, MCP server, vector, full-text and point indexes. |
 | [Astryx](https://github.com/facebook/astryx), Meta's open-source design system | Component library for the v2 interface: accessible components, theming by tokens. |
-| GBIF occurrence API | Outside evidence that a species already occurs in a country. |
+| GBIF occurrence API (counts by country) and vernacular names | Outside evidence that a species already occurs in a country; English common names. |
+| [Astryx CLI docs](https://github.com/facebook/astryx) (`astryx docs`, `astryx component`) | How to theme with `defineTheme`, which components exist, and their props. |
+| [axe-core](https://github.com/dequelabs/axe-core), WCAG 2.2 | What an accessible page must pass; the contrast formula used in the theme test. |
 
 ## Experiments
 
@@ -31,5 +33,8 @@ What we read, what we tried, and what we took from each. Newest experiments last
 
 | E8 | 3 Dec | Does the pass survive other settings, resampling and shuffled routes? | 75 of 75 settings pass; shuffled routes drop to baseline level; intervals are wide | Published as exploratory |
 | E9 | 3 Dec | Where does it fail? | Africa (2 places): the graph loses to a simple rule. 17 of 30 scored places are European | Stated as a limit |
+| E10 | 3 Dec | Is the Species view (one species, which places next) as good as the watch list? | No: 52% against 46% in 1990, level in 2000 | Shipped with the caveat on the page |
+| E11 | 3 Dec | How fast can GBIF be asked? | About one request every five seconds once throttled; 6,784 name lookups went through at 20 per second | Fetch in rank order so a short run covers the top of every list |
+| E12 | 3 Dec | Does the Astryx theme meet contrast in both modes? | 22 pairs pass, lowest text pair 5.1:1. axe then found one our table missed (accent links on a muted card in light mode, 4.4:1) | Darkened light-mode accent text; added the pair; pairs run as a unit test |
 
 Later experiments are logged in [results/ROBUSTNESS.md](../results/ROBUSTNESS.md).

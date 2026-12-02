@@ -14,3 +14,8 @@ Short records of choices that shape the project. Newest last.
 | D8 | 3 Dec | Use GBIF occurrence counts for Today's lists only | Outside evidence of presence without touching the registered test | Apply to the back-test (would need year-bounded counts for every candidate) |
 | D9 | 3 Dec | Adopt Astryx for interface components, themed with STOWAWAY tokens | Accessible components and one token layer instead of hand-rolled controls | Keep hand-written CSS components; shadcn/ui |
 | D10 | 3 Dec | New features go issue → branch → pull request; small fixes go straight to main | Reviewable history that reads like a product team's | Everything on main |
+| D11 | 3 Dec | Keep GBIF evidence and common names out of sealed capsules | A present-day record or a famous name could hint at what happened after the capsule's year | One store shape for everything |
+| D12 | 3 Dec | Set species aside instead of removing them | A reader should see what was taken off the list and why | Silent filtering |
+| D13 | 3 Dec | Ship the Species view even though it is weaker, with the number on the page | Officers ask the question; hiding a weak result is worse than labelling it | Drop the page; ship it without the caveat |
+| D14 | 3 Dec | Serve fonts from the site | "Nothing leaves this tab" should be literally true | Google Fonts |
+| D15 | 3 Dec | Keep six custom components | Astryx has no map, stamp, tally or query strip; everything else is Astryx | Force-fit Astryx parts; keep the hand-written kit |

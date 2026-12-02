@@ -141,7 +141,7 @@ Read with care: within one species group the gain is smaller; over the whole lis
 - **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. Features used are listed above.
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. Map: Natural Earth (public domain).
 - **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Fumadocs, Next.js, Tailwind CSS, fontTools; fonts Space Grotesk and IBM Plex Mono (SIL OFL).
-- **AI tools:** the code, docs, brand and design were written with Claude (Anthropic) through Claude Code, directed and reviewed by Harsh Bhanushali. The product itself makes no AI calls.
+- **AI tools:** the code, docs, brand and design were written with AI coding assistance, directed and reviewed by Harsh Bhanushali. The product itself makes no model calls.
 
 ## Licence
 

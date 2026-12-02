@@ -40,22 +40,22 @@ Must (M), should (S). Status as of this version.
 | P3 | Pre-registered back-test, published pass or fail | M | Shipped v1 (PASS) |
 | P4 | Single-file Relate store and sealed capsules in the repo | M | Shipped v1 |
 | P5 | Same queries in browser (WebAssembly), CLI and pipeline, with a parity test | M | Shipped v1 |
-| P6 | Agents forecast from a sealed capsule over MCP; forecasts graded | M | Setup shipped v1; blinded run pending |
-| P7 | Route learning runs inside Relate, not only scoring | M | v2, issue 1 |
-| P8 | Robustness: sensitivity to settings, uncertainty, placebo | M | v2, issue 2 |
-| P9 | Today's lists cross-checked against an outside source for species already present | M | v2, issue 3 |
-| P10 | Species page: where is this species likely to turn up next | S | v2, issue 4 |
-| P11 | Export a list, share a link, open a species in GBIF | S | v2, issue 5 |
-| P12 | Sealed forecasts for 2024 to 2033 | S | v2, issue 6 |
-| P13 | Design system on a component library with accessibility built in | S | v2, issue 7 |
-| P14 | End-to-end and accessibility tests in CI | M | v2, issue 8 |
+| P6 | Agents forecast from a sealed capsule over MCP; forecasts graded | M | Setup shipped v1; blinded run still to do |
+| P7 | Route learning runs inside Relate, not only scoring | M | Shipped v2 (issue 1) |
+| P8 | Robustness: sensitivity to settings, uncertainty, placebo | M | Shipped v2 (issue 2) |
+| P9 | Today's lists cross-checked against an outside source for species already present | M | Shipped v2 (issue 3) |
+| P10 | Species page: where is this species likely to turn up next | S | Shipped v2 (issue 4) |
+| P11 | Export a list, share a link, open a species in GBIF | S | Shipped v2 (issue 5) |
+| P12 | Sealed forecasts for 2024 to 2033 | S | Shipped v2 (issue 6) |
+| P13 | Design system on a component library with accessibility built in | S | Shipped v2 (issue 7) |
+| P14 | End-to-end and accessibility tests in CI | M | Shipped v2 (issue 8) |
 
 ## Success measures
 
 - Back-test: hits per 100 picks at least 1.5 times the size rule and 1.25 times the neighbour rule in 1990 and 2000 (met: 2.36/2.08 and 2.68/1.95).
 - A judge reaches a revealed watch list in under 60 seconds from the landing page, with no install.
 - `relate` CLI reproduces a watch list from the committed file with one command.
-- Zero accessibility violations (axe) on every page.
+- Zero accessibility violations (axe) on every page (met: checked in CI in both colour modes).
 
 ## Risks
 

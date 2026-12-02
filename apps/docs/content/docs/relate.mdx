@@ -5,7 +5,7 @@ description: Mode, why that mode, what the graph models, and every Relate featur
 
 ## Mode: single file
 
-`data/stowaway.rl` is a single-file Relate bundle: 26,595 nodes and 240,100 relationships in 6 MB. Four sealed capsules sit beside it in `data/capsules/`.
+`data/stowaway.rl` is a single-file Relate bundle: 26,596 nodes and 349,131 relationships in 7.6 MB. Four sealed capsules sit beside it in `data/capsules/`.
 
 **Why this mode:** judges, agents and the CLI can all open the exact file the results came from, it lives in git, and a capsule can be handed to an agent as one read-only file that holds nothing after its year. Relate's WebAssembly build can't open a `.rl` bundle, so the site rebuilds the same graph from an export of this file ([Browser build](/docs/browser)); a test checks they answer identically.
 
@@ -13,26 +13,30 @@ description: Mode, why that mode, what the graph models, and every Relate featur
 
 | Node | Count | Properties |
 | --- | --- | --- |
-| `Taxon` | 26,303 | `id`, `name`, `group` (plants, insects, other), `taxaGroup`, `kingdom`, `taxClass`, `taxOrder`, `family`, `gbif`, `genome` (24-number vector) |
-| `Region` | 267 | `id`, `name`, `subregion`, `continent`, `iso2`, `lat`, `lon`, `location` (point) |
+| `Taxon` | 26,303 | `id`, `name`, `common` (English name, where GBIF has one), `group` (plants, insects, other), `taxaGroup`, `kingdom`, `taxClass`, `taxOrder`, `family`, `gbif`, `gbifChecked`, `genome` (24-number vector) |
+| `Region` | 267 | `id`, `name`, `subregion`, `continent`, `iso2`, `lat`, `lon`, `location` (point), `gbifScope` |
 | `Subregion` | 12 | `name` |
 | `Continent` | 7 | `name` |
 | `Capsule` | 5 | `year`, `role`, `windowStart`, `windowEnd`, `routesFrom`, `routesUntil` |
 | `Meta` | 1 | source, DOI, licence, citation, build time, model parameters |
+| `Evidence` | 1 | GBIF: what was asked, when, the record threshold, citation |
 
 | Relationship | Count | Properties |
 | --- | --- | --- |
 | `(:Taxon)-[:RECORDED_IN]->(:Region)` | 79,621 | `year`, `confidence` |
 | `(:Region)-[:ROUTE]->(:Region)` | 160,200 | `asOf`, `group`, `q`, `moved`, `eligible`, `learnedFrom`, `learnedUntil`, `learnedBy` |
+| `(:Taxon)-[:SEEN_IN]->(:Region)` | 109,031 | `records`, `source`: GBIF holds this many occurrence records of the species in the place's country. Full store only |
 | `(:Region)-[:IN]->(:Subregion)-[:IN]->(:Continent)` | 279 | |
 
 Routes: 40 per target place × 3 groups × 267 places × 5 capsules.
+
+Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only: no `SEEN_IN`, no `Evidence`, no common names.
 
 ## Relate features in use
 
 | Feature | Where | What it does here |
 | --- | --- | --- |
-| Single-file store and clone | `pipeline/stowaway/store.py` | Writes each store, then `relate clone` compacts it (76 MB → 6 MB) |
+| Single-file store and clone | `pipeline/stowaway/store.py` | Writes each store, then `relate clone` compacts it (about 80 MB → 7.6 MB) |
 | Read-only open | evaluation, agents | Sealed capsules are opened with `read_only=True` or `--read-only` |
 | Route learning in Cypher | `queries/learn/*.cypher` | Counts, for every pair of places, how many species moved and how many could have, smooths them and keeps the 40 strongest routes into each place: about 27 s per capsule |
 | Multi-hop, time-filtered Cypher | `queries/watchlist.cypher` | Species → places → routes into your place, every hop filtered by year |

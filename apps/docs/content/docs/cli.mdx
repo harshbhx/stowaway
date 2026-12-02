@@ -56,3 +56,26 @@ relate serve --database data/stowaway.rl --read-only --http 7474      # HTTP Que
 relate serve --database data/stowaway.rl --read-only --bolt 7687      # Bolt, for Neo4j tools
 relate serve --database data/capsules/2000.rl --read-only --mcp stdio # MCP, for agents
 ```
+
+## One species, and GBIF evidence
+
+```sh
+# find a species by common name, then ask where it goes next
+relate -d data/stowaway.rl --param text='tiger AND mosquito' --param limit=3 "$(cat queries/search_species.cypher)"
+relate -d data/stowaway.rl --param taxon=6178 --param asOf=2000 --param limit=10 "$(cat queries/where_next.cypher)"
+relate -d data/stowaway.rl --param taxon=6178 --param asOf=2000 "$(cat queries/arrivals_of.cypher)"
+
+# which species does GBIF already hold records of in Germany?
+relate -d data/stowaway.rl "MATCH (t:Taxon)-[s:SEEN_IN]->(:Region {name: 'Germany'}) RETURN t.name, t.common, s.records ORDER BY s.records DESC LIMIT 10"
+```
+
+## The pipeline
+
+```sh
+stowaway build        # stores and capsules; routes are learned inside Relate (about 5 minutes)
+stowaway evaluate     # the registered back-test
+stowaway robustness   # stress tests: 75 settings, bootstrap, shuffled routes (about 3 minutes)
+stowaway forecasts    # seal the forecasts for 2024 to 2033 (about 10 minutes)
+stowaway export       # the JSON the website rebuilds the graph from
+stowaway gbif         # refresh GBIF evidence and common names (slow; cached in data/gbif/)
+```

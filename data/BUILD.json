@@ -1,0 +1,39 @@
+{
+  "full": {
+    "regions": 267,
+    "taxa": 26303,
+    "records": 79621,
+    "routes": 160200
+  },
+  "1980": {
+    "regions": 267,
+    "taxa": 19512,
+    "records": 57600,
+    "routes": 32040
+  },
+  "1990": {
+    "regions": 267,
+    "taxa": 21478,
+    "records": 63987,
+    "routes": 32040
+  },
+  "2000": {
+    "regions": 267,
+    "taxa": 23750,
+    "records": 71334,
+    "routes": 32040
+  },
+  "2010": {
+    "regions": 267,
+    "taxa": 25616,
+    "records": 77587,
+    "routes": 32040
+  },
+  "sha256": {
+    "data/capsules/1980.rl": "b0a534934dd9ae447fe7c7c135719bda1959a6053bc8a534314faf8b55930bab",
+    "data/capsules/1990.rl": "c3b2daf286d2408c22dc2987423dec32eed0ebf4a9b8609d2fb68bfd2bb5724a",
+    "data/capsules/2000.rl": "5dee939676d1c7438d3c9b41d89d06135d01801f1779dab3f8fccc4fc24da9df",
+    "data/capsules/2010.rl": "bfdfb6a9abb03fcae1fad0e937a62a3452bc866d3b5d8e73e389b0ee8b106b81",
+    "data/stowaway.rl": "9f5cf228ba7b51c124b2ff94906064dc88b130273add3db5a230f85a0c092dcb"
+  }
+}

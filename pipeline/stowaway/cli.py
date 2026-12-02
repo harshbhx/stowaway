@@ -1,0 +1,35 @@
+"""stowaway build | evaluate | export | all"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+
+from . import config as C
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="stowaway")
+    ap.add_argument("step", choices=["build", "evaluate", "export", "all"])
+    a = ap.parse_args()
+    from . import data
+    t0 = time.time()
+    d = data.load()
+    print(f"loaded {len(d.records):,} first records, {len(d.taxa):,} species, {len(d.regions)} places "
+          f"in {time.time() - t0:.1f}s")
+    if a.step in ("build", "all"):
+        from .store import build_all
+        t = time.time()
+        rep = build_all(d)
+        (C.DATA / "BUILD.json").write_text(json.dumps(rep, indent=2) + "\n")
+        print(f"stores written in {time.time() - t:.1f}s:", json.dumps(rep, indent=1))
+    if a.step in ("evaluate", "all"):
+        from .evaluate import run
+        run(d)
+    if a.step in ("export", "all"):
+        from .export import run as export
+        export()
+
+
+if __name__ == "__main__":
+    main()

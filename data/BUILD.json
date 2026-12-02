@@ -3,37 +3,101 @@
     "regions": 267,
     "taxa": 26303,
     "records": 79621,
-    "routes": 160200
+    "routes": 160200,
+    "learning": [
+      {
+        "asOf": 1980,
+        "base": 0.0023805839438976093,
+        "routes": 32040,
+        "seconds": 23.8
+      },
+      {
+        "asOf": 1990,
+        "base": 0.0025571995199356167,
+        "routes": 32040,
+        "seconds": 27.2
+      },
+      {
+        "asOf": 2000,
+        "base": 0.00269555210145851,
+        "routes": 32040,
+        "seconds": 33.2
+      },
+      {
+        "asOf": 2010,
+        "base": 0.00212905319281867,
+        "routes": 32040,
+        "seconds": 35.6
+      },
+      {
+        "asOf": 2023,
+        "base": 0.00212905319281867,
+        "routes": 32040,
+        "seconds": 38.5
+      }
+    ]
   },
   "1980": {
     "regions": 267,
     "taxa": 19512,
     "records": 57600,
-    "routes": 32040
+    "routes": 32040,
+    "learning": [
+      {
+        "asOf": 1980,
+        "base": 0.0023805839438976093,
+        "routes": 32040,
+        "seconds": 22.2
+      }
+    ]
   },
   "1990": {
     "regions": 267,
     "taxa": 21478,
     "records": 63987,
-    "routes": 32040
+    "routes": 32040,
+    "learning": [
+      {
+        "asOf": 1990,
+        "base": 0.0025571995199356167,
+        "routes": 32040,
+        "seconds": 24.3
+      }
+    ]
   },
   "2000": {
     "regions": 267,
     "taxa": 23750,
     "records": 71334,
-    "routes": 32040
+    "routes": 32040,
+    "learning": [
+      {
+        "asOf": 2000,
+        "base": 0.00269555210145851,
+        "routes": 32040,
+        "seconds": 27.5
+      }
+    ]
   },
   "2010": {
     "regions": 267,
     "taxa": 25616,
     "records": 77587,
-    "routes": 32040
+    "routes": 32040,
+    "learning": [
+      {
+        "asOf": 2010,
+        "base": 0.00212905319281867,
+        "routes": 32040,
+        "seconds": 29.7
+      }
+    ]
   },
   "sha256": {
-    "data/capsules/1980.rl": "b0a534934dd9ae447fe7c7c135719bda1959a6053bc8a534314faf8b55930bab",
-    "data/capsules/1990.rl": "c3b2daf286d2408c22dc2987423dec32eed0ebf4a9b8609d2fb68bfd2bb5724a",
-    "data/capsules/2000.rl": "5dee939676d1c7438d3c9b41d89d06135d01801f1779dab3f8fccc4fc24da9df",
-    "data/capsules/2010.rl": "bfdfb6a9abb03fcae1fad0e937a62a3452bc866d3b5d8e73e389b0ee8b106b81",
-    "data/stowaway.rl": "9f5cf228ba7b51c124b2ff94906064dc88b130273add3db5a230f85a0c092dcb"
+    "data/capsules/1980.rl": "411e91f9d51cd99e4058c05e61b1e3e076f5317e2b4fcab94a0f2be485ee1ad4",
+    "data/capsules/1990.rl": "71f213ffe5f887403146caf6485044110a693011f30fba6376849f6b5529639c",
+    "data/capsules/2000.rl": "53c46aff82da57a8c026a16ea705e19ab1163167f450d7e01a15328a61f0664c",
+    "data/capsules/2010.rl": "1dbdb40e70bd964bd0b0eb4a69d1253e0efc29657d8b64f255f46f4ef66e3058",
+    "data/stowaway.rl": "48f40c7138ff91c1de721bdcc86f7eab5bac6b49b3cc86919785ad45888b9472"
   }
 }

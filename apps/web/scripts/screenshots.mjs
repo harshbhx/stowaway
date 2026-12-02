@@ -1,0 +1,71 @@
+// Retake the screenshots used in the README and docs from the production build.
+//   pnpm --filter @stowaway/web build && pnpm --filter @stowaway/web screenshots
+// Set CHROME=/path/to/chrome to use an installed browser.
+import { chromium } from "@playwright/test";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const out = fileURLToPath(new URL("../../../docs/media/", import.meta.url));
+const base = "http://127.0.0.1:4174";
+const server = spawn("pnpm", ["exec", "vite", "preview", "--port", "4174", "--strictPort", "--host", "127.0.0.1"], { stdio: "ignore" });
+await new Promise((r) => setTimeout(r, 2500));
+
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const shot = (name, opts = {}) => page.screenshot({ path: `${out}${name}.png`, ...opts });
+  const open = async (path, ready) => {
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    await page.waitForSelector(ready, { timeout: 240_000, state: "attached" });
+    await page.waitForTimeout(1800);
+  };
+
+  await open("/", ".stamp");
+  await shot("landing");
+
+  await open("/watch?place=80&year=2000&group=insects", "ol.cards li");
+  await shot("watch");
+  await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
+  await page.waitForSelector(".tally");
+  await page.waitForTimeout(2600);
+  await shot("watch-reveal");
+
+  await open("/watch?place=67&year=2023&group=all", "ol.cards li");
+  await shot("today-gbif");
+
+  await open("/species?taxon=6178&year=2000", "ol.cards li");
+  await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
+  await page.waitForTimeout(2600);
+  await shot("species");
+
+  await open("/routes?place=80&year=2000", "table tbody tr");
+  await shot("routes");
+
+  await open("/scorecard", ".verdict");
+  await shot("scorecard");
+  await page.locator("#stress").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  await shot("stress-tests");
+
+  await open("/engine", "h2#queries");
+  await page.getByRole("button", { name: "Run it" }).first().click();
+  await page.waitForTimeout(2500);
+  await page.locator("h2#queries").scrollIntoViewIfNeeded();
+  await shot("engine");
+
+  // light mode and a phone
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await open("/watch?place=80&year=2000&group=insects", "ol.cards li");
+  await shot("watch-light");
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true });
+  const p2 = await phone.newPage();
+  await p2.goto(base + "/watch?place=80&year=2000&group=insects", { waitUntil: "networkidle" });
+  await p2.waitForSelector("ol.cards li", { timeout: 240_000 });
+  await p2.waitForTimeout(1200);
+  await p2.screenshot({ path: `${out}phone.png` });
+  console.log("screenshots written to docs/media/");
+} finally {
+  await browser.close();
+  server.kill();
+}

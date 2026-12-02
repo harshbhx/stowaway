@@ -1,0 +1,70 @@
+---
+title: How the model works
+description: Routes between places, learned from the past, combined into a score with its reasons attached.
+---
+
+## Inputs
+
+Each record says: species *t* was first recorded in place *p* in year *y*. After cleaning there are 79,621 of them for 26,303 species in 267 places ([Data](/docs/data)).
+
+## Capsules
+
+A **capsule** is the graph as known at the end of a year T: records up to T, routes learned from the ten years before T, nothing after. The test capsules are 1990 and 2000; 1980 was used for tuning; 2010 is partial because records after 2010 are thin; "Today" uses every record up to 2023 with routes from 2001 to 2010.
+
+## Routes
+
+For each taxon group (plants, insects, everything else) and each pair of places *a → b*:
+
+```text
+eligible(a, b) = species in a and not in b at the end of T − 10
+moved(a, b)    = of those, the ones first recorded in b from T − 9 to T
+q(a, b)        = (moved + 20 × q_all(a, b)) / (eligible + 20)
+```
+
+The pseudo-count of 20 pulls small samples towards the all-species route `q_all`, which is itself pulled towards the global average. Only the 40 strongest routes into each place, per group, are kept.
+
+## The score
+
+A species' score in place *b* combines every kept route from a place it is already in:
+
+```text
+score(t, b) = 1 − Π over places a that already have t of (1 − q(a, b)) ^ w(t, a)
+              + 0.000001 × spread(t)
+```
+
+`w` is 1 if the species reached *a* in the last 20 years and 0.3 otherwise, so a species that is spreading now counts for more. The tiny last term breaks ties by how widespread the species is.
+
+## A worked example
+
+Spain, insects, as of 2000. The top species is *Aedes albopictus*, the Asian tiger mosquito, already recorded in 23 places. Its five kept routes into Spain:
+
+| From | q | There since |
+| --- | --- | --- |
+| Barbados | 0.119 | 1993 |
+| Dominican Republic | 0.106 | 1993 |
+| Argentina | 0.099 | 1988 |
+| Cuba | 0.095 | 1995 |
+| Fiji | 0.091 | 1988 |
+
+All five arrivals are after 1980, so every weight is 1:
+
+```text
+1 − (0.881 × 0.894 × 0.901 × 0.905 × 0.909) = 0.416
+```
+
+It was first recorded in Spain in 2004.
+
+<Callout type="warn" title="Read the routes with care">
+The Barbados → Spain insect route rests on 1 species out of 2 that could have moved. Its q of 0.119 is mostly the smoothing pulling a raw 0.5 towards the average. Small places produce routes that look precise but are thin. The [Routes page](/routes) shows `moved` and `eligible` for every route.
+</Callout>
+
+## "Possibly native here"
+
+A species recorded in at least 5 places, first recorded anywhere 50 or more years before T, and never recorded in place *b*'s world sub-region is flagged as possibly native there: it can't be recorded as a foreign arrival in its home range. The flag is applied to every method in the test, and the site shows flagged species greyed at the end of the list. It is a rule of thumb; see [Limits](/docs/limits).
+
+## The baselines
+
+- **Size rule:** rank by the number of places the species is already in.
+- **Neighbour rule:** rank by the number of places in the same world sub-region that already have it.
+
+Both are also Cypher queries: `queries/size_rule.cypher` and `queries/neighbour_rule.cypher`.

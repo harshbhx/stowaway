@@ -1,0 +1,58 @@
+---
+title: CLI recipes
+description: Copy-paste Relate CLI commands against the committed store.
+---
+
+Install Relate 1.5.0 with `curl -sSfL https://relatedb.ai/install.sh | bash`, then run these from the repo root. Add `--jsonl` for one JSON object per row. Place ids: Spain 80, France 86, United Kingdom 91, India 118, Italy 126, Japan 132, New Zealand 188, United States 256.
+
+## Look around
+
+```sh
+relate -d data/stowaway.rl "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY n DESC"
+relate -d data/stowaway.rl "MATCH (c:Capsule) RETURN c.year, c.role, c.routesFrom, c.routesUntil ORDER BY c.year"
+relate -d data/stowaway.rl "MATCH (m:Meta) RETURN m.source, m.doi, m.licence, m.params"
+```
+
+## Watch lists
+
+```sh
+# Spain, insects, as of 2000
+relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects \
+  "$(cat queries/watchlist.cypher)"
+
+# United Kingdom, every group, today
+relate -d data/stowaway.rl --param place=91 --param asOf=2023 --param limit=10 --param group=null \
+  "$(cat queries/watchlist.cypher)"
+```
+
+## What happened next
+
+```sh
+relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param ids='[1,2,3]' "$(cat queries/reveal.cypher)"
+
+# every insect first recorded in Spain from 2001 to 2010
+relate -d data/stowaway.rl \
+  "MATCH (t:Taxon {group: 'insects'})-[r:RECORDED_IN]->(:Region {id: 80}) WHERE 2000 < r.year <= 2010 RETURN t.name, r.year ORDER BY r.year"
+```
+
+## Routes, search and distance
+
+```sh
+relate -d data/stowaway.rl --param place=118 --param asOf=2023 --param limit=10 "$(cat queries/routes_into.cypher)"
+relate -d data/stowaway.rl --param text=Harmonia --param limit=5 "$(cat queries/search_species.cypher)"
+relate -d data/stowaway.rl --param place=91 --param asOf=2000 --param km=800 --param limit=10 "$(cat queries/near_border.cypher)"
+```
+
+## A sealed capsule
+
+```sh
+relate -d data/capsules/1990.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest"
+```
+
+## Serve it
+
+```sh
+relate serve --database data/stowaway.rl --read-only --http 7474      # HTTP Query API
+relate serve --database data/stowaway.rl --read-only --bolt 7687      # Bolt, for Neo4j tools
+relate serve --database data/capsules/2000.rl --read-only --mcp stdio # MCP, for agents
+```

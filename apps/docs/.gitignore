@@ -1,0 +1,6 @@
+public/brand/
+public/favicon.svg
+app/fonts/
+.next/
+out/
+next-env.d.ts

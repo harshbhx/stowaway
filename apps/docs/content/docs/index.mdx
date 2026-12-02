@@ -1,0 +1,43 @@
+---
+title: Introduction
+description: Which invasive species reaches your country next? A Relate graph of 79,621 first sightings that grades its own warnings.
+---
+
+STOWAWAY ranks the foreign species most likely to be recorded in a country next, shows the routes that put each one on the list, and checks its own past lists against what really arrived.
+
+It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole graph is one 6 MB file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. There is no server.
+
+<Cards>
+  <Card title="Quickstart" href="/docs/quickstart" description="Three ways to run it: the live site, the CLI on the committed file, or an agent over MCP." />
+  <Card title="How the model works" href="/docs/model" description="Routes between places, learned from the ten years before, and the score that combines them." />
+  <Card title="How it uses Relate" href="/docs/relate" description="Mode, graph model and every Relate feature in use, with the query that uses it." />
+  <Card title="Results" href="/docs/results" description="The pre-registered back-test: PASS in 1990 and 2000, with the misses shown." />
+</Cards>
+
+## The problem
+
+Plant-protection officers, port inspectors and farm advisers have to choose, every season, which few species to watch for. The global cost of invasive species exceeded $423 billion in 2019 ([IPBES, 2023](https://www.ipbes.net/ias)). A useful watch list is short, ranked and explained.
+
+## The idea in one sentence
+
+If species that were in place A kept turning up in place B over the last ten years, then a species in A now is a candidate for B.
+
+That is a three-step, time-ordered path: **species → places it is already in → routes into your place**. A flat table of "where is this species" can't answer it; a graph can.
+
+## What the numbers say
+
+The graph is cut at the end of 1990 and of 2000 with nothing after it, then scored on the following ten years. Of every 100 species at the top of a watch list:
+
+| As of | Route graph | Size rule | Neighbour rule | Chance |
+| --- | --- | --- | --- | --- |
+| 1990 | **8.17** | 3.47 | 3.93 | 0.44 |
+| 2000 | **5.53** | 2.07 | 2.83 | 0.34 |
+
+That passes the test written down before it ran: at least 1.5 times the size rule and 1.25 times the neighbour rule in both years. Most picks still miss; see [Results](/docs/results) and [Limits](/docs/limits).
+
+## Who it is for
+
+- **Biosecurity and plant-protection officers** choosing surveillance targets.
+- **Farm advisers and extension workers** who need "what's one step away" in plain words.
+- **Students and researchers** who want an open graph, open queries and an honest back-test.
+- **AI agents** that need grounded, path-backed answers instead of guesses ([Agents](/docs/agents)).

@@ -1,0 +1,32 @@
+---
+title: Capsules
+description: Sealed copies of the graph that know nothing after their year.
+---
+
+A capsule is the graph cut at the end of one year. It contains only records up to that year and only the routes learned from the decade before it. It is how STOWAWAY stops the model, an agent or a judge from peeking at the answer.
+
+| File | Records up to | Routes learned | Revealed against | Role | Size |
+| --- | --- | --- | --- | --- | --- |
+| `data/capsules/1980.rl` | 1980 | 1971 to 1980 | 1981 to 1990 | tuning | 3.2 MB |
+| `data/capsules/1990.rl` | 1990 | 1981 to 1990 | 1991 to 2000 | test | 3.5 MB |
+| `data/capsules/2000.rl` | 2000 | 1991 to 2000 | 2001 to 2010 | test | 3.8 MB |
+| `data/capsules/2010.rl` | 2010 | 2001 to 2010 | 2011 to 2020 | partial | 4.1 MB |
+
+Every file's SHA-256 is in `data/BUILD.json`.
+
+## Check a capsule is sealed
+
+```sh
+relate -d data/capsules/2000.rl --read-only \
+  "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest, count(r) AS records"
+```
+
+The answer is 2000. `agent/check_recipes.py` also checks it.
+
+## In the full store
+
+`data/stowaway.rl` holds every record and the routes for all five capsule years (1980, 1990, 2000, 2010 and 2023 for "Today"). Queries keep to a capsule by filtering on `r.year <= $asOf` and `ROUTE {asOf: $asOf}`; the website works this way. The sealed files exist so that an agent physically can't see the future.
+
+```cypher
+MATCH (c:Capsule) RETURN c.year, c.role, c.routesFrom, c.routesUntil ORDER BY c.year
+```

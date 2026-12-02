@@ -1,0 +1,41 @@
+---
+title: Data
+description: FirstRecords v4.0, how it was cleaned, and what it can't tell you.
+---
+
+## Source
+
+**FirstRecords v4.0**: Seebens, H. & Renard Truong, T. (2026). *FirstRecords: A global dataset of first records of non-native species*. Zenodo. [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840). Licence: CC BY 4.0.
+
+The public file has 90,023 records. `pipeline/stowaway/data.py` downloads it and checks it against the MD5 checksums Zenodo publishes.
+
+## Cleaning
+
+| Step | Records |
+| --- | --- |
+| Public file | 90,023 |
+| Drop records with no place (4,633) or no species id (6) | |
+| Drop records marked `absent` and records of `low confidence` | |
+| Keep the earliest year per species and place | **79,621** first records, 26,303 species, 267 places |
+
+## Coverage over time
+
+| Years | First records |
+| --- | --- |
+| 2000 to 2009 | 6,527 |
+| 2010 to 2019 | 2,493 |
+| 2020 onwards | 65 |
+
+New records take years to be published, so the 2010s are undercounted. That is why the 2010 capsule is reported as partial and "Today" uses routes learned from 2001 to 2010.
+
+## Places on the map
+
+Coordinates come from [Natural Earth](https://www.naturalearthdata.com) (public domain), matched by name. Sixteen islands and archipelagos Natural Earth has no polygon for were placed by hand at approximate centres; `Region.coordSource` says which. Coordinates are used for the map and the distance query only, never in the model.
+
+## Common names
+
+The dataset has scientific names only. The site adds common English names for about 30 well-known species (`apps/web/src/lib/common.ts`) for readability; the model never sees them.
+
+## Licence of what we publish
+
+The stores in `data/` are adapted from FirstRecords and shared under CC BY 4.0. Please credit the dataset's authors. The code is MIT.

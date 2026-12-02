@@ -1,0 +1,52 @@
+---
+title: How it uses Relate
+description: Mode, why that mode, what the graph models, and every Relate feature doing real work.
+---
+
+## Mode: single file
+
+`data/stowaway.rl` is a single-file Relate bundle: 26,595 nodes and 240,100 relationships in 6 MB. Four sealed capsules sit beside it in `data/capsules/`.
+
+**Why this mode:** judges, agents and the CLI can all open the exact file the results came from, it lives in git, and a capsule can be handed to an agent as one read-only file that holds nothing after its year. Relate's WebAssembly build can't open a `.rl` bundle, so the site rebuilds the same graph from an export of this file ([Browser build](/docs/browser)); a test checks they answer identically.
+
+## What the graph models
+
+| Node | Count | Properties |
+| --- | --- | --- |
+| `Taxon` | 26,303 | `id`, `name`, `group` (plants, insects, other), `taxaGroup`, `kingdom`, `taxClass`, `taxOrder`, `family`, `gbif`, `genome` (24-number vector) |
+| `Region` | 267 | `id`, `name`, `subregion`, `continent`, `iso2`, `lat`, `lon`, `location` (point) |
+| `Subregion` | 12 | `name` |
+| `Continent` | 7 | `name` |
+| `Capsule` | 5 | `year`, `role`, `windowStart`, `windowEnd`, `routesFrom`, `routesUntil` |
+| `Meta` | 1 | source, DOI, licence, citation, build time, model parameters |
+
+| Relationship | Count | Properties |
+| --- | --- | --- |
+| `(:Taxon)-[:RECORDED_IN]->(:Region)` | 79,621 | `year`, `confidence` |
+| `(:Region)-[:ROUTE]->(:Region)` | 160,200 | `asOf`, `group`, `q`, `moved`, `eligible`, `learnedFrom`, `learnedUntil` |
+| `(:Region)-[:IN]->(:Subregion)-[:IN]->(:Continent)` | 279 | |
+
+Routes: 40 per target place × 3 groups × 267 places × 5 capsules.
+
+## Relate features in use
+
+| Feature | Where | What it does here |
+| --- | --- | --- |
+| Single-file store and clone | `pipeline/stowaway/store.py` | Writes each store, then `relate clone` compacts it (76 MB → 6 MB) |
+| Read-only open | evaluation, agents | Sealed capsules are opened with `read_only=True` or `--read-only` |
+| Multi-hop, time-filtered Cypher | `queries/watchlist.cypher` | Species → places → routes into your place, every hop filtered by year |
+| Existential subqueries | every ranking query | `NOT EXISTS { … }` drops species already recorded in your place |
+| Parameters | every query | The year slider and country picker are `$asOf` and `$place` |
+| Uniqueness constraints and range indexes | store build | `Region.id`, `Taxon.id`, `RECORDED_IN.year`, `ROUTE.asOf` |
+| Full-text indexes | `search_species.cypher`, `search_place.cypher` | Find a species or place by any part of its name |
+| Vector index and `SEARCH` | `spreads_like.cypher` | Species whose spread across 12 world regions looks most alike, then where they went |
+| Point index and `point.distance` | `near_border.cypher` | Species already within 800 km of your place |
+| Statement-level transactions | `whatif.cypher` | Writes a hypothetical sighting, re-scores and deletes it in one statement |
+| WebAssembly in a dedicated worker, OPFS storage | `apps/web/src/engine/` | The site's whole graph, in your tab, kept between visits |
+| MCP server, read-only | `agent/` | Agents forecast from a sealed capsule; they get schema and read tools only |
+| Agent skill | `relate skill install` | Lets Claude Code drive the CLI on the store |
+
+## What Relate does not do here
+
+- The raw CSV is cleaned in Python (pandas) before loading. Route strengths are counted in numpy and stored on the `ROUTE` relationships.
+- The back-test scores the graph twice: in Relate on each sealed capsule (the headline number) and in numpy (to get every candidate for AUC). Both give the same top 100 for every place ([Results](/docs/results)).

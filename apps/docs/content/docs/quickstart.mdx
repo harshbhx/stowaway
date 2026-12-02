@@ -1,0 +1,76 @@
+---
+title: Quickstart
+description: Run STOWAWAY three ways, from a click to an agent.
+---
+
+## 1. Open the site
+
+Go to the live site and open **Watch list**. Pick a country, a year and a species group, then press **Reveal**. The first visit downloads the graph (about 2.3 MB before compression) and builds it in a worker; about 9 seconds on a laptop. Your browser keeps it, so the next visit is quicker.
+
+Nothing you do leaves the tab. There is no login and no API key.
+
+## 2. Query the committed file with the Relate CLI
+
+<Steps>
+<Step>
+
+### Install Relate
+
+```sh
+curl -sSfL https://relatedb.ai/install.sh | bash
+relate --version   # Relate v1.5.0
+```
+
+</Step>
+<Step>
+
+### Clone the repo
+
+```sh
+git clone https://github.com/harshbhx/stowaway
+cd stowaway
+```
+
+</Step>
+<Step>
+
+### Ask the graph
+
+The Asian tiger mosquito in Spain:
+
+```sh
+relate -d data/stowaway.rl --param name="Aedes albopictus" \
+  "MATCH (t:Taxon {name: \$name})-[r:RECORDED_IN]->(p:Region) RETURN p.name, r.year ORDER BY r.year LIMIT 10"
+```
+
+Spain's insect watch list as of 2000, using the same file the site uses:
+
+```sh
+relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects \
+  "$(cat queries/watchlist.cypher)"
+```
+
+</Step>
+</Steps>
+
+More in [CLI recipes](/docs/cli).
+
+## 3. Give an agent the graph
+
+```sh
+relate skill install --agent claude-code
+relate serve --mcp stdio --database data/capsules/2000.rl --read-only
+```
+
+See [Agents](/docs/agents) for the MCP config, the forecasting prompt and the shared ledger.
+
+## Rebuild everything from source
+
+```sh
+python -m venv .venv && . .venv/bin/activate
+pip install -e "pipeline[dev]"
+stowaway all          # download, build the stores, run the back-test, export for the browser
+pnpm install && pnpm build
+```
+
+`stowaway build` takes about a minute and checks the dataset's checksums; `stowaway evaluate` takes about two.

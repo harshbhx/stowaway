@@ -1,0 +1,59 @@
+---
+title: Results
+description: The pre-registered back-test, its verdict, and how to read it honestly.
+---
+
+**Verdict: PASS.** In both test years the route graph's top-of-list hit rate beat the size rule by more than 1.5 times and the neighbour rule by more than 1.25 times.
+
+## The test
+
+The rules were committed in [`docs/PREREG.md`](https://github.com/harshbhx/stowaway/blob/main/docs/PREREG.md) before the 1990 and 2000 capsules were scored. Its SHA-256 is `51413d7602249e6d3aa418c7303dd6fcfb7b3fa35a52a8e370cd4d238509311c`.
+
+- **Unit:** a species and a place, where the species is recorded somewhere by year T but not in that place.
+- **Outcome:** first recorded in the place in the ten years after T.
+- **Places scored:** the 30 places with the most records up to T, chosen without looking ahead.
+- **Metric:** hits per 100 picks in each place's top 100, averaged over places.
+
+## Hits per 100 picks
+
+| Capsule | Role | Arrivals | Graph, in Relate | Size rule | Neighbour rule | Chance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1980 | tuning | 1,785 | 6.50 | 2.73 | 3.83 | 0.36 |
+| 1990 | **test** | 2,413 | **8.17** | 3.47 | 3.93 | 0.44 |
+| 2000 | **test** | 2,118 | **5.53** | 2.07 | 2.83 | 0.34 |
+| 2010 | partial | 666 | 2.58 | 0.73 | 1.00 | 0.12 |
+
+| Test year | Graph ÷ size rule (need 1.5) | Graph ÷ neighbour rule (need 1.25) |
+| --- | --- | --- |
+| 1990 | 2.36 ✓ | 2.08 ✓ |
+| 2000 | 2.68 ✓ | 1.95 ✓ |
+
+The "in Relate" column is `queries/watchlist.cypher` running on each sealed capsule file. A numpy twin of the same model agrees on 100% of the top 100 in every place and every capsule.
+
+## Ranking the whole list (AUC)
+
+| Capsule | Graph | Size rule | Neighbour rule |
+| --- | --- | --- | --- |
+| 1980 | 0.789 | 0.750 | 0.798 |
+| 1990 | 0.800 | 0.757 | 0.797 |
+| 2000 | 0.766 | 0.733 | 0.770 |
+| 2010 | 0.814 | 0.762 | 0.796 |
+
+Across the whole candidate list the neighbour rule is about as good as the graph. The graph's advantage is at the top of the list, which is what a watch list is for, and that is the metric fixed in advance.
+
+## Reading this honestly
+
+<Callout type="warn" title="Most picks miss">
+Even at its best, 8 of every 100 top picks were recorded within ten years. A first record needs a species to arrive, establish, and be noticed and published.
+</Callout>
+
+- **Within one species group the gain is smaller**, often 1.1 to 1.5 times the neighbour rule, and for plants in 2010 the neighbour rule wins. Part of the overall gain comes from routes learning which kinds of species each place tends to receive. Full table: [`results/RESULTS.md`](https://github.com/harshbhx/stowaway/blob/main/results/RESULTS.md).
+- **Some settings came from a prototype that saw every year**, including the test years: the smoothing (20), the old-source weight (0.3) and the 20-year recency window. What was tuned for this test (40 routes per place, the native flag and the tie-break) was tuned on 1980 only. PREREG.md lists both.
+- **2010 is partial** because the 2010s are thin in the data.
+- **One place, one year is noisy.** On the site's Reveal panel a single list can lose to a rule; the pooled test is the claim.
+
+## Reproduce
+
+```sh
+stowaway build && stowaway evaluate   # writes results/scorecard.json and results/RESULTS.md
+```

@@ -1,0 +1,23 @@
+{
+  "title": "STOWAWAY",
+  "pages": [
+    "---Start---",
+    "index",
+    "quickstart",
+    "---How it works---",
+    "model",
+    "relate",
+    "browser",
+    "data",
+    "---Proof---",
+    "results",
+    "capsules",
+    "agents",
+    "---Reference---",
+    "queries",
+    "cli",
+    "limits",
+    "design",
+    "references"
+  ]
+}

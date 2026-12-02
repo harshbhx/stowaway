@@ -1,0 +1,53 @@
+---
+title: Browser build
+description: How the site runs Relate in your tab, and how we know it matches the file.
+---
+
+## The flow
+
+<Steps>
+<Step>
+
+### Export
+
+`stowaway export` opens `data/stowaway.rl` read-only and reads everything out with Cypher into compact JSON in `apps/web/public/graph/`: places, species and first records in `core.json`, routes per capsule in `routes-<year>.json`, spread vectors in `genome.json`.
+
+</Step>
+<Step>
+
+### Rebuild in a worker
+
+`apps/web/src/engine/worker.ts` starts `@relate/relate-wasm` 1.5.0 in a dedicated worker and replays the export with batched `UNWIND … CREATE` statements. Records are attached with one region lookup per batch (`collect(r)` then index), which is about twice as fast as a `MATCH` per row.
+
+</Step>
+<Step>
+
+### Keep it
+
+The worker opens `opfs://stowaway-<hash>` so the graph survives a reload. If browser storage isn't available (a private window, or another tab already holds it), it falls back to memory and says so in the engine chip.
+
+</Step>
+<Step>
+
+### Load routes when needed
+
+A capsule's routes load the first time you pick its year, and only once, even when several parts of the page ask at the same moment.
+
+</Step>
+</Steps>
+
+## Proof that it matches
+
+`apps/web/src/engine/parity.test.ts` rebuilds the browser graph under Node and runs eight queries against it. Each must return exactly the rows that `data/stowaway.rl` returns for the same `.cypher` file (recorded by `pipeline/tests/make_fixtures.py`). It also checks that a what-if leaves no sighting behind and that the console refuses writes.
+
+## Speed
+
+Measured in headless Chrome on a laptop-class machine:
+
+| Step | Time |
+| --- | --- |
+| First visit, graph ready | about 9 s |
+| Watch-list query | 0.4 to 1.4 s |
+| Size-rule baseline query | about 4.5 s |
+
+The landing page starts the worker immediately, so the graph is usually ready by the time you open the watch list.

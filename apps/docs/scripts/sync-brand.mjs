@@ -1,0 +1,15 @@
+// Copy brand assets from the repo root so brand/ stays the single source.
+import { cpSync, mkdirSync, copyFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../..", import.meta.url));
+const here = fileURLToPath(new URL("..", import.meta.url));
+mkdirSync(`${here}public/brand`, { recursive: true });
+cpSync(`${root}brand/logo`, `${here}public/brand/logo`, { recursive: true });
+cpSync(`${root}brand/gif`, `${here}public/brand/gif`, { recursive: true });
+copyFileSync(`${root}brand/favicon/favicon.svg`, `${here}public/favicon.svg`);
+mkdirSync(`${here}app/fonts`, { recursive: true });
+copyFileSync(`${root}brand/fonts/SpaceGrotesk[wght].ttf`, `${here}app/fonts/SpaceGrotesk.ttf`);
+copyFileSync(`${root}brand/fonts/IBMPlexMono-Regular.ttf`, `${here}app/fonts/IBMPlexMono-Regular.ttf`);
+copyFileSync(`${root}brand/fonts/IBMPlexMono-Medium.ttf`, `${here}app/fonts/IBMPlexMono-Medium.ttf`);
+console.log("brand synced");

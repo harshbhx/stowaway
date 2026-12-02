@@ -1,0 +1,54 @@
+---
+title: Agents
+description: Agents forecast from a sealed capsule over Relate's MCP server and write to a shared ledger.
+---
+
+Relate ships an MCP server. STOWAWAY uses it twice:
+
+| Server | Store | Tools | Why |
+| --- | --- | --- | --- |
+| `stowaway-capsule-2000` | `data/capsules/2000.rl`, `--read-only` | `get_schema`, `read_cypher` | The agent can explore the past and nothing else. Write and schema statements are refused. |
+| `stowaway-ledger` | `results/ledger.rl` | `get_schema`, `read_cypher`, `write_cypher` | Several agents record forecasts in one file; each forecast is one statement, so one transaction. |
+
+The config is `agent/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "stowaway-capsule-2000": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "data/capsules/2000.rl", "--read-only"]
+    },
+    "stowaway-ledger": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "results/ledger.rl"]
+    }
+  }
+}
+```
+
+## The forecasting challenge
+
+`agent/PROMPT.md` asks an agent, as of the end of 2000, for the ten foreign species most likely to be first recorded between 2001 and 2010 in Spain, France, the United Kingdom, Italy and New Zealand. It includes six query recipes, all checked against the capsule by `agent/check_recipes.py`.
+
+```sh
+python agent/check_recipes.py   # every recipe runs; the capsule has no record after 2000
+# start a fresh Claude Code session with agent/mcp.json, paste agent/PROMPT.md
+python agent/grade.py           # writes results/AGENTS.md
+```
+
+`grade.py` scores each agent next to the route graph's and the size rule's top 10 for the same places.
+
+<Callout title="Status">
+The servers, recipes and grader are tested. The blinded agent run hasn't happened yet. It needs a fresh agent that has never seen the full graph or these results.
+</Callout>
+
+## Asking in plain words
+
+With the Relate skill installed, Claude Code can query the full store directly:
+
+```sh
+relate skill install --agent claude-code
+```
+
+Then ask, for example: "Using data/stowaway.rl, which insects with strong routes into Japan were already within 1,000 km of it in 2000?"

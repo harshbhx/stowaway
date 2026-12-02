@@ -155,6 +155,7 @@ export function Watch() {
                   revealed={!!reveal}
                   arrived={reveal?.arrived.get(r.id) ?? null}
                   stampDelay={i * 90}
+                  windowEnd={year + 10}
                 />
               ))}
             </ol>

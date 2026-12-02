@@ -13,9 +13,9 @@ Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `o
 | ID | Sev. | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
 | A1 | High | Route strengths are computed in numpy; Relate only stores them | [Issue 1](issues/001-learn-routes-in-relate.md): learning is Cypher in `queries/learn/`. Check: `pytest pipeline/tests/test_learn_parity.py` | fixed |
-| A2 | Med | The size-rule query takes 4.5 s in the browser | Direct fix: sort before the existence check | open |
+| A2 | Med | The size-rule query takes 4.5 s in the browser | Sort before the existence check: about 45% faster on the file, same rows. Check: parity test | fixed |
 | A3 | Med | DESIGN.md claims axe runs in CI; it doesn't, and no test opens the real site | [Issue 8](issues/008-e2e-accessibility-tests.md) | open |
-| A4 | Low | Social image URL is relative, so link previews break | Direct fix | open |
+| A4 | Low | Social image URL is relative, so link previews break | Absolute URLs for the image, page and canonical link | fixed |
 | A5 | High | The blinded agent run has not happened | Needs a fresh agent session that has never seen the answers | needs Harsh |
 | A6 | Low | The spread vector is hand-made and only used in the Today view | Documented in the Queries page | accepted |
 | B1 | High | Three settings came from a prototype that had seen the test years | [Issue 2](issues/002-robustness-report.md): sensitivity grid | open |
@@ -32,7 +32,7 @@ Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `o
 | C5 | Med | Hand-written controls: uneven focus, native select, no tooltips | [Issue 7](issues/007-astryx-design-system.md) | open |
 | C6 | Low | Only three coarse species groups | Issue 5 | open |
 | C7 | High | Not live and not public | Laptop agent: push and deploy | needs Harsh |
-| C8 | Low | "Not by window end" on a missed pick is unclear | Direct fix: "not recorded by 2010" | open |
+| C8 | Low | "Not by window end" on a missed pick is unclear | Now reads "not recorded by 2010" | fixed |
 | C9 | Low | The header takes a third of a phone screen | Issue 7 | open |
 
 Ideas tested and rejected in this round are in [RESEARCH.md](RESEARCH.md) (E4, E5).

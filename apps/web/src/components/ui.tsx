@@ -42,8 +42,8 @@ export function Note({ tone = "info", children }: { tone?: "info" | "caution"; c
 }
 
 /* ------------------------------------------------------------------ stamp */
-export function Stamp({ year, delay = 0 }: { year: number | null; delay?: number }) {
-  if (year == null) return <span className="stamp notyet">not by window end</span>;
+export function Stamp({ year, by, delay = 0 }: { year: number | null; by?: number; delay?: number }) {
+  if (year == null) return <span className="stamp notyet">{by ? `not recorded by ${by}` : "not recorded"}</span>;
   return (
     <span className="stamp" style={{ animationDelay: `${delay}ms` }} aria-label={`Arrived ${year}`}>
       ARRIVED {year}

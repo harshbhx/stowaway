@@ -5,10 +5,10 @@ import { common } from "../lib/common";
 const GROUP: Record<string, string> = { insects: "Insect", plants: "Plant", other: "Other" };
 
 export function WatchCard({
-  row, rank, max, selected, onSelect, revealed, arrived, stampDelay,
+  row, rank, max, selected, onSelect, revealed, arrived, stampDelay, windowEnd,
 }: {
   row: WatchRow; rank: number | null; max: number; selected: boolean; onSelect: () => void;
-  revealed: boolean; arrived: number | null; stampDelay: number;
+  revealed: boolean; arrived: number | null; stampDelay: number; windowEnd?: number;
 }) {
   const top = [...row.via].sort((a, b) => b.q - a.q).slice(0, 3);
   const cls = ["card", row.possiblyNative ? "native" : "", revealed && arrived == null ? "miss" : ""].join(" ");
@@ -32,7 +32,7 @@ export function WatchCard({
           </span>
         </span>
         <span className="stack gap-8" style={{ alignItems: "flex-end" }}>
-          {revealed ? <Stamp year={arrived} delay={stampDelay} /> : (
+          {revealed ? <Stamp year={arrived} by={windowEnd} delay={stampDelay} /> : (
             <>
               <span className="num muted" style={{ fontSize: 13 }}>score {row.score.toFixed(3)}</span>
               <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (row.score / max) * 100)}%` }} /></span>

@@ -6,6 +6,7 @@ import { Shell } from "./ui/Shell";
 import { Landing } from "./pages/Landing";
 import { Watch } from "./pages/Watch";
 import { Routes } from "./pages/Routes";
+import { Species } from "./pages/Species";
 import { Scorecard } from "./pages/Scorecard";
 import { Engine } from "./pages/Engine";
 
@@ -31,6 +32,7 @@ export function App() {
           <Switch>
             <Route path="/" element={<Landing />} />
             <Route path="/watch" element={<Watch />} />
+            <Route path="/species" element={<Species />} />
             <Route path="/routes" element={<Routes />} />
             <Route path="/scorecard" element={<Scorecard />} />
             <Route path="/engine" element={<Engine />} />

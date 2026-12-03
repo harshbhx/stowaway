@@ -247,6 +247,29 @@ def native_flag(d: Data) -> dict:
     return out
 
 
+def species_view(d: Data) -> dict:
+    """The Species page turns the model around: one species, which places next? Not the registered task.
+    For species with three or more arrivals in the window: of the hits a top 20 could hold, what share did it hold?"""
+    out_all = {}
+    sub = d.subregion_idx
+    same_sub = (sub[:, None] == sub[None, :]).astype(np.float32)
+    for T in YEARS:
+        G = model.graph_score(d, model.learn_routes(d, T), T)
+        P, out = model.present(d, T), metrics.outcome(d, T)
+        busy = ((d.Y > T - C.WINDOW) & (d.Y <= T)).sum(axis=0).astype(np.float64)   # places that received most species
+        near = P.astype(np.float32) @ same_sub                                       # places whose neighbours have it
+        res = {"graph": [], "busiest": [], "neighbours": []}
+        for t in np.where((out.sum(axis=1) >= 3) & P.any(axis=1))[0]:
+            cand = np.where(~P[t])[0]
+            y = out[t, cand]
+            for name, s in (("graph", G[t, cand] + 1e-9 * busy[cand]), ("busiest", busy[cand]),
+                            ("neighbours", near[t, cand] + 1e-6 * busy[cand])):
+                top = np.argsort(-s, kind="stable")[:20]
+                res[name].append(y[top].sum() / min(20, y.sum()))
+        out_all[str(T)] = {"species": len(res["graph"]), **{k: float(np.mean(v)) for k, v in res.items()}}
+    return out_all
+
+
 def run(d: Data) -> dict:
     t0 = time.time()
     rng = np.random.default_rng(SEED)
@@ -261,7 +284,8 @@ def run(d: Data) -> dict:
     for name, fn in (("sensitivity", lambda: sensitivity(frames)), ("uncertainty", lambda: uncertainty(frames, rng)),
                      ("placebo", lambda: placebo(frames, rng)), ("ablations", lambda: ablations(frames)),
                      ("depth", lambda: depth(frames)), ("breadth", lambda: breadth(d)),
-                     ("byContinent", lambda: by_continent(frames)), ("nativeFlag", lambda: native_flag(d))):
+                     ("byContinent", lambda: by_continent(frames)), ("nativeFlag", lambda: native_flag(d)),
+                     ("speciesView", lambda: species_view(d))):
         t = time.time(); res[name] = fn(); print(f"  {name}: {time.time() - t:.0f}s", flush=True)
     (C.RESULTS / "robustness.json").write_text(json.dumps(res, indent=1) + "\n")
     print(f"robustness: {time.time() - t0:.0f}s")
@@ -346,7 +370,18 @@ def render(r: dict) -> str:
         for label, k in (("With the flag (registered)", "withFlag"), ("Without it", "withoutFlag")):
             x = r["nativeFlag"][str(T)][k]
             L.append(f"| {T} | {label} | {f2(x['graph'])} | {f2(x['size'])} | {f2(x['neighbour'])} |")
-    L += ["", "No. Removing flagged species barely moves the graph and helps the size rule slightly.", ""]
+    L += ["", "No. Removing flagged species barely moves the graph and helps the size rule slightly.", "",
+          "## 9. The model turned around: one species, which places next?", "",
+          "The Species page asks the reverse question, which was never part of the registered test. For every species "
+          "with three or more arrivals in the window, we took the top 20 places and counted the share of the hits a "
+          "top 20 could hold.", "",
+          "| Test year | Species | Route graph | Places whose neighbours have it | Busiest places |", "| --- | --- | --- | --- | --- |"]
+    for T in r["years"]:
+        x = r["speciesView"][str(T)]
+        L.append(f"| {T} | {x['species']} | {x['graph'] * 100:.0f}% | {x['neighbours'] * 100:.0f}% | {x['busiest'] * 100:.0f}% |")
+    L += ["", "**Turned around, the graph is only a little better than a simple rule, and in 2000 it is no better.** Routes are "
+          "pruned to the 40 strongest into each place, which suits a watch list for one place and loses detail for one "
+          "species across all places. The Species page says so.", ""]
     return "\n".join(L)
 
 

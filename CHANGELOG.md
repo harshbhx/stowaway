@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased (v2)
+## Unreleased (v3)
+
+- Design system version 3, "the port of entry": a container terminal instead of a dashboard. Scenes with a sky, cranes and a quay; containers that carry the numbers; arrivals boards with split-flap tiles; charts that count in containers; a dossier beside each board. Every page rebuilt. (Issue 17)
+- The mark is animated: one six-second loop (look, duck, scan, peek) defined once in the brand script and exported as animated SVG, GIF, MP4 and the site's inline mark.
+- New type: Big Shoulders for signage, IBM Plex Sans for reading, Newsreader italic for scientific names, IBM Plex Mono for code only. Eight container paints as the categorical palette. Light mode is harbour mist.
+- The pill in the top bar names every Relate query as it finishes, with its rows and milliseconds.
+- Motion patterns rewritten from React Bits (Split Flap Text, Count Up, Decrypted Text) and beUI (Dynamic Island) in `apps/web/src/fx/`.
+- Source downloads retry, and CI caches them: two CI runs had failed on HTTP 500 from Zenodo.
+- Published to GitHub: eight issues, eight squash-merged pull requests, small fixes straight to main.
+
+## v2 (3 December 2026)
 
 Tracked in [docs/REDTEAM.md](docs/REDTEAM.md) and [docs/issues/](docs/issues).
 

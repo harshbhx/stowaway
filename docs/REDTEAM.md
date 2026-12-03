@@ -5,6 +5,7 @@ We attack our own entry the way three hostile readers would, write down every fi
 - **A, the engine judge:** builds Relate; asks whether the graph does real work and whether the claims run.
 - **B, the sceptical scientist:** asks whether the result is real or an artefact.
 - **C, the officer:** asks whether they could use it on Monday.
+- **D, the designer (from round 3):** has seen a hundred hackathon dashboards; asks whether this one could belong to any other product.
 
 Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `open`, or `needs Harsh`.
 
@@ -58,6 +59,25 @@ The same three readers, attacking what round 1 built.
 | C11 | Low | The Species page's default example finds 1 of 14 arrivals | Kept: it is the honest picture, and the page lists every miss with its rank or "no route" | accepted |
 | C12 | High | Still not public or live; no blinded agent run; no film | Hand-off prompt for the laptop agent covers push, issues, pull requests and deploy. The agent run needs a session that has never seen the answers | needs Harsh |
 
+## Round 3 (3 December 2026, against v2's design)
+
+Harsh's verdict on version 2 was one word: sloppy. A fourth reader went through it screen by screen.
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| D1 | High | The interface could belong to any product: one card style everywhere, a mono all-caps label over every heading, one word of the headline in the accent colour, strings joined with a middle dot, an arrow on every button | Version 3, "the port of entry": a container terminal with its own parts (scene, containers, arrivals board, stamps). All five habits removed | fixed |
+| D2 | High | The logo was still. The only animation was a three-second GIF of a peek, with no idea behind it | One six-second loop that tells the product (look, duck, scan, peek), defined once and exported as animated SVG, GIF, MP4 and the site's mark | fixed |
+| D3 | Med | The watch page squeezed three columns into the width: headings wrapped, cards were tall and half empty, the map was a thumbnail | An arrivals board that responds to its own width, a dossier beside it, the controls in one strip under the title | fixed |
+| D4 | Med | The headline numbers were a row of four statistics, the most common hero there is | The numbers are stencilled on containers standing on the quay; the stowaway sits on the tallest stack | fixed |
+| D5 | Med | Colours meant several things: green was "pass" and "our bars", amber was "caution" and "the neighbour rule" | One job per colour; chart series and species groups use container paints; unit tests for markings on every paint | fixed |
+| D6 | Med | Motion said nothing: either every card faded in, or nothing moved | One moment per page, each tied to an event: containers land, stamps slam, tiles flip, the seal resolves | fixed |
+| D7 | Low | Nothing on screen showed Relate working unless you opened a query strip | The pill in the top bar names every query as it finishes, with rows and milliseconds | fixed |
+| D8 | Low | Light mode was cream paper with a red accent, the commonest generated look there is | Light mode is harbour mist with white boards; the scene turns to morning | fixed |
+| D9 | Low | The redesign adds weight: first-load JavaScript is 325 kB gzipped (was about 300), fonts about 265 kB (was about 130) | Motion loads only the features the pill needs; fonts swap in. Said here and in Research, E16 | accepted |
+| D10 | Low | axe on the new shell found two things: the footer was a second `contentinfo` inside `main`, and footer text on light-mode water was 4.2:1 | The footer is a plain block and its light background is lighter. All 26 browser tests pass | fixed |
+| A12 | Med | CI depended on Zenodo answering every time. Two of the first six runs on GitHub failed on HTTP 500 | Downloads retry with a growing wait; CI caches the source files | fixed |
+| C13 | High | Published to GitHub on 3 December (private, eight issues, eight pull requests), but still not deployed or public; no blinded agent run; no film | Deploy needs Harsh's Cloudflare account; the agent run needs a session that has never seen the answers | needs Harsh |
+
 ## What "worth winning" means here
 
 Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.
@@ -69,4 +89,5 @@ Checked against the judging criteria on the hackathon page, and against the two 
 | Proven | Registered test passed; 75 other settings pass; placebo fails as it should; limits found and published |
 | Runs for a judge | One click on the live site; one CLI command on the committed file; 26 browser tests with axe on every page |
 | Honest | Every caveat is where the number is; a weaker view is labelled weaker |
+| Looks like itself | A container terminal, not a dashboard: its own scene, type, charts and an animated mark that tells the product in six seconds |
 

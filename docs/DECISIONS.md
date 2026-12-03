@@ -19,3 +19,11 @@ Short records of choices that shape the project. Newest last.
 | D13 | 3 Dec | Ship the Species view even though it is weaker, with the number on the page | Officers ask the question; hiding a weak result is worse than labelling it | Drop the page; ship it without the caveat |
 | D14 | 3 Dec | Serve fonts from the site | "Nothing leaves this tab" should be literally true | Google Fonts |
 | D15 | 3 Dec | Keep six custom components | Astryx has no map, stamp, tally or query strip; everything else is Astryx | Force-fit Astryx parts; keep the hand-written kit |
+| D16 | 3 Dec | Redesign the interface as a place, a container terminal, and keep Astryx for the controls | Version 2 read as a dark dashboard that could belong to any product; the subject has its own strong vocabulary (containers, boards, stamps, a scanner) | A lighter reskin of v2; dropping Astryx |
+| D17 | 3 Dec | Rewrite four motion patterns from React Bits and beUI by hand; install neither | Both ship large Tailwind sources with many options. Four patterns mean something here and come to about 200 lines | `shadcn add` wholesale; no motion at all |
+| D18 | 3 Dec | Four typefaces with one voice each; Newsreader italic only for scientific names | The product joins two worlds, logistics and natural history, and the type should say so | One family for everything; keep Space Grotesk |
+| D19 | 3 Dec | Container paints are categories, never status | Stamp red, tide green and amber each keep a single meaning | Reusing status colours for chart series, as v2 did |
+| D20 | 3 Dec | Define the mark's animation once, as keyframe tracks in the brand script | SVG, GIF, MP4 and the site all come from the same tracks, so they can't drift | A hand-made GIF plus separate CSS; Lottie |
+| D21 | 3 Dec | Light mode's page is harbour mist, not cream | Cream paper with a red accent is the commonest generated look; mist belongs to the morning-shift scene | Keep the paper background |
+| D22 | 3 Dec | Charts count in containers | A row of boxes is literal for this subject and reads as "so many per hundred" | Smooth bars |
+| D23 | 3 Dec | Publish from the build session: git pushes, and the GitHub API for issues, pull requests and merges, all as the owner | The laptop wasn't needed, and every issue and merge is the owner's | Wait for the laptop agent |

@@ -6,15 +6,21 @@ export interface Arc {
   label?: string;
 }
 
-/** World map with the target place in stamp red and dotted routes drawn in from source places. */
-export function RouteMap({ places, target, arcs, highlight = [], height }: { places: PlaceRow[]; target: number | null; arcs: Arc[]; highlight?: number[]; height?: number }) {
+/** World map with the target place in stamp red, dotted routes drawn in from source places, and optional marks. */
+export interface Mark {
+  id: number; // place id
+  kind: "hit" | "miss" | "cand";
+  label?: string;
+}
+
+export function RouteMap({ places, target, arcs, marks = [], height, label }: { places: PlaceRow[]; target: number | null; arcs: Arc[]; marks?: Mark[]; height?: number; label?: string }) {
   const map = useMap();
   const byId = new Map(places.map((p) => [p.id, p]));
   const t = target != null ? byId.get(target) : undefined;
   const [tx, ty] = t ? project(t.lat, t.lon) : [0, 0];
   const maxW = Math.max(...arcs.map((a) => a.weight), 1e-9);
   return (
-    <svg className="map" viewBox="0 0 1000 500" style={height ? { height } : undefined} role="img" aria-label={t ? `Map of routes into ${t.name}` : "World map"}>
+    <svg className="map" viewBox="0 0 1000 500" style={height ? { height } : undefined} role="img" aria-label={label ?? (t ? `Map of routes into ${t.name}` : "World map")}>
       {map && <path className="land" d={map.land} />}
       {places.map((p) => {
         const [x, y] = project(p.lat, p.lon);
@@ -34,11 +40,11 @@ export function RouteMap({ places, target, arcs, highlight = [], height }: { pla
             </g>
           );
         })}
-      {highlight.map((id) => {
-        const p = byId.get(id);
+      {marks.map((m) => {
+        const p = byId.get(m.id);
         if (!p) return null;
         const [x, y] = project(p.lat, p.lon);
-        return <circle key={`h${id}`} cx={x} cy={y} r={3.4} fill="var(--warn)" />;
+        return <circle key={`${m.kind}${m.id}`} className={m.kind} cx={x} cy={y} r={m.kind === "cand" ? 3.2 : 4}><title>{m.label ?? p.name}</title></circle>;
       })}
       {t && (
         <g>

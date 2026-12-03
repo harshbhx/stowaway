@@ -57,35 +57,66 @@ C = TOKENS["color"]
 
 
 # ------------------------------------------------------------------ mark ----
+# Version 2. Everything sits on an 8-unit grid inside a 200 x 200 box (one unit, u = 8):
+#   container   outer 152 x 88 (19u x 11u), stroke 1u, corner radius 1.5u, top edge on y = 82
+#   ribs        three, 1u wide, 3.5u apart, the middle one on the centre line
+#   stowaway    dome radius 3u resting on the container's top edge, eyes 0.5u, antennae stroke 1u
+# The drawing is 140 tall, so it is shifted up 6 to leave equal space (30) above and below.
+U = 8
+TOP = 82            # y of the container's outer top edge
+BOX = (24, TOP, 152, 88)
+
+
 def mark(fg: str, body: str, accent: str, eye: str, peek: float = 0.0, small: bool = False,
-         blink: float = 0.0, wobble: float = 0.0) -> str:
+         blink: float = 0.0, wobble: float = 0.0, rib: str | None = None) -> str:
     """The container with the stowaway peeking over its top edge.
 
     peek: 0 = fully up, 1 = hidden inside. blink: 0 = eyes open, 1 = shut.
-    small: thicker strokes and two ribs, for 16 to 48 px.
+    small: thicker strokes, two ribs and no eyes, for 16 to 32 px.
+    rib: rib colour; defaults to the outline colour at half strength.
     """
-    sw = 11 if small else 8
-    rib = 9 if small else 6
-    ribs = [72, 128] if small else [58, 86, 114, 142]
-    dy = 64 * peek
-    eye_ry = 4.5 * (1 - blink) + 0.6 * blink
+    sw = 12 if small else U
+    x, y, w, h = BOX
+    cx = x + w / 2
+    dy = 60 * peek
+    r = 28 if small else 3 * U
+    eye_ry = 4 * (1 - blink) + 0.6 * blink
+    ant = 11 if small else U
     bug = (
-        f'<g transform="translate(0 {dy:.2f}) rotate({wobble:.2f} 100 88)">'
-        f'<path d="M90 64q-8-22-24-24M110 64q8-22 24-24" stroke="{accent}" stroke-width="{7 if not small else 10}" '
-        f'fill="none" stroke-linecap="round"/>'
-        f'<path d="M74 88a26 26 0 0 1 52 0z" fill="{accent}"/>'
+        f'<g transform="translate(0 {dy:.2f}) rotate({wobble:.2f} {cx} {y})">'
+        f'<path d="M{cx - 10} {y - r + 4}q-7-20-23-22M{cx + 10} {y - r + 4}q7-20 23-22" stroke="{accent}" '
+        f'stroke-width="{ant}" fill="none" stroke-linecap="round"/>'
+        f'<path d="M{cx - r} {y + 2}a{r} {r} 0 0 1 {2 * r} 0z" fill="{accent}"/>'
         + ("" if small else
-           f'<ellipse cx="90" cy="77" rx="4.5" ry="{eye_ry:.2f}" fill="{eye}"/>'
-           f'<ellipse cx="110" cy="77" rx="4.5" ry="{eye_ry:.2f}" fill="{eye}"/>')
+           f'<ellipse cx="{cx - 9}" cy="{y - 10}" rx="4" ry="{eye_ry:.2f}" fill="{eye}"/>'
+           f'<ellipse cx="{cx + 9}" cy="{y - 10}" rx="4" ry="{eye_ry:.2f}" fill="{eye}"/>')
         + "</g>"
     )
+    ribs = [cx - 30, cx + 30] if small else [cx - 36, cx, cx + 36]
+    rw = 11 if small else U
+    rib_attr = f'stroke="{rib}"' if rib else f'stroke="{fg}" opacity="0.5"'
     box = (
-        f'<rect x="26" y="88" width="148" height="88" rx="10" fill="{body}" stroke="{fg}" stroke-width="{sw}"/>'
-        + "".join(f'<path d="M{x} 106v52" stroke="{fg}" stroke-width="{rib}" stroke-linecap="round" opacity="0.5"/>'
-                  for x in ribs)
+        f'<rect x="{x + sw / 2}" y="{y + sw / 2}" width="{w - sw}" height="{h - sw}" rx="{12 - sw / 4:.0f}" fill="{body}" '
+        f'stroke="{fg}" stroke-width="{sw}"/>'
+        + "".join(f'<path d="M{rx} {y + 24}v{h - 48}" {rib_attr} stroke-width="{rw}" stroke-linecap="round"/>' for rx in ribs)
     )
-    # The container is drawn after the bug so a lowered bug hides inside it.
+    # The container is drawn after the stowaway, so a lowered stowaway hides inside it.
     return bug + box
+
+
+def construction(fg: str, line: str, accent: str) -> str:
+    """The mark over its grid, with clear space and the measurements that define it."""
+    x, y, w, h = BOX
+    grid = "".join(f'<path d="M{i} 0v200M0 {i}h200" stroke="{line}" stroke-width="0.4"/>' for i in range(0, 201, U))
+    clear = 3 * U
+    return (
+        grid
+        + f'<rect x="{x - clear}" y="{y - 46 - clear}" width="{w + 2 * clear}" height="{h + 46 + 2 * clear}" fill="none" '
+          f'stroke="{accent}" stroke-width="0.8" stroke-dasharray="3 3"/>'
+        + f'<g opacity="0.92">{mark(fg, "none", accent, "none")}</g>'
+        + f'<path d="M100 20v170" stroke="{accent}" stroke-width="0.6" stroke-dasharray="1 3"/>'
+        + f'<circle cx="100" cy="{y + 2}" r="{3 * U}" fill="none" stroke="{line}" stroke-width="0.8"/>'
+    )
 
 
 def svg(view: str, inner: str, w: int | None = None, h: int | None = None, title: str = "STOWAWAY") -> str:
@@ -128,8 +159,10 @@ def main() -> None:
     (out / "gif").mkdir(exist_ok=True)
 
     bold = load_font(FONTS / "SpaceGrotesk[wght].ttf", 700)
-    word, word_w = text_path(bold, "STOWAWAY", 100, tracking=0.04)
-    cap_h = 70.0  # Space Grotesk cap height at 100 px, close enough for layout
+    cap = bold["OS/2"].sCapHeight / bold["head"].unitsPerEm      # Space Grotesk Bold: 0.70
+    word_size = BOX[3] / cap                                      # cap height = container height
+    word, word_w = text_path(bold, "STOWAWAY", word_size, tracking=0.035)
+    cap_h = BOX[3]
 
     themes = {
         "dark": dict(fg=C["paper"], body=C["deck"], accent=C["stamp"], eye=C["ink"], text=C["paper"], bg=C["ink"]),
@@ -141,28 +174,32 @@ def main() -> None:
     for name, t in themes.items():
         m = mark(t["fg"], t["body"], t["accent"], t["eye"])
         files[f"logo/mark-{name}.svg"] = svg("0 0 200 200", m)
-        # horizontal lockup: mark 200 tall, wordmark centred on the container
-        gap = 36
-        wx = 200 + gap
+        # horizontal lockup: the wordmark is as tall as the container and shares its baseline;
+        # the gap is the container's stroke times four (4u), and only the stowaway rises above the cap line
+        gap = 4 * U
+        wx = BOX[0] + BOX[2] + gap
+        base = TOP + BOX[3]
         files[f"logo/lockup-{name}.svg"] = svg(
-            f"0 0 {wx + word_w + 8:.0f} 200",
-            m + f'<path transform="translate({wx} {132 + cap_h / 2 - 30:.1f})" d="{word}" fill="{t["text"]}"/>')
+            f"0 0 {wx + word_w + BOX[0]:.0f} 200",
+            m + f'<path transform="translate({wx} {base})" d="{word}" fill="{t["text"]}"/>')
         # stacked lockup
-        sw_ = word_w * 0.62
+        k = BOX[2] / word_w                                      # stacked: the wordmark is as wide as the container
         files[f"logo/stacked-{name}.svg"] = svg(
-            f"0 0 {max(200, sw_) + 40:.0f} 290",
-            f'<g transform="translate({(max(200, sw_) + 40 - 200) / 2:.1f} 0)">{m}</g>'
-            f'<path transform="translate({(max(200, sw_) + 40 - sw_) / 2:.1f} 272) scale(0.62)" d="{word}" fill="{t["text"]}"/>')
+            "0 0 200 240",
+            m + f'<path transform="translate({BOX[0]} {TOP + BOX[3] + 3 * U + cap_h * k:.1f}) scale({k:.4f})" d="{word}" fill="{t["text"]}"/>')
         files[f"logo/wordmark-{name}.svg"] = svg(
             f"0 -{cap_h + 6:.0f} {word_w + 4:.0f} {cap_h + 12:.0f}", f'<path d="{word}" fill="{t["text"]}"/>')
 
     # app icon: mark on a rounded tile, and the small-size variant for favicons
     tile = (f'<rect width="200" height="200" rx="44" fill="{C["ink"]}"/>'
-            f'<g transform="translate(16 18) scale(0.84)">{mark(C["paper"], C["deck"], C["stamp"], C["ink"])}</g>')
+            f'<g transform="translate(16 16) scale(0.84)">{mark(C["paper"], C["deck"], C["stamp"], C["ink"])}</g>')
     files["logo/app-icon.svg"] = svg("0 0 200 200", tile)
     small = (f'<rect width="200" height="200" rx="44" fill="{C["ink"]}"/>'
-             f'<g transform="translate(8 6) scale(0.92)">{mark(C["paper"], C["deck"], C["stamp"], C["ink"], small=True)}</g>')
+             f'<g transform="translate(6 4) scale(0.94)">{mark(C["paper"], C["deck"], C["stamp"], C["ink"], small=True)}</g>')
     files["favicon/favicon.svg"] = svg("0 0 200 200", small)
+    files["logo/construction.svg"] = svg(
+        "0 0 200 200", f'<rect width="200" height="200" fill="{C["ink"]}"/>' + construction(C["paper"], C["rule"], C["stamp"]),
+        title="STOWAWAY mark: construction grid and clear space")
 
     for rel, body in files.items():
         (out / rel).write_text(body)
@@ -171,6 +208,7 @@ def main() -> None:
         cmd = ["rsvg-convert", "-w", str(w)] + (["-h", str(h)] if h else []) + ["-o", str(dst), str(src)]
         subprocess.run(cmd, check=True)
 
+    png(out / "logo/construction.svg", out / "logo/construction-1024.png", 1024)
     for name in themes:
         png(out / f"logo/mark-{name}.svg", out / f"logo/mark-{name}-512.png", 512)
         png(out / f"logo/lockup-{name}.svg", out / f"logo/lockup-{name}-1200.png", 1200)
@@ -186,7 +224,7 @@ def main() -> None:
     mono = load_font(FONTS / "IBMPlexMono-Medium.ttf")
     tag, tag_w = text_path(reg, "Which invasive species", 44)
     tag2, _ = text_path(reg, "reaches your country next?", 44)
-    sub, _ = text_path(reg, "A Relate graph of 90,023 first sightings, graded against", 28)
+    sub, _ = text_path(reg, "A Relate graph of 79,621 first sightings, graded against", 28)
     sub2, _ = text_path(reg, "the ten years that followed.", 28)
     kick, _ = text_path(mono, "RELATE BY NEO4J HACKATHON 2026", 20, tracking=0.08)
     stamp_txt, stamp_w = text_path(mono, "ARRIVED 2004", 30, tracking=0.06)
@@ -201,7 +239,7 @@ def main() -> None:
         f'<g transform="translate(905 500) rotate(-8)"><rect x="-14" y="-40" width="{stamp_w + 28:.0f}" height="56" rx="6" '
         f'fill="none" stroke="{C["stamp"]}" stroke-width="4"/><path d="{stamp_txt}" fill="{C["stamp"]}"/></g>'
         f'<path transform="translate(80 120)" d="{kick}" fill="{C["fog"]}"/>'
-        f'<path transform="translate(80 250) scale(1.0)" d="{big_word}" fill="{C["paper"]}"/>'
+        f'<path transform="translate(80 250) scale({100 / word_size:.4f})" d="{big_word}" fill="{C["paper"]}"/>'
         f'<path transform="translate(80 340)" d="{tag}" fill="{C["stamp"]}"/>'
         f'<path transform="translate(80 396)" d="{tag2}" fill="{C["stamp"]}"/>'
         f'<path transform="translate(80 466)" d="{sub}" fill="{C["fog"]}"/>'
@@ -235,7 +273,7 @@ def main() -> None:
             blink = 1.0 if 1.5 < t < 1.62 else 0.0
             wob = math.sin((t - 0.9) * 6) * 7 if 0.9 < t < 2.3 else 0
             body = (f'<rect width="200" height="200" fill="{C["ink"]}"/>'
-                    f'<g transform="translate(0 6)">{mark(C["paper"], C["deck"], C["stamp"], C["ink"], peek=p, blink=blink, wobble=wob)}</g>')
+                    f'{mark(C["paper"], C["deck"], C["stamp"], C["ink"], peek=p, blink=blink, wobble=wob)}')
             f = tdp / f"f{i:03d}.svg"
             f.write_text(svg("0 0 200 200", body))
             pngf = tdp / f"f{i:03d}.png"

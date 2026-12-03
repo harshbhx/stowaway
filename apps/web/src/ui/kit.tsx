@@ -7,7 +7,6 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { useEngine } from "../engine/client";
 import { Mark } from "./Mark";
 import { GROUP_PAINT } from "./paints";
-import { Scene } from "./Scene";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
 export function A(props: LinkProps) {
@@ -15,25 +14,25 @@ export function A(props: LinkProps) {
 }
 
 /* ------------------------------------------------------------------ page furniture */
-/** The head of a page: its name as signage over the quay, one sentence, and whatever the page is steered with. */
+/** The head of a page: its name, one sentence, and whatever the page is steered with. */
 export function PageHead({ title, children, end, controls }: { title: ReactNode; children?: ReactNode; end?: ReactNode; controls?: ReactNode }) {
   return (
-    <Scene band>
-      <div style={{ display: "grid", gap: "var(--spacing-5)" }}>
+    <header className="page-head">
+      <div className="wrap">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 32px", alignItems: "center", justifyContent: "space-between" }}>
           <h1 className="sign page-title">{title}</h1>
           {end}
         </div>
         {children && <p className="lede">{children}</p>}
-        {controls}
+        {controls && <div className="controls">{controls}</div>}
       </div>
-    </Scene>
+    </header>
   );
 }
 
 export function SectionHead({ title, children, id }: { title: ReactNode; children?: ReactNode; id?: string }) {
   return (
-    <div style={{ display: "grid", gap: 12 }}>
+    <div className="section-head">
       <h2 className="h2" id={id}>{title}</h2>
       {children && <p className="body">{children}</p>}
     </div>
@@ -53,23 +52,23 @@ export function Chip({ group, children, tone }: { group?: string; children: Reac
 
 /* ------------------------------------------------------------------ stamp and verdict */
 export function Stamp({ year, by, delay = 0 }: { year: number | null; by?: number; delay?: number }) {
-  if (year == null) return <span className="stamp notyet" style={{ animationDelay: `${delay}ms` }}>{by ? `not recorded by ${by}` : "not recorded"}</span>;
-  return <span className="stamp" style={{ animationDelay: `${delay}ms` }}>ARRIVED {year}</span>;
+  if (year == null) return <span className="stamp notyet" style={{ animationDelay: `${delay}ms` }}>{by ? `Not recorded by ${by}` : "Not recorded"}</span>;
+  return <span className="stamp" style={{ animationDelay: `${delay}ms` }}>Arrived {year}</span>;
 }
 
 export function Verdict({ result }: { result: "PASS" | "FAIL" }) {
   return (
     <span className={`verdict ${result === "PASS" ? "pass" : "fail"}`} role="img" aria-label={`Pre-registered test: ${result}`}>
-      <Icon icon={result === "PASS" ? "check" : "warning"} size="lg" color="inherit" />
-      {result}
+      <Icon icon={result === "PASS" ? "check" : "warning"} size="sm" color="inherit" />
+      {result === "PASS" ? "Passed" : "Failed"}
     </span>
   );
 }
 
-/* ------------------------------------------------------------------ charts that count in containers */
+/* ------------------------------------------------------------------ charts that count in squares */
 export type Series = "graph" | "neighbour" | "size" | "partial" | "chance";
 
-/** One row per method; every container is one unit. `slots` draws the empty places up to a known total. */
+/** One row per method; every square is one unit. `slots` draws the empty places up to a known total. */
 export function Tally({ rows, slots, decimals }: { rows: { label: string; value: number; series: Series }[]; slots?: number; decimals?: number }) {
   return (
     <div className="tally">
@@ -116,7 +115,7 @@ export function Loader({ title = "Loading the graph into this tab" }: { title?: 
   return (
     <div className="panel">
       <div className="loader" role="status" aria-live="polite">
-        <Mark size={132} play={error ? "off" : "loop"} />
+        <Mark size={96} play={error ? "off" : "loop"} />
         <h2 className="h2">{error ? "Relate could not start" : title}</h2>
         {error ? (
           <Note tone="caution" title="The graph engine failed">{error}</Note>

@@ -11,7 +11,7 @@ import { LiveGraph } from "../ui/LiveGraph";
 import { SchemaView } from "../ui/SchemaView";
 import { Play } from "../ui/icons";
 import { Loader, Note, PageHead, SectionHead } from "../ui/kit";
-import { Crate } from "../ui/Scene";
+import { Stat } from "../ui/Stats";
 import { Cypher, QueryStrip, ResultTable } from "../ui/query";
 
 const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown>; needs?: number; genome?: boolean; seen?: boolean }[] = [
@@ -88,11 +88,11 @@ export function Engine() {
       </PageHead>
       <div className="wrap page">
         <section aria-label="The graph in this tab" style={{ display: "grid", gap: 16 }}>
-          <div className="crates">
-            <Crate paint="cobalt" to={info.nodes} label="nodes" />
-            <Crate paint="signal" to={info.relationships} label="relationships" i={1} />
-            <Crate paint="mustard" to={info.loadMs / 1000} decimals={1} suffix=" s" label={info.fromCache ? "to open from browser storage" : "to build from the export"} i={2} />
-            <Crate paint="reefer" value={info.storage === "memory" ? "memory" : "OPFS"} label={info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits"} i={3} />
+          <div className="stats">
+            <Stat to={info.nodes} label="nodes" />
+            <Stat to={info.relationships} label="relationships" i={1} />
+            <Stat to={info.loadMs / 1000} decimals={1} suffix=" s" label={info.fromCache ? "to open from browser storage" : "to build from the export"} i={2} />
+            <Stat value={info.storage === "memory" ? "memory" : "OPFS"} label={info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits"} i={3} />
           </div>
           <div className="seal">SHA-256 of data/stowaway.rl: {build?.sha256 ?? info.sha256}. Built {new Date(info.builtAt).toUTCString()}.</div>
           <Note title="One set of queries everywhere">The same .cypher files run here, in the Python pipeline and in the CLI. A test checks that the browser graph returns exactly the same rows as the .rl file.</Note>

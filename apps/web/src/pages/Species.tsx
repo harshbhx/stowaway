@@ -7,11 +7,10 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, SearchRow, SpeciesCard, WhereRow } from "../engine/types";
-import { usePlaces, yearLabel } from "../lib/data";
+import { usePlaces } from "../lib/data";
 import { toFulltext } from "../lib/search";
 import { YearControl } from "../ui/controls";
 import { Layers } from "../ui/icons";
-import { SplitFlap } from "../fx/SplitFlap";
 import { A, Chip, Loader, Note, PageHead, Stamp } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
 import { RouteMap, type Mark } from "../ui/RouteMap";
@@ -179,12 +178,11 @@ export function Species() {
           <section className="board" aria-label="Results">
             <div className="board-head">
               <div className="board-title">
-                <SplitFlap text={String(year)} label={`as of ${yearLabel(year)}`} />
                 <h3>Most likely next places</h3>
               </div>
             </div>
             {reveal && card && (
-              <div style={{ padding: "16px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--board-line)", display: "grid", gap: 8 }}>
+              <div style={{ padding: "16px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--line)", display: "grid", gap: 8 }}>
                 <p style={{ margin: 0, fontSize: 17 }}>
                   From {year + 1} to {year + 10}, <span className="sci">{card.name}</span> was first recorded in <b className="num">{reveal.rows.length}</b> new {reveal.rows.length === 1 ? "place" : "places"}. <b className="num">{hits}</b> of them {hits === 1 ? "was" : "were"} in the top {SHOW} here.
                 </p>

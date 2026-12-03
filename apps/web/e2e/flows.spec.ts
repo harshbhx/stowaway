@@ -9,10 +9,10 @@ test("reveal stamps what arrived and scores the list against both rules", async 
   await ready(page);
   await expect(page.locator("ol.cards li").first()).toContainText("Aedes albopictus");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
-  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("ARRIVED 2004");
+  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("Arrived 2004");
   await expect(page.locator(".tally")).toContainText("Route graph");
   await expect(page.locator(".tally")).toContainText("Size rule");
-  await expect(page.locator(".stamp.notyet").first()).toHaveText("not recorded by 2010");
+  await expect(page.locator(".stamp.notyet").first()).toHaveText("Not recorded by 2010");
   await page.waitForTimeout(2500);
   await expectAccessible(page);
   expect(problems).toEqual([]);
@@ -20,7 +20,7 @@ test("reveal stamps what arrived and scores the list against both rules", async 
 
 test("a shared link opens the list already revealed", async ({ page }) => {
   await page.goto("/watch?place=80&year=2000&group=insects&reveal=1");
-  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("ARRIVED 2004", { timeout: 150_000 });
+  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("Arrived 2004", { timeout: 150_000 });
 });
 
 test("the query strip shows the Cypher that ran", async ({ page }) => {

@@ -8,7 +8,6 @@ import { Button } from "@astryxdesign/core/Button";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
-import { SplitFlap } from "../fx/SplitFlap";
 import { useJson, usePlaces } from "../lib/data";
 import { fetchList, localeCountry, placeForCountry, rankList, TODAY } from "../lib/lists";
 import { PlacePicker } from "./controls";
@@ -18,7 +17,7 @@ import { BoardCols, GROUP_NAME } from "./WatchCard";
 const FALLBACK = "IN";
 const SHOW = 10;
 
-interface Quick {
+interface QuickFile {
   sha256: string;
   sealedOn: string;
   /** id: [scientific name, common name, group, finer group] */
@@ -28,17 +27,20 @@ interface Quick {
 }
 
 /** A sealed pick as a board row, without its routes (those come with the live answer). */
-function sealedRows(q: Quick, place: number): WatchRow[] {
+function sealedRows(q: QuickFile, place: number): WatchRow[] {
   return (q.lists[place] ?? []).map(([id, score]) => {
     const [name, common, group, fine] = q.species[id];
     return { id, name, common, gbifKey: null, group, fine, score, spread: 0, firstSeen: 0, possiblyNative: false, via: [] };
   });
 }
 
-export function QuickBoard() {
+export type Quick = ReturnType<typeof useQuick>;
+
+/** The state behind the first answer, shared by the list and the globe above it. */
+export function useQuick() {
   const { info, stage } = useEngine();
   const places = usePlaces();
-  const quick = useJson<Quick>("quick.json");
+  const quick = useJson<QuickFile>("quick.json");
   const start = useMemo(() => (places ? placeForCountry(places, localeCountry()) ?? placeForCountry(places, FALLBACK) : null), [places]);
   const [place, setPlace] = useState<number | null>(null);
   const [rows, setRows] = useState<WatchRow[] | null>(null);
@@ -71,13 +73,22 @@ export function QuickBoard() {
     };
   }, [info, id]);
 
+  /** the places the listed species would ride in from, heaviest first: the routes the globe draws */
+  const routes = useMemo(() => {
+    const w = new Map<number, number>();
+    for (const r of rows ?? []) for (const v of r.via) w.set(v.placeId, (w.get(v.placeId) ?? 0) + v.q);
+    return [...w].sort((a, b) => b[1] - a[1]).slice(0, 9).map(([from, weight]) => ({ from, weight }));
+  }, [rows]);
+  return { info, stage, places, quick, id, setPlace, target, shown, live, agrees, aside, ms, error, routes };
+}
+
+export function QuickBoard({ q }: { q: Quick }) {
+  const { info, stage, places, quick, id, setPlace, target, shown, live, agrees, aside, ms, error } = q;
   const max = shown?.[0]?.score ?? 1;
   return (
-    <section className="board" aria-labelledby="quick-board" style={{ marginTop: -28, position: "relative" }}>
+    <section className="board" aria-labelledby="quick-board">
       <div className="board-head">
         <div className="board-title">
-          {target && <SplitFlap text={target.iso2} label={target.name} />}
-          <SplitFlap text="NOW" label="today" />
           <h2 id="quick-board">Expected in {target?.name ?? "your country"}</h2>
           <p className="board-sub">
             The ten foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, after setting aside ${aside} that GBIF already holds records of there` : ""}. Pick any of 267 places.
@@ -117,7 +128,7 @@ export function QuickBoard() {
                       <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
                       <span className="num">score {r.score.toFixed(3)}</span>
                     </span>
-                    <span className="bout"><Button size="sm" variant="ghost" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(why)}`}>Ask why</Button></span>
+                    <span className="bout"><Button size="sm" variant="secondary" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(why)}`}>Ask why</Button></span>
                   </div>
                 </li>
               );

@@ -3,7 +3,7 @@ import { Table } from "@astryxdesign/core/Table";
 import { Decrypt } from "../fx/Decrypt";
 import { fmt, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
 import { A, Chip, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
-import { Crate } from "../ui/Scene";
+import { Stat } from "../ui/Stats";
 import { REPO } from "../ui/Shell";
 
 const end = "end" as const;
@@ -22,8 +22,8 @@ export function Scorecard() {
         <section aria-label="The registered test" style={stack(20)}>
           <div className="proof">
             {card.verdict.checks.map((c) => (
-              <div key={c.year} style={stack(14)}>
-                <h2 className="h2">Lists made with records up to {c.year}</h2>
+              <div key={c.year} className="panel" style={stack(18)}>
+                <h2 className="h2 sub">Lists made with records up to {c.year}</h2>
                 <Tally
                   decimals={2}
                   rows={[
@@ -39,7 +39,7 @@ export function Scorecard() {
               </div>
             ))}
           </div>
-          <p className="body small">Each container is one species per hundred at the top of a watch list that was first recorded in that place within the next ten years. The registered rules are fixed by this hash of PREREG.md:</p>
+          <p className="body small">Each square is one species per hundred at the top of a watch list that was first recorded in that place within the next ten years. The registered rules are fixed by this hash of PREREG.md:</p>
           <div className="seal">{card.prereg.sha256}</div>
         </section>
 
@@ -123,15 +123,15 @@ function StressTests() {
       </SectionHead>
       <div className="cols-3">
         <div style={stack(10)}>
-          <Crate paint="kelp" value={`${r.sensitivity.passed} of ${r.sensitivity.total}`} label="other settings pass" />
+          <Stat good value={`${r.sensitivity.passed} of ${r.sensitivity.total}`} label="other settings pass" />
           <p className="body small">Every setting of the three carried-over knobs passes the registered rule. The worst still beats the size rule {fmt(Math.min(...years.map((y) => r.sensitivity.worst[y].vsSize)), 2)} times and the neighbour rule {fmt(Math.min(...years.map((y) => r.sensitivity.worst[y].vsNeighbour)), 2)} times.</p>
         </div>
         <div style={stack(10)}>
-          <Crate paint="reefer" value={both((y) => fmt(r.placebo[y].placeboMean, 1))} label="hits per 100 with shuffled routes" />
+          <Stat value={both((y) => fmt(r.placebo[y].placeboMean, 1))} label="hits per 100 with shuffled routes" />
           <p className="body small">When each route points from a random place ({r.placebo[years[0]].runs} shuffles), hits fall to {both((y) => fmt(r.placebo[y].placeboMean, 1))} in {years.join(" and ")}, against {both((y) => fmt(r.placebo[y].real, 1))} for the real routes.</p>
         </div>
         <div style={stack(10)}>
-          <Crate paint="cobalt" value={both((y) => `${r.uncertainty[y].signVsSize.wins}/${r.uncertainty[y].signVsSize.wins + r.uncertainty[y].signVsSize.losses + r.uncertainty[y].signVsSize.ties}`)} label="places where the graph wins" />
+          <Stat value={both((y) => `${r.uncertainty[y].signVsSize.wins}/${r.uncertainty[y].signVsSize.wins + r.uncertainty[y].signVsSize.losses + r.uncertainty[y].signVsSize.ties}`)} label="places where the graph wins" />
           <p className="body small">Places where the graph beats the size rule in {years.join(" and ")}. It loses in {both((y) => String(r.uncertainty[y].signVsSize.losses))}.</p>
         </div>
       </div>

@@ -4,7 +4,6 @@ import { Button } from "@astryxdesign/core/Button";
 import { AppTheme } from "./ui/theme";
 import { Shell } from "./ui/Shell";
 import { Mark } from "./ui/Mark";
-import { Scene } from "./ui/Scene";
 import { Landing } from "./pages/Landing";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 
@@ -22,14 +21,15 @@ function PageFallback() {
 
 function NotFound() {
   return (
-    <Scene close>
-      <div className="scene-copy">
-        <h1 className="sign page-title">Nothing stowed away here</h1>
-        <p className="lede">This page doesn't exist. The species you're looking for might be on the watch list.</p>
-        <div><Button variant="primary" size="lg" label="Open the watch list" href="/watch" /></div>
+    <section className="wrap" style={{ display: "grid", justifyItems: "start", gap: 20, paddingBlock: "clamp(72px, 12vw, 160px)" }}>
+      <Mark size={72} play="loop" />
+      <h1 className="sign page-title">Nothing stowed away here</h1>
+      <p className="lede">This page doesn't exist. The species you're looking for might be on the watch list.</p>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <Button variant="primary" label="Open the watch list" href="/watch" />
+        <Button label="Go to the start" href="/" />
       </div>
-      <Mark size={176} play="loop" />
-    </Scene>
+    </section>
   );
 }
 

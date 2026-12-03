@@ -15,7 +15,6 @@ import { localShortlist } from "../agent/shortlist";
 import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
 import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { Download, Layers, LinkIcon } from "../ui/icons";
-import { SplitFlap } from "../fx/SplitFlap";
 import { A, Loader, Note, PageHead, Tally } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
 import { RouteMap } from "../ui/RouteMap";
@@ -192,12 +191,10 @@ export function Watch() {
           <section className="board" aria-label="Results">
             <div className="board-head">
               <div className="board-title">
-                {target?.iso2 && <SplitFlap text={target.iso2} label={target.name} />}
-                <SplitFlap text={String(year)} label={`as of ${yearLabel(year)}`} />
                 <h2>{what} expected next</h2>
                 <p className="board-sub">
                   The top {SHOW}, ranked by the routes into {target?.name} learned from the ten years before {today ? "2011" : year + 1}.{" "}
-                  {reveal ? `Stamped with what was recorded by ${year + 10}.` : today ? "" : "Reveal opens the ten years that followed."}
+                  {reveal ? `Marked with what was recorded by ${year + 10}.` : today ? "" : "Reveal opens the ten years that followed."}
                 </p>
               </div>
               <HStack gap={2} wrap="wrap">
@@ -216,9 +213,9 @@ export function Watch() {
               </HStack>
             </div>
             {reveal && (
-              <div style={{ padding: "18px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--board-line)", display: "grid", gap: 14 }}>
+              <div style={{ padding: "18px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--line)", display: "grid", gap: 14 }}>
                 <p style={{ margin: 0, fontSize: 17 }}>
-                  <b className="figure" style={{ fontSize: 38, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this board were first recorded in {target?.name} within ten years.
+                  <b className="figure" style={{ fontSize: 38, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this list were first recorded in {target?.name} within ten years.
                 </p>
                 <Tally
                   slots={SHOW}
@@ -233,7 +230,7 @@ export function Watch() {
             )}
             <div className="view-switch">
               <SegmentedControl label="Show the list as" value={view} onChange={(v) => set({ view: v === "graph" ? "graph" : null }, ["fine", "reveal"])} size="sm">
-                <SegmentedControlItem value="board" label="Board" />
+                <SegmentedControlItem value="board" label="List" />
                 <SegmentedControlItem value="graph" label="Graph" />
               </SegmentedControl>
               <span className="small quiet">{view === "graph" ? "The Relate graph behind the top of this list" : "Ranked, with the routes behind each species"}</span>
@@ -351,7 +348,7 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
     <aside aria-label={`Details for ${row.name}`}>
       <div className="dossier">
         <div style={{ display: "grid", gap: 6 }}>
-          <span className="small quiet">{rank > 0 ? `Number ${rank} on the board` : "Set aside"}</span>
+          <span className="small quiet">{rank > 0 ? `Number ${rank} on the list` : "Set aside"}</span>
           <h2 className="bname sci" style={{ margin: 0 }}>{row.name}</h2>
           {row.common && <span>{row.common}</span>}
           <span className="small quiet">Recorded in {row.spread} places by {year === 2023 ? "today" : year}, first in {row.firstSeen}.</span>
@@ -364,7 +361,7 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
         </div>
         <RouteMap places={places} target={place} arcs={arcs} />
         <div>
-          <h3>Why it is on the board</h3>
+          <h3>Why it is on the list</h3>
           <p className="body small" style={{ marginBottom: 12 }}>
             In the ten years before {year === 2023 ? "2011" : year + 1}, species found in these places often turned up next in your chosen place. This species is already in {row.via.length} of them.
           </p>

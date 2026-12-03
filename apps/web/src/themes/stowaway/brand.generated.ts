@@ -1,46 +1,49 @@
 // Generated from brand/tokens.json by scripts/sync-brand.mjs. Do not edit.
 export const brand = {
   "color": {
-    "ink": "#0F1B2D",
-    "deck": "#16263D",
-    "hold": "#1D3150",
-    "rule": "#2A4363",
-    "fog": "#9DB0C9",
-    "paper": "#F4F1EA",
-    "card": "#FFFFFF",
-    "stamp": "#FF6B5E",
-    "stampInk": "#C2372B",
-    "tide": "#5FD0A0",
-    "tideInk": "#1E7A55",
-    "amber": "#E8B45A",
-    "amberInk": "#8A5A00",
-    "slate": "#4A5D78",
-    "night": "#0A1421",
-    "lamp": "#FFB54A",
-    "lampInk": "#B56A00",
-    "board": "#0B1524",
-    "mist": "#E7EDF1",
-    "foam": "#F8FAFB"
+    "canvas": "#010102",
+    "surface1": "#0F1011",
+    "surface2": "#141516",
+    "surface3": "#18191A",
+    "hairline": "#23252A",
+    "hairlineStrong": "#34343A",
+    "ink": "#F7F8F8",
+    "inkMuted": "#D0D6E0",
+    "inkSubtle": "#8A8F98",
+    "inkTertiary": "#62666D",
+    "accent": "#5E6AD2",
+    "accentHover": "#828FFF",
+    "arrived": "#4CC38A",
+    "arrivedInk": "#1C7A4A",
+    "caution": "#F2C94C",
+    "cautionInk": "#8A6100",
+    "danger": "#EB5757",
+    "paper": "#FFFFFF",
+    "paper1": "#F7F8F8",
+    "paper2": "#F0F1F3",
+    "paperLine": "#E3E5E8",
+    "paperInk": "#0F1011",
+    "paperMuted": "#3C4149",
+    "paperSubtle": "#5E636B"
   },
   "paint": {
-    "signal": "#F2762E",
-    "cobalt": "#3E7BFA",
-    "kelp": "#27A376",
-    "mustard": "#EBC043",
-    "magenta": "#D9418C",
-    "sky": "#62C3E8",
-    "oxide": "#B44A33",
-    "reefer": "#DDE6EA"
+    "orange": "#F2994A",
+    "teal": "#26B5CE",
+    "purple": "#BB87FC",
+    "blue": "#4EA7FC",
+    "yellow": "#F2C94C",
+    "grey": "#95A2B3"
   },
   "font": {
-    "display": "Overpass",
-    "text": "Atkinson Hyperlegible Next",
-    "mono": "Atkinson Hyperlegible Mono"
+    "display": "Inter",
+    "text": "Inter",
+    "mono": "Geist Mono"
   },
   "radius": {
-    "sm": 3,
-    "md": 5,
-    "lg": 8,
-    "xl": 12
+    "xs": 4,
+    "sm": 6,
+    "md": 8,
+    "lg": 12,
+    "xl": 16
   }
 } as const;

@@ -76,7 +76,7 @@ export function GraphView({ rows, target, max = 7, regionsMax = 12 }: { rows: Wa
             const y1 = ty(i), y2 = ry(j);
             return (
               <g key={`${t.id}-${v.placeId}`} className={`gv-rec${lit ? " lit" : ""}`}>
-                <path d={curve(X.taxon + 9, y1, X.region - 8, y2)} pathLength={1} style={{ "--d": `${(i * 6 + k) * 18}ms`, "--paint": `var(--sw-paint-${GROUP_PAINT[t.group] ?? "reefer"})` } as CSSProperties} />
+                <path d={curve(X.taxon + 9, y1, X.region - 8, y2)} pathLength={1} style={{ "--d": `${(i * 6 + k) * 18}ms`, "--paint": `var(--sw-paint-${GROUP_PAINT[t.group] ?? "grey"})` } as CSSProperties} />
                 {focus && lit && (onTaxon(t.id) || onRegion(v.placeId)) && (
                   <text x={(X.taxon + X.region) / 2} y={(y1 + y2) / 2 - 5} className="gv-elabel">{v.since}</text>
                 )}
@@ -96,7 +96,7 @@ export function GraphView({ rows, target, max = 7, regionsMax = 12 }: { rows: Wa
           <g key={`t${t.id}`} className={`gv-node gv-taxon${taxonLit(t.id) ? " lit" : ""}`} transform={`translate(${X.taxon} ${ty(i)})`}
             tabIndex={0} role="button" aria-pressed={!!(pinned && pinned.kind === "taxon" && pinned.id === t.id)}
             aria-label={`${t.name} #${i + 1}, score ${t.score.toFixed(3)}: recorded in ${t.via.length} places with a route into ${target}`} {...act({ kind: "taxon", id: t.id })}>
-            <circle r={9} style={{ fill: `var(--sw-paint-${GROUP_PAINT[t.group] ?? "reefer"})` }} />
+            <circle r={9} style={{ fill: `var(--sw-paint-${GROUP_PAINT[t.group] ?? "grey"})` }} />
             <text x={-20} y={-2} textAnchor="end" className="gv-name">{t.name}</text>
             <text x={-20} y={15} textAnchor="end" className="gv-sub">#{i + 1}, score {t.score.toFixed(3)}</text>
           </g>

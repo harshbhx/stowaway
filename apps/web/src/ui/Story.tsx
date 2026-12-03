@@ -1,4 +1,4 @@
-// "How a species reaches the board": the model explained on one map, one step per scroll.
+// "How a species reaches the list": the model explained on one map, one step per scroll.
 // The map stays pinned while five short passages scroll past it; each passage changes what the map shows.
 // Every number comes from Relate in this tab: the mosquito's journey (species_path), the routes into Spain
 // (routes_into), the routes it already sits on (watchlist) and what happened next (reveal).
@@ -86,7 +86,7 @@ export function Story() {
       body: "That is the whole score: a species ranks high when it is already in places with strong routes into yours. Its strongest are lit; the rest fade.",
     },
     {
-      title: "So it topped Spain's board for 2001 to 2010.",
+      title: "So it topped Spain's list for 2001 to 2010.",
       body: arrived ? `Then the next ten years were opened. Spain's first record of the Asian tiger mosquito: ${arrived}.` : "Then the next ten years were opened.",
     },
   ];
@@ -100,12 +100,12 @@ export function Story() {
 
   return (
     <section className="story" aria-labelledby="story-title" data-step={step}>
-      <h2 className="h2 story-title" id="story-title">How a species reaches the board</h2>
+      <h2 className="h2 story-title" id="story-title">How a species reaches the list</h2>
       <div className="story-grid">
         <div className="story-steps">
           {steps.map((s, i) => (
             <div key={i} className="story-step" data-step={i} data-on={step === i} ref={(el) => { refs.current[i] = el; }}>
-              <span className="story-n" aria-hidden="true">{i + 1}</span>
+              <span className="story-n" aria-hidden="true">Step {i + 1}</span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
             </div>
@@ -115,7 +115,7 @@ export function Story() {
           <figure className="story-map">
             <svg viewBox="0 0 1000 500" role="img" aria-label={`${steps[step].title} ${steps[step].body}`}>
               <defs>
-                <radialGradient id="story-glow"><stop offset="0" stopColor="var(--lamp)" stopOpacity="0.5" /><stop offset="1" stopColor="var(--lamp)" stopOpacity="0" /></radialGradient>
+                <radialGradient id="story-glow"><stop offset="0" stopColor="var(--globe-arc)" stopOpacity="0.5" /><stop offset="1" stopColor="var(--globe-arc)" stopOpacity="0" /></radialGradient>
               </defs>
               {[...Array(11)].map((_, i) => <path key={`g${i}`} className="grat" d={`M${i * 100} 0V500`} />)}
               {[...Array(5)].map((_, i) => <path key={`h${i}`} className="grat" d={`M0 ${i * 100 + 50}H1000`} />)}

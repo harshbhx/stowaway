@@ -7,6 +7,8 @@ STOWAWAY ranks the foreign species most likely to be recorded in a country next,
 
 It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole model is Cypher: Relate learns the routes and ranks the species. The graph is one file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. There is no server.
 
+<Yard items={[["79,621", "first records in 267 places", "cobalt"], ["8.17", "hits per 100 picks, 1990", "signal"], ["2.7x", "the size rule's hits, 2000", "mustard"], ["75 of 75", "other settings still pass", "kelp"]]} />
+
 <Cards>
   <Card title="Quickstart" href="/docs/quickstart" description="Three ways to run it: the live site, the CLI on the committed file, or an agent over MCP." />
   <Card title="How the model works" href="/docs/model" description="Routes between places, learned from the ten years before, and the score that combines them." />

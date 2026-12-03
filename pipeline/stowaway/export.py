@@ -93,6 +93,11 @@ def run() -> None:
     (out / "places.json").write_text(json.dumps(sorted(places, key=lambda p: p["name"]), separators=(",", ":"), ensure_ascii=False))
     (out / "map.json").write_text(json.dumps({"viewBox": "0 0 1000 500", "land": _land_path()}))
     shutil.copy(C.RESULTS / "scorecard.json", out / "scorecard.json")
+    if (C.RESULTS / "robustness.json").exists():
+        rb = json.loads((C.RESULTS / "robustness.json").read_text())
+        for y in rb["uncertainty"].values():
+            y.pop("perPlace", None)
+        (out / "robustness.json").write_text(json.dumps(rb, separators=(",", ":")))
     manifest = {"sha256": core["store"]["sha256"], "builtAt": core["store"]["builtAt"],
                 "capsules": [c["year"] for c in capsules],
                 "counts": {"places": len(regions), "species": len(taxa), "records": len(recs)}}

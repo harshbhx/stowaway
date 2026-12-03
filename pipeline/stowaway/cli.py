@@ -1,4 +1,4 @@
-"""stowaway build | evaluate | export | all"""
+"""stowaway build | evaluate | robustness | export | all"""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["build", "evaluate", "export", "all"])
+    ap.add_argument("step", choices=["build", "evaluate", "robustness", "export", "all"])
     a = ap.parse_args()
     from . import data
     t0 = time.time()
@@ -26,6 +26,9 @@ def main() -> None:
     if a.step in ("evaluate", "all"):
         from .evaluate import run
         run(d)
+    if a.step == "robustness":
+        from .robustness import write
+        write(d)
     if a.step in ("export", "all"):
         from .export import run as export
         export()

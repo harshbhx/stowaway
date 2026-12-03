@@ -18,10 +18,10 @@ Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `o
 | A4 | Low | Social image URL is relative, so link previews break | Absolute URLs for the image, page and canonical link | fixed |
 | A5 | High | The blinded agent run has not happened | Needs a fresh agent session that has never seen the answers | needs Harsh |
 | A6 | Low | The spread vector is hand-made and only used in the Today view | Documented in the Queries page | accepted |
-| B1 | High | Three settings came from a prototype that had seen the test years | [Issue 2](issues/002-robustness-report.md): sensitivity grid | open |
-| B2 | High | The headline ratios have no uncertainty | Issue 2: bootstrap over places | open |
-| B3 | Med | No placebo: would random routes do as well? | Issue 2: shuffled routes | open |
-| B4 | Med | No ablation: what do recency and group-specific routes add? | Issue 2 | open |
+| B1 | High | Three settings came from a prototype that had seen the test years | [Issue 2](issues/002-robustness-report.md): 75 of 75 other settings pass; worst margin 1.79× size, 1.45× neighbour. Check: `stowaway robustness` | fixed |
+| B2 | High | The headline ratios have no uncertainty | Issue 2: 95% intervals from 10,000 resamples, plus place-by-place sign tests | fixed |
+| B3 | Med | No placebo: would random routes do as well? | Issue 2: shuffled routes score 3.96 and 2.67 against 8.17 and 5.53 | fixed |
+| B4 | Med | No ablation: what do recency and group-specific routes add? | Issue 2: five ablations; each part adds a little | fixed |
 | B5 | Med | Within one species group the gain is smaller | Stated in Results and Limits | accepted |
 | B6 | Med | First records measure detection as well as arrival | Stated in Limits | accepted |
 | B7 | Low | No forward forecast is on record | [Issue 6](issues/006-sealed-forecasts.md) | open |
@@ -34,5 +34,7 @@ Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `o
 | C7 | High | Not live and not public | Laptop agent: push and deploy | needs Harsh |
 | C8 | Low | "Not by window end" on a missed pick is unclear | Now reads "not recorded by 2010" | fixed |
 | C9 | Low | The header takes a third of a phone screen | Issue 7 | open |
+
+| B8 | Med | Found by issue 2: 17 of the 30 scored places are European; the graph loses in the two African places | Stated on the Scorecard, the Robustness page and Limits | accepted |
 
 Ideas tested and rejected in this round are in [RESEARCH.md](RESEARCH.md) (E4, E5).

@@ -2,6 +2,9 @@
 
 ## Unreleased (v3)
 
+- The Relate graph is drawn live: species, the places they are recorded in, and the routes into a place, laid out as the watch-list query's pattern. On the landing page, as a Board/Graph switch on every watch list, and on the engine page for any place, year and group, with a schema diagram counted by Relate. (Issue 21)
+- New type: Overpass (from Highway Gothic, road-sign lettering) for signage and Atkinson Hyperlegible Next and Mono (Braille Institute) for reading and code, everywhere: site, docs, logo, social card, GIFs. (Issue 21)
+
 - The landing page explains the model on one pinned map in five steps, from 267 places to ARRIVED 2004, with every number from Relate in the tab. The Relate section is a ledger of feature, use and file. (Issue 19)
 - New top bar (sticky, blurred, a lamp bar under the open page) and a new footer with a full sitemap. The animated mark's resting frame is clean when motion is off.
 - The docs site is designed as part of the same port: lamp-marked sidebar, signage titles over a quay line, container cards, manifest tables, a yard of numbers on the introduction, the animated lockup. (Issue 19)

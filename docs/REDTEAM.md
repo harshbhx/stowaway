@@ -92,6 +92,17 @@ Harsh: still average. The designer read every page again, top to bottom, header 
 | D16 | Low | The top bar's open page was a grey pill | A lamp-coloured bar under it; the bar is sticky and blurred over the scene | fixed |
 | D17 | Low | axe on the first build: faded story passages and the faint footer word failed contrast | Inactive passages keep readable colour and lose only the lamp edge; the footer word is decoration drawn by CSS | fixed |
 
+## Round 5 (3 December 2026, against design pass 4)
+
+Harsh: show the Relate graph itself, and the fonts say an AI chose them.
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| D18 | High | A Relate entry never showed the graph. Nodes and relationships were only ever described | A live graph view of the exact pattern the watch list matches, on three pages, with a schema diagram counted by Relate | fixed |
+| D19 | High | The type looked chosen from a trend list: Big Shoulders, IBM Plex Sans and Newsreader italic, none of them with a reason tied to the subject | Overpass (road-sign lettering, for a product about routes) and Atkinson Hyperlegible (made for legibility, for people reading lists in the field). Two families, each with a reason written down | fixed |
+| D20 | Low | Atkinson's slashed zero shows in every year and score | Kept on purpose: it separates 0 from O. Big numbers use Overpass | accepted |
+| D21 | Low | axe on the first build: species nodes' accessible names didn't start with their visible text | Names now begin with the name and rank as shown | fixed |
+
 ## What "worth winning" means here
 
 Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.

@@ -17,10 +17,17 @@ export function Cypher({ code, title }: { code: string; title?: string }) {
   return <CodeBlock code={code.trim()} language={cypher} title={title} size="sm" width="100%" maxHeight={420} />;
 }
 
+/** What QueryStrip shows: a full result, or the trace of one (its row count instead of its rows). */
+export type QueryLike = Pick<QueryResult, "name" | "query" | "params" | "ms"> & { rows: unknown[] | number };
+
+/** Named queries live in queries/; "console" and "cypher" are queries written on the spot. */
+const where = (name: string) => (name === "console" || name === "cypher" ? "Cypher written for this question" : `queries/${name}.cypher`);
+
 /** "Relate ran this": the query file, its parameters, row count and time, with the Cypher behind it. */
-export function QueryStrip({ result, note }: { result: QueryResult | null; note?: string }) {
+export function QueryStrip({ result, note }: { result: QueryLike | null; note?: string }) {
   const [open, setOpen] = useState(false);
   if (!result) return null;
+  const count = typeof result.rows === "number" ? result.rows : result.rows.length;
   const params = Object.entries(result.params)
     .filter(([, v]) => v !== null && v !== undefined)
     .map(([k, v]) => `$${k}=${Array.isArray(v) ? `[${v.length} ids]` : JSON.stringify(v)}`)
@@ -33,8 +40,8 @@ export function QueryStrip({ result, note }: { result: QueryResult | null; note?
         trigger={
           <HStack gap={3} vAlign="center" wrap="wrap">
             <StatusDot variant="success" label="Ran in Relate, in this tab" />
-            <Text type="code" size="sm">queries/{result.name}.cypher</Text>
-            <Text type="supporting" color="secondary" hasTabularNumbers>{result.rows.length} rows in {result.ms.toFixed(0)} ms{note ? `, ${note}` : ""}</Text>
+            <Text type="code" size="sm">{where(result.name)}</Text>
+            <Text type="supporting" color="secondary" hasTabularNumbers>{count} {count === 1 ? "row" : "rows"} in {result.ms.toFixed(0)} ms{note ? `, ${note}` : ""}</Text>
           </HStack>
         }
       >

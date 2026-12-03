@@ -14,6 +14,7 @@ const Routes = lazy(() => import("./pages/Routes").then((m) => ({ default: m.Rou
 const Species = lazy(() => import("./pages/Species").then((m) => ({ default: m.Species })));
 const Scorecard = lazy(() => import("./pages/Scorecard").then((m) => ({ default: m.Scorecard })));
 const Engine = lazy(() => import("./pages/Engine").then((m) => ({ default: m.Engine })));
+const Ask = lazy(() => import("./pages/Ask").then((m) => ({ default: m.Ask })));
 
 function PageFallback() {
   return <div className="wrap" style={{ paddingBlock: 48 }} role="status" aria-label="Loading the page"><Skeleton height={320} /></div>;
@@ -45,6 +46,7 @@ export function App() {
             <Route path="/routes" element={<Routes />} />
             <Route path="/scorecard" element={<Scorecard />} />
             <Route path="/engine" element={<Engine />} />
+            <Route path="/ask" element={<Ask />} />
             <Route path="*" element={<NotFound />} />
             </Switch>
           </Suspense>

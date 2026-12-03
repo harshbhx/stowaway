@@ -7,16 +7,19 @@
     "sync-brand": "node scripts/sync-brand.mjs",
     "theme": "node scripts/sync-brand.mjs && astryx theme build src/themes/stowaway/stowawayTheme.ts && astryx theme add stowaway",
     "dev": "node scripts/sync-brand.mjs && vite",
-    "build": "node scripts/sync-brand.mjs && tsc -b && vite build",
+    "build": "node scripts/sync-brand.mjs && node scripts/quick-board.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "build:mcp": "vite build --ssr src/mcp/main.ts --outDir dist-mcp --emptyOutDir",
+    "mcp": "node dist-mcp/main.js"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.17",
     "@astryxdesign/theme-neutral": "0.7.17",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@relate/relate-wasm": "1.5.0",
     "@stylexjs/stylex": "0.19.0",
     "motion": "^12.43.0",

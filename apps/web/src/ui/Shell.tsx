@@ -14,6 +14,7 @@ import { useMode } from "./theme";
 export const REPO = "https://github.com/harshbhx/stowaway";
 
 const NAV: [string, string][] = [
+  ["/ask", "Ask"],
   ["/watch", "Watch list"],
   ["/species", "Species"],
   ["/routes", "Routes"],
@@ -59,6 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <div>
                   <h2>Use it</h2>
                   <ul>
+                    <li><A href="/ask">Ask the agent</A></li>
                     <li><A href="/watch">Watch list</A></li>
                     <li><A href="/species">Follow one species</A></li>
                     <li><A href="/routes">Routes into a place</A></li>

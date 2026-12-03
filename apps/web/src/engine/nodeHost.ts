@@ -1,0 +1,73 @@
+// The same graph as the website, built with Relate's WebAssembly build in Node, behind the same
+// host interface the agent's tools use in the browser. Used by the agent tests and the MCP server.
+// Loads lazily, like the worker: places, species and records first, then each capsule's routes and each
+// place's GBIF evidence when first asked for.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { initSync, RelateDb } from "@relate/relate-wasm";
+import type { AgentHost } from "../agent/tools";
+import { QUERIES, isReadOnly, loadCore, loadRoutes, loadSeen, routesLoaded, seenLoaded, seenLoadedFor, type Core, type Exec, type RoutesFile, type SeenFile } from "./graph";
+import type { Params, QueryName, QueryResult } from "./types";
+
+export interface NodeHostOptions {
+  /** the folder holding core.json, routes-*.json and seen.json (apps/web/public/graph) */
+  graphDir: string;
+  /** relate_bg.wasm from @relate/relate-wasm */
+  wasmPath: string;
+  onProgress?: (label: string) => void;
+}
+
+export function nodeHost(o: NodeHostOptions): AgentHost & { ready(): Promise<void> } {
+  let exec: Exec | null = null;
+  let groups: string[] = [];
+  let seenFile: SeenFile | null = null;
+  const read = <T,>(name: string): T => JSON.parse(readFileSync(join(o.graphDir, name), "utf8")) as T;
+
+  const boot = (): Exec => {
+    if (exec) return exec;
+    initSync({ module: readFileSync(o.wasmPath) });
+    const db = new RelateDb();
+    const e: Exec = (q, p) => JSON.parse(db.execute(q, p ? JSON.stringify(p) : null));
+    const core = read<Core>("core.json");
+    groups = core.groups;
+    o.onProgress?.("Loading 79,621 first sightings into Relate");
+    loadCore(e, core);
+    exec = e;
+    return e;
+  };
+
+  const run = <R,>(name: string, query: string, params: Params): QueryResult<R> => {
+    const e = boot();
+    const t0 = performance.now();
+    const r = e(query, params);
+    const ms = performance.now() - t0;
+    if (r.error) throw new Error(r.error);
+    return { name, query, params, rows: r.rows as R[], columns: r.columns, ms };
+  };
+
+  return {
+    async ready() {
+      boot();
+    },
+    async routes(asOf: number) {
+      const e = boot();
+      if (routesLoaded(e, asOf)) return 0;
+      o.onProgress?.(`Loading the ${asOf} routes`);
+      return loadRoutes(e, read<RoutesFile>(`routes-${asOf}.json`), groups);
+    },
+    async seen(place?: number) {
+      const e = boot();
+      if (place === undefined ? seenLoaded(e) : seenLoadedFor(e, place)) return true;
+      seenFile ??= read<SeenFile>("seen.json");
+      loadSeen(e, seenFile, place === undefined ? undefined : [place]);
+      return true;
+    },
+    async query<R = Record<string, unknown>>(name: QueryName, params: Params) {
+      return run<R>(name, QUERIES[name], params);
+    },
+    async cypher<R = Record<string, unknown>>(text: string, params: Params = {}) {
+      if (!isReadOnly(text)) throw new Error("Only read queries are allowed.");
+      return run<R>("cypher", text, params);
+    },
+  };
+}

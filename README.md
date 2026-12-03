@@ -31,13 +31,16 @@
 
 > **Result: PASS.** In a test written down before it ran, STOWAWAY's watch lists caught **2.4 times (1990) and 2.7 times (2000)** as many real arrivals in their top 100 as the "most widespread species" rule, and about **2 times** as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 of 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses.
 
-**Built for the Relate by Neo4j Hackathon** (December 2026) by [Harsh Bhanushali](https://github.com/harshbhx). The whole thing runs on [Relate](https://github.com/relatedb/relate): the routes are learned in Cypher, the lists are ranked in Cypher, and the live site runs the same graph in your browser tab. While building it we also found, traced and fixed [a bug in Relate itself](#a-bug-we-found-in-relate).
+**Built for the Relate by Neo4j Hackathon** (December 2026) by [Harsh Bhanushali](https://github.com/harshbhx). The whole thing runs on [Relate](https://github.com/relatedb/relate): the routes are learned in Cypher, the lists are ranked in Cypher, and the live site runs the same graph in your browser tab. **[Ask STOWAWAY](#ask-the-agent)**, an agent with 13 tools on that graph, answers in plain words and shows every query it ran; the same tools run as an **MCP server** for your own agent. While building it we also found, traced and fixed [a bug in Relate itself](#a-bug-we-found-in-relate).
+
+**Check it in one command** (Python 3.10+, no download, about 30 seconds): `pip install -e pipeline && stowaway verify` re-runs the registered test in Relate from the committed files and checks every published hash. [Details](#setup-and-run).
 
 ## Contents
 
 - [Use case](#use-case)
 - [How it works](#how-it-works)
 - [What you can do on the site](#what-you-can-do-on-the-site)
+- [Ask the agent](#ask-the-agent)
 - [How it uses Relate](#how-it-uses-relate)
 - [Results](#results)
 - [A bug we found in Relate](#a-bug-we-found-in-relate)
@@ -105,6 +108,8 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
 
 | Page | What it does |
 | --- | --- |
+| [Home](https://stowaway.byharsh.cv) | Your country's top 10 at once (from the sealed forecast, under a second), then Relate's live answer replaces it and is checked against it. Every row has **Ask why** |
+| [Ask](https://stowaway.byharsh.cv/ask) | An agent: ask in plain words, see every query, let it act. [More below](#ask-the-agent) |
 | [Watch list](https://stowaway.byharsh.cv/watch) | Pick a place, a year and a species group. Press **Reveal** to see what really arrived, next to both simple rules. Switch to **Graph** to see the Relate graph behind the board. Download as CSV or copy a link |
 | [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
 | [Species](https://stowaway.byharsh.cv/species) | Search by scientific or common name and see where one species is likely to turn up next (the weaker view; the page says so) |
@@ -132,6 +137,39 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
     <td>The engine room: schema, queries, console</td>
   </tr>
 </table>
+
+## Ask the agent
+
+The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened.
+
+![Ask STOWAWAY: why the Asian tiger mosquito tops Spain's list as of 2000. Four numbered steps, each a Relate call with its Cypher one click away, then the answer with the route counts behind it](docs/media/ask.png)
+
+**Ask in plain words** on [the Ask page](https://stowaway.byharsh.cv/ask): *What should India watch for next? Why is the red palm weevil on the USA's list? Was the insect list for Spain in 2000 right? If the stink bug turns up in Belgium, how worried should France be?* Each answer lists its steps in order; open one to see the Cypher, its parameters, rows and milliseconds.
+
+**It acts, not just answers.** 13 tools, defined once in [`apps/web/src/agent/registry.ts`](apps/web/src/agent/registry.ts) (reads in `tools.ts`, actions in `actions.ts`):
+
+| Reads the graph | Acts |
+| --- | --- |
+| `find_place`, `find_species` (full-text indexes), `watch_list`, `where_next`, `route_evidence` (the counts behind a route), `what_arrived` (grades a past list), `run_cypher` (read-only) | `what_if` (writes a sighting, re-scores a list and deletes it, in one Relate transaction), `add_to_shortlist`, `remove_from_shortlist`, `view_shortlist`, `export_csv`, `open_view` |
+
+**Two answerers, the same tools:**
+
+- **Built-in, no key.** A fixed plan reads the question for a place, a species, a year and a group, calls the tools and writes the answer from their rows. Nothing to set up; no model is involved.
+- **Claude, with your key.** Provider: **Anthropic**. Model: **Claude Sonnet 5.5** (`claude-sonnet-5-5`) by default, or Haiku 5.5 or Opus 5.5. Paste your API key into the **Anthropic API key** box in the Ask page's side panel. It goes from your browser straight to `api.anthropic.com`; STOWAWAY has no server. Claude chooses the tools; they run on the graph in your tab. Without a key, every feature except this one works.
+
+**From your own agent, over MCP.** The same 13 tools, plus two prompts (`watch_briefing`, `check_past_list`) and two resources, as a stdio MCP server:
+
+```sh
+pnpm install && pnpm build:mcp
+claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"     # Claude Code
+# Claude Desktop or Cursor: agent/stowaway.mcp.json
+```
+
+And for an agent that must not see the future, Relate's own MCP server on a sealed capsule: `relate serve --mcp stdio --database data/capsules/2000.rl --read-only` ([the blind forecasting test](agent/README.md)).
+
+**Agent-ready site.** [`/llms.txt`](https://stowaway.byharsh.cv/llms.txt) lists the views, their URL parameters (stable: `place`, `year`, `group`, `reveal`, `taxon`, `q`), the MCP setup and the data files; [`/llms-full.txt`](https://stowaway.byharsh.cv/llms-full.txt) has every docs page. [`AGENTS.md`](AGENTS.md) briefs coding agents working on this repository.
+
+Tested three ways: the tools and planner on the real graph ([`agent.test.ts`](apps/web/src/agent/agent.test.ts)), Claude's tool loop in a real browser against a stubbed API ([`ask.spec.ts`](apps/web/e2e/ask.spec.ts)), and the MCP server through a real MCP client ([`mcp.test.ts`](apps/web/src/mcp/mcp.test.ts)).
 
 ## How it uses Relate
 
@@ -180,7 +218,8 @@ flowchart LR
 | Point index and `point.distance` | [`near_border.cypher`](queries/near_border.cypher) |
 | A write, re-score and delete inside one statement (one transaction) | [`whatif.cypher`](queries/whatif.cypher) |
 | WebAssembly in a dedicated worker, kept in browser storage (OPFS) | [`apps/web/src/engine/`](apps/web/src/engine) |
-| MCP server: read-only on a capsule, writable on a shared forecast ledger | [`agent/`](agent) |
+| An agent whose 13 tools are Relate queries, including a write-and-undo what-if | [`apps/web/src/agent/`](apps/web/src/agent) |
+| MCP: STOWAWAY's own server, and Relate's read-only on a capsule, writable on a shared forecast ledger | [`apps/web/src/mcp/`](apps/web/src/mcp), [`agent/`](agent) |
 | Agent skill, HTTP and Bolt servers | [docs: CLI recipes](https://stowaway.byharsh.cv/docs/cli) |
 
 **What Relate doesn't do here:** pandas cleans the raw CSV before loading, and GBIF's counts arrive as a CSV. Everything after that, learning the routes and ranking species, is Cypher running in Relate. A numpy twin exists only as a cross-check and for the stress tests; it learns the same routes and agrees on 100% of every top 100.
@@ -230,6 +269,14 @@ Building the sealed forecasts in parallel, every worker process hung forever at 
 
 **Fastest:** open the [live site](https://stowaway.byharsh.cv).
 
+**Verify the result in one command** (Python 3.10+; no download, no rebuild, about 30 seconds):
+
+```sh
+git clone https://github.com/harshbhx/stowaway && cd stowaway
+pip install -e pipeline
+stowaway verify      # 16 checks: every published hash, every capsule sealed, the registered test re-run in Relate
+```
+
 **Query the committed graph** with the Relate CLI (1.5.0):
 
 ```sh
@@ -247,7 +294,9 @@ relate -d data/stowaway.rl --param text='tiger AND mosquito' --param limit=3 "$(
 relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest"
 ```
 
-**Give an agent the graph** over MCP. The config is in [`agent/mcp.json`](agent/mcp.json) and the brief in [`agent/PROMPT.md`](agent/PROMPT.md):
+**Give your agent STOWAWAY's tools** over MCP (Node 20+): `pnpm install && pnpm build:mcp`, then add `node apps/web/dist-mcp/main.js` to your client (see [Ask the agent](#ask-the-agent)). Options: `--graph-dir DIR`, `--shortlist FILE` (or `STOWAWAY_SHORTLIST`; default `~/.stowaway/shortlist.json`), `--help`.
+
+**Give an agent a sealed past graph** over Relate's own MCP server. The config is in [`agent/mcp.json`](agent/mcp.json) and the brief in [`agent/PROMPT.md`](agent/PROMPT.md):
 
 ```sh
 relate serve --mcp stdio --database data/capsules/2000.rl --read-only
@@ -284,8 +333,9 @@ pytest pipeline/tests
 | [`queries/`](queries) | Every Cypher query, shared by the site, the CLI, the tests and the agent |
 | [`pipeline/`](pipeline) | Download, clean, load, learn, back-test, stress-test and export (Python) |
 | [`apps/web/`](apps/web) | The live site (React, Vite, Relate WASM in a worker) |
+| [`apps/web/src/agent/`](apps/web/src/agent), [`apps/web/src/mcp/`](apps/web/src/mcp) | The agent's tools, the built-in planner, the Claude loop, and the MCP server |
 | [`apps/docs/`](apps/docs) | The docs site (Fumadocs, Next.js) |
-| [`agent/`](agent) | MCP config and the agent brief |
+| [`agent/`](agent) | MCP configs (STOWAWAY's server, Relate's on a capsule) and the blind forecasting brief |
 | [`results/`](results) | The back-test, the stress tests, the exploratory checks and the sealed forecasts |
 | [`brand/`](brand) | The animated mark, wordmark, social card, fonts and the script that builds them |
 | [`docs/`](docs) | Requirements, pre-registration, decisions, research log, red team, issues, upstream notes |
@@ -294,7 +344,7 @@ pytest pipeline/tests
 
 | | |
 | --- | --- |
-| Tests | **30** pipeline tests, **72** browser-graph, contrast and paint tests, **27** end-to-end and accessibility tests (every page in a real browser, checked with axe), all run in CI |
+| Tests | **31** pipeline tests (including `stowaway verify`), **99** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the MCP server through an MCP client, contrast), **34** end-to-end and accessibility tests (every page in a real browser, checked with axe, and Claude's tool loop against a stubbed API), all run in CI |
 | [`docs/PREREG.md`](docs/PREREG.md) | The test, written down and hashed before it ran. Never edited since |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | Six rounds of attacking our own entry, from the science to the design to Relate itself: 64 findings, each fixed with a check, accepted as a limit, or still open |
@@ -308,8 +358,9 @@ pytest pipeline/tests
 
 - **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. The features used are listed [above](#how-it-uses-relate).
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
-- **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Overpass and Atkinson Hyperlegible Next and Mono (SIL OFL).
-- **AI tools:** the code, docs, brand and design were written with AI coding assistance, directed and reviewed by Harsh Bhanushali. The product itself makes no model calls.
+- **AI in the product (optional):** the Ask page can use Anthropic's Claude (Messages API with tool use; Sonnet 5.5 by default) with the visitor's own API key. The built-in planner and every other feature use no model.
+- **Third-party software:** the MCP TypeScript SDK, pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Overpass and Atkinson Hyperlegible Next and Mono (SIL OFL).
+- **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product makes no model calls unless a visitor brings their own Anthropic key to the Ask page.
 
 ## Cite, licence and credits
 

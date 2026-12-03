@@ -1,0 +1,50 @@
+# AGENTS.md
+
+For coding agents working on STOWAWAY. People should start with [README.md](README.md); agents that want to *use* STOWAWAY (not change it) want [llms.txt](https://stowaway.byharsh.cv/llms.txt) or the MCP server in [agent/](agent).
+
+## What this is
+
+A Relate graph of first records of foreign species, a model that learns routes between places in Cypher, a website that runs the same graph in the browser (Relate WebAssembly), an agent with tools on that graph, and an MCP server with the same tools.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `queries/` | Every Cypher query. The site, the CLI, the pipeline, the agent and the tests all read these files; change a query here, nowhere else |
+| `pipeline/` | Python: download, clean, build the stores, learn routes, back-test, stress-test, export, `stowaway verify` |
+| `data/` | The stores (`stowaway.rl`, `capsules/*.rl`) and `BUILD.json` with their SHA-256 |
+| `results/` | The scorecard, stress tests, exploratory checks and the sealed forecasts |
+| `apps/web/` | The site (React, Vite, Astryx). `src/engine/` runs Relate in a worker; `src/agent/` is the agent; `src/mcp/` the MCP server |
+| `apps/docs/` | The docs (Fumadocs, Next.js), merged into the site at `/docs` |
+| `brand/` | The mark, fonts and tokens; `brand/tools/build_brand.py` generates them |
+| `docs/` | PRD, pre-registration, decisions, research log, red team, one file per feature in `issues/` |
+
+## Commands
+
+```sh
+pnpm install
+pnpm dev                                   # site on :5173
+pnpm test                                  # unit tests (vitest): parity, agent, MCP, contrast
+pnpm --filter @stowaway/web e2e            # browser + axe (needs a build: pnpm --filter @stowaway/web build)
+pnpm build:mcp                             # the MCP server, apps/web/dist-mcp/main.js
+pip install -e "pipeline[dev]" && pytest pipeline/tests
+stowaway verify                            # the published result, from committed files, in ~30 s
+```
+
+## Rules that keep the result honest
+
+- **Never edit `docs/PREREG.md`.** Its SHA-256 is published; `stowaway verify` checks it.
+- **Never rebuild the data** (`stowaway build`, `all`, `gbif`, `forecasts`) unless the task is exactly that: it changes the stores' hashes and can break the sealed forecast's seal. `results/forecasts-2023.json` is never edited.
+- The site's graph must answer exactly like `data/stowaway.rl`: `src/engine/parity.test.ts` checks it. Don't add a query to the site that isn't in `queries/`.
+- The agent's tools live in one table, `apps/web/src/agent/registry.ts` (reads in `tools.ts`, actions in `actions.ts`). The planner, Claude on the site and the MCP server all use it; don't fork a tool for one of them.
+- Tools that only read are `kind: "read"`; anything that changes state or hands the person something is `kind: "action"`. `run_cypher` stays read-only (`isReadOnly` in `src/engine/graph.ts`); the what-if is the one write, and it deletes its own sighting in the same statement.
+- An answer's numbers come from tool results. Never add text to the planner or the system prompt that states a number the graph didn't produce.
+- No secrets in the repo. The Ask page's Anthropic key is the visitor's own and never leaves their browser except to `api.anthropic.com`.
+
+## Style
+
+- Writing: plain words, sentence case, no hype; say what fails as clearly as what works. Most picks miss, and the site says so.
+- Design: [DESIGN.md](DESIGN.md) (version 3, "the port of entry"). Colour roles never mix: stamp red means it arrived, tide green a test passed, lamp amber what the scanner (or the agent) picked out, container paints are categories.
+- Accessibility: every page passes axe at WCAG 2.2 AA in the e2e suite; keep it that way.
+- Files under ~400 lines; one canonical helper per job (`lib/lists.ts` is the one place a watch list is fetched and ranked).
+- Commits: one logical change each, conventional subjects, authored as the maintainer. No AI co-author trailers.

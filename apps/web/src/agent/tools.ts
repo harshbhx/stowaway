@@ -1,0 +1,323 @@
+// The agent's tools. Each one runs named Relate queries on the graph in this tab and returns two
+// things: a compact result for whoever asked (the model, or the built-in planner) and the exact
+// queries it ran, so the page can show every query behind an answer. Both answer modes use these.
+import { isReadOnly } from "../engine/graph";
+import type { Params, QueryName, QueryResult, WatchRow } from "../engine/types";
+import { fetchList, rankList, TODAY, type ListHost } from "../lib/lists";
+
+export interface AgentHost extends ListHost {
+  cypher<R = Record<string, unknown>>(text: string, params?: Params): Promise<QueryResult<R>>;
+}
+
+export interface TraceQuery {
+  name: string;
+  query: string;
+  params: Params;
+  rows: number;
+  ms: number;
+}
+
+export interface ToolResult {
+  output: unknown;
+  queries: TraceQuery[];
+}
+
+/** Something an action offers the person: a view to open or a file to save. */
+export type Offer =
+  | { kind: "open"; label: string; href: string }
+  | { kind: "download"; label: string; filename: string; text: string };
+
+export interface ShortlistItem {
+  species_id: number;
+  name: string;
+  common: string | null;
+  place_id: number;
+  place: string;
+  as_of: number;
+  note: string | null;
+  added: string;
+}
+
+/** The person's own watch file: species they have decided to watch for, per place. */
+export interface ShortlistStore {
+  list(): ShortlistItem[];
+  add(item: ShortlistItem): ShortlistItem[];
+  remove(species_id: number, place_id: number): ShortlistItem[];
+}
+
+export interface ToolContext {
+  host: AgentHost;
+  shortlist: ShortlistStore;
+  /** where links point: "" on the site itself, the site's address elsewhere */
+  baseUrl: string;
+  offer?: (o: Offer) => void;
+}
+
+export interface ToolDef {
+  name: string;
+  /** "read" tools only look; "action" tools change something or hand the person something */
+  kind: "read" | "action";
+  /** what the page shows for a step, e.g. "Find the place" */
+  title: string;
+  description: string;
+  input_schema: { type: "object"; properties: Record<string, unknown>; required?: string[] };
+  run(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult>;
+}
+
+export class ToolError extends Error {}
+
+export const CAPSULES = [1980, 1990, 2000, 2010, TODAY] as const;
+export const GROUPS = ["insects", "plants", "other"] as const;
+
+export const trace = (r: QueryResult): TraceQuery => ({ name: r.name, query: r.query, params: r.params, rows: r.rows.length, ms: r.ms });
+
+export function int(input: Record<string, unknown>, key: string): number {
+  const v = input[key];
+  if (typeof v !== "number" || !Number.isInteger(v)) throw new ToolError(`${key} must be a whole number`);
+  return v;
+}
+
+export function asOf(input: Record<string, unknown>): number {
+  const v = input.as_of ?? TODAY;
+  if (typeof v !== "number" || !(CAPSULES as readonly number[]).includes(v)) {
+    throw new ToolError(`as_of must be one of ${CAPSULES.join(", ")} (${TODAY} means today)`);
+  }
+  return v;
+}
+
+export function group(input: Record<string, unknown>): (typeof GROUPS)[number] | null {
+  const v = input.group;
+  if (v === undefined || v === null || v === "all") return null;
+  if (typeof v !== "string" || !(GROUPS as readonly string[]).includes(v)) throw new ToolError("group must be insects, plants, other or all");
+  return v as (typeof GROUPS)[number];
+}
+
+export function limit(input: Record<string, unknown>, def: number, max: number): number {
+  const v = input.limit ?? def;
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 1) throw new ToolError("limit must be a positive whole number");
+  return Math.min(v, max);
+}
+
+/** Full-text search treats these characters as syntax; a typed name should match as plain words. */
+export function plainWords(text: string): string {
+  return text.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export async function q<R>(host: AgentHost, name: QueryName, params: Params, queries: TraceQuery[]) {
+  const r = await host.query<R>(name, params);
+  queries.push(trace(r as unknown as QueryResult));
+  return r;
+}
+
+interface Window { year: number; routesFrom: number; routesUntil: number; revealFrom: number | null; revealTo: number | null }
+
+export async function capsule(host: AgentHost, year: number, queries: TraceQuery[]): Promise<Window> {
+  const r = await q<Window>(host, "capsule_info", {}, queries);
+  const c = r.rows.find((x) => x.year === year);
+  if (!c) throw new ToolError(`no capsule for ${year}`);
+  return c;
+}
+
+const speciesOut = (r: WatchRow, i: number) => {
+  const via = [...r.via].sort((a, b) => b.q - a.q);
+  return {
+    rank: i + 1,
+    id: r.id,
+    name: r.name,
+    common: r.common,
+    group: r.group,
+    score: Number(r.score.toFixed(3)),
+    recorded_in_places: r.spread,
+    rides_in_from: via.slice(0, 3).map((v) => ({ place: v.place, place_id: v.placeId, route_q: Number(v.q.toFixed(3)), recorded_there_since: v.since })),
+    other_routes: Math.max(0, via.length - 3),
+  };
+};
+
+export const READ_TOOLS: ToolDef[] = [
+  {
+    name: "find_place",
+    kind: "read",
+    title: "Find the place",
+    description: "Find a country, island or region by name. Returns up to 5 matches with their place_id. Call this before any tool that needs a place_id.",
+    input_schema: { type: "object", properties: { name: { type: "string", description: "Place name, e.g. 'India' or 'United Kingdom'" } }, required: ["name"] },
+    async run(input, { host }) {
+      const queries: TraceQuery[] = [];
+      const text = plainWords(String(input.name ?? ""));
+      if (!text) throw new ToolError("name is empty");
+      const r = await q<{ id: number; name: string; subregion: string }>(host, "search_place", { text, limit: 5 }, queries);
+      return { output: { matches: r.rows.map(({ id, name, subregion }) => ({ place_id: id, name, subregion })) }, queries };
+    },
+  },
+  {
+    name: "find_species",
+    kind: "read",
+    title: "Find the species",
+    description: "Find a species by scientific or common name. Returns up to 5 matches with their species_id, how many places each is recorded in, and when it was first recorded anywhere.",
+    input_schema: { type: "object", properties: { name: { type: "string", description: "Scientific or common name, e.g. 'Asian tiger mosquito'" } }, required: ["name"] },
+    async run(input, { host }) {
+      const queries: TraceQuery[] = [];
+      const words = plainWords(String(input.name ?? "")).split(" ").filter(Boolean);
+      if (!words.length) throw new ToolError("name is empty");
+      // all the words first; if that finds nothing, any of them
+      let r = await q<{ id: number; name: string; common: string | null; group: string; places: number; firstSeen: number }>(host, "search_species", { text: words.join(" AND "), limit: 5 }, queries);
+      if (!r.rows.length && words.length > 1) r = await q(host, "search_species", { text: words.join(" OR "), limit: 5 }, queries);
+      return {
+        output: { matches: r.rows.map((x) => ({ species_id: x.id, name: x.name, common: x.common, group: x.group, recorded_in_places: x.places, first_recorded: x.firstSeen })) },
+        queries,
+      };
+    },
+  },
+  {
+    name: "watch_list",
+    kind: "read",
+    title: "Rank the watch list",
+    description:
+      "The ranked watch list for one place: foreign species not yet recorded there, scored by the routes from the places they are already in. as_of picks the graph: 2023 is today; 1980, 1990, 2000 and 2010 are sealed past graphs that know nothing after that year. Today's list sets aside species GBIF already holds records of in that country.",
+    input_schema: {
+      type: "object",
+      properties: {
+        place_id: { type: "integer" },
+        as_of: { type: "integer", enum: [...CAPSULES], description: "2023 for today" },
+        group: { type: "string", enum: ["all", ...GROUPS] },
+        limit: { type: "integer", description: "How many species to return, at most 50 (default 10)" },
+      },
+      required: ["place_id"],
+    },
+    async run(input, { host }) {
+      const queries: TraceQuery[] = [];
+      const place = int(input, "place_id");
+      const year = asOf(input);
+      const g = group(input);
+      const n = limit(input, 10, 50);
+      const got = await fetchList({ place, year, group: g }, host);
+      queries.push(trace(got.result));
+      if (got.seen) queries.push(trace(got.seen.result));
+      const { ranked, there } = rankList(got.rows, got.seen, n);
+      const win = await capsule(host, year, queries);
+      return {
+        output: {
+          place_id: place,
+          as_of: year,
+          group: g ?? "all",
+          routes_learned_from: [win.routesFrom, win.routesUntil],
+          ...(got.seen ? { set_aside_already_recorded_in_country_per_gbif: there.length } : {}),
+          species: ranked.map(speciesOut),
+        },
+        queries,
+      };
+    },
+  },
+  {
+    name: "where_next",
+    kind: "read",
+    title: "Follow one species",
+    description: "The places one species is most likely to be first recorded in next, with the routes behind each. The watch list turned around.",
+    input_schema: {
+      type: "object",
+      properties: { species_id: { type: "integer" }, as_of: { type: "integer", enum: [...CAPSULES] }, limit: { type: "integer", description: "at most 25 (default 10)" } },
+      required: ["species_id"],
+    },
+    async run(input, { host }) {
+      const queries: TraceQuery[] = [];
+      const taxon = int(input, "species_id");
+      const year = asOf(input);
+      await host.routes(year);
+      const r = await q<{ id: number; name: string; subregion: string; score: number; via: WatchRow["via"] }>(host, "where_next", { taxon, asOf: year, limit: limit(input, 10, 25) }, queries);
+      return {
+        output: {
+          species_id: taxon,
+          as_of: year,
+          places: r.rows.map((x, i) => ({
+            rank: i + 1,
+            place_id: x.id,
+            name: x.name,
+            subregion: x.subregion,
+            score: Number(x.score.toFixed(3)),
+            rides_in_from: [...x.via].sort((a, b) => b.q - a.q).slice(0, 3).map((v) => ({ place: v.place, route_q: Number(v.q.toFixed(3)), recorded_there_since: v.since })),
+          })),
+        },
+        queries,
+      };
+    },
+  },
+  {
+    name: "route_evidence",
+    kind: "read",
+    title: "Weigh the routes",
+    description:
+      "The evidence behind routes into a place: for each source place and species group, route_q (the smoothed strength), species_moved (species already in the source that were first recorded in this place during the learning decade) and species_eligible (species in the source and not yet in this place at its start). Give from_place_ids to see particular routes.",
+    input_schema: {
+      type: "object",
+      properties: {
+        place_id: { type: "integer" },
+        as_of: { type: "integer", enum: [...CAPSULES] },
+        from_place_ids: { type: "array", items: { type: "integer" } },
+        group: { type: "string", enum: ["all", ...GROUPS] },
+      },
+      required: ["place_id"],
+    },
+    async run(input, { host }) {
+      const queries: TraceQuery[] = [];
+      const place = int(input, "place_id");
+      const year = asOf(input);
+      const g = group(input);
+      const from = Array.isArray(input.from_place_ids) ? input.from_place_ids.filter((x): x is number => Number.isInteger(x)) : null;
+      await host.routes(year);
+      const r = await q<{ id: number; name: string; group: string; q: number; moved: number; eligible: number }>(host, "routes_into", { place, asOf: year, limit: 400 }, queries);
+      const win = await capsule(host, year, queries);
+      const rows = r.rows.filter((x) => (!g || x.group === g) && (!from?.length || from.includes(x.id)));
+      return {
+        output: {
+          place_id: place,
+          as_of: year,
+          learning_decade: [win.routesFrom, win.routesUntil],
+          routes: rows.slice(0, 20).map((x) => ({ from: x.name, from_place_id: x.id, group: x.group, route_q: Number(x.q.toFixed(3)), species_moved: x.moved, species_eligible: x.eligible })),
+        },
+        queries,
+      };
+    },
+  },
+  {
+    name: "what_arrived",
+    kind: "read",
+    title: "Check what really arrived",
+    description: "For a past graph (as_of 1980 to 2010): which of these species were first recorded in the place in the ten years after as_of. This is how a past list is graded. Not possible for today's list.",
+    input_schema: {
+      type: "object",
+      properties: { place_id: { type: "integer" }, as_of: { type: "integer", enum: [1980, 1990, 2000, 2010] }, species_ids: { type: "array", items: { type: "integer" } } },
+      required: ["place_id", "as_of", "species_ids"],
+    },
+    async run(input, { host }) {
+      const queries: TraceQuery[] = [];
+      const place = int(input, "place_id");
+      const year = asOf(input);
+      if (year === TODAY) throw new ToolError("today's list can't be checked yet: its ten years haven't happened");
+      const ids = Array.isArray(input.species_ids) ? input.species_ids.filter((x): x is number => Number.isInteger(x)) : [];
+      if (!ids.length) throw new ToolError("species_ids is empty");
+      const r = await q<{ id: number; arrived: number }>(host, "reveal", { place, asOf: year, ids }, queries);
+      return { output: { place_id: place, as_of: year, window: [year + 1, year + 10], checked: ids.length, arrived: r.rows.map((x) => ({ species_id: x.id, first_recorded: x.arrived })) }, queries };
+    },
+  },
+  {
+    name: "run_cypher",
+    kind: "read",
+    title: "Run a read-only query",
+    description:
+      "Run any read-only Cypher query on the graph (no CREATE, MERGE, SET, DELETE or REMOVE). Schema: (:Taxon {id, name, common, group, taxaGroup})-[:RECORDED_IN {year}]->(:Region {id, name, subregion, continent, iso2, location}); (:Region)-[:ROUTE {asOf, group, q, moved, eligible}]->(:Region) for the as_of values whose routes are loaded; (:Taxon)-[:SEEN_IN {records}]->(:Region) is GBIF's present-day evidence. Returns at most 50 rows.",
+    input_schema: { type: "object", properties: { query: { type: "string" }, params: { type: "object" } }, required: ["query"] },
+    async run(input, { host }) {
+      const text = String(input.query ?? "");
+      if (!text.trim()) throw new ToolError("query is empty");
+      if (!isReadOnly(text)) throw new ToolError("only read queries are allowed here");
+      const params = input.params && typeof input.params === "object" ? (input.params as Params) : {};
+      const r = await host.cypher(text, params);
+      return { output: { columns: r.columns, rows: r.rows.slice(0, 50), total_rows: r.rows.length }, queries: [trace({ ...r, name: "cypher" } as QueryResult)] };
+    },
+  },
+];
+
+/** Keep what goes back to a model within a sensible size. */
+export function forModel(output: unknown, max = 9000): string {
+  const s = JSON.stringify(output);
+  return s.length <= max ? s : `${s.slice(0, max)}… (cut at ${max} characters)`;
+}

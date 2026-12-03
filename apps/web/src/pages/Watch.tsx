@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -8,8 +8,10 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Text } from "@astryxdesign/core/Text";
 import { engine, useEngine } from "../engine/client";
-import type { QueryResult, SeenRow, WatchRow } from "../engine/types";
+import type { QueryResult, WatchRow } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
+import { fetchList, rankList, SHOW, type Evidence } from "../lib/lists";
+import { localShortlist } from "../agent/shortlist";
 import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
 import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { Download, Layers, LinkIcon } from "../ui/icons";
@@ -21,10 +23,7 @@ import { BoardCols, WatchCard } from "../ui/WatchCard";
 import { GraphView } from "../ui/GraphView";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 
-const SHOW = 20;
-
 type RevealState = { arrived: Map<number, number>; tally: { graph: number; size: number; neighbour: number }; result: QueryResult } | null;
-type Evidence = { rows: Map<number, SeenRow>; result: QueryResult } | null;
 
 export function Watch() {
   const places = usePlaces();
@@ -72,22 +71,13 @@ export function Watch() {
     setLoading(true);
     setError(null);
     setReveal(null);
-    engine
-      .routes(year)
-      // Today's list asks for more rows: some will turn out to be in the country already, per GBIF
-      .then(() => engine.query<WatchRow>("watchlist", { place, asOf: year, limit: today ? 140 : 60, group, fine }))
-      .then(async (r) => {
-        let ev: Evidence = null;
-        if (today) {
-          await engine.seen();
-          const s = await engine.query<SeenRow>("seen_in", { place, ids: r.rows.map((x) => x.id) });
-          ev = { rows: new Map(s.rows.map((x) => [x.id, x])), result: s as unknown as QueryResult };
-        }
+    fetchList({ place, year, group, fine })
+      .then(({ rows: got, result: res, seen: ev }) => {
         if (!live) return;
-        setRows(r.rows);
+        setRows(got);
         setSeen(ev);
-        setResult(r as unknown as QueryResult);
-        setSelected(r.rows.find((x) => !x.possiblyNative && !(ev?.rows.get(x.id)?.records))?.id ?? null);
+        setResult(res);
+        setSelected(got.find((x) => !x.possiblyNative && !(ev?.rows.get(x.id)?.records))?.id ?? null);
         setLoading(false);
       })
       .catch((e: Error) => live && (setError(e.message), setLoading(false)));
@@ -96,18 +86,7 @@ export function Watch() {
     };
   }, [info, place, year, group, fine, today]);
 
-  const lists = useMemo(() => {
-    const isThere = (r: WatchRow) => (seen?.rows.get(r.id)?.records ?? 0) > 0;
-    const all = (rows ?? []).filter((r) => !r.possiblyNative);
-    const ranked = all.filter((r) => !isThere(r)).slice(0, SHOW);
-    // species that would have made the list, but GBIF already holds records of them here
-    const cut = ranked.length ? all.findIndex((r) => r.id === ranked[ranked.length - 1].id) : all.length;
-    return {
-      ranked,
-      there: all.slice(0, cut + 1).filter(isThere),
-      natives: (rows ?? []).filter((r) => r.possiblyNative && !isThere(r)).slice(0, 40),
-    };
-  }, [rows, seen]);
+  const lists = useMemo(() => rankList(rows, seen), [rows, seen]);
   const { ranked, there, natives } = lists;
   const max = ranked[0]?.score ?? 1;
   const target = places?.find((p) => p.id === place);
@@ -378,6 +357,8 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
           <span className="small quiet">Recorded in {row.spread} places by {year === 2023 ? "today" : year}, first in {row.firstSeen}.</span>
           <HStack gap={2} wrap="wrap" paddingBlockStart={1}>
             <Button size="sm" label="Where next for this species" href={`/species?taxon=${row.id}&year=${year}`} />
+            <ShortlistButton row={row} place={place} placeName={places.find((p) => p.id === place)?.name ?? String(place)} year={year} />
+            <Button size="sm" variant="ghost" label="Ask why" href={`/ask?q=${encodeURIComponent(`Why is ${row.common ? `the ${row.common}` : row.name} on ${places.find((p) => p.id === place)?.name ?? "this place"}'s list${year === 2023 ? "" : ` in ${year}`}?`)}`} />
             {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
           </HStack>
         </div>
@@ -446,3 +427,22 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
     </aside>
   );
 }
+
+/** Add the species to (or take it off) the person's shortlist for this place, the one the agent keeps too. */
+function ShortlistButton({ row, place, placeName, year }: { row: WatchRow; place: number; placeName: string; year: number }) {
+  const items = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
+  const on = items.some((i) => i.species_id === row.id && i.place_id === place);
+  return (
+    <Button
+      size="sm"
+      variant={on ? "primary" : "secondary"}
+      label={on ? "On your shortlist" : "Add to shortlist"}
+      onClick={() =>
+        on
+          ? localShortlist.remove(row.id, place)
+          : localShortlist.add({ species_id: row.id, name: row.name, common: row.common, place_id: place, place: placeName, as_of: year, note: null, added: new Date().toISOString() })
+      }
+    />
+  );
+}
+

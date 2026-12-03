@@ -54,7 +54,7 @@ export type ToWorker =
   | { id: number; type: "init" }
   | { id: number; type: "routes"; asOf: number }
   | { id: number; type: "genome" }
-  | { id: number; type: "seen" }
+  | { id: number; type: "seen"; place?: number }
   | { id: number; type: "query"; name: QueryName; params: Params }
   | { id: number; type: "cypher"; text: string; params: Params };
 

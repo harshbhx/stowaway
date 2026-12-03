@@ -10,6 +10,7 @@ const PAGES: { name: string; path: string; ready: string }[] = [
   { name: "routes", path: "/routes?place=80&year=2000", ready: "table tbody tr" },
   { name: "scorecard", path: "/scorecard", ready: ".verdict" },
   { name: "engine", path: "/engine", ready: "h2#queries" },
+  { name: "ask", path: "/ask", ready: ".ask-example:not([disabled])" },
   { name: "not found", path: "/no-such-page", ready: "h1" },
 ];
 

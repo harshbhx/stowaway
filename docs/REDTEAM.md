@@ -103,6 +103,19 @@ Harsh: show the Relate graph itself, and the fonts say an AI chose them.
 | D20 | Low | Atkinson's slashed zero shows in every year and score | Kept on purpose: it separates 0 from O. Big numbers use Overpass | accepted |
 | D21 | Low | axe on the first build: species nodes' accessible names didn't start with their visible text | Names now begin with the name and rank as shown | fixed |
 
+## Round 6 (3 December 2026: research, Relate itself, and the routes table)
+
+Harsh: find more ideas, use Relate more, find a bug in Relate, check the research.
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| A13 | High | Relate hangs forever when a process forks after a store has loaded (our forecast build hit it) | Root cause found in Relate's load pool; workaround (`RELATE_LOAD_THREADS=1` or spawn) confirmed; a fix with a regression test that fails without it, drafted as an upstream issue in `docs/upstream/` | needs Harsh (file it) |
+| B13 | Med | The research says hubs are worth watching. Is that true in this data? | Stepping-stone places added (queries/hubs.cypher, Routes page). Checked: species new in a hub spread further for 2000 (1.30x) but less for 1990 (0.72x), so they are shown as a description, not a forecast. results/HUBS.md | fixed |
+| B14 | Med | About two thirds of kept routes are learned from fewer than 3 species of their group; the Routes table led with them | They borrow strength from the all-species route by design. Requiring own evidence changes hits per 100 by under 0.3, so the model stands; the table now hides them behind a switch. results/EVIDENCE.md | fixed |
+| B15 | Med | A species never recorded as alien anywhere can't be forecast, and the literature says such species are a large share of new records | Stated in Limits and Research, with the source | accepted |
+| C14 | Med | Nothing placed STOWAWAY in the research it builds on | A Research page: hubs, bridgeheads, emerging species, where to look inside a country, shipping networks, relational event models; what each means here | fixed |
+| C15 | Low | The repository had no contribution guide, security policy, issue templates, citation file or deploy automation | CONTRIBUTING, SECURITY, CITATION.cff, issue and pull request templates, and a deploy workflow that runs once Cloudflare secrets are set | fixed |
+
 ## What "worth winning" means here
 
 Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.

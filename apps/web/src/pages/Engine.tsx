@@ -5,7 +5,10 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { engine, useEngine } from "../engine/client";
 import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult } from "../engine/types";
-import { useJson } from "../lib/data";
+import { useJson, usePlaces } from "../lib/data";
+import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
+import { LiveGraph } from "../ui/LiveGraph";
+import { SchemaView } from "../ui/SchemaView";
 import { Play } from "../ui/icons";
 import { Loader, Note, PageHead, SectionHead } from "../ui/kit";
 import { Crate } from "../ui/Scene";
@@ -32,6 +35,11 @@ export function Engine() {
   const [text, setText] = useState("MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {name: 'India'})\nRETURN t.name AS species, t.common AS commonName, r.year AS year\nORDER BY year DESC\nLIMIT 10");
   const [consoleResult, setConsoleResult] = useState<QueryResult | null>(null);
   const [consoleError, setConsoleError] = useState<string | null>(null);
+  const places = usePlaces();
+  const [gPlace, setGPlace] = useState(80);
+  const [gYear, setGYear] = useState(2000);
+  const [gGroup, setGGroup] = useState<string | null>("insects");
+  const [gResult, setGResult] = useState<QueryResult | null>(null);
 
   if (!info) return <div className="wrap" style={{ paddingBlock: 48 }}><Loader /></div>;
 
@@ -88,6 +96,22 @@ export function Engine() {
           </div>
           <div className="seal">SHA-256 of data/stowaway.rl: {build?.sha256 ?? info.sha256}. Built {new Date(info.builtAt).toUTCString()}.</div>
           <Note title="One set of queries everywhere">The same .cypher files run here, in the Python pipeline and in the CLI. A test checks that the browser graph returns exactly the same rows as the .rl file.</Note>
+        </section>
+
+        <section aria-labelledby="graph" style={{ display: "grid", gap: 16 }}>
+          <SectionHead id="graph" title="The graph">
+            What is in the graph in this tab, counted by Relate, and the part of it one watch list stands on. Pick any country, year and group: the picture is drawn from the rows the watch-list query returns.
+          </SectionHead>
+          <div className="panel"><SchemaView /></div>
+          <div className="console-bar" style={{ gridTemplateColumns: "minmax(220px, 320px) minmax(300px, 420px) minmax(250px, 340px)" }}>
+            <PlacePicker places={places ?? []} value={gPlace} onChange={setGPlace} />
+            <YearControl value={gYear} onChange={setGYear} years={[1980, 1990, 2000, 2010]} />
+            <GroupControl value={gGroup} onChange={setGGroup} />
+          </div>
+          <div className="board graph-pane">
+            <LiveGraph place={gPlace} placeName={places?.find((p) => p.id === gPlace)?.name ?? "here"} year={gYear} group={gGroup} onResult={setGResult} />
+          </div>
+          <QueryStrip result={gResult} />
         </section>
 
         <section aria-labelledby="queries" style={{ display: "grid", gap: 16 }}>

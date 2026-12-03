@@ -38,6 +38,8 @@ A route from place A to place B is how often species that were in A turned up ne
 
 **Who benefits:** biosecurity and plant-protection officers (a shortlist with reasons, as CSV), farm advisers (what's one step away, in plain words), students and researchers (an open graph and an honest back-test), and AI agents (grounded answers from a sealed graph over MCP).
 
+![The Relate graph behind Spain's insect board: species, the places they are recorded in, and the routes into Spain](docs/media/graph.png)
+
 ![How a species reaches the board: the Asian tiger mosquito already sits on five of the insect routes into Spain](docs/media/story.png)
 
 ![Watch list with Reveal: 4 of the top 20 arrived, against 3 for each simple rule](docs/media/watch-reveal.png)
@@ -185,13 +187,13 @@ Read with care: most picks miss; within one species group the gain is smaller; o
 | [`docs/RESEARCH.md`](docs/RESEARCH.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) | Sources, twelve experiments including the ideas that failed, and fifteen decisions with what was turned down |
 | [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 3, "the port of entry"), the animated mark and the brand kit |
-| Tests | 30 pipeline tests, 70 browser-graph, contrast and paint tests, 26 end-to-end and accessibility tests |
+| Tests | 30 pipeline tests, 70 browser-graph, contrast and paint tests, 27 end-to-end and accessibility tests |
 
 ## Statement of tools used
 
 - **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. Features used are listed above.
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
-- **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see DESIGN.md, section 6); fonts Big Shoulders, IBM Plex Sans, IBM Plex Mono and Newsreader (SIL OFL).
+- **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see DESIGN.md, section 6); fonts Overpass and Atkinson Hyperlegible Next and Mono (SIL OFL).
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance, directed and reviewed by Harsh Bhanushali. The product itself makes no model calls.
 
 ## Licence

@@ -33,11 +33,9 @@ export const brand = {
     "reefer": "#DDE6EA"
   },
   "font": {
-    "display": "Big Shoulders",
-    "stencil": "Big Shoulders Stencil",
-    "text": "IBM Plex Sans",
-    "serif": "Newsreader",
-    "mono": "IBM Plex Mono"
+    "display": "Overpass",
+    "text": "Atkinson Hyperlegible Next",
+    "mono": "Atkinson Hyperlegible Mono"
   },
   "radius": {
     "sm": 3,

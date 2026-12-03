@@ -55,11 +55,11 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-.prose em { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-size: 1.06em; }
-.prose h1, #nd-page h1 { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.004em; line-height: 0.95; font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
-.prose h2, .prose h3 { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.004em; }
-.prose h2 { font-size: 1.9rem; }
-.prose h3 { font-size: 1.45rem; }
+.prose em { font-style: italic; }
+.prose h1, #nd-page h1 { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; letter-spacing: -0.012em; line-height: 1.05; font-size: clamp(2rem, 3.6vw, 2.8rem); }
+.prose h2, .prose h3 { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; letter-spacing: -0.01em; }
+.prose h2 { font-size: 1.6rem; }
+.prose h3 { font-size: 1.25rem; }
 .prose table { font-variant-numeric: tabular-nums; }
 
 
@@ -71,10 +71,10 @@ html > body[data-scroll-locked] {
 #nd-sidebar { background: var(--board); }
 #nd-sidebar a[data-active="true"] { background: transparent !important; color: var(--color-fd-foreground) !important; font-weight: 600;
   border-radius: 0 4px 4px 0; box-shadow: inset 3px 0 0 var(--lamp); }
-#nd-sidebar p, #nd-sidebar [data-section] { font-family: var(--font-display), 'Arial Narrow', sans-serif; }
+#nd-sidebar p, #nd-sidebar [data-section] { font-family: var(--font-display), ui-sans-serif, sans-serif; }
 
 /* page head: signage title, the lede, then the quay line every page in the app stands on */
-#nd-page > h1 { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 0.92; letter-spacing: 0.005em; }
+#nd-page > h1 { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; font-size: clamp(2.1rem, 3.8vw, 3rem); line-height: 1.05; letter-spacing: -0.012em; }
 #nd-page > h1 + p { padding-bottom: 22px; border-bottom: 4px solid var(--quay); position: relative; }
 #nd-page > h1 + p::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 7px;
   background: repeating-linear-gradient(90deg, transparent 0 148px, var(--quay) 148px 156px); }
@@ -82,7 +82,7 @@ html > body[data-scroll-locked] {
 /* cards are containers: a painted top rail, steel corners, the title in signage */
 a[data-card="true"] { border-radius: 3px; border-top: 6px solid var(--paint, var(--sw-paint-cobalt)); background: var(--board); transition: transform 160ms, background 160ms; }
 a[data-card="true"]:hover { transform: translateY(-2px); }
-a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 700; font-size: 1.3rem; }
+a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; font-size: 1.1rem; }
 .prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+1) { --paint: var(--sw-paint-signal); }
 .prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+2) { --paint: var(--sw-paint-cobalt); }
 .prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+3) { --paint: var(--sw-paint-kelp); }
@@ -96,7 +96,7 @@ a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-family: var(-
 .prose figure, .prose pre, .prose figure > div { border-radius: 4px !important; }
 
 /* previous / next: the next stop */
-#nd-page a[class*="text-end"] p:first-child, #nd-page a[class*="rounded-lg border p-4"] p:first-child { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 700; font-size: 1.15rem; }
+#nd-page a[class*="text-end"] p:first-child, #nd-page a[class*="rounded-lg border p-4"] p:first-child { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 700; font-size: 1.15rem; }
 
 /* containers carrying numbers (the <Yard> MDX component) */
 .sw-yard { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px; margin-block: 1.5rem 2rem; }
@@ -104,5 +104,5 @@ a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-family: var(-
   background: linear-gradient(#00000038, #00000038) top / 100% 6px no-repeat, linear-gradient(#00000047, #00000047) bottom / 100% 6px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 11px, #00000024 11px 14px), var(--paint); }
 .sw-crate.ink { --on: var(--sw-ink); }
-.sw-crate b { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 800; font-size: 2.6rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.sw-crate b { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 900; font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .sw-crate span { justify-self: start; padding: 2px 7px; border-radius: 2px; background: var(--plate); color: var(--sw-paper); font-size: 0.8rem; line-height: 1.35; }

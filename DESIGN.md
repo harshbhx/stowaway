@@ -74,7 +74,7 @@ The loop is defined once, as keyframe tracks in [`brand/tools/build_brand.py`](b
 
 ![Lockup](brand/logo/lockup-light-1200.png)
 
-The wordmark is Big Shoulders ExtraBold, all caps, tracked +2%, converted to outlines: the face of dock and street signage. In the horizontal lockup its cap height equals the container's height and they share a baseline, so only the stowaway rises above the cap line. The gap between mark and wordmark is 4*u*. In the stacked lockup the wordmark is exactly as wide as the container.
+The wordmark is Overpass Black, all caps, converted to outlines: road-sign lettering for a product about routes. In the horizontal lockup its cap height equals the container's height and they share a baseline, so only the stowaway rises above the cap line. The gap between mark and wordmark is 4*u*. In the stacked lockup the wordmark is exactly as wide as the container.
 
 | Asset | File | Use |
 | --- | --- | --- |
@@ -205,20 +205,19 @@ Hits and misses also differ in shape (a boxed stamp against plain words; a fille
 
 ## 4. Type
 
-Four families, each with one voice. All are under the SIL Open Font License and served from this site as WOFF2 ([`brand/fonts/`](brand/fonts)). No font CDN is called.
+Two families, each chosen for what this product is, not for how it looks in a mood board. Both are under the SIL Open Font License and served from this site as WOFF2 ([`brand/fonts/`](brand/fonts)). No font CDN is called.
 
-| Voice | Family | Used for | Notes |
+| Voice | Family | Why this one | Used for |
 | --- | --- | --- | --- |
-| Signage | Big Shoulders 800 | The wordmark, page titles, the hero, board titles, ranks, big figures, stamps | Capitals for titles and stamps only. Hero `clamp(40px, 4.7vw, 68px)`, line height 0.92 |
-| Section headings | Big Shoulders 700 | `h2` | Sentence case, `clamp(27px, 3.1vw, 40px)` |
-| Stencil | Big Shoulders Stencil 800 | Numbers painted on containers, step numbers | 34 px and up only |
-| Reading | IBM Plex Sans 400 to 600 | Everything read; every Astryx control | Tabular figures for data |
-| Natural history | Newsreader Italic 500 | Scientific names, and nothing else | The second voice: taxonomy meeting logistics |
-| Code | IBM Plex Mono | Cypher, file names, hashes | Never for labels or numbers |
+| Signage | Overpass, 800 to 900 | It descends from Highway Gothic, the lettering on road signs. STOWAWAY is about routes, and its titles should read like the signs along one | The wordmark, page titles, the hero, board titles, ranks, numbers on containers, stamps |
+| Reading | Atkinson Hyperlegible Next, 400 to 700, roman and italic | Drawn by the Braille Institute so that letters that look alike (I, l and 1; 0 and O) never do. The people this is for read species lists in the field, sometimes on a phone in the sun | Everything read; every Astryx control; scientific names in its italic |
+| Code | Atkinson Hyperlegible Mono | The same legibility, for Cypher | Query files, hashes, the graph pattern |
 
-Two worlds meet in this product, and the type says so: the dock's condensed signage for places, counts and verdicts, and a naturalist's italic for the species. A species is always its scientific name in Newsreader italic with the common name under it in Plex Sans when GBIF has one.
+Atkinson's zero carries a slash. That is the point of the face, so it stays: in a table of years and scores, 0 is never mistaken for O. Large numbers are set in Overpass, which has a plain zero.
 
-What version 3 removed: the mono, tracked, all-caps label above every heading; strings joined with a middle dot; an arrow on every button; one word of a headline in the accent colour.
+Titles are in sentence case at weight 800, tracked −1.2%. Capitals are kept for the things that are capitals in the world: board titles, stamps and the wordmark.
+
+What earlier versions used, and why they went: Space Grotesk (v1 and v2) is the default "technical" face of a thousand landing pages. Big Shoulders with IBM Plex Sans and Newsreader italic (v3) looked designed rather than meant: three voices where two do the job, and a condensed poster face that had nothing to do with roads.
 
 ## 5. The place
 
@@ -230,6 +229,7 @@ What version 3 removed: the mono, tracked, all-caps label above every heading; s
 - **The story.** The landing page explains the model on one pinned map in five steps (`ui/Story.tsx`): 267 places; the Asian tiger mosquito's journey to 2000; the insect routes into Spain learned from 1991 to 2000; the five routes the mosquito already sits on; ARRIVED 2004. Every number on it comes from Relate in the tab. The pattern is the newsroom scrollytelling map (a sticky graphic, passages that scroll past it), done with `position: sticky` and one IntersectionObserver.
 - **The top bar.** Sticky and blurred over the scene, with a hairline under it. The open page is marked by a lamp-coloured bar on the bar's bottom edge, as a quay marker, not a filled pill.
 - **The footer: the harbour office.** The mark and one sentence; three short columns (Use it, Read it, Check it) that link to every page, the pre-registration, the sealed forecasts, the red-team log and this file; the data credits; and the word STOWAWAY set very large and very faint, cut off by the bottom of the page like a name painted on a hull.
+- **The graph.** The Relate graph itself is drawn wherever it explains something (`ui/GraphView.tsx`): species on the left, the places they are already recorded in, and the routes from those places into the target, laid out as the exact Cypher pattern the watch list matches, `(:Taxon)-[:RECORDED_IN]->(:Region)-[:ROUTE]->(:Region)`. Line thickness is route strength. Point at or tab to a species or a place to follow its paths and see its score. It is on the landing page, behind a Board/Graph switch on every watch list, and on the engine page for any country, year and group, next to a schema diagram whose counts Relate computes in the tab (`ui/SchemaView.tsx`).
 - **The docs.** The same port: the sidebar is a quiet board and the open page carries the lamp edge; every page title is signage over a quay line; cards are containers with a painted top rail; tables read like a manifest; the introduction opens on a yard of containers (`<Yard>` in MDX); the top bar carries the animated lockup.
 - **Layout.** Content is at most 1280 px wide and left-aligned. App pages are a board and a 420 px dossier; everything stacks into one column under 1180 px.
 - **Radius.** 3 to 4 px on our own surfaces: steel, not pills. Astryx controls use a 4 px base.
@@ -360,7 +360,7 @@ With `prefers-reduced-motion`, nothing lands, flips, counts or scans: everything
 - Motion: [motion.dev](https://motion.dev) (MIT), for springs and presence
 - Relate docs (version 1.5.0): [relatedb.ai/docs](https://relatedb.ai/docs/get-started/install); browser build: [`@relate/relate-wasm`](https://www.npmjs.com/package/@relate/relate-wasm)
 - Data: FirstRecords v4.0, Seebens and Renard Truong, [Zenodo record 18759840](https://zenodo.org/records/18759840), CC BY 4.0; [GBIF](https://www.gbif.org) for present-day evidence and common names
-- Fonts: [Big Shoulders](https://github.com/xotypeco/big_shoulders), [IBM Plex Sans and Mono](https://github.com/IBM/plex), [Newsreader](https://github.com/productiontype/Newsreader), all SIL Open Font License
+- Fonts: [Overpass](https://github.com/RedHatOfficial/Overpass) and [Atkinson Hyperlegible Next and Mono](https://www.brailleinstitute.org/freefont/), SIL Open Font License
 - Contrast: [WCAG 2.2, success criteria 1.4.3 and 1.4.11](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 - Docs framework: [Fumadocs](https://fumadocs.dev)
 - Our own earlier work this borrows from: Probate (a stamp that slams in once; one accent with one meaning), Purna (a sky drawn in CSS so nothing blocks the main thread), Lost and Found Desk (a place, not a page)

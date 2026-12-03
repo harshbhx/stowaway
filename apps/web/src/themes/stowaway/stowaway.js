@@ -32,22 +32,22 @@ export const stowawayTheme = {
     "--font-size-4xl": "2.5rem",
     "--font-size-5xl": "3rem",
     "--text-heading-1-size": "var(--font-size-2xl)",
-    "--text-heading-1-weight": "var(--font-weight-bold)",
+    "--text-heading-1-weight": "var(--font-weight-semibold)",
     "--text-heading-1-leading": "1.4286",
     "--text-heading-2-size": "var(--font-size-xl)",
-    "--text-heading-2-weight": "var(--font-weight-bold)",
+    "--text-heading-2-weight": "var(--font-weight-semibold)",
     "--text-heading-2-leading": "1.3913",
     "--text-heading-3-size": "var(--font-size-lg)",
-    "--text-heading-3-weight": "var(--font-weight-bold)",
+    "--text-heading-3-weight": "var(--font-weight-semibold)",
     "--text-heading-3-leading": "1.4737",
     "--text-heading-4-size": "var(--font-size-base)",
-    "--text-heading-4-weight": "var(--font-weight-bold)",
+    "--text-heading-4-weight": "var(--font-weight-semibold)",
     "--text-heading-4-leading": "1.5",
     "--text-heading-5-size": "var(--font-size-sm)",
-    "--text-heading-5-weight": "var(--font-weight-bold)",
+    "--text-heading-5-weight": "var(--font-weight-semibold)",
     "--text-heading-5-leading": "1.5385",
     "--text-heading-6-size": "var(--font-size-xs)",
-    "--text-heading-6-weight": "var(--font-weight-bold)",
+    "--text-heading-6-weight": "var(--font-weight-semibold)",
     "--text-heading-6-leading": "1.4545",
     "--text-body-size": "var(--font-size-base)",
     "--text-body-weight": "var(--font-weight-normal)",
@@ -92,8 +92,8 @@ export const stowawayTheme = {
     "--_astryx-pre-tempo-duration-slow": "420ms",
     "--_astryx-pre-tempo-duration-slow-max": "560ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "\"Space Grotesk\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "--font-family-heading": "\"Space Grotesk\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "--font-family-body": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "--font-family-heading": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "--font-family-code": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -108,14 +108,14 @@ export const stowawayTheme = {
     "--color-syntax-attribute": "light-dark(#584400, #eec448)",
     "--color-syntax-property": "light-dark(#005348, #90d7c8)",
     "--color-syntax-punctuation": "light-dark(#525252, #b9b9b9)",
-    "--color-syntax-background": "light-dark(#F8F6F1, #0B1524)",
+    "--color-syntax-background": "light-dark(#F1F5F8, #0B1524)",
     "--color-syntax-added": "color-mix(in srgb, var(--color-success-muted) 25%, transparent)",
     "--color-syntax-removed": "color-mix(in srgb, var(--color-error-muted) 25%, transparent)",
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
     "--color-background-surface": "light-dark(#FFFFFF, #16263D)",
-    "--color-background-body": "light-dark(#F4F1EA, #0F1B2D)",
+    "--color-background-body": "light-dark(#E7EDF1, #0F1B2D)",
     "--color-background-card": "light-dark(#FFFFFF, #16263D)",
     "--color-background-popover": "light-dark(#FFFFFF, #1D3150)",
     "--color-background-muted": "light-dark(#0F1B2D0F, #F4F1EA0F)",
@@ -157,8 +157,8 @@ export const stowawayTheme = {
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#E8B45A47, #E8B45A2E)",
     "--color-border": "light-dark(#0F1B2D24, #9DB0C938)",
-    "--color-border-emphasized": "light-dark(#8B8475, #5E82B4)",
-    "--color-skeleton": "light-dark(#DCD5C6, #2A4363)",
+    "--color-border-emphasized": "light-dark(#7A8798, #5E82B4)",
+    "--color-skeleton": "light-dark(#D3DCE3, #2A4363)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(#000000, #ffffff)",
     "--color-background-red": "light-dark(#ffc4be, #5b2b28)",
@@ -202,10 +202,10 @@ export const stowawayTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "6px",
-    "--radius-element": "12px",
-    "--radius-container": "18px",
-    "--radius-page": "42px",
+    "--radius-inner": "4px",
+    "--radius-element": "8px",
+    "--radius-container": "12px",
+    "--radius-page": "28px",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
     "--shadow-low": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%))",
@@ -218,7 +218,7 @@ export const stowawayTheme = {
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--color-background-inverted": "light-dark(#0F1B2D, #F4F1EA)",
     "--focus-outline-color": "var(--color-accent)",
-    "--color-track": "light-dark(#DCD5C6, #2A4363)"
+    "--color-track": "light-dark(#D3DCE3, #2A4363)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -281,7 +281,7 @@ export const stowawayTheme = {
         "lineHeight": "var(--text-display-3-leading)"
       },
       "base": {
-        "letterSpacing": "-0.015em"
+        "letterSpacing": "-0.01em"
       }
     },
     "text": {
@@ -529,13 +529,13 @@ export const stowawayTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "Space Grotesk",
+        "family": "IBM Plex Sans",
         "fallbacks": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
       },
       "heading": {
-        "family": "Space Grotesk",
+        "family": "IBM Plex Sans",
         "fallbacks": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-        "weight": "bold"
+        "weight": "semibold"
       },
       "code": {
         "family": "IBM Plex Mono",
@@ -543,7 +543,7 @@ export const stowawayTheme = {
       }
     },
     "radius": {
-      "base": 6,
+      "base": 4,
       "multiplier": 1
     },
     "motion": {

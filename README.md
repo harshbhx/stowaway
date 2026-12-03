@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="brand/logo/lockup-dark-1200.png" alt="STOWAWAY" width="520">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/lockup-animated-dark.svg">
+    <img src="brand/logo/lockup-animated-light.svg" alt="STOWAWAY" width="520">
+  </picture>
 </p>
 
 <p align="center"><b>Which invasive species reaches your country next?</b><br>
@@ -15,7 +18,7 @@ A Relate graph of 79,621 first sightings that ranks what's coming, shows the rou
   <a href="DESIGN.md">Design system</a>
 </p>
 
-![The landing page: Spain's insect watch list as of 2000, with the Asian tiger mosquito stamped ARRIVED 2004](docs/media/landing.png)
+![The landing page: containers on the quay carry the numbers, and under them Spain's arrivals board as of 2000, with the Asian tiger mosquito stamped ARRIVED 2004](docs/media/landing.png)
 
 **Result: PASS.** In a test written down before it ran, the graph's watch lists put 2.4 times (1990) and 2.7 times (2000) as many real arrivals in their top 100 as the "most widespread species" rule, and about 2 times as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses. [Results](results/RESULTS.md) · [Stress tests](results/ROBUSTNESS.md)
 
@@ -176,21 +179,21 @@ Read with care: most picks miss; within one species group the gain is smaller; o
 | | |
 | --- | --- |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
-| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Two rounds of attacking our own entry: 35 findings, each fixed with a check, accepted as a limit, or still open |
+| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Three rounds of attacking our own entry, the third against its design: 47 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) | Sources, twelve experiments including the ideas that failed, and fifteen decisions with what was turned down |
 | [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |
-| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system on Astryx and the brand kit |
-| Tests | 30 pipeline tests, 61 browser-graph and contrast tests, 26 end-to-end and accessibility tests |
+| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 3, "the port of entry"), the animated mark and the brand kit |
+| Tests | 30 pipeline tests, 70 browser-graph, contrast and paint tests, 26 end-to-end and accessibility tests |
 
 ## Statement of tools used
 
 - **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. Features used are listed above.
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
-- **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Fumadocs, Next.js, Tailwind CSS, fontTools; fonts Space Grotesk and IBM Plex Mono (SIL OFL).
+- **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see DESIGN.md, section 6); fonts Big Shoulders, IBM Plex Sans, IBM Plex Mono and Newsreader (SIL OFL).
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance, directed and reviewed by Harsh Bhanushali. The product itself makes no model calls.
 
 ## Licence
 
 Code: MIT. The stores in `data/` are adapted from FirstRecords and shared under CC BY 4.0; please credit the dataset's authors. The STOWAWAY name and logo are not covered by the MIT licence.
 
-<p align="center"><img src="brand/gif/mark-peek.gif" width="96" alt=""></p>
+<p align="center"><img src="brand/gif/mark.gif" width="120" alt="The mark: the stowaway ducks from the scanner, which shows it anyway"></p>

@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult } from "../engine/types";
 import { useJson } from "../lib/data";
 import { Play } from "../ui/icons";
-import { Loader, Note, PageHeader, SectionHeader, Stat } from "../ui/kit";
+import { Loader, Note, PageHead, SectionHead } from "../ui/kit";
+import { Crate } from "../ui/Scene";
 import { Cypher, QueryStrip, ResultTable } from "../ui/query";
 
 const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown>; needs?: number; genome?: boolean; seen?: boolean }[] = [
@@ -77,60 +74,56 @@ export function Engine() {
   }
 
   return (
-    <div className="wrap page">
-      <VStack gap={5}>
-        <PageHeader eyebrow="Engine" title="Relate, running in this tab">
-          Relate {info.version} as WebAssembly, in a worker. The graph is rebuilt from an export of data/stowaway.rl and kept in browser storage. Routes for each capsule load when you first pick its year.
-        </PageHeader>
-        <div className="cols-4">
-          <Stat value={info.nodes.toLocaleString()} label="nodes" />
-          <Stat value={info.relationships.toLocaleString()} label="relationships" />
-          <Stat value={`${(info.loadMs / 1000).toFixed(1)} s`} label={info.fromCache ? "to open from browser storage" : "to build from the export"} />
-          <Stat value={info.storage === "memory" ? "memory" : "OPFS"} label={info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits"} />
-        </div>
-        <Text type="code" size="xsm" color="secondary" wordBreak="break-all">data/stowaway.rl SHA-256 {build?.sha256 ?? info.sha256} · built {new Date(info.builtAt).toUTCString()}</Text>
-        <Note title="One set of queries everywhere">The same .cypher files run here, in the Python pipeline and in the CLI. A test checks that the browser graph returns exactly the same rows as the .rl file.</Note>
-      </VStack>
+    <>
+      <PageHead title="The engine room">
+        Relate {info.version} as WebAssembly, in a worker in this tab. The graph is rebuilt from an export of data/stowaway.rl and kept in browser storage. Routes for each capsule load when you first pick its year.
+      </PageHead>
+      <div className="wrap page">
+        <section aria-label="The graph in this tab" style={{ display: "grid", gap: 16 }}>
+          <div className="crates">
+            <Crate paint="cobalt" to={info.nodes} label="nodes" />
+            <Crate paint="signal" to={info.relationships} label="relationships" i={1} />
+            <Crate paint="mustard" to={info.loadMs / 1000} decimals={1} suffix=" s" label={info.fromCache ? "to open from browser storage" : "to build from the export"} i={2} />
+            <Crate paint="reefer" value={info.storage === "memory" ? "memory" : "OPFS"} label={info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits"} i={3} />
+          </div>
+          <div className="seal">SHA-256 of data/stowaway.rl: {build?.sha256 ?? info.sha256}. Built {new Date(info.builtAt).toUTCString()}.</div>
+          <Note title="One set of queries everywhere">The same .cypher files run here, in the Python pipeline and in the CLI. A test checks that the browser graph returns exactly the same rows as the .rl file.</Note>
+        </section>
 
-      <section aria-labelledby="queries">
-        <VStack gap={4}>
-          <SectionHeader id="queries" title="The queries">Each one is a file in queries/. Run it and Relate answers from the graph in this tab.</SectionHeader>
+        <section aria-labelledby="queries" style={{ display: "grid", gap: 16 }}>
+          <SectionHead id="queries" title="The queries">Each one is a file in queries/. Run it and Relate answers from the graph in this tab. The pill in the top bar shows every query as it finishes.</SectionHead>
           {EXAMPLES.map((ex) => {
             const r = results[ex.title];
             return (
-              <Card key={ex.title}>
-                <VStack gap={3}>
-                  <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                    <Heading level={3}>{ex.title}</Heading>
-                    <Button size="sm" label="Run it" icon={<Icon icon={Play} />} clickAction={() => run(ex)} />
-                  </HStack>
-                  <Cypher code={QUERIES[ex.name]} title={`queries/${ex.name}.cypher`} />
-                  {typeof r === "string" && <Note tone="caution" title="The query failed">{r}</Note>}
-                  {r && typeof r !== "string" && (
-                    <>
-                      <ResultTable result={r} />
-                      <QueryStrip result={r} />
-                    </>
-                  )}
-                </VStack>
-              </Card>
+              <div className="panel" key={ex.title} style={{ display: "grid", gap: 12 }}>
+                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                  <h3 className="h3">{ex.title}</h3>
+                  <Button size="sm" label="Run it" icon={<Icon icon={Play} />} clickAction={() => run(ex)} />
+                </HStack>
+                <Cypher code={QUERIES[ex.name]} title={`queries/${ex.name}.cypher`} />
+                {typeof r === "string" && <Note tone="caution" title="The query failed">{r}</Note>}
+                {r && typeof r !== "string" && (
+                  <>
+                    <ResultTable result={r} />
+                    <QueryStrip result={r} />
+                  </>
+                )}
+              </div>
             );
           })}
-        </VStack>
-      </section>
+        </section>
 
-      <section aria-labelledby="console">
-        <VStack gap={3}>
-          <SectionHeader id="console" title="Console">
+        <section aria-labelledby="console" style={{ display: "grid", gap: 12 }}>
+          <SectionHead id="console" title="Console">
             Ask the graph anything, in Cypher. Read queries only: writes are refused so the graph stays as published. Labels: Taxon, Region, Subregion, Capsule, Meta. Relationships: RECORDED_IN {"{year}"}, ROUTE {"{asOf, group, q}"}, IN.
-          </SectionHeader>
+          </SectionHead>
           <label className="visually-hidden" htmlFor="console-input">Cypher query</label>
           <textarea id="console-input" className="console" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
           <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={runConsole} /></div>
           {consoleError && <Note tone="caution" title="Relate refused or failed">{consoleError}</Note>}
           {consoleResult && <><ResultTable result={consoleResult} /><QueryStrip result={consoleResult} /></>}
-        </VStack>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }

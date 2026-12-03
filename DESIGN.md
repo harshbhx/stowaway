@@ -1,27 +1,32 @@
 # STOWAWAY design system
 
-Version 2 (3 December 2026). Built on [Astryx](https://github.com/facebook/astryx), Meta's open-source design system, with a STOWAWAY theme.
+Version 3, "the port of entry" (3 December 2026). Controls come from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system. The place they stand in is ours.
 
-STOWAWAY looks like a customs desk at night: ink-blue paperwork, cargo labels, and one red stamp that means "this one got through". Every screen answers a question with a ranked list, the path behind it and the honest score, in that order.
+STOWAWAY is a container terminal seen from the quay. Species ride in with cargo, so the site is built from the things cargo is made of: painted steel boxes with numbers stencilled on them, an arrivals board, a scanner, and a red stamp that means "this one got through". Night shift in dark mode, morning shift in light.
+
+Version 2 was a competent dark dashboard that could have belonged to any product: one card style, a mono label above every heading, a single accent. Version 3 keeps the same components underneath and gives every screen the subject's own vocabulary. [docs/REDTEAM.md](docs/REDTEAM.md), round 3, lists what was wrong and what changed.
 
 This file is the reference for the landing page, the app, the docs site, the film and the brand folder.
 
 | Layer | Where | Source of truth |
 | --- | --- | --- |
-| Brand tokens: colour, type, radius, motion | [`brand/tokens.json`](brand/tokens.json) | [`brand/tools/build_brand.py`](brand/tools/build_brand.py) |
+| Brand tokens: colour, paints, type, radius, motion | [`brand/tokens.json`](brand/tokens.json) | [`brand/tools/build_brand.py`](brand/tools/build_brand.py) |
 | Astryx theme: brand tokens mapped to Astryx's semantic tokens, light and dark | [`apps/web/src/themes/stowaway/stowawayTheme.ts`](apps/web/src/themes/stowaway/stowawayTheme.ts) | `pnpm --filter @stowaway/web theme` rebuilds it |
-| Components | Astryx, plus the few in [`apps/web/src/ui/`](apps/web/src/ui) | this file, section 6 |
+| The place: scene, containers, board, stamps, charts | [`apps/web/src/styles/app.css`](apps/web/src/styles/app.css), [`apps/web/src/ui/`](apps/web/src/ui) | this file, sections 5 and 6 |
+| Motion patterns | [`apps/web/src/fx/`](apps/web/src/fx) | this file, section 7 |
 
-Change a brand value, run the brand script and `pnpm theme`, and every surface picks it up. No colour, size or radius is typed by hand in a component: the app stylesheet reads Astryx tokens only.
+Change a brand value, run the brand script and `pnpm theme`, and every surface picks it up: logos, GIFs, the social card, the site and the docs.
 
 ## 1. Principles
 
-1. **Show the path, not just the answer.** Every ranked species carries the route that put it there: which countries it is already in, and which route leads from them to yours. A score without its path is never shown.
-2. **Misses stay on screen.** Reveal stamps hits in red and leaves misses visible and counted. Hit rates sit next to the simple rules and chance, never alone.
-3. **Say what the data cannot.** A first sighting is when a species was noticed, not when it arrived. A caveat goes where the number is, in an amber banner, not in a footnote.
-4. **Relate is visible.** Every answer has a query strip under it: the Cypher file that produced it, its parameters, the row count and the time.
-5. **One accent.** Stamp red marks the stowaway: the logo's bug, an arrival, the primary action. Using red for anything else dilutes the one thing it means.
-6. **Use the system.** If Astryx has a component for it, use that component, themed. Custom components exist only where Astryx has none.
+1. **Build from the subject.** Containers, boards, stamps and a scanner. If a device could sit on any other product's page unchanged, it doesn't belong here.
+2. **Show the path, not just the answer.** Every ranked species carries the places it would ride in from. A score without its routes is never shown.
+3. **Misses stay on screen.** Reveal stamps hits in red and leaves misses visible and counted. Hit rates sit next to the simple rules and chance, never alone.
+4. **Say what the data cannot.** A first sighting is when a species was noticed, not when it arrived. A caveat goes where the number is, in an amber banner, not in a footnote.
+5. **Relate is visible.** Every answer has a query strip under it, and the pill in the top bar names each query as it finishes.
+6. **One colour, one meaning.** Section 3 gives every colour a single job. Stamp red is never decoration.
+7. **One moment per page.** Each page has a single piece of motion that explains something. Everything else is still.
+8. **Use the system for controls.** If Astryx has a control for it, use that control, themed.
 
 ## 2. Brand
 
@@ -31,7 +36,7 @@ A shipping container with a small red bug peeking over its top edge: the thing n
 
 ![Construction of the mark](brand/logo/construction-1024.png)
 
-Version 2 is drawn on an 8-unit grid inside a 200 by 200 box (one unit, *u*, is 8):
+The mark is drawn on an 8-unit grid inside a 200 by 200 box (one unit, *u*, is 8):
 
 | Part | Measure |
 | --- | --- |
@@ -41,25 +46,48 @@ Version 2 is drawn on an 8-unit grid inside a 200 by 200 box (one unit, *u*, is 
 | Balance | the drawing is 140 tall and sits with 30 above and 30 below |
 | Clear space | 3*u* (one dome radius) on every side: the dashed box above |
 
-The container is drawn after the stowaway, so the peek animation lowers the bug into the box without masks.
+### The mark, moving
+
+![The animated mark](brand/gif/mark.gif)
+
+One six-second loop tells the whole product: the stowaway looks left and right, sees the scanner coming and ducks into the container; the beam sweeps across and shows its outline anyway; when the light has gone it peeks back out.
+
+| Time | What happens |
+| --- | --- |
+| 0.0 to 1.8 s | Looks left, looks right, blinks |
+| 1.95 s | The scanner's beam enters. Eyes widen, a small hop, then it drops inside in a quarter of a second |
+| 1.95 to 3.65 s | The beam crosses the container at a steady speed. Each rib lights as the beam passes it. At the centre, the hidden stowaway shows as a dashed red outline |
+| 3.8 to 4.9 s | Antennae first, a pause, then all the way up with a little overshoot and a tilt |
+| 5.4 s | Blinks, and rests |
+
+The loop is defined once, as keyframe tracks in [`brand/tools/build_brand.py`](brand/tools/build_brand.py). The same tracks are written out as CSS keyframes inside the animated SVGs and sampled frame by frame for the GIF and MP4, so the three can't drift apart. The site inlines the same layers and keyframes (`apps/web/src/ui/Mark.tsx`), coloured by the theme.
+
+| Where | How it plays |
+| --- | --- |
+| Top bar | Once when a page opens, and again when the pointer returns to it |
+| Loading the graph | Loops: the scanner is the progress |
+| Closing band, not-found page | Loops, standing on the quay |
+| README, docs | `brand/logo/lockup-animated-*.svg`, looping |
+| Reduced motion | Still, in its resting pose |
 
 ### Lockups
 
 ![Lockup](brand/logo/lockup-light-1200.png)
 
-The wordmark is Space Grotesk Bold, all caps, tracked +3.5%, converted to outlines. In the horizontal lockup its cap height equals the container's height and they share a baseline, so only the stowaway rises above the cap line. The gap between mark and wordmark is 4*u*. In the stacked lockup the wordmark is exactly as wide as the container.
+The wordmark is Big Shoulders ExtraBold, all caps, tracked +2%, converted to outlines: the face of dock and street signage. In the horizontal lockup its cap height equals the container's height and they share a baseline, so only the stowaway rises above the cap line. The gap between mark and wordmark is 4*u*. In the stacked lockup the wordmark is exactly as wide as the container.
 
 | Asset | File | Use |
 | --- | --- | --- |
-| Mark | `brand/logo/mark-{dark,light,mono-dark,mono-light}.svg` | Navigation bar, avatars, loading state, the film's end card |
-| Lockup | `brand/logo/lockup-*.svg` | Footer, README, slides |
+| Mark | `brand/logo/mark-{dark,light,mono-dark,mono-light}.svg` | Avatars, small spaces |
+| Animated mark | `brand/logo/mark-animated-{dark,light}.svg` | Anywhere an image can move |
+| Lockup | `brand/logo/lockup-*.svg`, `lockup-animated-{dark,light}.svg` | Footer, README, slides |
 | Stacked lockup | `brand/logo/stacked-*.svg` | Square spaces, Devpost thumbnail |
 | Wordmark | `brand/logo/wordmark-*.svg` | Where the mark already appears nearby |
 | Construction sheet | `brand/logo/construction.svg` | This document |
 | App icon | `brand/logo/app-icon.svg`, `app-icon-1024.png` | Social avatars |
 | Favicon | `brand/favicon/` | Browser tabs |
 | Social card | `brand/social/social-preview.png` (1280 by 640) | GitHub social preview, Open Graph |
-| Peek loop | `brand/gif/mark-peek.gif`, `.mp4` | Loading screen, README, film sting |
+| Mark loop | `brand/gif/mark.gif`, `mark.mp4` | Where SVG animation isn't allowed; the film's sting |
 | Stamp loop | `brand/gif/stamp-arrived.gif` | README "how Reveal works" |
 
 ### Sizes
@@ -79,35 +107,65 @@ The lockup needs at least 120 px of width; below that, use the mark alone.
 - Stretch, rotate, outline or add a shadow.
 - Move the bug, add a second one, or give it a mouth.
 - Set a tagline inside the lockup.
+- Loop the animated mark next to text someone is reading. It loops only where waiting or arriving is the point.
 
 ## 3. Colour
 
-Dark is the default: a ship's hold at night. Light is paper and ink, for print, daylight and anyone who asks for it. The same fourteen brand colours serve both.
+Dark is the default: the terminal on the night shift. Light is the morning shift, harbour haze and white boards, for print, daylight and anyone who asks for it.
+
+### Every colour has one job
+
+| Job | Colour | Never used for |
+| --- | --- | --- |
+| It arrived; the stowaway; the one main action | `stamp` `#FF6B5E` (dark), `stampInk` `#C2372B` (light) | Decoration, charts, links to nowhere important |
+| A test passed; nothing found | `tide` `#5FD0A0`, `tideInk` `#1E7A55` | Our method's bars: a chart colour must not look like a verdict |
+| Read this before you trust the number | `amber` `#E8B45A`, `amberInk` `#8A5A00` | Selection or highlight |
+| What the scanner picked out: the score bar, the selected row, step numbers | `lamp` `#FFB54A`, `lampInk` `#B56A00` | Status of any kind |
+| Categories and scenery | the eight container paints below | Status of any kind |
+
+### Surfaces and text
 
 | Brand token | Hex | Role |
 | --- | --- | --- |
 | `ink` | `#0F1B2D` | Page (dark), text (light) |
-| `deck` | `#16263D` | Cards (dark) |
+| `night` | `#0A1421` | The top of the sky in a scene (dark) |
+| `board` | `#0B1524` | An arrivals board (dark): a shade under the page |
+| `deck` | `#16263D` | Raised panels (dark) |
 | `hold` | `#1D3150` | Popovers and menus (dark) |
 | `rule` | `#2A4363` | Tracks and skeletons (dark); never text |
 | `fog` | `#9DB0C9` | Secondary text (dark) |
-| `paper` | `#F4F1EA` | Text (dark), page (light) |
-| `card` | `#FFFFFF` | Cards (light) |
+| `paper` | `#F4F1EA` | Text (dark); chalk markings on dark paints |
+| `mist` | `#E7EDF1` | Page (light) |
+| `card` | `#FFFFFF` | Boards and panels (light) |
 | `slate` | `#4A5D78` | Secondary text (light) |
-| `stamp` / `stampInk` | `#FF6B5E` / `#C2372B` | The accent, dark / light |
-| `tide` / `tideInk` | `#5FD0A0` / `#1E7A55` | The graph's result, PASS, "none found" |
-| `amber` / `amberInk` | `#E8B45A` / `#8A5A00` | Caution, partial data, the neighbour rule |
+
+### Container paints
+
+Real containers come in a handful of loud, flat colours. They are STOWAWAY's categorical palette.
+
+| Paint | Hex | Markings on it | Stands for |
+| --- | --- | --- | --- |
+| `signal` | `#F2762E` | ink | The route graph in every chart |
+| `cobalt` | `#3E7BFA` | chalk | The neighbour rule in every chart |
+| `reefer` | `#DDE6EA` | ink | The size rule in every chart |
+| `kelp` | `#27A376` | ink | Plants |
+| `mustard` | `#EBC043` | ink | Insects |
+| `sky` | `#62C3E8` | ink | Other animals and more |
+| `magenta` | `#D9418C` | chalk | Scenery only |
+| `oxide` | `#B44A33` | chalk | Scenery only |
+
+A group's paint is always a small square next to the group's name; the name carries the meaning. Numbers stencilled on a container are large text and meet 3:1 on every paint. The small label on a container sits on a dark plate, like a container's data plate, so it meets 4.5:1 whatever the paint. Both rules are unit tests.
 
 ### How brand colours map to Astryx tokens
 
 | Astryx token | Light | Dark |
 | --- | --- | --- |
-| `--color-background-body` | paper | ink |
+| `--color-background-body` | mist | ink |
 | `--color-background-card`, `-surface` | card | deck |
 | `--color-background-popover` | card | hold |
 | `--color-text-primary` / `-secondary` | ink / slate | paper / fog |
 | `--color-accent`, focus ring | stampInk | stamp |
-| `--color-text-accent` (links, stamps) | `#B02E22`, a shade darker so links pass on muted cards | stamp |
+| `--color-text-accent` (links, stamps) | `#B02E22`, a shade darker so links pass on muted panels | stamp |
 | `--color-on-accent` | white | ink |
 | `--color-success`, green family | tideInk | tide |
 | `--color-warning`, yellow family | amber, amberInk | amber |
@@ -117,57 +175,61 @@ Info banners use the brand's own blue-greys rather than a second bright hue. Err
 
 ### Measured contrast
 
-Every pair the interface relies on, measured with the WCAG 2.2 formula from the built theme. Translucent tints are flattened onto their background first. The same list runs as a test (`apps/web/src/themes/stowaway/contrast.test.ts`), so a theme edit that breaks a pair fails CI.
+Every pair the interface relies on, measured with the WCAG 2.2 formula from the built theme. Translucent tints are flattened onto their background first. The same list runs as a test (`apps/web/src/themes/stowaway/contrast.test.ts`) together with the paint and scanner-amber rules, so an edit that breaks a pair fails CI.
 
 | Pair | Needs | Dark | Light |
 | --- | --- | --- | --- |
-| Text on the page | 4.5:1 | 15.3:1 | 15.3:1 |
+| Text on the page | 4.5:1 | 15.3:1 | 14.6:1 |
 | Text on a card | 4.5:1 | 13.5:1 | 17.3:1 |
-| Secondary text on the page | 4.5:1 | 7.8:1 | 6.0:1 |
+| Secondary text on the page | 4.5:1 | 7.8:1 | 5.7:1 |
 | Secondary text on a card | 4.5:1 | 6.9:1 | 6.7:1 |
-| Secondary text on a muted card | 4.5:1 | 6.7:1 | 5.3:1 |
-| Accent text and stamps on the page | 4.5:1 | 6.2:1 | 5.7:1 |
+| Secondary text on a muted card | 4.5:1 | 6.7:1 | 5.1:1 |
+| Accent text and stamps on the page | 4.5:1 | 6.2:1 | 5.5:1 |
 | Accent text and stamps on a card | 4.5:1 | 5.5:1 | 6.4:1 |
-| Accent text on a muted card | 4.5:1 | 5.3:1 | 5.1:1 |
-| Text on a muted card | 4.5:1 | 13.2:1 | 13.7:1 |
+| Accent text on a muted card | 4.5:1 | 5.3:1 | 4.9:1 |
+| Text on a muted card | 4.5:1 | 13.2:1 | 13.1:1 |
 | Label on the primary button | 4.5:1 | 6.2:1 | 5.4:1 |
-| Primary button against the page | 3:1 | 6.2:1 | 4.8:1 |
-| Focus ring against the page | 3:1 | 6.2:1 | 4.8:1 |
+| Primary button against the page | 3:1 | 6.2:1 | 4.6:1 |
+| Focus ring against the page | 3:1 | 6.2:1 | 4.6:1 |
 | Focus ring against a card | 3:1 | 5.5:1 | 5.4:1 |
 | Emphasised border on a card | 3:1 | 3.9:1 | 3.7:1 |
-| Graph bar (tide) on a card | 3:1 | 8.0:1 | 5.3:1 |
-| Neighbour bar (amber) on a card | 3:1 | 8.1:1 | 5.9:1 |
-| Size-rule bar on a card | 3:1 | 6.9:1 | 6.7:1 |
+| Pass mark (tide) on the page | 3:1 | 9.1:1 | 4.5:1 |
+| Caution mark (amber) on a card | 3:1 | 8.1:1 | 5.9:1 |
 | Success text on its tint | 4.5:1 | 5.4:1 | 8.8:1 |
 | Warning text on its tint | 4.5:1 | 6.3:1 | 9.4:1 |
 | Info text on its tint | 4.5:1 | 6.5:1 | 9.5:1 |
 | Label on a success badge | 4.5:1 | 5.3:1 | 5.3:1 |
 | Label on a warning badge | 4.5:1 | 9.1:1 | 9.1:1 |
 
-**Data colours.** The graph is tide, the neighbour rule is amber, the size rule is the secondary text colour, and a partial year is dashed. Arrivals are always stamp red. Hits and misses also differ in shape (a filled stamp against a dashed outline; a filled dot against a ring on the map), never by colour alone.
+Hits and misses also differ in shape (a boxed stamp against plain words; a filled dot against a ring on the map), never by colour alone. In light mode a painted chart unit keeps a dark edge, so its shape reads on white whatever its paint.
 
 ## 4. Type
 
-Two families, both under the SIL Open Font License, served from this site as WOFF2 ([`brand/fonts/`](brand/fonts)). No font CDN is called.
+Four families, each with one voice. All are under the SIL Open Font License and served from this site as WOFF2 ([`brand/fonts/`](brand/fonts)). No font CDN is called.
 
-| Role | Family | Astryx | Notes |
+| Voice | Family | Used for | Notes |
 | --- | --- | --- | --- |
-| Hero | Space Grotesk 700 | custom, landing page only | clamp(38px, 5.6vw, 68px), line height 1.02, tracking −3% |
-| Headings | Space Grotesk 700 | `Heading` levels 1 to 4 | Astryx type scale: base 16, ratio 1.2; tracking −1.5% |
-| Body | Space Grotesk 400 | `Text` | `type="large"` for lead paragraphs, `type="supporting"` for captions |
-| Eyebrow | IBM Plex Mono 400 | `Eyebrow` | 12 px, uppercase, tracking +8% |
-| Numbers, ranks, years | IBM Plex Mono | `.num`, `hasTabularNumbers` | always tabular |
-| Code | IBM Plex Mono | `CodeBlock`, `Text type="code"` | Cypher is highlighted by `ui/cypher.ts` |
+| Signage | Big Shoulders 800 | The wordmark, page titles, the hero, board titles, ranks, big figures, stamps | Capitals for titles and stamps only. Hero `clamp(40px, 4.7vw, 68px)`, line height 0.92 |
+| Section headings | Big Shoulders 700 | `h2` | Sentence case, `clamp(27px, 3.1vw, 40px)` |
+| Stencil | Big Shoulders Stencil 800 | Numbers painted on containers, step numbers | 34 px and up only |
+| Reading | IBM Plex Sans 400 to 600 | Everything read; every Astryx control | Tabular figures for data |
+| Natural history | Newsreader Italic 500 | Scientific names, and nothing else | The second voice: taxonomy meeting logistics |
+| Code | IBM Plex Mono | Cypher, file names, hashes | Never for labels or numbers |
 
-Species are scientific names in italics, with the common name after it in secondary text when GBIF has one: *Harmonia axyridis* · Harlequin ladybird.
+Two worlds meet in this product, and the type says so: the dock's condensed signage for places, counts and verdicts, and a naturalist's italic for the species. A species is always its scientific name in Newsreader italic with the common name under it in Plex Sans when GBIF has one.
 
-## 5. Space, radius, layout
+What version 3 removed: the mono, tracked, all-caps label above every heading; strings joined with a middle dot; an arrow on every button; one word of a headline in the accent colour.
 
-- **Spacing:** Astryx's scale (`gap={4}` is 16 px). Components use steps 2 to 5 inside; page sections sit 10 apart.
-- **Radius:** base 6 px, expanded by Astryx into inner, element, container and page radii.
-- **Layout:** content is at most 1240 px wide. App pages are a 348 px settings rail and a fluid results column; the results column splits again into a list and a detail panel above 1180 px. Everything stacks into one column under 860 px.
-- **Navigation:** Astryx `AppShell` and `TopNav`. Under the small breakpoint the links move into Astryx's own drawer, which traps focus and returns it on close.
-- **Touch targets:** Astryx controls at `md` and above are at least 40 px tall; watch cards are far larger.
+## 5. The place
+
+- **Scene.** A strip of sky over the quay, with ship-to-shore cranes as a far silhouette. The landing page opens with the full scene; every other page is headed by a short one (`PageHead`) that carries its title as signage, one sentence and the page's controls. Dusk in dark mode, morning haze in light. The sky is plain CSS gradients.
+- **The quay.** A 4 px line with fenders under it and lamp reflections on the water. It is the ground everything stands on: scenes end on it, the footer starts with it, and section rules repeat it.
+- **Containers.** The unit of the whole design (`Crate`). A container is one number and what it counts: corrugated wall, rails, corner castings, a stencilled figure and a label plate. On the landing page they stand in three stacks (`Yard`) and carry the headline numbers; the stowaway sits on the tallest stack and ducks when the scanner passes.
+- **The arrivals board.** Every ranked list is a board (`.board`): split-flap tiles for the place code and the year, a signage title, then one line per species with its rank, names, the places it would ride in from, its odds and, after Reveal, what happened. A board responds to its own width with container queries, so the same component works full-width under the hero and beside a dossier.
+- **The dossier.** The panel beside a board for the selected line, with a lamp-coloured top edge: the scanner has picked this one out.
+- **Layout.** Content is at most 1280 px wide and left-aligned. App pages are a board and a 420 px dossier; everything stacks into one column under 1180 px.
+- **Radius.** 3 to 4 px on our own surfaces: steel, not pills. Astryx controls use a 4 px base.
+- **Navigation.** Astryx `AppShell` and `TopNav`. Under the small breakpoint the links move into Astryx's own drawer, which traps focus and returns it on close.
 
 ## 6. Components
 
@@ -181,88 +243,121 @@ Species are scientific names in italics, with the common name after it in second
 | Choosing a year or a group | `SegmentedControl` | `YearControl`, `GroupControl` |
 | Finding a species | `Typeahead` with a Relate full-text search source | Species page |
 | Caveats and explanations | `Banner` (`info`, `warning`) | `Note` |
-| Labels on a card | `Badge` | group, spread, GBIF evidence |
 | Tables | `Table` | routes, scorecard, query results |
 | Code | `CodeBlock` with a Cypher language | `Cypher` |
 | Hidden detail | `Collapsible` | `QueryStrip` |
 | Loading | `Skeleton`, `ProgressBar`, button `isLoading` | every live view |
-| Empty and not found | `EmptyState` | 404 |
 | Feedback | `Toast` | "Link copied" |
-| Layout and text | `VStack`, `HStack`, `Card`, `Heading`, `Text`, `Link`, `Icon` | everywhere |
+| Layout and text inside controls | `HStack`, `Text`, `Link`, `Icon` | where a control needs them |
 
 ### STOWAWAY's own
 
-Each exists because Astryx has no equivalent. All live in `apps/web/src/ui/` and read Astryx tokens.
+All live in `apps/web/src/ui/` and read brand and Astryx tokens.
 
 | Component | What it is | Rules |
 | --- | --- | --- |
-| `WatchCard` | One ranked species: rank, names, badges, its three strongest routes, and a score bar or a stamp | Never show a score without its routes. A real `<button>` with `aria-pressed`. |
-| `Stamp` | Rotated outlined label, "ARRIVED 2004"; thumps in over 420 ms with overshoot | Only for an arrival inside the window. A miss gets a dashed "not recorded by 2010". |
-| `Verdict` | The PASS or FAIL seal of the registered test | Never soften a FAIL. |
-| `RouteMap` | Equirectangular world, places as dots, dotted arcs from sources to the target, optional marks | Every arc is also in a text list or table nearby. Arcs draw in 40 ms apart. |
-| `Tally` | Horizontal bars for the graph and both rules, numbers inline | Never show the graph's bar alone. |
-| `Intervals` | A dot and a 95% range per method | Used wherever a mean of 30 places is shown. |
-| `QueryStrip` | "Relate ran this": query file, parameters, rows, milliseconds; opens to the Cypher | Under every live result. Never for a query that didn't run. |
-| `Eyebrow`, `PageHeader`, `SectionHeader`, `Stat` | Page furniture | One `Heading level={1}` per page. |
-| Settings grid | A heat table of the 75 robustness settings | The registered cell is outlined. |
+| `Mark`, `BrandMark` | The animated mark, inline | Section 2 says where it may loop |
+| `Scene`, `PageHead` | Sky, cranes, quay; a page's title, sentence and controls | One per page, at the top. The landing page may close with a second |
+| `Crate`, `Yard` | A container carrying a number; stacks of them | Only for a number worth stencilling: at most five in a yard, four in a row |
+| Board, `WatchCard`, `BoardCols` | The arrivals board and one line on it | Never a score without its routes. A line is a real `<button>` with `aria-pressed` |
+| `Chip` | A square of a group's paint with the group's name | The name is always there |
+| `Stamp` | "ARRIVED 2004", boxed, rotated, slammed in | Only for an arrival inside the window. A miss is plain words that flip in |
+| `Verdict` | The PASS or FAIL stamp of the registered test | Never soften a FAIL |
+| `RouteMap` | Equirectangular world, places as dots, dotted lamp-coloured arcs into the target, optional marks | Every arc is also in a text list or table nearby |
+| `Tally` | A chart that counts in containers: one box is one unit | Never show the graph's row alone |
+| `Intervals` | A square and a 95% range per method | Used wherever a mean of 30 places is shown |
+| `QueryStrip` | "Relate ran this": query file, parameters, rows, milliseconds; opens to the Cypher | Under every live result. Never for a query that didn't run |
+| Settings grid | A heat table of the 75 robustness settings | The registered cell is outlined |
 
-**States.** Every live view has four designed states: loading (skeletons), empty (a banner that says what is empty and why), error (Relate's message, verbatim, in a warning banner) and ready.
+### Motion patterns, and where they come from
+
+These live in `apps/web/src/fx/`. Each is a small rewrite of a pattern from an open component library, kept only because it means something here. Nothing was installed wholesale.
+
+| Component | Pattern | Why it is here |
+| --- | --- | --- |
+| `SplitFlap` | [React Bits](https://reactbits.dev), Split Flap Text | A board's place code and year flip when you change them, as a real arrivals board does |
+| `CountUp` | React Bits, Count Up | Numbers on containers count up once, as the containers land |
+| `Decrypt` | React Bits, Decrypted Text | The sealed forecasts' hash resolves out of noise: a seal being read |
+| `Island` | [beUI](https://beui.dev), Dynamic Island | The pill in the top bar stretches to name each Relate query as it finishes, with its rows and milliseconds |
+| `Stamp` | Our own (first built for Probate) | An arrival is stamped |
+
+What we looked at and left out: cursor effects, tilt cards, spotlight cards, marquees, shader backgrounds and bento grids. None of them says anything about cargo or species. [docs/RESEARCH.md](docs/RESEARCH.md), E13, has the survey.
+
+**States.** Every live view has four designed states: loading (skeletons, or the scanning mark while the graph loads), empty (a banner that says what is empty and why), error (Relate's message, verbatim, in a warning banner) and ready.
 
 ## 7. Motion
+
+One moment per page; everything else is still.
+
+| Page | The moment |
+| --- | --- |
+| Landing | Containers are lowered onto the quay one after another and their numbers count up; the scanner passes; the board's outcomes are stamped in order |
+| Watch list, Species | Reveal: stamps slam down the board 90 ms apart, misses flip in, the tally's containers land |
+| Scorecard | The seal's hash resolves when it scrolls into view |
+| Engine | The pill in the top bar names each query you run |
+| Everywhere | The mark plays once in the top bar; flap tiles flip when the place or year changes |
 
 | What | Timing |
 | --- | --- |
 | Hover, press | Astryx `fast`: 120 ms |
 | Panels, menus | Astryx `medium`: 220 ms |
-| Bars growing, arcs drawing | Astryx `slow`: 420 ms; arcs 40 ms apart |
-| The ARRIVED stamp | 420 ms, `cubic-bezier(0.3, 1.6, 0.5, 1)`, one card at a time, 90 ms apart |
-| Loading | the peek loop, until the graph is ready |
+| A container landing | 620 ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`, 110 ms apart |
+| The ARRIVED stamp | 420 ms, `cubic-bezier(0.3, 1.6, 0.5, 1)`, 90 ms apart |
+| A flap | 80 ms per half, two glyphs in between, 50 ms between tiles |
+| The engine pill | a spring, 0.7 s, bounce 0.2; text in with a blur |
+| The mark's loop | 6 s (section 2) |
+| The yard's scanner | once every 9 s |
 
-With `prefers-reduced-motion`, nothing scales, draws or peeks: everything appears in its end state.
+With `prefers-reduced-motion`, nothing lands, flips, counts or scans: everything appears in its end state.
 
 ## 8. Data display rules
 
-- **Hit rate** is written "5.5 hits per 100 picks", never a bare percentage, so nobody reads it as accuracy.
+- **Hit rate** is written "5.5 hits per 100 picks", never a bare percentage, so nobody reads it as accuracy. In a tally, one container is one hit per 100.
 - Always show the window: "Reveal 2001 to 2010", "not recorded by 2010".
 - **Scores** are relative within one place and year. Show them as a bar and a rank, not as a probability.
 - A mean over places comes with its interval or its place-by-place count.
-- **Set aside, never hidden.** Species flagged as possibly native, and species GBIF already holds records of in the country, move to a collapsed group with the reason on each card.
+- **Set aside, never hidden.** Species flagged as possibly native, and species GBIF already holds records of in the country, move to a collapsed board with the reason on each line.
 - A place with no GBIF check says so, in amber.
 
 ## 9. Voice and copy
 
 - Plain words, short sentences. "Arrived 2004", not "First record event observed in 2004".
-- Name things by what people know: "species", "country", "first sighting".
+- Name things by what people know: "species", "country", "first sighting". The board's column is "Riding in from", not "Source regions".
 - Numbers carry units and a comparison: "4 of 20 arrived within ten years (size rule: 3)".
 - Never "AI predicts". It is a graph of past sightings, and the copy says so.
-- Buttons are verbs: "Reveal 2001 to 2010", "Run it", "Copy link".
+- Buttons say what happens and nothing else: "Reveal 2001 to 2010", "Run it", "Copy link". No arrows.
+- A heading stands on its own. Nothing is printed above it.
 - A banner has a short title that can stand alone and one or two sentences under it.
 
 ## 10. Accessibility
 
 - Astryx supplies the hard parts: focus management in menus and the mobile drawer, the skip link, ARIA for the selector, typeahead, segmented controls and tables.
 - Our own interactive pieces are real buttons with `aria-pressed`; the map has an `aria-label` and a text equivalent.
-- The focus ring is the accent colour at 4.8:1 or better on every surface (section 3).
-- axe found two things our own contrast table had missed, both fixed: a heading level skipped on the landing page, and accent links on a muted card in light mode (4.4:1, now 5.1:1).
-- Results that change announce themselves through polite live regions.
-- **Tested:** `apps/web/e2e/` opens every page in both colour modes and runs axe-core on each; the contrast pairs run as unit tests. CI fails on any violation.
+- Scenery (cranes, quay, scanner, the yard's stowaway) is hidden from assistive technology. A counting number and a flap tile always carry their final value as text.
+- The focus ring is the accent colour at 4.6:1 or better on every surface (section 3).
+- Results that change announce themselves through polite live regions. The engine pill does not: it changes too often.
+- **Tested:** `apps/web/e2e/` opens every page in both colour modes and runs axe-core on each; the contrast pairs, paint rules and scanner-amber rules run as unit tests. CI fails on any violation. On its first run against version 3, axe found two things, both fixed: the footer was a second `contentinfo` inside `main`, and footer text on the light-mode water was 4.2:1.
 
 ## 11. Surfaces
 
 | Surface | Where | Built with |
 | --- | --- | --- |
-| Landing page | `/` | `apps/web`: Vite, React, Astryx |
+| Landing page | `/` | `apps/web`: Vite, React, Astryx, Motion |
 | App: Watch list, Species, Routes, Scorecard, Engine | `/watch`, `/species`, `/routes`, `/scorecard`, `/engine` | `apps/web`, Relate WebAssembly in a worker |
-| Docs | `/docs` | `apps/docs`: Fumadocs, coloured from the same brand tokens |
+| Docs | `/docs` | `apps/docs`: Fumadocs, with the same fonts and colours |
 | README and repo | GitHub | `brand/` assets |
 | Film | YouTube | Remotion, using `brand/tokens.json` |
 
 ## 12. References
 
 - Astryx: [github.com/facebook/astryx](https://github.com/facebook/astryx), [astryx.atmeta.com](https://astryx.atmeta.com) (version 0.7.17; beta)
+- React Bits: [reactbits.dev](https://reactbits.dev), [github.com/DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) (MIT with Commons Clause). Patterns: Split Flap Text, Count Up, Decrypted Text
+- beUI: [beui.dev](https://beui.dev), [github.com/starc007/ui-components](https://github.com/starc007/ui-components) (MIT). Pattern: Dynamic Island
+- Motion: [motion.dev](https://motion.dev) (MIT), for springs and presence
 - Relate docs (version 1.5.0): [relatedb.ai/docs](https://relatedb.ai/docs/get-started/install); browser build: [`@relate/relate-wasm`](https://www.npmjs.com/package/@relate/relate-wasm)
 - Data: FirstRecords v4.0, Seebens and Renard Truong, [Zenodo record 18759840](https://zenodo.org/records/18759840), CC BY 4.0; [GBIF](https://www.gbif.org) for present-day evidence and common names
-- Fonts: [Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) and [IBM Plex Mono](https://github.com/google/fonts/tree/main/ofl/ibmplexmono), SIL Open Font License
+- Fonts: [Big Shoulders](https://github.com/xotypeco/big_shoulders), [IBM Plex Sans and Mono](https://github.com/IBM/plex), [Newsreader](https://github.com/productiontype/Newsreader), all SIL Open Font License
 - Contrast: [WCAG 2.2, success criteria 1.4.3 and 1.4.11](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 - Docs framework: [Fumadocs](https://fumadocs.dev)
+- Our own earlier work this borrows from: Probate (a stamp that slams in once; one accent with one meaning), Purna (a sky drawn in CSS so nothing blocks the main thread), Lost and Found Desk (a place, not a page)
 - Rigour we hold ourselves to: [Prometheus](https://github.com/Rishikoli/prometheus) (sealed capsules, a published failure) and [Groundwork](https://github.com/Farouk1901/groundwork) (sealed forecasts, a live in-browser demo)

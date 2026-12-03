@@ -4,20 +4,20 @@
 
 /* STOWAWAY brand on top of Fumadocs (tokens from brand/tokens.json; see DESIGN.md) */
 :root {
-  --color-fd-background: #F4F1EA;
+  --color-fd-background: #E7EDF1;
   --color-fd-foreground: #0F1B2D;
-  --color-fd-muted: #ECE7DC;
+  --color-fd-muted: #DBE5EC;
   --color-fd-muted-foreground: #4A5D78;
   --color-fd-popover: #FFFFFF;
   --color-fd-popover-foreground: #0F1B2D;
   --color-fd-card: #FFFFFF;
   --color-fd-card-foreground: #0F1B2D;
-  --color-fd-border: #D8D1C2;
-  --color-fd-primary: #C2372B;
+  --color-fd-border: #C3D0DA;
+  --color-fd-primary: #B02E22;
   --color-fd-primary-foreground: #FFFFFF;
-  --color-fd-secondary: #ECE7DC;
+  --color-fd-secondary: #DBE5EC;
   --color-fd-secondary-foreground: #0F1B2D;
-  --color-fd-accent: #ECE7DC;
+  --color-fd-accent: #DBE5EC;
   --color-fd-accent-foreground: #0F1B2D;
   --color-fd-ring: #C2372B;
 }
@@ -41,7 +41,7 @@
 }
 
 @theme {
-  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
@@ -54,5 +54,9 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-.prose em { font-style: italic; }
+.prose em { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-size: 1.06em; }
+.prose h1, #nd-page h1 { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.004em; line-height: 0.95; font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.prose h2, .prose h3 { font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.004em; }
+.prose h2 { font-size: 1.9rem; }
+.prose h3 { font-size: 1.45rem; }
 .prose table { font-variant-numeric: tabular-nums; }

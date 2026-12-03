@@ -56,7 +56,7 @@ test("species search finds a species by its common name", async ({ page }) => {
   const box = page.getByRole("combobox", { name: "Species" });
   await box.fill("harlequin");
   await page.getByRole("option", { name: /Harmonia axyridis/ }).click();
-  await expect(page.locator("h2")).toContainText("Harmonia axyridis");
+  await expect(page.locator("#content h2")).toContainText("Harmonia axyridis");
   await expect(page).toHaveURL(/taxon=\d+/);
 });
 

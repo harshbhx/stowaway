@@ -34,7 +34,7 @@ export function QueryStrip({ result, note }: { result: QueryResult | null; note?
           <HStack gap={3} vAlign="center" wrap="wrap">
             <StatusDot variant="success" label="Ran in Relate, in this tab" />
             <Text type="code" size="sm">queries/{result.name}.cypher</Text>
-            <Text type="supporting" color="secondary" hasTabularNumbers>{result.rows.length} rows · {result.ms.toFixed(0)} ms{note ? ` · ${note}` : ""}</Text>
+            <Text type="supporting" color="secondary" hasTabularNumbers>{result.rows.length} rows in {result.ms.toFixed(0)} ms{note ? `, ${note}` : ""}</Text>
           </HStack>
         }
       >

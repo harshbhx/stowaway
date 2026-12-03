@@ -7,7 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { YEARS, yearLabel, type PlaceRow } from "../lib/data";
 
 export function PlacePicker({ places, value, onChange, label = "Country or territory" }: { places: PlaceRow[]; value: number; onChange: (id: number) => void; label?: string }) {
-  const options = useMemo(() => places.map((p) => ({ value: String(p.id), label: p.name, description: `${p.subregion} · ${p.records.toLocaleString()} records` })), [places]);
+  const options = useMemo(() => places.map((p) => ({ value: String(p.id), label: p.name, description: `${p.subregion}, ${p.records.toLocaleString()} records` })), [places]);
   return (
     <Selector
       label={label}

@@ -18,6 +18,8 @@ import { A, Loader, Note, PageHead, Tally } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
 import { RouteMap } from "../ui/RouteMap";
 import { BoardCols, WatchCard } from "../ui/WatchCard";
+import { GraphView } from "../ui/GraphView";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 
 const SHOW = 20;
 
@@ -33,6 +35,7 @@ export function Watch() {
   const group = sp.get("group") === "all" ? null : sp.get("group") ?? "insects";
   const fine = sp.get("fine");
   const wantReveal = sp.get("reveal") === "1";
+  const view = sp.get("view") === "graph" ? "graph" : "board";
   const today = year === 2023;
   const showToast = useToast();
   const seal = useForecastSeal();
@@ -187,7 +190,7 @@ export function Watch() {
       <PageHead title={<>Expected in {target?.name ?? "here"}</>} controls={bar}>
         {what} most likely to be recorded {target ? `in ${target.name} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.
       </PageHead>
-      <div className="wrap deck">
+      <div className={view === "graph" ? "wrap deck wide" : "wrap deck"}>
         <div className="deck-main">
           {today && (
             <>
@@ -236,7 +239,7 @@ export function Watch() {
             {reveal && (
               <div style={{ padding: "18px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--board-line)", display: "grid", gap: 14 }}>
                 <p style={{ margin: 0, fontSize: 17 }}>
-                  <b className="figure" style={{ fontSize: 44, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this board were first recorded in {target?.name} within ten years.
+                  <b className="figure" style={{ fontSize: 38, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this board were first recorded in {target?.name} within ten years.
                 </p>
                 <Tally
                   slots={SHOW}
@@ -249,7 +252,16 @@ export function Watch() {
                 <span className="small quiet">One place, one year. The pooled, pre-registered test is on the <A href="/scorecard">scorecard</A>.</span>
               </div>
             )}
-            {loading && !rows ? (
+            <div className="view-switch">
+              <SegmentedControl label="Show the list as" value={view} onChange={(v) => set({ view: v === "graph" ? "graph" : null }, ["fine", "reveal"])} size="sm">
+                <SegmentedControlItem value="board" label="Board" />
+                <SegmentedControlItem value="graph" label="Graph" />
+              </SegmentedControl>
+              <span className="small quiet">{view === "graph" ? "The Relate graph behind the top of this list" : "Ranked, with the routes behind each species"}</span>
+            </div>
+            {view === "graph" && rows ? (
+              <div className="graph-pane"><GraphView rows={ranked} target={target?.name ?? "here"} /></div>
+            ) : loading && !rows ? (
               <div style={{ padding: 16, display: "grid", gap: 8 }}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</div>
             ) : ranked.length === 0 ? (
               <div style={{ padding: 16 }}>
@@ -308,7 +320,7 @@ export function Watch() {
           {seen && <QueryStrip result={seen.result} note="GBIF evidence" />}
           {reveal && <QueryStrip result={reveal.result} />}
         </div>
-        <Detail row={sel} rank={sel ? ranked.findIndex((r) => r.id === sel.id) + 1 : 0} places={places} place={place} year={year} group={group} />
+        {view !== "graph" && <Detail row={sel} rank={sel ? ranked.findIndex((r) => r.id === sel.id) + 1 : 0} places={places} place={place} year={year} group={group} />}
       </div>
     </>
   );

@@ -11,6 +11,7 @@ import { A, Chip, SectionHead, Stamp, Tally, Verdict } from "../ui/kit";
 import { Mark } from "../ui/Mark";
 import { Scene, Yard } from "../ui/Scene";
 import { Story } from "../ui/Story";
+import { LiveGraph } from "../ui/LiveGraph";
 import { BoardCols, GROUP_NAME } from "../ui/WatchCard";
 
 const SPAIN = 80;
@@ -169,6 +170,16 @@ export function Landing() {
           </section>
 
           <Story />
+
+          <section aria-labelledby="graph" style={{ display: "grid", gap: 20 }}>
+            <SectionHead id="graph" title="The graph behind the board">
+              This is the Relate graph itself, as Spain's insect board was scored with records up to 2000: the species on the left, the places they were already recorded in, and the routes from those places into Spain. It is the exact pattern the watch-list query matches, drawn from the rows it returned in this tab.
+            </SectionHead>
+            <div className="board graph-pane">
+              <LiveGraph place={80} placeName="Spain" year={2000} group="insects" />
+            </div>
+            <div><Button label="Draw it for any country" href="/engine#graph" /></div>
+          </section>
 
           <section aria-labelledby="proof" style={{ display: "grid", gap: 28 }}>
             <SectionHead id="proof" title="We wrote down the test first. Then we ran it.">

@@ -227,6 +227,10 @@ What version 3 removed: the mono, tracked, all-caps label above every heading; s
 - **Containers.** The unit of the whole design (`Crate`). A container is one number and what it counts: corrugated wall, rails, corner castings, a stencilled figure and a label plate. On the landing page they stand in three stacks (`Yard`) and carry the headline numbers; the stowaway sits on the tallest stack and ducks when the scanner passes.
 - **The arrivals board.** Every ranked list is a board (`.board`): split-flap tiles for the place code and the year, a signage title, then one line per species with its rank, names, the places it would ride in from, its odds and, after Reveal, what happened. A board responds to its own width with container queries, so the same component works full-width under the hero and beside a dossier.
 - **The dossier.** The panel beside a board for the selected line, with a lamp-coloured top edge: the scanner has picked this one out.
+- **The story.** The landing page explains the model on one pinned map in five steps (`ui/Story.tsx`): 267 places; the Asian tiger mosquito's journey to 2000; the insect routes into Spain learned from 1991 to 2000; the five routes the mosquito already sits on; ARRIVED 2004. Every number on it comes from Relate in the tab. The pattern is the newsroom scrollytelling map (a sticky graphic, passages that scroll past it), done with `position: sticky` and one IntersectionObserver.
+- **The top bar.** Sticky and blurred over the scene, with a hairline under it. The open page is marked by a lamp-coloured bar on the bar's bottom edge, as a quay marker, not a filled pill.
+- **The footer: the harbour office.** The mark and one sentence; three short columns (Use it, Read it, Check it) that link to every page, the pre-registration, the sealed forecasts, the red-team log and this file; the data credits; and the word STOWAWAY set very large and very faint, cut off by the bottom of the page like a name painted on a hull.
+- **The docs.** The same port: the sidebar is a quiet board and the open page carries the lamp edge; every page title is signage over a quay line; cards are containers with a painted top rail; tables read like a manifest; the introduction opens on a yard of containers (`<Yard>` in MDX); the top bar carries the animated lockup.
 - **Layout.** Content is at most 1280 px wide and left-aligned. App pages are a board and a 420 px dossier; everything stacks into one column under 1180 px.
 - **Radius.** 3 to 4 px on our own surfaces: steel, not pills. Astryx controls use a 4 px base.
 - **Navigation.** Astryx `AppShell` and `TopNav`. Under the small breakpoint the links move into Astryx's own drawer, which traps focus and returns it on close.
@@ -291,7 +295,7 @@ One moment per page; everything else is still.
 
 | Page | The moment |
 | --- | --- |
-| Landing | Containers are lowered onto the quay one after another and their numbers count up; the scanner passes; the board's outcomes are stamped in order |
+| Landing | Containers are lowered onto the quay one after another and their numbers count up; the scanner passes; the board's outcomes are stamped in order; the story map changes with each passage scrolled |
 | Watch list, Species | Reveal: stamps slam down the board 90 ms apart, misses flip in, the tally's containers land |
 | Scorecard | The seal's hash resolves when it scrolls into view |
 | Engine | The pill in the top bar names each query you run |

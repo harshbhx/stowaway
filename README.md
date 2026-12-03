@@ -38,6 +38,8 @@ A route from place A to place B is how often species that were in A turned up ne
 
 **Who benefits:** biosecurity and plant-protection officers (a shortlist with reasons, as CSV), farm advisers (what's one step away, in plain words), students and researchers (an open graph and an honest back-test), and AI agents (grounded answers from a sealed graph over MCP).
 
+![How a species reaches the board: the Asian tiger mosquito already sits on five of the insect routes into Spain](docs/media/story.png)
+
 ![Watch list with Reveal: 4 of the top 20 arrived, against 3 for each simple rule](docs/media/watch-reveal.png)
 
 **What you can do on the site**

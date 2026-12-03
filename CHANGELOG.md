@@ -2,6 +2,10 @@
 
 ## Unreleased (v3)
 
+- The landing page explains the model on one pinned map in five steps, from 267 places to ARRIVED 2004, with every number from Relate in the tab. The Relate section is a ledger of feature, use and file. (Issue 19)
+- New top bar (sticky, blurred, a lamp bar under the open page) and a new footer with a full sitemap. The animated mark's resting frame is clean when motion is off.
+- The docs site is designed as part of the same port: lamp-marked sidebar, signage titles over a quay line, container cards, manifest tables, a yard of numbers on the introduction, the animated lockup. (Issue 19)
+
 - Design system version 3, "the port of entry": a container terminal instead of a dashboard. Scenes with a sky, cranes and a quay; containers that carry the numbers; arrivals boards with split-flap tiles; charts that count in containers; a dossier beside each board. Every page rebuilt. (Issue 17)
 - The mark is animated: one six-second loop (look, duck, scan, peek) defined once in the brand script and exported as animated SVG, GIF, MP4 and the site's inline mark.
 - New type: Big Shoulders for signage, IBM Plex Sans for reading, Newsreader italic for scientific names, IBM Plex Mono for code only. Eight container paints as the categorical palette. Light mode is harbour mist.

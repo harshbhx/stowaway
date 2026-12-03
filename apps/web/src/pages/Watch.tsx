@@ -8,13 +8,15 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Table } from "@astryxdesign/core/Table";
+import { useToast } from "@astryxdesign/core/Toast";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, SeenRow, WatchRow } from "../engine/types";
+import { download, watchListCsv } from "../lib/csv";
 import { GROUP_LABEL, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
 import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
-import { Layers } from "../ui/icons";
+import { Download, Layers, LinkIcon } from "../ui/icons";
 import { A, Eyebrow, Loader, Note, QueryStrip, Tally } from "../ui/kit";
 import { RouteMap } from "../ui/RouteMap";
 import { WatchCard } from "../ui/WatchCard";
@@ -31,11 +33,18 @@ export function Watch() {
   const place = Number(sp.get("place") ?? 80); // Spain: the Asian tiger mosquito story
   const year = Number(sp.get("year") ?? 2000);
   const group = sp.get("group") === "all" ? null : sp.get("group") ?? "insects";
+  const fine = sp.get("fine");
+  const wantReveal = sp.get("reveal") === "1";
   const today = year === 2023;
-  const set = (k: string, v: string | null) => {
+  const showToast = useToast();
+  /** Change one setting. Anything that changes the list also clears a narrower group and a shared reveal. */
+  const set = (changes: Record<string, string | null>, keep: string[] = []) => {
     const next = new URLSearchParams(sp);
-    if (v === null) next.delete(k);
-    else next.set(k, v);
+    for (const k of ["fine", "reveal"]) if (!keep.includes(k)) next.delete(k);
+    for (const [k, v] of Object.entries(changes)) {
+      if (v === null) next.delete(k);
+      else next.set(k, v);
+    }
     setSp(next, { replace: true });
   };
 
@@ -49,6 +58,11 @@ export function Watch() {
   const [showNative, setShowNative] = useState(false);
   const [seen, setSeen] = useState<Evidence>(null);
   const [showThere, setShowThere] = useState(false);
+  const [fines, setFines] = useState<{ fine: string; group: string; species: number }[]>([]);
+
+  useEffect(() => {
+    if (info) engine.query<{ fine: string; group: string; species: number }>("fine_groups", {}).then((r) => setFines(r.rows)).catch(() => {});
+  }, [info]);
 
   useEffect(() => {
     if (!info) return;
@@ -59,7 +73,7 @@ export function Watch() {
     engine
       .routes(year)
       // Today's list asks for more rows: some will turn out to be in the country already, per GBIF
-      .then(() => engine.query<WatchRow>("watchlist", { place, asOf: year, limit: today ? 140 : 60, group, fine: null }))
+      .then(() => engine.query<WatchRow>("watchlist", { place, asOf: year, limit: today ? 140 : 60, group, fine }))
       .then(async (r) => {
         let ev: Evidence = null;
         if (today) {
@@ -78,7 +92,7 @@ export function Watch() {
     return () => {
       live = false;
     };
-  }, [info, place, year, group, today]);
+  }, [info, place, year, group, fine, today]);
 
   const lists = useMemo(() => {
     const isThere = (r: WatchRow) => (seen?.rows.get(r.id)?.records ?? 0) > 0;
@@ -103,8 +117,8 @@ export function Watch() {
       const ids = ranked.map((r) => r.id);
       const [rev, size, nb] = await Promise.all([
         engine.query<{ id: number; arrived: number }>("reveal", { place, asOf: year, ids }),
-        engine.query<{ id: number }>("size_rule", { place, asOf: year, limit: SHOW, group, fine: null }),
-        engine.query<{ id: number }>("neighbour_rule", { place, asOf: year, limit: SHOW, group, fine: null }),
+        engine.query<{ id: number }>("size_rule", { place, asOf: year, limit: SHOW, group, fine }),
+        engine.query<{ id: number }>("neighbour_rule", { place, asOf: year, limit: SHOW, group, fine }),
       ]);
       const [revS, revN] = await Promise.all([
         engine.query<{ id: number }>("reveal", { place, asOf: year, ids: size.rows.map((r) => r.id) }),
@@ -119,7 +133,35 @@ export function Watch() {
     }
   }
 
+  // a shared link can ask for the list already revealed
+  useEffect(() => {
+    if (wantReveal && !today && ranked.length && !reveal && !revealing && !loading) void doReveal();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantReveal, today, ranked, loading]);
+
   if (!info || !places) return <div className="wrap" style={{ paddingBlock: 48 }}><Loader /></div>;
+
+  const fineOptions = fines.filter((f) => !group || f.group === group);
+  const what = fine ?? (group ? GROUP_LABEL[group] : "All species");
+
+  function exportCsv() {
+    const csv = watchListCsv({
+      place: target?.name ?? String(place), asOf: yearLabel(year), group: what, rows: ranked, url: window.location.href,
+      arrived: reveal?.arrived, windowEnd: year + 10, seen: seen?.rows,
+    });
+    download(`stowaway-${(target?.name ?? "place").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${year}-${what.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, csv);
+  }
+
+  async function copyLink() {
+    const url = new URL(window.location.href);
+    if (reveal) url.searchParams.set("reveal", "1");
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      showToast({ body: reveal ? "Link copied. It opens this list already revealed." : "Link copied." });
+    } catch {
+      showToast({ body: "Couldn't copy. The address bar has the link.", type: "error" });
+    }
+  }
 
   return (
     <div className="wrap split">
@@ -128,9 +170,21 @@ export function Watch() {
           <Eyebrow>Watch list</Eyebrow>
           <Heading level={1}>What reaches {target?.name ?? "here"} next?</Heading>
         </VStack>
-        <PlacePicker places={places} value={place} onChange={(id) => set("place", String(id))} />
-        <YearControl value={year} onChange={(y) => set("year", String(y))} />
-        <GroupControl value={group} onChange={(g) => set("group", g ?? "all")} />
+        <PlacePicker places={places} value={place} onChange={(id) => set({ place: String(id) }, ["fine"])} />
+        <YearControl value={year} onChange={(y) => set({ year: String(y) }, ["fine"])} />
+        <GroupControl value={group} onChange={(g) => set({ group: g ?? "all" })} />
+        {fineOptions.length > 1 && (
+          <Selector
+            label="Narrow to one group"
+            placeholder={`All ${group ? GROUP_LABEL[group].toLowerCase() : "species"}`}
+            options={fineOptions.map((f) => ({ value: f.fine, label: f.fine, description: `${f.species.toLocaleString()} species` }))}
+            value={fine}
+            onChange={(v) => set({ fine: v })}
+            hasClear
+            hasSearch={fineOptions.length > 8}
+            width="100%"
+          />
+        )}
         {today ? (
           <>
             <Note title="Today's list can't be revealed yet">Its ten years haven't happened. It uses routes learned from 2001 to 2010, the last full decade of records.</Note>
@@ -151,7 +205,7 @@ export function Watch() {
             icon={<Icon icon={Layers} />}
             isLoading={revealing}
             isDisabled={!ranked.length || !!reveal}
-            onClick={doReveal}
+            onClick={() => { void doReveal(); }}
           />
         )}
         {reveal && (
@@ -177,12 +231,18 @@ export function Watch() {
 
       <section className="results" aria-label="Results">
         <VStack gap={4}>
-          <Heading level={2}>{group ? GROUP_LABEL[group] : "All species"} likely to be recorded next · as of {yearLabel(year)}</Heading>
+          <HStack gap={3} hAlign="between" vAlign="start" wrap="wrap">
+            <Heading level={2}>{what} likely to be recorded next · as of {yearLabel(year)}</Heading>
+            <HStack gap={2}>
+              <Button size="sm" label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length} onClick={exportCsv} />
+              <Button size="sm" label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
+            </HStack>
+          </HStack>
           {error && <Note tone="caution" title="The query failed">{error}</Note>}
           {loading && !rows ? (
             <VStack gap={2}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={92} index={i} />)}</VStack>
           ) : ranked.length === 0 ? (
-            <Note title="Nothing on this list">No foreign {group ?? ""} species have a route into {target?.name} by {yearLabel(year)}.</Note>
+            <Note title="Nothing on this list">No {fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into {target?.name} by {yearLabel(year)}.</Note>
           ) : (
             <ol className="cards" aria-busy={loading}>
               {ranked.map((r, i) => (
@@ -284,6 +344,10 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
             <Heading level={3}><span className="sci">{row.name}</span></Heading>
             {row.common && <Text>{row.common}</Text>}
             <Text type="supporting" color="secondary">Recorded in {row.spread} places by {year === 2023 ? "today" : year}, first in {row.firstSeen}.</Text>
+            <HStack gap={2} wrap="wrap" paddingBlockStart={1}>
+              <Button size="sm" label="Where next for this species" href={`/species?taxon=${row.id}&year=${year}`} />
+              {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
+            </HStack>
           </VStack>
           <RouteMap places={places} target={place} arcs={arcs} />
           <VStack gap={2}>

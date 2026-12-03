@@ -205,7 +205,8 @@ def at(track: str, t: float) -> float:
 
 
 def keyframes() -> str:
-    out = []
+    # the resting frame, for when animation is off (reduced motion, or a still mark): no beam, no x-ray
+    out = [".sw-glow,.sw-xray{opacity:0}.sw-rib1,.sw-rib2,.sw-rib3{opacity:.5}"]
     for name, keys in TRACKS.items():
         steps = "".join(
             f"{t / LOOP * 100:.2f}%{{{CSS_PROP[name].format(v)};animation-timing-function:cubic-bezier({','.join(str(n) for n in EASE[e])})}}"

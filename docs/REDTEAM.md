@@ -78,6 +78,20 @@ Harsh's verdict on version 2 was one word: sloppy. A fourth reader went through 
 | A12 | Med | CI depended on Zenodo answering every time. Two of the first six runs on GitHub failed on HTTP 500 | Downloads retry with a growing wait; CI caches the source files | fixed |
 | C13 | High | Published to GitHub on 3 December (private, eight issues, eight pull requests), but still not deployed or public; no blinded agent run; no film | Deploy needs Harsh's Cloudflare account; the agent run needs a session that has never seen the answers | needs Harsh |
 
+## Round 4 (3 December 2026, against v3)
+
+Harsh: still average. The designer read every page again, top to bottom, header to footer, app and docs.
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| D11 | High | The landing page told the method in three paragraphs of text; the most graph-shaped idea on the site had no picture | A five-step story on one pinned map, from 267 places to ARRIVED 2004, every number live from Relate | fixed |
+| D12 | Med | The docs site was a stock Fumadocs theme in our fonts: it didn't look like the same product | Same port: lamp-marked sidebar, signage titles over a quay line, container cards, manifest tables, a yard of numbers, the animated lockup | fixed |
+| D13 | Med | The footer was four columns of small print; nothing led anywhere useful | A sitemap of every page and every proof document, the credits, and a hull-painted wordmark | fixed |
+| D14 | Med | The Relate section was an icon grid, the same eight features any page could list | A ledger: feature, what STOWAWAY does with it, and the file that does it | fixed |
+| D15 | Low | A still mark (footer, reduced motion) showed the scanner and the x-ray mid-sweep | The keyframes now carry a resting frame | fixed |
+| D16 | Low | The top bar's open page was a grey pill | A lamp-coloured bar under it; the bar is sticky and blurred over the scene | fixed |
+| D17 | Low | axe on the first build: faded story passages and the faint footer word failed contrast | Inactive passages keep readable colour and lose only the lamp edge; the footer word is decoration drawn by CSS | fixed |
+
 ## What "worth winning" means here
 
 Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.

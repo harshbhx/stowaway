@@ -7,9 +7,9 @@ export function baseOptions(): BaseLayoutProps {
       title: (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo/lockup-dark.svg" alt="STOWAWAY" width={140} height={22} className="hidden dark:block" />
+          <img src="/brand/logo/lockup-animated-dark.svg" alt="STOWAWAY" width={150} height={26} className="hidden dark:block" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo/lockup-light.svg" alt="STOWAWAY" width={140} height={22} className="block dark:hidden" />
+          <img src="/brand/logo/lockup-animated-light.svg" alt="STOWAWAY" width={150} height={26} className="block dark:hidden" />
           <span className="sr-only">STOWAWAY docs</span>
         </>
       ),

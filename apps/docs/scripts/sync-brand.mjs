@@ -12,4 +12,6 @@ mkdirSync(`${here}app/fonts`, { recursive: true });
 for (const f of ["BigShoulders-Variable.woff2", "IBMPlexSans-Variable.woff2", "Newsreader-Italic-Variable.woff2"]) copyFileSync(`${root}brand/fonts/${f}`, `${here}app/fonts/${f}`);
 copyFileSync(`${root}brand/fonts/IBMPlexMono-Regular.ttf`, `${here}app/fonts/IBMPlexMono-Regular.ttf`);
 copyFileSync(`${root}brand/fonts/IBMPlexMono-Medium.ttf`, `${here}app/fonts/IBMPlexMono-Medium.ttf`);
+// brand colours, paints and font names as CSS variables
+copyFileSync(`${root}brand/tokens.css`, `${here}app/brand-tokens.css`);
 console.log("brand synced");

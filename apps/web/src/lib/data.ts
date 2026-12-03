@@ -77,6 +77,17 @@ export interface Robustness {
 }
 export const useRobustness = () => useJson<Robustness>("robustness.json");
 
+export interface ForecastSeal {
+  sha256: string;
+  sealedOn: string;
+  window: [number, number];
+  lists: number;
+  picks: number;
+  places: number;
+  store: string;
+}
+export const useForecastSeal = () => useJson<ForecastSeal>("forecast.json");
+
 export const YEARS = [1980, 1990, 2000, 2010, 2023] as const;
 export const yearLabel = (y: number) => (y === 2023 ? "Today" : String(y));
 export const GROUP_LABEL: Record<string, string> = { plants: "Plants", insects: "Insects", other: "Other animals and more" };

@@ -7,7 +7,7 @@
     "sync-brand": "node scripts/sync-brand.mjs",
     "theme": "node scripts/sync-brand.mjs && astryx theme build src/themes/stowaway/stowawayTheme.ts && astryx theme add stowaway",
     "dev": "node scripts/sync-brand.mjs && vite",
-    "build": "node scripts/sync-brand.mjs && tsc -b && vite build",
+    "build": "node scripts/sync-brand.mjs && node scripts/quick-board.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",

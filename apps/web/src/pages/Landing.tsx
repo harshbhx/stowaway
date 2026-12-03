@@ -13,6 +13,7 @@ import { Scene, Yard } from "../ui/Scene";
 import { Story } from "../ui/Story";
 import { LiveGraph } from "../ui/LiveGraph";
 import { BoardCols, GROUP_NAME } from "../ui/WatchCard";
+import { QuickBoard } from "../ui/QuickBoard";
 
 const SPAIN = 80;
 
@@ -43,14 +44,14 @@ function HeroBoard() {
   const max = rows?.[0]?.score ?? 1;
 
   return (
-    <section className="board" aria-labelledby="hero-board" style={{ marginTop: -28, position: "relative" }}>
+    <section className="board" aria-labelledby="hero-board">
       <div className="board-head">
         <div className="board-title">
           <SplitFlap text="ES" label="Spain" />
           <SplitFlap text="2000" label="as of 2000" />
-          <h2 id="hero-board">Expected in Spain</h2>
+          <h2 id="hero-board">Was it right before? Spain, 2000</h2>
           <p className="board-sub">
-            The five insects most likely to be recorded next, forecast with records up to 2000. {arrived ? "The stamps are what really happened by 2010." : "Then the next ten years are opened."}
+            The same query, run on the graph as it stood at the end of 2000: the five insects most likely to be recorded in Spain next. {arrived ? "The stamps are what really happened by 2010." : "Then the next ten years are opened."}
           </p>
         </div>
         <Button label="Open this board" href="/watch?place=80&year=2000&group=insects" />
@@ -105,7 +106,8 @@ const LEDGER: [string, string, string][] = [
   ["Vector index", "Find species whose spread across the world looks like another's.", "spreads_like.cypher"],
   ["Point index", "What is already within 800 km of your border.", "near_border.cypher"],
   ["Transactions", "The what-if writes a sighting, re-scores and removes it inside one statement.", "whatif.cypher"],
-  ["MCP server", "An agent forecasts from a sealed capsule over Relate's read-only MCP server, and is graded.", "agent/mcp.json"],
+  ["Agent tools", "Ask STOWAWAY: an agent answers in plain words by calling 13 tools on the graph in this tab, and shows every query. It can act too: a what-if, a shortlist, a CSV.", "src/agent/registry.ts"],
+  ["MCP servers", "The same tools for Claude Code, Claude Desktop or Cursor; and Relate's own read-only MCP server on a sealed capsule, for an agent that can't see the future.", "agent/*.mcp.json"],
 ];
 
 function Graded({ y }: { y: Scorecard["years"][string] }) {
@@ -139,9 +141,9 @@ export function Landing() {
             STOWAWAY turns 79,621 first sightings of foreign species into a graph of the routes they travel, ranks what is likely to turn up in your country next, and then checks its own past warnings against what really arrived.
           </p>
           <HStack gap={3} wrap="wrap">
-            <Button variant="primary" size="lg" label="Open the watch list" href="/watch" />
-            <Button size="lg" label="See how it was graded" href="/scorecard" />
-            <Button size="lg" variant="ghost" label="Read the docs" href="/docs/" />
+            <Button variant="primary" size="lg" label="Ask the agent" href="/ask" />
+            <Button size="lg" label="Open the watch list" href="/watch" />
+            <Button size="lg" variant="ghost" label="See how it was graded" href="/scorecard" />
           </HStack>
         </div>
         <Yard
@@ -160,13 +162,27 @@ export function Landing() {
       </Scene>
 
       <div className="wrap">
-        <HeroBoard />
+        <QuickBoard />
+        <div style={{ marginTop: "clamp(28px, 3.4vw, 44px)" }}><HeroBoard /></div>
         <div className="page">
           <section aria-labelledby="problem" className="two">
             <h2 className="h2" id="problem">Every season, someone decides which few pests to watch for.</h2>
             <p className="body" style={{ fontSize: 18 }}>
               Plant-protection officers, port inspectors and farm advisers can't watch for everything, and new species keep coming: invasive species cost the world more than $423 billion in 2019 (IPBES, 2023). They need a short list, a reason for each name on it, and a way to tell whether the list was any good.
             </p>
+          </section>
+
+          <section aria-labelledby="agent" className="two">
+            <h2 className="h2" id="agent">Or just ask.</h2>
+            <div style={{ display: "grid", gap: 16 }}>
+              <p className="body" style={{ fontSize: 18 }}>
+                Ask STOWAWAY why a species is on your list, whether last decade's list was right, or what happens if a pest turns up next door. An agent answers from the Relate graph in this tab, lists every query it ran, and can act for you: run a what-if, prepare a CSV, keep a shortlist. It works without a key; bring your own Anthropic key to let Claude drive.
+              </p>
+              <HStack gap={3} wrap="wrap">
+                <Button variant="primary" label="Ask why the tiger mosquito reached Spain" href={`/ask?q=${encodeURIComponent("Why is the Asian tiger mosquito on Spain's list in 2000?")}`} />
+                <Button variant="ghost" label="Use it from your own agent" href="/docs/agents" />
+              </HStack>
+            </div>
           </section>
 
           <Story />

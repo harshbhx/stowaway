@@ -79,3 +79,17 @@ test("the watch list draws as the Relate graph behind it", async ({ page }) => {
   await expect(page.locator(".gv-cap")).toContainText("Aedes albopictus scores");
   await expectAccessible(page);
 });
+
+test("the landing page answers for the visitor's country at once, then Relate confirms it", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "en-IN" });
+  const page = await context.newPage();
+  const problems = watchConsole(page);
+  await page.goto("/");
+  const board = page.locator("section[aria-labelledby=quick-board]");
+  await expect(board.locator("h2")).toHaveText("Expected in India");
+  await expect(board.locator("ol.cards li")).toHaveCount(10, { timeout: 10_000 });
+  await expect(board).toContainText("Matches the forecast sealed on", { timeout: 150_000 });
+  await expect(board.getByRole("link", { name: /^Ask why .* is on the list$/ }).first()).toHaveAttribute("href", /\/ask\?q=Why%20is/);
+  expect(problems).toEqual([]);
+  await context.close();
+});

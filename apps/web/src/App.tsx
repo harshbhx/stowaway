@@ -1,22 +1,33 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type JSX } from "react";
 import { BrowserRouter, Route, Routes as Switch } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
-import { AppTheme } from "./ui/theme";
-import { Shell } from "./ui/Shell";
-import { Mark } from "./ui/Mark";
-import { Landing } from "./pages/Landing";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { AppTheme } from "./ui/theme";
+import { AppFrame, SiteShell } from "./ui/Shell";
+import { Mark } from "./ui/Mark";
+import { HomePlaceProvider } from "./lib/place";
+import { Landing } from "./pages/Landing";
 
-// The landing page ships in the first bundle; every other page loads when it is first opened.
-const Watch = lazy(() => import("./pages/Watch").then((m) => ({ default: m.Watch })));
-const Routes = lazy(() => import("./pages/Routes").then((m) => ({ default: m.Routes })));
-const Species = lazy(() => import("./pages/Species").then((m) => ({ default: m.Species })));
-const Scorecard = lazy(() => import("./pages/Scorecard").then((m) => ({ default: m.Scorecard })));
-const Engine = lazy(() => import("./pages/Engine").then((m) => ({ default: m.Engine })));
-const Ask = lazy(() => import("./pages/Ask").then((m) => ({ default: m.Ask })));
+// The start page ships in the first bundle; every other page loads when it is first opened.
+const page = <K extends string>(load: () => Promise<Record<K, () => JSX.Element>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })));
+const Dashboard = page(() => import("./pages/Dashboard"), "Dashboard");
+const MapPage = page(() => import("./pages/MapPage"), "MapPage");
+const Watch = page(() => import("./pages/Watch"), "Watch");
+const Species = page(() => import("./pages/Species"), "Species");
+const Ask = page(() => import("./pages/Ask"), "Ask");
+const Shortlist = page(() => import("./pages/Shortlist"), "Shortlist");
+const Judges = page(() => import("./pages/Judges"), "Judges");
+const Scorecard = page(() => import("./pages/Scorecard"), "Scorecard");
+const Engine = page(() => import("./pages/Engine"), "Engine");
 
 function PageFallback() {
-  return <div className="wrap" style={{ paddingBlock: 48 }} role="status" aria-label="Loading the page"><Skeleton height={320} /></div>;
+  return (
+    <div className="page-wait" role="status" aria-label="Loading the page">
+      <Skeleton height={36} width="40%" />
+      <Skeleton height={18} width="70%" />
+      <Skeleton height={280} />
+    </div>
+  );
 }
 
 function NotFound() {
@@ -24,33 +35,41 @@ function NotFound() {
     <section className="wrap" style={{ display: "grid", justifyItems: "start", gap: 20, paddingBlock: "clamp(72px, 12vw, 160px)" }}>
       <Mark size={72} play="loop" />
       <h1 className="sign page-title">Nothing stowed away here</h1>
-      <p className="lede">This page doesn't exist. The species you're looking for might be on the watch list.</p>
+      <p className="lede">This page doesn't exist. The species you're looking for might be on your watch list.</p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <Button variant="primary" label="Open the watch list" href="/watch" />
+        <Button variant="primary" label="Open your place" href="/dashboard" />
         <Button label="Go to the start" href="/" />
       </div>
     </section>
   );
 }
 
+const lazyPage = (el: JSX.Element) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
+
 export function App() {
   return (
     <BrowserRouter>
       <AppTheme>
-        <Shell>
-          <Suspense fallback={<PageFallback />}>
-            <Switch>
-            <Route path="/" element={<Landing />} />
-            <Route path="/watch" element={<Watch />} />
-            <Route path="/species" element={<Species />} />
-            <Route path="/routes" element={<Routes />} />
-            <Route path="/scorecard" element={<Scorecard />} />
-            <Route path="/engine" element={<Engine />} />
-            <Route path="/ask" element={<Ask />} />
-            <Route path="*" element={<NotFound />} />
-            </Switch>
-          </Suspense>
-        </Shell>
+        <HomePlaceProvider>
+          <Switch>
+            <Route element={<SiteShell />}>
+              <Route path="/" element={<Landing />} />
+              <Route path="/judges" element={lazyPage(<Judges />)} />
+              <Route path="/scorecard" element={lazyPage(<Scorecard />)} />
+              <Route path="/engine" element={lazyPage(<Engine />)} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+            <Route element={<AppFrame />}>
+              <Route path="/dashboard" element={lazyPage(<Dashboard />)} />
+              <Route path="/map" element={lazyPage(<MapPage />)} />
+              <Route path="/routes" element={lazyPage(<MapPage />)} />
+              <Route path="/watch" element={lazyPage(<Watch />)} />
+              <Route path="/species" element={lazyPage(<Species />)} />
+              <Route path="/ask" element={lazyPage(<Ask />)} />
+              <Route path="/shortlist" element={lazyPage(<Shortlist />)} />
+            </Route>
+          </Switch>
+        </HomePlaceProvider>
       </AppTheme>
     </BrowserRouter>
   );

@@ -17,7 +17,7 @@ export function A(props: LinkProps) {
 /** The head of a page: its name, one sentence, and whatever the page is steered with. */
 export function PageHead({ title, children, end, controls }: { title: ReactNode; children?: ReactNode; end?: ReactNode; controls?: ReactNode }) {
   return (
-    <header className="page-head">
+    <div className="page-head">
       <div className="wrap">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 32px", alignItems: "center", justifyContent: "space-between" }}>
           <h1 className="sign page-title">{title}</h1>
@@ -26,7 +26,7 @@ export function PageHead({ title, children, end, controls }: { title: ReactNode;
         {children && <p className="lede">{children}</p>}
         {controls && <div className="controls">{controls}</div>}
       </div>
-    </header>
+    </div>
   );
 }
 
@@ -110,26 +110,34 @@ export function Intervals({ rows }: { rows: { label: string; mean: number; lo: n
 }
 
 /* ------------------------------------------------------------------ loader */
-export function Loader({ title = "Loading the graph into this tab" }: { title?: string }) {
+const STEPS: [string[], string][] = [
+  [["manifest", "open"], "Opening browser storage"],
+  [["download"], "Downloading 79,621 first records"],
+  [["places", "species"], "Building the graph in Relate"],
+  [["indexes", "routes"], "Indexing names, spreads and places"],
+];
+
+/** The first visit: Relate builds the graph in this tab. Shows each step, so the wait reads as progress. */
+export function Loader({ title = "Preparing the graph" }: { title?: string }) {
   const { stage, error } = useEngine();
+  const at = STEPS.findIndex(([s]) => s.includes(stage.stage));
   return (
-    <div className="panel">
-      <div className="loader" role="status" aria-live="polite">
-        <Mark size={96} play={error ? "off" : "loop"} />
-        <h2 className="h2">{error ? "Relate could not start" : title}</h2>
-        {error ? (
-          <Note tone="caution" title="The graph engine failed">{error}</Note>
-        ) : (
-          <>
-            <div style={{ width: "min(420px, 100%)" }}>
-              <ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} />
-            </div>
-            <p className="body small" style={{ maxWidth: "52ch" }}>
-              The first visit downloads 79,621 first sightings and builds the graph with Relate's WebAssembly build. Your browser keeps it, so the next visit opens straight away.
-            </p>
-          </>
-        )}
-      </div>
+    <div className="loader-card" role="status" aria-live="polite">
+      <Mark size={56} play={error ? "off" : "loop"} />
+      <h2 className="h3">{error ? "Relate could not start" : title}</h2>
+      {error ? (
+        <Note tone="caution" title="The graph engine failed">{error}</Note>
+      ) : (
+        <>
+          <ol className="load-steps">
+            {STEPS.map(([, label], i) => (
+              <li key={label} data-state={at > i || stage.stage === "ready" ? "done" : at === i ? "now" : "next"}>{label}</li>
+            ))}
+          </ol>
+          <div style={{ width: "100%" }}><ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} /></div>
+          <p className="small quiet" style={{ margin: 0 }}>First visit only. Your browser keeps the graph, so next time this page opens at once. Nothing you do here leaves this tab.</p>
+        </>
+      )}
     </div>
   );
 }

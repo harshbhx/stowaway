@@ -13,7 +13,7 @@ import { YearControl } from "../ui/controls";
 import { Layers } from "../ui/icons";
 import { A, Chip, Loader, Note, PageHead, Stamp } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
-import { RouteMap, type Mark } from "../ui/RouteMap";
+import { CountryMap, type MapMark } from "../ui/CountryMap";
 import { GROUP_NAME } from "../ui/WatchCard";
 
 const SHOW = 20;
@@ -105,14 +105,14 @@ export function Species() {
   const rankOf = useMemo(() => new Map((rows ?? []).map((r, i) => [r.id, i + 1])), [rows]);
   const missed = (reveal?.rows ?? []).filter((a) => !top.some((r) => r.id === a.id));
 
-  if (!info || !places) return <div className="wrap" style={{ paddingBlock: 48 }}><Loader /></div>;
+  if (!info || !places) return <div className="app-page"><Loader title="Preparing the species search" /></div>;
 
   const sel = top.find((r) => r.id === selected) ?? null;
   const max = top[0]?.score ?? 1;
-  const marks: Mark[] = [
-    ...(card?.places ?? []).map((id) => ({ id, kind: "src" as const })),
+  const marks: MapMark[] = [
+    ...(card?.places ?? []).map((id) => ({ id, kind: "here" as const })),
     ...top.filter((r) => !arrivedAt.has(r.id)).map((r) => ({ id: r.id, kind: "cand" as const, label: `${r.name}: #${rankOf.get(r.id)}` })),
-    ...(reveal?.rows ?? []).map((a) => ({ id: a.id, kind: (top.some((r) => r.id === a.id) ? "hit" : "miss") as Mark["kind"], label: `${a.name}: arrived ${a.arrived}` })),
+    ...(reveal?.rows ?? []).map((a) => ({ id: a.id, kind: (top.some((r) => r.id === a.id) ? "hit" : "miss") as MapMark["kind"], label: `${a.name}: arrived ${a.arrived}` })),
   ];
 
   const bar = (
@@ -160,18 +160,15 @@ export function Species() {
               </p>
             </div>
           )}
-          <RouteMap
-            places={places}
-            target={sel?.id ?? null}
-            arcs={sel ? [...sel.via].sort((a, b) => b.q - a.q).slice(0, 12).map((v) => ({ from: v.placeId, weight: v.q, label: `${v.place}: strength ${v.q.toFixed(3)}` })) : []}
-            marks={marks}
-            label={card ? `Where ${card.name} is, and where it is likely to be recorded next` : "World map"}
-          />
-          <div className="legend">
-            <Legend cls="src" label="recorded here" />
-            <Legend cls="cand" label={`top ${SHOW} candidates`} />
-            {reveal && <Legend cls="hit" label="arrived, and was in the top 20" />}
-            {reveal && <Legend cls="miss" label="arrived, not in the top 20" />}
+          <div className="card map-card">
+            <CountryMap
+              places={places}
+              target={sel?.id ?? null}
+              routes={sel ? [...sel.via].sort((a, b) => b.q - a.q).slice(0, 12).map((v) => ({ from: v.placeId, q: v.q })) : []}
+              marks={marks}
+              onPick={(id) => top.some((r) => r.id === id) && setSelected(id)}
+              label={card ? `Where ${card.name} is, and where it is likely to be recorded next` : "World map"}
+            />
           </div>
           {today && <Note title="Today's list can't be revealed yet">Its ten years haven't happened. It uses routes learned from 2001 to 2010.</Note>}
 
@@ -264,11 +261,3 @@ export function Species() {
   );
 }
 
-function Legend({ cls, label }: { cls: string; label: string }) {
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-      <svg className="map" width={14} height={14} viewBox="0 0 14 14" style={{ width: 14, background: "none" }} aria-hidden="true"><circle className={cls} cx={7} cy={7} r={4.5} /></svg>
-      {label}
-    </span>
-  );
-}

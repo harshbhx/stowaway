@@ -8,13 +8,13 @@ import { Button } from "@astryxdesign/core/Button";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
-import { useJson, usePlaces } from "../lib/data";
-import { fetchList, localeCountry, placeForCountry, rankList, TODAY } from "../lib/lists";
+import { useJson } from "../lib/data";
+import { useHome } from "../lib/place";
+import { fetchList, rankList, TODAY } from "../lib/lists";
 import { PlacePicker } from "./controls";
 import { Chip } from "./kit";
 import { BoardCols, GROUP_NAME } from "./WatchCard";
 
-const FALLBACK = "IN";
 const SHOW = 10;
 
 interface QuickFile {
@@ -39,15 +39,12 @@ export type Quick = ReturnType<typeof useQuick>;
 /** The state behind the first answer, shared by the list and the globe above it. */
 export function useQuick() {
   const { info, stage } = useEngine();
-  const places = usePlaces();
+  const { id, places, setHome: setPlace } = useHome();
   const quick = useJson<QuickFile>("quick.json");
-  const start = useMemo(() => (places ? placeForCountry(places, localeCountry()) ?? placeForCountry(places, FALLBACK) : null), [places]);
-  const [place, setPlace] = useState<number | null>(null);
   const [rows, setRows] = useState<WatchRow[] | null>(null);
   const [aside, setAside] = useState(0);
   const [ms, setMs] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const id = place ?? start?.id ?? null;
   const target = places?.find((p) => p.id === id) ?? null;
   const sealed = useMemo(() => (quick && id !== null ? sealedRows(quick, id) : null), [quick, id]);
   const shown = rows ?? sealed;
@@ -82,8 +79,9 @@ export function useQuick() {
   return { info, stage, places, quick, id, setPlace, target, shown, live, agrees, aside, ms, error, routes };
 }
 
-export function QuickBoard({ q }: { q: Quick }) {
-  const { info, stage, places, quick, id, setPlace, target, shown, live, agrees, aside, ms, error } = q;
+export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show only the first rows */ limit?: number; picker?: boolean }) {
+  const { info, stage, places, quick, id, setPlace, target, live, agrees, aside, ms, error } = q;
+  const shown = limit && q.shown ? q.shown.slice(0, limit) : q.shown;
   const max = shown?.[0]?.score ?? 1;
   return (
     <section className="board" aria-labelledby="quick-board">
@@ -91,12 +89,14 @@ export function QuickBoard({ q }: { q: Quick }) {
         <div className="board-title">
           <h2 id="quick-board">Expected in {target?.name ?? "your country"}</h2>
           <p className="board-sub">
-            The ten foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, after setting aside ${aside} that GBIF already holds records of there` : ""}. Pick any of 267 places.
+            The foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, after setting aside ${aside} that GBIF already holds records of there` : ""}. Pick any of 267 places.
           </p>
         </div>
-        <div className="quick-pick">
-          {places && id !== null && <PlacePicker places={places} value={id} onChange={setPlace} label="Country or territory" />}
-        </div>
+        {picker && (
+          <div className="quick-pick">
+            {places && id !== null && <PlacePicker places={places} value={id} onChange={setPlace} label="Country or territory" />}
+          </div>
+        )}
       </div>
       <BoardCols outcome="Ask the agent" />
       <div aria-busy={!live && !error}>

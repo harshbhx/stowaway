@@ -6,6 +6,7 @@ import "@astryxdesign/core/astryx.css";
 import "./styles/brand.generated.css";
 import "./styles/mark.generated.css";
 import "./styles/app.css";
+import "./styles/layout.css";
 import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(

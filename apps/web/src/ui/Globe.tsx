@@ -43,7 +43,7 @@ function project([x, y, z]: V3, v: View, h = 1): [number, number, number] {
   return [y1 * h, -up * h, depth];
 }
 
-export function Globe({ places, target, routes, label }: { places: PlaceRow[] | null; target: number | null; routes: GlobeRoute[]; label: string }) {
+export function Globe({ places, target, routes, label, tilt = 8 }: { places: PlaceRow[] | null; target: number | null; routes: GlobeRoute[]; label: string; /** degrees the place sits above the centre */ tilt?: number }) {
   const land = useJson<number[]>("land.json");
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({ view: { lon: 20, lat: 20 } as View, from: { lon: 20, lat: 20 } as View, to: { lon: 20, lat: 20 } as View, turnAt: 0, drawAt: 0, drag: null as null | { x: number; y: number; view: View } });
@@ -72,9 +72,9 @@ export function Globe({ places, target, routes, label }: { places: PlaceRow[] | 
     let lon = t.lon;
     while (lon - s.from.lon > 180) lon -= 360;
     while (lon - s.from.lon < -180) lon += 360;
-    s.to = { lon, lat: Math.max(-50, Math.min(50, t.lat - 8)) };
+    s.to = { lon, lat: Math.max(-60, Math.min(60, t.lat - tilt)) };
     s.turnAt = performance.now();
-  }, [t]);
+  }, [t, tilt]);
   useEffect(() => {
     state.current.drawAt = performance.now();
   }, [arcs]);

@@ -16,16 +16,17 @@ import type { AgentEvent, Step } from "../agent/steps";
 import type { Offer, ToolContext } from "../agent/tools";
 import { download, shortlistCsv } from "../lib/csv";
 import { usePlaces } from "../lib/data";
+import { useHome } from "../lib/place";
 import { A, Note, PageHead } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
 import "../styles/ask.css";
 
-const EXAMPLES = [
-  "What should India watch for next?",
+const examplesFor = (place: string) => [
+  `What should ${place} watch for next?`,
   "Why is the Asian tiger mosquito on Spain's list in 2000?",
   "Was the insect list for Spain in 2000 right?",
   "Where will the brown marmorated stink bug turn up next?",
-  "Which plants could reach Australia?",
+  `Which plants could reach ${place}?`,
 ];
 
 type Mode = "planner" | "claude";
@@ -158,6 +159,7 @@ function Shortlist() {
 export function Ask() {
   const { info, stage } = useEngine();
   const places = usePlaces();
+  const home = useHome();
   const [sp, setSp] = useSearchParams();
   const [question, setQuestion] = useState(sp.get("q") ?? "");
   const [mode, setMode] = useState<Mode>("planner");
@@ -246,7 +248,7 @@ export function Ask() {
             <section className="ask-empty" aria-labelledby="try">
               <h2 className="h3" id="try">Try one of these</h2>
               <ul className="ask-examples">
-                {EXAMPLES.map((e) => (
+                {examplesFor(home.place?.name ?? "India").map((e) => (
                   <li key={e}>
                     <button type="button" className="ask-example" disabled={!info || !places || busy} onClick={() => void ask(e, mode === "claude" && !keyOk ? "planner" : mode)}>{e}</button>
                   </li>

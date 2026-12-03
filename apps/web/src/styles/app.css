@@ -110,11 +110,7 @@ h1.sign.page-title { font-size: clamp(34px, 4.2vw, 52px); letter-spacing: -0.03e
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--t1); }
 .wordmark { font-family: var(--display); font-weight: 640; font-size: 15px; letter-spacing: 0.04em; line-height: 1; }
 
-header:has(nav[aria-label="Main"]) { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
-  background: var(--glass) !important; box-shadow: 0 1px 0 var(--line); }
-nav[aria-label="Main"] a:not([aria-current="page"]) { color: var(--t3) !important; }
-nav[aria-label="Main"] a:hover { color: var(--t1) !important; }
-nav[aria-label="Main"] a[aria-current="page"] { color: var(--t1) !important; background: var(--s2) !important; }
+
 
 .island { position: relative; display: inline-flex; align-items: center; height: 28px; border-radius: 14px; overflow: hidden; white-space: nowrap;
   background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); font-size: 12.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
@@ -487,3 +483,73 @@ html[data-mode="light"] .fill-size, html[data-mode="light"] .fill-partial { --pa
 .sv-head { fill: var(--line-2); }
 .sv-type { font-family: var(--mono); font-size: 13px; fill: var(--t1); }
 .sv-props { font-size: 12px; fill: var(--t3); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- the country map */
+.cmap { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.cmap-stage { position: relative; overflow: hidden; border-radius: inherit; background: var(--s1); touch-action: none; user-select: none; }
+.cmap-stage[data-zoomed="true"] { cursor: grab; }
+.cmap-stage[data-zoomed="true"]:active { cursor: grabbing; }
+.cmap-stage svg { display: block; width: 100%; height: 100%; }
+.cmap-sphere { fill: var(--canvas); stroke: var(--line); stroke-width: 1; }
+html[data-mode="light"] .cmap-sphere { fill: #f3f5f8; }
+.cmap-grat { fill: none; stroke: var(--line); opacity: 0.6; }
+.cmap-wait { fill: var(--t3); font-size: 14px; }
+.cmap-land { fill: #1c1e22; stroke: #2e3136; stroke-linejoin: round; transition: fill 160ms var(--ease), fill-opacity 160ms var(--ease); }
+html[data-mode="light"] .cmap-land { fill: #e3e6ea; stroke: #ffffff; }
+.cmap-land.src { fill: color-mix(in srgb, var(--accent) calc(var(--op) * 100%), #1c1e22); }
+html[data-mode="light"] .cmap-land.src { fill: color-mix(in srgb, var(--accent) calc(var(--op) * 100%), #e3e6ea); }
+.cmap-land.target { fill: var(--t1); }
+.cmap-land.hit { fill: var(--arrived); }
+.cmap-land.miss { fill: var(--s3); stroke: var(--t3); }
+.cmap-land.cand { fill: color-mix(in srgb, var(--accent) 60%, var(--s3)); }
+.cmap-land.here { fill: color-mix(in srgb, var(--sw-paint-orange) 55%, var(--s3)); }
+.cmap-dot.here { fill: var(--sw-paint-orange); }
+.cmap-land.pickable { cursor: pointer; }
+.cmap-land.pickable:hover { fill: color-mix(in srgb, var(--accent-2) 45%, var(--s3)); }
+.cmap-land.target.pickable:hover { fill: var(--t1); }
+.cmap-dot { fill: var(--t4); stroke: none; }
+.cmap-dot.src { fill: var(--accent-2); fill-opacity: max(0.45, var(--op)); }
+.cmap-dot.target { fill: var(--t1); }
+.cmap-dot.hit { fill: var(--arrived); }
+.cmap-dot.miss { fill: none; stroke: var(--t3); }
+.cmap-dot.cand { fill: var(--accent-2); }
+.cmap-dot.pickable { cursor: pointer; }
+.cmap-arc { fill: none; stroke: var(--accent-2); stroke-linecap: round; opacity: 0.7; pointer-events: none; stroke-dasharray: 1000; animation: cmap-draw 1100ms var(--ease) both; }
+@keyframes cmap-draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.cmap-target .halo { fill: var(--accent); opacity: 0.25; animation: cmap-pulse 2.2s var(--ease) infinite; transform-box: fill-box; transform-origin: center; }
+.cmap-target .pin { fill: var(--t1); stroke: var(--canvas); }
+@keyframes cmap-pulse { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.6); opacity: 0; } }
+.cmap-tip { position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; display: grid; gap: 1px; padding: 7px 10px; border-radius: 8px;
+  background: var(--s2); box-shadow: inset 0 0 0 1px var(--line-2), 0 10px 30px -10px #000a; font-size: 13px; white-space: nowrap; }
+.cmap-tip b { font-weight: 500; color: var(--t1); }
+.cmap-tip span { color: var(--t3); font-size: 12px; }
+.cmap-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 2; }
+.cmap-tools button { min-width: 32px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; color: var(--t2); cursor: pointer;
+  background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line-2); }
+.cmap-tools button:hover { color: var(--t1); background: var(--s2); }
+.cmap-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmap-tools button:not(.wide) { font-size: 17px; line-height: 1; padding: 0; }
+.cmap-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 14px; font-size: 12.5px; color: var(--t3); border-top: 1px solid var(--line); }
+.cmap-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.cmap-legend .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--t4); }
+.cmap-legend .sw.target { background: var(--t1); }
+.cmap-legend .sw.grad { width: 44px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, var(--s3)), var(--accent)); }
+.cmap-legend .sw.hit { background: var(--arrived); }
+.cmap-legend .sw.here { background: color-mix(in srgb, var(--sw-paint-orange) 70%, var(--s3)); }
+.cmap-legend .sw.cand { background: color-mix(in srgb, var(--accent) 60%, var(--s3)); }
+.cmap-legend .sw.miss { background: none; box-shadow: inset 0 0 0 1.5px var(--t3); }
+@media (max-width: 640px) { .cmap-tools .wide { display: none; } }
+
+/* ---------------------------------------------------------------- the architecture diagram */
+.arch { margin: 0; display: grid; gap: 12px; }
+.arch svg { width: 100%; height: auto; display: block; }
+.ar-col { font-size: 12.5px; font-weight: 500; fill: var(--t3); }
+.ar-box rect { fill: var(--s1); stroke: var(--line-2); stroke-width: 1; }
+.ar-box.core rect { fill: var(--s2); stroke: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
+.ar-box.out rect { fill: var(--s1); stroke: var(--line-2); }
+.ar-t { font-size: 14.5px; font-weight: 600; fill: var(--t1); }
+.ar-box.core .ar-t { fill: var(--accent-2); }
+.ar-s { font-size: 12px; fill: var(--t3); }
+.ar-edge path { fill: none; stroke: var(--line-2); stroke-width: 1.4; }
+.ar-l { font-size: 11px; fill: var(--t3); font-family: var(--mono); }
+#ar-head path { fill: var(--line-2); }

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -11,14 +11,15 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult, WatchRow } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
 import { fetchList, rankList, SHOW, type Evidence } from "../lib/lists";
-import { localShortlist } from "../agent/shortlist";
 import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
-import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
+import { GroupControl, YearControl } from "../ui/controls";
 import { Download, Layers, LinkIcon } from "../ui/icons";
 import { A, Loader, Note, PageHead, Tally } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
-import { RouteMap } from "../ui/RouteMap";
+import { CountryMap } from "../ui/CountryMap";
+import { useHome } from "../lib/place";
 import { BoardCols, WatchCard } from "../ui/WatchCard";
+import { ShortlistButton } from "../ui/ShortlistButton";
 import { GraphView } from "../ui/GraphView";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 
@@ -26,11 +27,13 @@ type RevealState = { arrived: Map<number, number>; tally: { graph: number; size:
 
 export function Watch() {
   const places = usePlaces();
+  const home = useHome();
   const { info } = useEngine();
   const [sp, setSp] = useSearchParams();
-  const place = Number(sp.get("place") ?? 80); // Spain: the Asian tiger mosquito story
-  const year = Number(sp.get("year") ?? 2000);
-  const group = sp.get("group") === "all" ? null : sp.get("group") ?? "insects";
+  // the visitor's place, today, all species, unless the address says otherwise (shared links keep working)
+  const place = Number(sp.get("place") ?? home.id ?? 80);
+  const year = Number(sp.get("year") ?? 2023);
+  const group = sp.get("group") === "all" || !sp.get("group") ? null : sp.get("group");
   const fine = sp.get("fine");
   const wantReveal = sp.get("reveal") === "1";
   const view = sp.get("view") === "graph" ? "graph" : "board";
@@ -119,7 +122,7 @@ export function Watch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantReveal, today, ranked, loading]);
 
-  if (!info || !places) return <div className="wrap" style={{ paddingBlock: 48 }}><Loader /></div>;
+  if (!info || !places) return <div className="app-page"><Loader title="Preparing your list" /></div>;
 
   const fineOptions = fines.filter((f) => !group || f.group === group);
   const what = fine ?? (group ? GROUP_LABEL[group] : "All species");
@@ -143,9 +146,9 @@ export function Watch() {
     }
   }
 
+  const elsewhere = sp.get("place") != null && home.id != null && place !== home.id ? home.place : null;
   const bar = (
-    <div className="console-bar">
-      <PlacePicker places={places} value={place} onChange={(id) => set({ place: String(id) }, ["fine"])} />
+    <div className="console-bar" style={{ gridTemplateColumns: "minmax(300px, 1.3fr) minmax(250px, 1.1fr) minmax(190px, 0.9fr)" }}>
       <YearControl value={year} onChange={(y) => set({ year: String(y) }, ["fine"])} />
       <GroupControl value={group} onChange={(g) => set({ group: g ?? "all" })} />
       {fineOptions.length > 1 && (
@@ -165,7 +168,7 @@ export function Watch() {
 
   return (
     <>
-      <PageHead title={<>Expected in {target?.name ?? "here"}</>} controls={bar}>
+      <PageHead title={<>Expected in {target?.name ?? "here"}</>} controls={bar} end={elsewhere ? <Button size="sm" label={`Back to ${elsewhere.name}`} onClick={() => set({ place: null }, [])} /> : undefined}>
         {what} most likely to be recorded {target ? `in ${target.name} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.
       </PageHead>
       <div className={view === "graph" ? "wrap deck wide" : "wrap deck"}>
@@ -330,7 +333,7 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
 
   if (!row) return <aside><div className="dossier"><span className="quiet">Pick a species to see the routes behind it.</span></div></aside>;
   const via = [...row.via].sort((a, b) => b.q - a.q);
-  const arcs = via.slice(0, 14).map((v) => ({ from: v.placeId, weight: v.q, label: `${v.place}: strength ${v.q.toFixed(3)}, there since ${v.since}` }));
+  const arcs = via.slice(0, 14).map((v) => ({ from: v.placeId, q: v.q }));
   const before = path?.filter((p) => p.year <= year) ?? [];
   const after = path?.filter((p) => p.year > year) ?? [];
   const candidates = places.filter((p) => p.id !== place && !before.some((b) => b.id === p.id));
@@ -359,7 +362,7 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
             {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
           </HStack>
         </div>
-        <RouteMap places={places} target={place} arcs={arcs} />
+        <div className="card map-card"><CountryMap places={places} target={place} routes={arcs} label={`Map of the places ${row.name} would ride in from`} /></div>
         <div>
           <h3>Why it is on the list</h3>
           <p className="body small" style={{ marginBottom: 12 }}>
@@ -426,20 +429,4 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
 }
 
 /** Add the species to (or take it off) the person's shortlist for this place, the one the agent keeps too. */
-function ShortlistButton({ row, place, placeName, year }: { row: WatchRow; place: number; placeName: string; year: number }) {
-  const items = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
-  const on = items.some((i) => i.species_id === row.id && i.place_id === place);
-  return (
-    <Button
-      size="sm"
-      variant={on ? "primary" : "secondary"}
-      label={on ? "On your shortlist" : "Add to shortlist"}
-      onClick={() =>
-        on
-          ? localShortlist.remove(row.id, place)
-          : localShortlist.add({ species_id: row.id, name: row.name, common: row.common, place_id: place, place: placeName, as_of: year, note: null, added: new Date().toISOString() })
-      }
-    />
-  );
-}
 

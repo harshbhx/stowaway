@@ -2,16 +2,15 @@ import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Icon } from "@astryxdesign/core/Icon";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { engine, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import { SplitFlap } from "../fx/SplitFlap";
 import { useScorecard, type Scorecard } from "../lib/data";
-import { Agent, Bolt, FileIcon, Globe, Lock, Pin, Route, Undo } from "../ui/icons";
 import { A, Chip, SectionHead, Stamp, Tally, Verdict } from "../ui/kit";
 import { Mark } from "../ui/Mark";
-import { Crate, Scene, Yard } from "../ui/Scene";
+import { Scene, Yard } from "../ui/Scene";
+import { Story } from "../ui/Story";
 import { BoardCols, GROUP_NAME } from "../ui/WatchCard";
 
 const SPAIN = 80;
@@ -97,15 +96,15 @@ function HeroBoard() {
   );
 }
 
-const FEATURES: [typeof FileIcon, string, string][] = [
-  [FileIcon, "A single file you can open", "data/stowaway.rl holds the whole graph in under 8 MB. Sealed capsules for 1980 to 2010 hold nothing after their year."],
-  [Route, "The model is Cypher", "Routes are learned and species are ranked by queries running inside Relate. Each sealed capsule learns from its own records."],
-  [Bolt, "WebAssembly in this tab", "The site rebuilds the same graph in a worker and keeps it in browser storage. No server, no account, no tracking."],
-  [Globe, "Full-text and vector search", "Find a species by scientific or common name; find species whose spread across the world looks like another's."],
-  [Pin, "Geospatial queries", "Point indexes and distances: what is already within 800 km of your border."],
-  [Undo, "Transactions", "The what-if writes a sighting, re-scores and deletes it inside one statement, so the graph never changes."],
-  [Agent, "Agents over MCP", "An AI agent forecasts from a sealed capsule through Relate's read-only MCP server, and its forecasts are graded."],
-  [Lock, "Pre-registered, then stress-tested", "The test's rules were committed before it ran. Afterwards we tried to break it: 75 other settings, shuffled routes, more places."],
+const LEDGER: [string, string, string][] = [
+  ["Single-file store", "The whole graph is one 7.6 MB file anyone can open. Sealed capsules for 1980 to 2010 hold nothing after their year.", "data/stowaway.rl"],
+  ["Cypher", "Routes are learned and species are ranked by queries running inside Relate; each capsule learns from its own records.", "queries/learn/*.cypher"],
+  ["WebAssembly and OPFS", "This site rebuilds the same graph in a worker and keeps it in browser storage. No server, no account.", "@relate/relate-wasm"],
+  ["Full-text index", "Find a species by its scientific or common name.", "search_species.cypher"],
+  ["Vector index", "Find species whose spread across the world looks like another's.", "spreads_like.cypher"],
+  ["Point index", "What is already within 800 km of your border.", "near_border.cypher"],
+  ["Transactions", "The what-if writes a sighting, re-scores and removes it inside one statement.", "whatif.cypher"],
+  ["MCP server", "An agent forecasts from a sealed capsule over Relate's read-only MCP server, and is graded.", "agent/mcp.json"],
 ];
 
 function Graded({ y }: { y: Scorecard["years"][string] }) {
@@ -164,43 +163,24 @@ export function Landing() {
         <div className="page">
           <section aria-labelledby="problem" className="two">
             <h2 className="h2" id="problem">Every season, someone decides which few pests to watch for.</h2>
-            <div style={{ display: "grid", gap: 20 }}>
-              <p className="body">
-                Plant-protection officers, port inspectors and farm advisers can't watch for everything, and new species keep coming. They need a short list, and a reason for each name on it.
-              </p>
-              <div className="crates" style={{ maxWidth: 420 }}>
-                <Crate paint="oxide" value="$423bn" label="what invasive species cost the world in 2019 (IPBES, 2023)" />
-              </div>
-            </div>
+            <p className="body" style={{ fontSize: 18 }}>
+              Plant-protection officers, port inspectors and farm advisers can't watch for everything, and new species keep coming: invasive species cost the world more than $423 billion in 2019 (IPBES, 2023). They need a short list, a reason for each name on it, and a way to tell whether the list was any good.
+            </p>
           </section>
 
-          <section aria-labelledby="how" style={{ display: "grid", gap: 28 }}>
-            <SectionHead id="how" title="Species travel along routes. The graph learns them from the past." />
-            <div className="steps">
-              {[
-                ["A record of every first arrival", "FirstRecords lists the year each foreign species was first found in each place: 79,621 records after cleaning, up to 2023."],
-                ["Where species went next", "If species that were in place A kept turning up in place B over the last ten years, that is a route. The graph keeps the 40 strongest routes into each place, for plants, insects and everything else."],
-                ["What is already one step away", "A species scores high when it already sits in places with strong routes into yours. Every name comes with the routes that put it there."],
-              ].map(([title, body]) => (
-                <div className="step" key={title}>
-                  <h3 className="h3">{title}</h3>
-                  <p className="body small">{body}</p>
-                </div>
-              ))}
-            </div>
-          </section>
+          <Story />
 
           <section aria-labelledby="proof" style={{ display: "grid", gap: 28 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "20px 48px", alignItems: "center", justifyContent: "space-between" }}>
-              <SectionHead id="proof" title="We wrote down the test first. Then we ran it.">
-                The graph is cut at the end of 1990 and 2000 with nothing after it, then graded on the ten years that followed, against two simple rules: species already in the most places, and species already in your neighbours. Each container below is one species per hundred at the top of a list that really was recorded within ten years.
-              </SectionHead>
-              {card && <Verdict result={card.verdict.result} />}
-            </div>
+            <SectionHead id="proof" title="We wrote down the test first. Then we ran it.">
+              The graph is cut at the end of 1990 and 2000 with nothing after it, then graded on the ten years that followed, against two simple rules: species already in the most places, and species already in your neighbours. Each container is one species per hundred at the top of a list that really was recorded within ten years.
+            </SectionHead>
             {y90 && y00 && (
-              <div className="proof">
-                <Graded y={y90} />
-                <Graded y={y00} />
+              <div className="proof-panel">
+                {card && <Verdict result={card.verdict.result} />}
+                <div className="proof">
+                  <Graded y={y90} />
+                  <Graded y={y00} />
+                </div>
               </div>
             )}
             <p className="body">
@@ -232,35 +212,17 @@ export function Landing() {
             <SectionHead id="relate" title="One graph file. The same queries everywhere.">
               Relate is Neo4j's embedded graph database. STOWAWAY uses it for the whole job, from learning the routes to the answers on this page.
             </SectionHead>
-            <div className="facts">
-              {FEATURES.map(([icon, title, body]) => (
-                <div className="fact" key={title}>
-                  <Icon icon={icon} size="lg" color="secondary" />
-                  <div>
-                    <h3 className="h3">{title}</h3>
-                    <p className="body small">{body}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <table className="ledger">
+              <thead><tr><th scope="col">Relate feature</th><th scope="col">What STOWAWAY does with it</th><th scope="col">Where</th></tr></thead>
+              <tbody>
+                {LEDGER.map(([feature, use, where]) => (
+                  <tr key={feature}><td>{feature}</td><td>{use}</td><td><code>{where}</code></td></tr>
+                ))}
+              </tbody>
+            </table>
             <div><Button label="See the engine at work" href="/engine" /></div>
           </section>
 
-          <section aria-labelledby="who" style={{ display: "grid", gap: 20 }}>
-            <SectionHead id="who" title="For the people who choose what to look for." />
-            <div className="cols-3">
-              {[
-                ["Plant protection and biosecurity officers", "A ranked, explained shortlist for the next surveillance season, by species group."],
-                ["Farm advisers and extension workers", "What is already one step away, in plain words, with the places it would come through."],
-                ["Students and researchers", "An open graph, open queries and an honest back-test to build on or argue with."],
-              ].map(([title, body]) => (
-                <div key={title} style={{ borderTop: "4px solid var(--scene-quay)", paddingTop: 14 }}>
-                  <h3 className="h3">{title}</h3>
-                  <p className="body small" style={{ marginTop: 6 }}>{body}</p>
-                </div>
-              ))}
-            </div>
-          </section>
         </div>
       </div>
 

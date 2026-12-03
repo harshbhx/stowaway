@@ -5,10 +5,9 @@ import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Text } from "@astryxdesign/core/Text";
 import { Island } from "../fx/Island";
 import { A } from "./kit";
-import { BrandMark } from "./Mark";
+import { BrandMark, Mark } from "./Mark";
 import { Github, Moon, Sun } from "./icons";
 import { useMode } from "./theme";
 
@@ -26,7 +25,6 @@ const NAV: [string, string][] = [
 export function Shell({ children }: { children: ReactNode }) {
   const { mode, toggle } = useMode();
   const { pathname } = useLocation();
-  const lockup = mode === "dark" ? "/brand/logo/lockup-dark.svg" : "/brand/logo/lockup-light.svg";
   return (
     <>
       <AppShell
@@ -51,27 +49,50 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         <div id="content" tabIndex={-1}>{children}</div>
         <div className="footer">
-          <div className="wrap footer-grid">
-            <div>
-              <img className="brand-logo" src={lockup} alt="STOWAWAY" width={170} height={30} style={{ height: 30, marginBottom: 10 }} />
-              <Text type="supporting" color="secondary">Which invasive species reaches your country next? Built for the Relate by Neo4j Hackathon 2026 by Harsh Bhanushali.</Text>
+          <div className="wrap">
+            <div className="footer-top">
+              <div className="footer-lead">
+                <span className="brand"><Mark size={40} play="off" /><span className="wordmark">STOWAWAY</span></span>
+                <p>Which invasive species reaches your country next? A Relate graph of 79,621 first sightings, graded against the ten years that followed. Built for the Relate by Neo4j Hackathon 2026 by Harsh Bhanushali.</p>
+              </div>
+              <nav className="footer-cols" aria-label="Footer">
+                <div>
+                  <h2>Use it</h2>
+                  <ul>
+                    <li><A href="/watch">Watch list</A></li>
+                    <li><A href="/species">Follow one species</A></li>
+                    <li><A href="/routes">Routes into a place</A></li>
+                    <li><A href="/scorecard">Scorecard</A></li>
+                    <li><A href="/engine">Engine room</A></li>
+                  </ul>
+                </div>
+                <div>
+                  <h2>Read it</h2>
+                  <ul>
+                    <li><A href="/docs/quickstart">Quickstart</A></li>
+                    <li><A href="/docs/model">How the model works</A></li>
+                    <li><A href="/docs/relate">How it uses Relate</A></li>
+                    <li><A href="/docs/robustness">Stress tests</A></li>
+                    <li><A href="/docs/limits">Limits</A></li>
+                  </ul>
+                </div>
+                <div>
+                  <h2>Check it</h2>
+                  <ul>
+                    <li><A href={REPO}>Source on GitHub</A></li>
+                    <li><A href={`${REPO}/blob/main/docs/PREREG.md`}>Pre-registration</A></li>
+                    <li><A href={`${REPO}/blob/main/results/FORECASTS.md`}>Sealed forecasts</A></li>
+                    <li><A href={`${REPO}/blob/main/docs/REDTEAM.md`}>Red team log</A></li>
+                    <li><A href={`${REPO}/blob/main/DESIGN.md`}>Design system</A></li>
+                  </ul>
+                </div>
+              </nav>
             </div>
-            <div>
-              <h2>Data</h2>
-              <Text type="supporting" color="secondary">
-                First records: <A href="https://doi.org/10.5281/zenodo.18759840">FirstRecords v4.0</A> (Seebens and Renard Truong 2026), CC BY 4.0. Present-day evidence and common names: <A href="https://www.gbif.org">GBIF</A>. Map: Natural Earth.
-              </Text>
+            <div className="footer-credits">
+              <span>First records: <A href="https://doi.org/10.5281/zenodo.18759840">FirstRecords v4.0</A>, CC BY 4.0. Present-day evidence and common names: <A href="https://www.gbif.org">GBIF</A>. Map: Natural Earth.</span>
+              <span><A href="https://relatedb.ai">Relate</A> 1.5.0 runs in this tab; nothing you do here leaves it. Controls by <A href="https://github.com/facebook/astryx">Astryx</A>.</span>
             </div>
-            <div>
-              <h2>Engine</h2>
-              <Text type="supporting" color="secondary"><A href="https://relatedb.ai">Relate</A> 1.5.0, running as WebAssembly in your browser. Nothing you do here leaves this tab.</Text>
-            </div>
-            <div>
-              <h2>Project</h2>
-              <Text type="supporting" color="secondary">
-                <A href={REPO}>Source</A>, <A href="/docs/">docs</A>, <A href="/scorecard">scorecard</A> and <A href="/docs/limits">limits</A>. Controls from <A href="https://github.com/facebook/astryx">Astryx</A>; motion patterns from <A href="https://reactbits.dev">React Bits</A> and <A href="https://beui.dev">beUI</A>.
-              </Text>
-            </div>
+            <div className="footer-word" data-word="STOWAWAY" aria-hidden="true" />
           </div>
         </div>
       </AppShell>

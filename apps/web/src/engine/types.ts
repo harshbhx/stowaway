@@ -10,7 +10,10 @@ export type QueryName =
   | "spreads_like"
   | "near_border"
   | "whatif"
-  | "capsule_info";
+  | "capsule_info"
+  | "seen_in"
+  | "where_next"
+  | "arrivals_of";
 
 export type Params = Record<string, unknown>;
 
@@ -48,6 +51,7 @@ export type ToWorker =
   | { id: number; type: "init" }
   | { id: number; type: "routes"; asOf: number }
   | { id: number; type: "genome" }
+  | { id: number; type: "seen" }
   | { id: number; type: "query"; name: QueryName; params: Params }
   | { id: number; type: "cypher"; text: string; params: Params };
 
@@ -56,15 +60,44 @@ export type FromWorker =
   | { id: number; type: "ok"; result: unknown }
   | { id: number; type: "error"; error: string };
 
+export interface Via {
+  place: string;
+  placeId: number;
+  q: number;
+  since: number;
+}
+
 export interface WatchRow {
   id: number;
   name: string;
+  common: string | null;
+  gbifKey: string | null;
   group: "plants" | "insects" | "other";
+  fine: string;
   score: number;
   spread: number;
   firstSeen: number;
   possiblyNative: boolean;
-  via: { place: string; placeId: number; q: number; since: number }[];
+  via: Via[];
+}
+
+/** GBIF evidence for one species in one place's country (queries/seen_in.cypher). */
+export interface SeenRow {
+  id: number;
+  gbifKey: string | null;
+  checked: boolean;
+  records: number;
+  scope: string | null;
+}
+
+export interface WhereRow {
+  id: number;
+  name: string;
+  subregion: string;
+  lat: number;
+  lon: number;
+  score: number;
+  via: Via[];
 }
 
 export interface Place {
@@ -75,4 +108,6 @@ export interface Place {
   lat: number;
   lon: number;
   iso2: string;
+  /** true when GBIF's country counts are attached to this place */
+  gbif?: boolean;
 }

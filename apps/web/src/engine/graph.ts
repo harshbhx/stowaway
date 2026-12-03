@@ -12,6 +12,9 @@ import spreadsLike from "@queries/spreads_like.cypher?raw";
 import nearBorder from "@queries/near_border.cypher?raw";
 import whatif from "@queries/whatif.cypher?raw";
 import capsuleInfo from "@queries/capsule_info.cypher?raw";
+import seenIn from "@queries/seen_in.cypher?raw";
+import whereNext from "@queries/where_next.cypher?raw";
+import arrivalsOf from "@queries/arrivals_of.cypher?raw";
 import type { QueryName } from "./types";
 
 export const QUERIES: Record<QueryName, string> = {
@@ -27,6 +30,9 @@ export const QUERIES: Record<QueryName, string> = {
   near_border: nearBorder,
   whatif,
   capsule_info: capsuleInfo,
+  seen_in: seenIn,
+  where_next: whereNext,
+  arrivals_of: arrivalsOf,
 };
 
 export interface Envelope<R = Record<string, unknown>> {
@@ -44,7 +50,8 @@ export interface Core {
   regions: [number, string, string, string, number, number, string][];
   groups: string[];
   taxaGroups: string[];
-  taxa: [number, string, number, number][];
+  /** [id, name, group index, taxaGroup index, English common name or "", GBIF taxon key or ""] */
+  taxa: [number, string, number, number, string, string][];
   records: [number, number, number][];
 }
 
@@ -56,6 +63,14 @@ export interface RoutesFile {
 export interface GenomeFile {
   dim: number;
   rows: [number, number[]][];
+}
+
+export interface SeenFile {
+  evidence: { source: string; kind: string; url: string; fetchedAt: string; minRecords: number; citation: string } | null;
+  /** [taxon index, region index, GBIF occurrence records in that place's country] */
+  rows: [number, number, number][];
+  checked: number[];
+  scoped: number[];
 }
 
 const BATCH = 2500;
@@ -94,6 +109,8 @@ export function loadCore(exec: Exec, core: Core, onProgress: (label: string, pct
     n: t[1],
     g: core.groups[t[2]],
     tg: core.taxaGroups[t[3]],
+    c: t[4] || null,
+    k: t[5] || null,
     i,
     recs: recs[i],
   }));
@@ -102,7 +119,7 @@ export function loadCore(exec: Exec, core: Core, onProgress: (label: string, pct
       exec,
       `MATCH (r:Region) WITH r ORDER BY r.idx WITH collect(r) AS regs
        UNWIND $rows AS t
-       CREATE (x:Taxon {id: t.id, idx: t.i, name: t.n, group: t.g, taxaGroup: t.tg})
+       CREATE (x:Taxon {id: t.id, idx: t.i, name: t.n, group: t.g, taxaGroup: t.tg, common: t.c, gbif: t.k})
        WITH x, t, regs UNWIND t.recs AS e
        WITH x, e, regs[e[0]] AS p
        CREATE (x)-[:RECORDED_IN {year: e[1]}]->(p)`,
@@ -111,7 +128,7 @@ export function loadCore(exec: Exec, core: Core, onProgress: (label: string, pct
     onProgress(`Loading species and first sightings (${Math.min(i + BATCH, rows.length).toLocaleString()} of ${rows.length.toLocaleString()})`, 0.05 + 0.85 * ((i + BATCH) / rows.length));
   }
   onProgress("Building search indexes", 0.93);
-  must(exec, "CREATE FULLTEXT INDEX taxon_name FOR (t:Taxon) ON EACH [t.name]");
+  must(exec, "CREATE FULLTEXT INDEX taxon_name FOR (t:Taxon) ON EACH [t.name, t.common]");
   must(exec, "CREATE FULLTEXT INDEX region_name FOR (r:Region) ON EACH [r.name, r.subregion]");
   must(exec, "CREATE POINT INDEX region_location FOR (r:Region) ON (r.location)");
   must(
@@ -166,6 +183,31 @@ export function loadGenome(exec: Exec, file: GenomeFile): void {
      OPTIONS {indexConfig: {\`vector.dimensions\`: ${file.dim}, \`vector.similarity_function\`: 'cosine'}}`,
   );
   must(exec, "MATCH (m:Meta) SET m.genome = true");
+}
+
+export function seenLoaded(exec: Exec): boolean {
+  const r = must(exec, "MATCH (m:Meta) RETURN m.seen AS s");
+  return Boolean(r.rows[0]?.s);
+}
+
+/** GBIF evidence for Today's lists: present-day occurrence records by country. Never used for a past capsule. */
+export function loadSeen(exec: Exec, file: SeenFile): number {
+  for (let i = 0; i < file.rows.length; i += 8000) {
+    must(
+      exec,
+      `MATCH (r:Region) WITH r ORDER BY r.idx WITH collect(r) AS regs
+       MATCH (t:Taxon) WITH regs, t ORDER BY t.idx WITH regs, collect(t) AS ts
+       UNWIND $rows AS e
+       WITH ts[e[0]] AS t, regs[e[1]] AS r, e
+       CREATE (t)-[:SEEN_IN {records: e[2], source: 'GBIF'}]->(r)`,
+      { rows: file.rows.slice(i, i + 8000) },
+    );
+  }
+  must(exec, "MATCH (t:Taxon) WHERE t.idx IN $idx SET t.gbifChecked = true", { idx: file.checked });
+  must(exec, "MATCH (r:Region) WHERE r.idx IN $idx SET r.gbifScope = 'country'", { idx: file.scoped });
+  if (file.evidence) must(exec, "CREATE (:Evidence {source: $source, kind: $kind, url: $url, fetchedAt: $fetchedAt, minRecords: $minRecords, citation: $citation})", file.evidence);
+  must(exec, "MATCH (m:Meta) SET m.seen = true");
+  return file.rows.length;
 }
 
 export function stats(exec: Exec): { nodes: number; relationships: number } {

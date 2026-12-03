@@ -17,11 +17,11 @@ relate -d data/stowaway.rl "MATCH (m:Meta) RETURN m.source, m.doi, m.licence, m.
 
 ```sh
 # Spain, insects, as of 2000
-relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects \
+relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
 
 # United Kingdom, every group, today
-relate -d data/stowaway.rl --param place=91 --param asOf=2023 --param limit=10 --param group=null \
+relate -d data/stowaway.rl --param place=91 --param asOf=2023 --param limit=10 --param group=null --param fine=null \
   "$(cat queries/watchlist.cypher)"
 ```
 

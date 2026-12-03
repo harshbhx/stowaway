@@ -4,7 +4,6 @@ import { engine, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import { RouteMap } from "../components/RouteMap";
 import { Icon, Stamp, Verdict } from "../components/ui";
-import { common } from "../lib/common";
 import { fmt, usePlaces, useScorecard } from "../lib/data";
 
 const SPAIN = 80;
@@ -21,7 +20,7 @@ function HeroDemo() {
     let live = true;
     (async () => {
       await engine.routes(2000);
-      const wl = await engine.query<WatchRow>("watchlist", { place: SPAIN, asOf: 2000, limit: 20, group: "insects" });
+      const wl = await engine.query<WatchRow>("watchlist", { place: SPAIN, asOf: 2000, limit: 20, group: "insects", fine: null });
       const top = wl.rows.filter((r) => !r.possiblyNative).slice(0, 5);
       if (!live) return;
       setRows(top);
@@ -55,7 +54,7 @@ function HeroDemo() {
                 <span className="num muted">{i + 1}</span>
                 <span style={{ minWidth: 0 }}>
                   <span className="sci">{r.name}</span>
-                  {common(r.name) && <span className="muted" style={{ fontSize: 14 }}> · {common(r.name)}</span>}
+                  {r.common && <span className="muted" style={{ fontSize: 14 }}> · {r.common}</span>}
                 </span>
               </span>
               {arrived ? (arrived.has(r.id) ? <Stamp year={arrived.get(r.id)!} delay={i * 120} /> : <span className="muted num" style={{ fontSize: 13 }}>not yet</span>) : <span className="muted num" style={{ fontSize: 13 }}>{r.score.toFixed(3)}</span>}

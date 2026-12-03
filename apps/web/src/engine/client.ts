@@ -75,6 +75,11 @@ class Engine {
     return this.call<boolean>({ type: "genome" });
   }
 
+  /** Load GBIF's present-day evidence (needed by seen_in). */
+  seen() {
+    return this.call<boolean>({ type: "seen" });
+  }
+
   async query<R = Record<string, unknown>>(name: QueryName, params: Params): Promise<QueryResult<R>> {
     const r = await this.call<QueryResult<R>>({ type: "query", name, params });
     this.last = r as QueryResult;

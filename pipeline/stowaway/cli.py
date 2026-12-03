@@ -1,4 +1,4 @@
-"""stowaway build | evaluate | robustness | export | all"""
+"""stowaway build | evaluate | robustness | export | all | gbif"""
 from __future__ import annotations
 
 import argparse
@@ -10,13 +10,18 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["build", "evaluate", "robustness", "export", "all"])
+    ap.add_argument("step", choices=["build", "evaluate", "robustness", "export", "all", "gbif"])
     a = ap.parse_args()
     from . import data
     t0 = time.time()
     d = data.load()
     print(f"loaded {len(d.records):,} first records, {len(d.taxa):,} species, {len(d.regions)} places "
           f"in {time.time() - t0:.1f}s")
+    if a.step == "gbif":   # present-day evidence and common names; resumable, about 40 minutes from scratch
+        from . import gbif
+        gbif.fetch(d)
+        gbif.fetch_names(d)
+        return
     if a.step in ("build", "all"):
         from .store import build_all
         t = time.time()

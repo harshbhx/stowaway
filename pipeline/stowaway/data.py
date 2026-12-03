@@ -36,6 +36,11 @@ MANUAL_PLACES = {
 }
 
 
+# Natural Earth leaves these without a usable ISO code (or with a neighbour's).
+ISO_FIX = {"France": "FR", "South Korea": "KR", "North Korea": "KP", "Syria": "SY",
+           "United States Minor Outlying Islands": "UM"}
+
+
 def _md5(path: Path) -> str:
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -165,6 +170,7 @@ def _place(regions: pd.DataFrame, files: dict[str, Path]) -> pd.DataFrame:
             lat.append(a); lon.append(b); iso2.append(c); src.append(f"Natural Earth {layer}")
         else:
             lat.append(None); lon.append(None); iso2.append(""); src.append("none")
+    iso2 = [ISO_FIX.get(name, code) for name, code in zip(regions.name, iso2)]
     return regions.assign(lat=lat, lon=lon, iso2=iso2, coordSource=src)
 
 

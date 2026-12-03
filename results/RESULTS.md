@@ -39,10 +39,10 @@ Hits per 100 picks: of each place's top 100 candidates, how many were first reco
 
 | Capsule | Median watch-list query (ms) | Top-100 overlap with numpy twin |
 | --- | --- | --- |
-| 1980 | 561 | 100.0% |
-| 1990 | 537 | 100.0% |
-| 2000 | 339 | 100.0% |
-| 2010 | 903 | 100.0% |
+| 1980 | 796 | 100.0% |
+| 1990 | 766 | 100.0% |
+| 2000 | 470 | 100.0% |
+| 2010 | 1318 | 100.0% |
 
 ## Reading this honestly
 

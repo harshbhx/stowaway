@@ -166,12 +166,18 @@ Scientific names are set in Inter italic at 500. Sentence case everywhere; no al
 
 ## 5. Layout
 
-- One container, 1200 px wide with 20 to 32 px of padding. Sections are 64 to 104 px apart.
-- **Hero**: the question and the lede on the left, the globe on the right, both inside the first screen at 1280 by 800. A faint 64 px grid sits behind it, masked to fade out.
-- **The product frame**: the live list in a window with a hairline and a path bar (`stowaway / watch / India / today`), overlapping the hero's bottom edge, as Linear frames its app.
-- **Split heads**: section heading on the left, its paragraph on the right.
-- **Tiles**: features as a grid of hairline tiles with 1 px gaps, each a link.
-- **Page heads** on every other page: title, one sentence, then the controls the page is steered with, over a hairline.
+Two frames, for two audiences.
+
+| Frame | Pages | Layout |
+| --- | --- | --- |
+| The site, for anyone arriving | Start page, For judges, Scorecard, Engine room, not found | A sticky top bar, translucent with a hairline: the mark on the left, four links in the centre, the mode switch, GitHub and **Open the app** on the right. A full menu under 860 px |
+| The app, for someone using it | Overview, Map of routes, Watch list, Follow a species, Ask, Shortlist | Astryx's app shell with a sidebar: the mark, **Your place** (the one place picker), the views in two sections, the graph's status card, links to the judges' page and the user guide. A drawer on phones |
+
+- **The visitor's place** is picked once (start page or sidebar), kept in the browser, and every app page starts there. An address with `?place=` still shows that place, with a button back to yours.
+- **Start page**: the question, centred, with the place picker and one button; the globe rising under it with two floating cards (most likely next, strongest route in); the list in a product frame overlapping the globe; then how it works, the track record, the journey, who it is for, questions, and a closing band.
+- **Overview**: a title and actions (copy link, CSV, open the full list); four stat cards; the map and the top ten side by side; then Ask, the track record and the shortlist.
+- **Map of routes**: the map large on the left, a side column with the chosen route, the strongest routes and what is within 800 km; the stepping-stone places under it.
+- Containers: 1200 px on the site, 1320 px in the app. Sections are 64 to 104 px apart on the site, cards 16 px apart in the app.
 
 ## 6. Components
 
@@ -183,12 +189,16 @@ Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented co
 
 | Part | File | What it is |
 | --- | --- | --- |
+| Country map | `ui/CountryMap.tsx` | Natural Earth country shapes (world-atlas, 110m) on an Equal Earth projection. Places with a route into the chosen place are shaded by strength; arcs for the strongest 30; dots for islands and regions without a shape. Zoom, pan, tooltips, click to pick. Used on the overview, the map, the watch list and species |
 | Globe | `ui/Globe.tsx` | Canvas. 4,884 land dots on a near-equal-area grid, an orthographic view turned to the chosen place, arcs along great circles lifted towards the middle, one slow light per route. Drag to turn it. Colours from CSS variables |
 | The list | `ui/WatchCard.tsx`, `.board` | Rank, species (italic), common name, group dot, the places it rides in from, a 4 px score bar in the accent, and the outcome |
 | Outcome mark | `Stamp` in `ui/kit.tsx` | A green pill, "Arrived 2004", or quiet text, "Not recorded by 2010" |
 | Verdict | `Verdict` in `ui/kit.tsx` | A green "Passed" pill with a check |
 | Stats | `ui/Stats.tsx` | A number and what it counts, in hairline tiles |
 | Tally | `Tally` in `ui/kit.tsx` | One 14 px square per hit, empty squares up to the list's length |
+| Sidebar and status | `ui/Shell.tsx` | The app frame; the status card shows each step of the first build with a progress bar, then "Graph ready" |
+| Loading card | `Loader` in `ui/kit.tsx` | The steps of the first build, ticked off as they finish |
+| Architecture | `ui/Architecture.tsx` | The system diagram on the judges' page |
 | Dossier | `.dossier` | The panel beside a list: the chosen species, its routes and its map |
 | Status pill | `fx/Island.tsx` | Names each Relate query as it finishes, with rows and milliseconds |
 | Ask | `pages/Ask.tsx`, `styles/ask.css` | The question as an accent bubble, the run log as numbered steps, the answer on a card with an accent rule |

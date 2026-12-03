@@ -2,6 +2,11 @@
 
 ## Unreleased (v4)
 
+- **An app with a sidebar.** Pick your place once (it is remembered); the sidebar holds it, the views and the graph's status. **Overview**: the top species for your place, the strongest route in, the species within 800 km, how the method did there last time, a question for the agent and your shortlist. **Map of routes**: real country shapes (Natural Earth, Equal Earth projection) with every place that sends species to yours shaded by route strength; zoom, pan, and click a country to see its route or make it your place. **Shortlist** page with CSV. The watch list now opens on your place, today, all species. (Issue 26)
+- **A start page for anyone**: the question and your country's answer in the first screen, then how it works in three steps, the track record, what you can do, who it is for and plain answers to common questions. Clean, centred top bar. (Issue 26)
+- **For judges** (`/judges`): the hackathon's criteria one by one with links, the one-command check, the LLM statement, the architecture diagram, the registered test, the graph and every Relate feature in use. (Issue 26)
+- First visits show each step of building the graph, in the sidebar and on a loading card; every screen shows the sealed forecast or skeletons until Relate answers. (Issue 26)
+- Docs: a **user guide** for non-technical readers and an **architecture** page with diagrams of the system, the graph, the pipeline, Relate in the browser and the agent. (Issue 26)
 - **Design system version 4, "Night watch"**, on Linear's discipline (read through getdesign.md): a near-black canvas and surface ladder, hairline borders, one lavender accent for the forecast and the action, green only for an outcome, yellow for a caution. Inter with its optical-size axis and Geist Mono replace Overpass and Atkinson Hyperlegible. Every page and the docs rebuilt; light mode is the same system inverted. (Issue 26)
 - **The globe**: the landing page turns a dotted globe to your country and draws the routes from your live list along great circles. Drag to turn it. 41 KB of land dots from Natural Earth, no library. (Issue 26)
 - The landing page leads with the question and the globe, then your country's live list in a product frame, then the proof (2.7 times the size rule's hits, from the scorecard), the story, Ask, the graph and the Relate ledger. (Issue 26)

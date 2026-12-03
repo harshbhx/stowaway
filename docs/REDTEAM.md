@@ -116,6 +116,22 @@ Harsh: find more ideas, use Relate more, find a bug in Relate, check the researc
 | C14 | Med | Nothing placed STOWAWAY in the research it builds on | A Research page: hubs, bridgeheads, emerging species, where to look inside a country, shipping networks, relational event models; what each means here | fixed |
 | C15 | Low | The repository had no contribution guide, security policy, issue templates, citation file or deploy automation | CONTRIBUTING, SECURITY, CITATION.cff, issue and pull request templates, and a deploy workflow that runs once Cloudflare secrets are set | fixed |
 
+## Round 7 (3 December 2026: the agent, and how ready the site is for agents)
+
+Harsh: make the agent take actions, make the site agent-ready (llms.txt, MCP servers), and go for the most points under the rules.
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| A14 | High | The hackathon's theme is agents, and STOWAWAY was a website with an MCP experiment on the side | An agent with 13 tools on the graph, on the site (/ask) and as an MCP server; it shows every query and can act. D29 to D33 | fixed |
+| A15 | High | A judge without an Anthropic key couldn't use a model-driven agent; the rules ask for the provider, model and key field to be stated | A built-in planner answers with no key; Claude mode names provider, model and the key box in the page, the README and the docs | fixed |
+| A16 | High | An agent could be talked into writing to the graph or stating numbers it didn't get | `run_cypher` is read-only (checked twice: the tool and the worker); the what-if deletes its own sighting in the same statement, and a test checks none is left; the system prompt says to use tool numbers only; the planner writes only template text filled from rows | fixed |
+| A17 | Med | Answers from a model are text a page might render as HTML | Answers render through a small markdown-to-React renderer; links only to the site or http(s); nothing is injected as HTML | fixed |
+| B16 | Med | The landing page's first answer took about 20 seconds on a first visit | The sealed forecast answers in under a second, then the live answer replaces it and the page says whether they match (they do). D34 | fixed |
+| B17 | Med | Loading GBIF evidence took about 10 seconds before any Today list | Evidence loads one country at a time, without ever creating a row twice. D36 | fixed |
+| C16 | Med | "One command to verify" was promised in the PRD but didn't exist | `stowaway verify`: 16 checks, the registered test re-run in Relate from committed files, 30 seconds. D35 | fixed |
+| C17 | Low | Agents reading the site had only the docs' llms.txt | llms.txt now lists the views and their URL parameters, the MCP setup and the data files; AGENTS.md briefs coding agents | fixed |
+| A18 | Med | Claude mode can't be tested end to end without a real key | Its tool loop is tested in a real browser against a stubbed Anthropic API (tool calls, results, actions, errors); a live run belongs in the demo video, as the rules ask | accepted |
+
 ## What "worth winning" means here
 
 Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.

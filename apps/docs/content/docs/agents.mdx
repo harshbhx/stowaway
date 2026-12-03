@@ -1,9 +1,90 @@
 ---
 title: Agents
-description: Agents forecast from a sealed capsule over Relate's MCP server and write to a shared ledger.
+description: Ask STOWAWAY in plain words, give your own agent its tools over MCP, or let an agent forecast blind from a sealed graph.
 ---
 
-Relate ships an MCP server. STOWAWAY uses it twice:
+STOWAWAY's theme is the hackathon's: an agent is only as reliable as the connections it can see. Here the agent answers from the routes between places in a Relate graph, shows every query it ran, and its numbers can be checked against what really happened.
+
+| Way in | Needs | What it gets |
+| --- | --- | --- |
+| [Ask STOWAWAY](/ask) on the site | Nothing; Claude needs your own Anthropic key | 13 tools on the graph in your tab, every query shown |
+| The STOWAWAY MCP server | Node 20+, this repository | The same 13 tools, 2 prompts and 2 resources in Claude Code, Claude Desktop, Cursor or any MCP client |
+| Relate's own MCP server on a capsule | The Relate CLI | Raw Cypher on a graph that knows nothing after its year: the blind forecasting test below |
+| [llms.txt](/llms.txt) and [llms-full.txt](/llms-full.txt) | Nothing | The site's views, their URL parameters, the data files and every docs page as text |
+
+## Ask STOWAWAY
+
+[The Ask page](/ask) answers questions such as *"What should India watch for next?"*, *"Why is the Asian tiger mosquito on Spain's list in 2000?"* or *"Was the insect list for Spain in 2000 right?"*. Each answer lists its steps in order; open a step to see the Cypher it ran, its parameters, rows and time.
+
+Two answerers share the same tools:
+
+- **Built-in, no key.** A fixed plan reads the question for a place, a species, a year and a species group, calls the tools and writes the answer from their rows. No model is involved, so every sentence is a template filled from the graph. It handles the common questions; it says so when it can't.
+- **Claude, your key.** Provider: Anthropic. Model: Claude Sonnet 5.5 by default (`claude-sonnet-5-5`), or Haiku 5.5 or Opus 5.5. Paste your API key into the page's *Anthropic API key* box. It goes from your browser straight to `api.anthropic.com`, with no STOWAWAY server in between; it is kept only in the page, or until the tab closes if you switch that on. Claude decides which tools to call; the tools run on the graph in your tab, and Claude sees only their compact results.
+
+`/ask?q=…` asks a question on arrival (with the built-in planner), so a link can carry one: [why is the red palm weevil on the USA's list?](/ask?q=Why%20is%20the%20red%20palm%20weevil%20on%20the%20USA%27s%20list%3F)
+
+### Tools
+
+| Tool | Kind | What it does | Relate queries |
+| --- | --- | --- | --- |
+| `find_place` | read | Find a place by name | `search_place.cypher` (full-text index) |
+| `find_species` | read | Find a species by scientific or common name | `search_species.cypher` (full-text index) |
+| `watch_list` | read | A place's ranked list, today or as of 1980 to 2010; today's sets aside species GBIF already holds records of | `watchlist.cypher`, `seen_in.cypher`, `capsule_info.cypher` |
+| `where_next` | read | Where one species is most likely to turn up next | `where_next.cypher` |
+| `route_evidence` | read | The counts behind routes into a place: species moved out of species eligible, in the learning decade | `routes_into.cypher` |
+| `what_arrived` | read | Grade a past list against the next ten years | `reveal.cypher` |
+| `run_cypher` | read | Any read-only Cypher, 50 rows at most | written by the agent |
+| `what_if` | action | Suppose a species turns up in one more place: write the sighting, re-score a list and delete it, in one transaction | `whatif.cypher` |
+| `add_to_shortlist`, `remove_from_shortlist`, `view_shortlist` | action | The person's own shortlist of species to watch for, per place | names by id |
+| `export_csv` | action | A list as CSV, with routes and credits | `watchlist.cypher`, `seen_in.cypher` |
+| `open_view` | action | A link to the right view on the site | none |
+
+The tools are defined once (`apps/web/src/agent/registry.ts`: reads in `tools.ts`, actions in `actions.ts`), and used by the built-in planner, by Claude on the site and by the MCP server. Tests run them on the real graph (`src/agent/agent.test.ts`), drive Claude's tool loop against a stubbed API in a real browser (`e2e/ask.spec.ts`), and call the MCP server with a real MCP client (`src/mcp/mcp.test.ts`).
+
+## The STOWAWAY MCP server
+
+Build it once, from the repository root:
+
+```sh
+git clone https://github.com/harshbhx/stowaway && cd stowaway
+pnpm install
+pnpm build:mcp          # writes apps/web/dist-mcp/main.js
+```
+
+It builds the same graph as the site with Relate's WebAssembly build (about 5 seconds), loads each year's routes and each country's GBIF evidence when first asked, and keeps the shortlist in `~/.stowaway/shortlist.json`.
+
+**Claude Code**
+
+```sh
+claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"
+```
+
+**Claude Desktop** (`claude_desktop_config.json`) **or Cursor** (`.cursor/mcp.json`); the same block is in `agent/stowaway.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "stowaway": {
+      "command": "node",
+      "args": ["/absolute/path/to/stowaway/apps/web/dist-mcp/main.js"]
+    }
+  }
+}
+```
+
+| Option | Default | What |
+| --- | --- | --- |
+| `--graph-dir DIR` | `apps/web/public/graph` | The exported graph |
+| `--shortlist FILE` | `$STOWAWAY_SHORTLIST`, else `~/.stowaway/shortlist.json` | Where the shortlist is kept |
+| `--help` | | Usage |
+
+Prompts: `watch_briefing` (a one-page briefing for a place) and `check_past_list` (grade a past list). Resources: `stowaway://guide` (how the graph and tools work) and `stowaway://about` (data, results, limits). The server's instructions tell the model to explain with numbers from the tools and never to overstate a list.
+
+Logs go to stderr; stdout carries only the protocol.
+
+## Relate's own MCP server on a sealed graph
+
+Relate ships an MCP server, and STOWAWAY uses it twice for an experiment that needs an agent which cannot see the future:
 
 | Server | Store | Tools | Why |
 | --- | --- | --- | --- |
@@ -26,6 +107,8 @@ The config is `agent/mcp.json`:
   }
 }
 ```
+
+Keep it apart from the STOWAWAY server: that one holds today's graph, so an agent with both could see the answers.
 
 ## The forecasting challenge
 

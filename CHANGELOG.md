@@ -2,6 +2,13 @@
 
 ## Unreleased (v3)
 
+- **Ask STOWAWAY**, an agent on the graph in your tab (`/ask`): ask in plain words; each answer lists its steps, and each step its Relate queries with their Cypher. 13 tools, seven that read and six that act (a what-if inside one Relate transaction, a shortlist, CSV export, links to views). A built-in planner answers with no key; with your own Anthropic key, Claude (Sonnet 5.5 by default) chooses the tools. (Issue 25)
+- **STOWAWAY MCP server**: the same 13 tools, two prompts and two resources for Claude Code, Claude Desktop, Cursor or any MCP client (`pnpm build:mcp`, `agent/stowaway.mcp.json`). (Issue 25)
+- The landing page answers for your country at once, from the sealed forecast, then Relate's live answer replaces it and is checked against it. Every row has **Ask why**. (Issue 25)
+- `stowaway verify`: one command re-runs the registered test in Relate from the committed files and checks every published hash, in about 30 seconds. (Issue 25)
+- Agent-ready: llms.txt lists the views, their URL parameters, the MCP setup and the data files; AGENTS.md for coding agents; an Agents page in the docs. (Issue 25)
+- GBIF evidence loads one country at a time, so Today lists no longer wait about 10 seconds for it. (Issue 25)
+
 - Stepping-stone places: the places species most often came through, from `queries/hubs.cypher`, on the Routes page, with a check of whether they work as early warning (results/HUBS.md). (Issue 23)
 - The Routes table hides routes learned from fewer than 3 species of their group, after checking the model doesn't need them (results/EVIDENCE.md). (Issue 23)
 - A Research page in the docs; the emerging-species limit in Limits. (Issue 23)

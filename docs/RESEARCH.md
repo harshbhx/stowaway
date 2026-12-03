@@ -45,6 +45,10 @@ What we read, what we tried, and what we took from each. Newest experiments last
 | E19 | 3 Dec | How should a Relate subgraph be drawn so a judge reads it at once? | The watch-list query matches one fixed three-step pattern, so a three-column layout shows its rows exactly; line width carries route strength; focus shows one species' paths and its score | `ui/GraphView.tsx` |
 | E20 | 3 Dec | Why did forecast workers hang? | A gdb stack of the stuck child points into Relate's load pool: after fork the child inherits the pool's channels but not its threads. Reproduced with a 15-line script; `RELATE_LOAD_THREADS=1` avoids it; a pid check fixes it (regression test fails without, passes with) | docs/upstream/relate-fork-hang.md |
 | E21 | 3 Dec | Are stepping-stone places early warnings here? | Top-10 by species moved on: Germany, UK, France and other high-trade places, as Capinha et al. (2023) describe. Effect on later spread: 1.30x (2000), 0.72x (1990) | results/HUBS.md; shown as description |
+| E23 | 3 Dec | Can the graph be served from a Cloudflare Worker for a hosted MCP endpoint? | Building it in Node takes 4.4 s and about 433 MB; a Worker allows 128 MB | No: the MCP server runs locally. D33 |
+| E24 | 3 Dec | How fast can GBIF evidence load? | All 109,031 rows: 10.2 s as built, 6.8 s with an index; one country: a few hundred rows | Per-country loading. D36 |
+| E25 | 3 Dec | Does the sealed forecast agree with the live query? | India's top 10: identical, in order; the landing page now checks it on every load | D34 |
+| E26 | 3 Dec | Can the result be re-run from committed files alone? | `stowaway verify`: 8.17 and 5.53 recomputed exactly in Relate over the 30 registered places, 16 of 16 checks, 30 s | D35 |
 | E22 | 3 Dec | Do thin routes matter? | 65 to 68% of kept routes have fewer than 3 species of evidence from their group. Requiring evidence: 7.90 to 8.13 (1990), 5.37 to 5.70 (2000) against 8.17 and 5.53 | results/EVIDENCE.md; table hides them |
 
 Later experiments are logged in [results/ROBUSTNESS.md](../results/ROBUSTNESS.md).

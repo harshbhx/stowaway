@@ -44,7 +44,8 @@ export const stowawayTheme = defineTheme({
     '--color-accent': [c.stampInk, c.stamp],
     '--color-on-accent': ['#FFFFFF', c.ink],
     '--color-accent-muted': ['#C2372B24', '#FF6B5E33'],
-    '--color-text-accent': [c.stampInk, c.stamp],
+    // a shade darker than the stamp in light mode, so links also pass on the muted card (paper with an ink wash)
+    '--color-text-accent': ['#B02E22', c.stamp],
     '--color-icon-accent': [c.stampInk, c.stamp],
     '--focus-outline-color': 'var(--color-accent)',
 

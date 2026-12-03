@@ -90,9 +90,9 @@ export function Landing() {
                 <span className="fc-s">{top ? (top.fine || GROUP_NAME[top.group]) : "reading the forecast"}</span>
               </div>
               <div className="float-card right" aria-hidden="true">
-                <span className="fc-l">Strongest route in</span>
+                <span className="fc-l">Most of the list rides in from</span>
                 <span className="fc-v">{bestRoute ?? "…"}</span>
-                <span className="fc-s">{bestRoute ? `${q.routes.length} routes drawn` : q.info ? "learning the routes" : "building the graph"}</span>
+                <span className="fc-s">{bestRoute ? `${q.routes.length} places drawn on the globe` : q.info ? "learning the routes" : "building the graph"}</span>
               </div>
             </>
           )}

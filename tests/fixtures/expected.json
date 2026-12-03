@@ -561,6 +561,58 @@
     1252,
     1364
    ]
+  },
+  {
+   "name": "Stepping-stone places, 2000, all groups",
+   "query": "hubs",
+   "params": {
+    "asOf": 2000,
+    "group": null,
+    "limit": 15
+   },
+   "ids": [
+    91,
+    67,
+    86,
+    185,
+    184,
+    115,
+    202,
+    188,
+    52,
+    80,
+    127,
+    66,
+    121,
+    83,
+    22
+   ]
+  },
+  {
+   "name": "Stepping-stone places, 1990, insects",
+   "query": "hubs",
+   "params": {
+    "asOf": 1990,
+    "group": "insects",
+    "limit": 15
+   },
+   "ids": [
+    126,
+    86,
+    66,
+    67,
+    91,
+    185,
+    231,
+    50,
+    202,
+    80,
+    207,
+    197,
+    25,
+    184,
+    32
+   ]
   }
  ]
 }

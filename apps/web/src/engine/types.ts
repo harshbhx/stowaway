@@ -15,7 +15,8 @@ export type QueryName =
   | "where_next"
   | "arrivals_of"
   | "species_card"
-  | "fine_groups";
+  | "fine_groups"
+  | "hubs";
 
 export type Params = Record<string, unknown>;
 

@@ -1,0 +1,10 @@
+name: An idea or a question
+description: Something STOWAWAY should do, or something you want explained
+labels: [idea]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Start with the job (choosing what to survey, checking a list), not the feature.
+    validations: { required: true }

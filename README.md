@@ -183,6 +183,8 @@ Read with care: most picks miss; within one species group the gain is smaller; o
 | | |
 | --- | --- |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
+| [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
+| [`docs/upstream/`](docs/upstream) | A bug we found in Relate (a forked process hangs opening a store), its cause, a workaround and a tested fix |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | Three rounds of attacking our own entry, the third against its design: 47 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) | Sources, twelve experiments including the ideas that failed, and fifteen decisions with what was turned down |
 | [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |

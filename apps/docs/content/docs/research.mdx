@@ -1,0 +1,46 @@
+---
+title: Research it builds on
+description: The studies behind the idea that species travel along routes, what they found, and where STOWAWAY agrees, differs or falls short.
+---
+
+No study cites STOWAWAY yet; it is weeks old. These are the papers it stands on, and what each one means for it.
+
+## Spread follows a network of hubs
+
+Capinha, Essl, Porto and Seebens analysed years of first record for birds, freshwater fishes, insects and vascular plants and found that alien species tend to be recorded first in a few countries central to world trade, then spread into countries nearby. They describe the spread network as a backbone of main dispersal hubs plus radiative spread around them, found that geographic closeness and similar climate predicted shared species, and suggested using the hub countries as an early warning. ([PNAS, 2023](https://doi.org/10.1073/pnas.2201911120))
+
+**For STOWAWAY:** this is the same idea in its routes: a place's next species come through a small set of places. The Routes page now shows the **stepping-stone places** a capsule learned. We then checked the early-warning idea on our own data: a species newly recorded in a top-10 hub did spread to more new places in the next ten years for 2000 (1.30 times, 95% interval 1.04 to 1.60) but not for 1990 (0.72 times, 0.57 to 0.90). So we show hubs as a description of where species came from, not as a forecast. [results/HUBS.md](https://github.com/harshbhx/stowaway/blob/main/results/HUBS.md)
+
+## Invaded places become sources: the bridgehead effect
+
+Bertelsmeier and colleagues found that established invasive ant populations served as sources of further introductions, and that these secondary introductions drive the rising rate of new invasions. ([PNAS, 2018](https://doi.org/10.1073/pnas.1801990115))
+
+**For STOWAWAY:** this is why a species' presence in a place counts at all. The score rises when a species already sits in places with routes into yours, which is a bridgehead in plain terms.
+
+## Many arrivals are species never seen as aliens before
+
+Seebens and colleagues, using 45,984 first records, found that a large share of new first records are of species that had never been recorded as alien anywhere before. ([PNAS, 2018](https://doi.org/10.1073/pnas.1719429115))
+
+**For STOWAWAY:** this is a hard limit. A species with no foreign record anywhere has no routes, so it can never appear on a watch list. Every hit rate on the scorecard is out of the species STOWAWAY can see. See [Limits](/docs/limits).
+
+## Where in a country to look
+
+Sofaer and colleagues model where inside a country new non-native species are first detected, from the places where past first detections happened, to guide biosurveillance. ([Ecography, 2025](https://doi.org/10.1111/ecog.07522))
+
+**For STOWAWAY:** complementary. STOWAWAY says which species a country should expect; models like theirs say where inside the country to look.
+
+## Shipping networks and local populations
+
+Seebens and colleagues modelled how global shipping and local population dynamics together decide whether an introduced species establishes, with previously introduced bridgehead populations supplying more propagules. ([2019, open access](https://pmc.ncbi.nlm.nih.gov/articles/PMC6501943/))
+
+**For STOWAWAY:** the routes are learned from outcomes (first records), not from shipping or trade data. Adding trade flows as a second kind of route is the most obvious next step, and the hub results above suggest it would help most outside Europe.
+
+## Other ways to model first records
+
+Researchers have fitted relational event models to the same first-records data, a statistical way to ask which factors drove the order of recordings. ([arXiv, 2023](https://arxiv.org/abs/2303.06362))
+
+**For STOWAWAY:** a more rigorous model than ours, and a good benchmark for a future version. STOWAWAY trades rigour for something an officer can read: a ranked list where every name comes with the routes behind it.
+
+## The data
+
+FirstRecords v4.0, Seebens and Renard Truong, [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF for present-day evidence and common names.

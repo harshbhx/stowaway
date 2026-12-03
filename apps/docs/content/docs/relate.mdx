@@ -55,3 +55,10 @@ Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only:
 
 - The raw CSV is cleaned in Python (pandas) before loading. That is the only step outside Relate on the way to a watch list.
 - A numpy twin of the model exists as a cross-check and to rank every candidate for AUC. It learns the same routes (same pairs and counts, strengths within 0.000001) and gives the same top 100 for every place ([Results](/docs/results)).
+
+## A bug we found in Relate
+
+Building the sealed forecasts in parallel, worker processes hung forever. The cause is in Relate's load pool: after a process has loaded a store in parallel, a child made with `fork()` inherits the pool's channels but not its threads, so the child's own `connect` waits for workers that don't exist. It affects Python's default `multiprocessing` and `ProcessPoolExecutor` on Linux.
+
+- **Workaround:** set `RELATE_LOAD_THREADS=1` in the child before it connects, or use the `spawn` start method (STOWAWAY does).
+- **Fix:** remember which process started the workers and start fresh ones after a fork. Written and tested against Relate's source, with a regression test that fails without it. Relate takes fixes as issues with a diff; ours is drafted in [docs/upstream/](https://github.com/harshbhx/stowaway/tree/main/docs/upstream).

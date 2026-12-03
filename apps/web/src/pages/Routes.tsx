@@ -5,12 +5,16 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { usePlaces, yearLabel } from "../lib/data";
 import { PlacePicker, YearControl } from "../ui/controls";
-import { Chip, Loader, Note, PageHead } from "../ui/kit";
+import { A, Chip, Loader, Note, PageHead, SectionHead } from "../ui/kit";
+import { REPO } from "../ui/Shell";
 import { QueryStrip } from "../ui/query";
 import { RouteMap } from "../ui/RouteMap";
 
 interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number; lat: number; lon: number }
 interface NearRow { id: number; name: string; group: string; km: number; near: string[] }
+/** Routes learned from fewer species than this are mostly prior, so the table hides them unless asked. */
+const MIN_EVIDENCE = 3;
+interface HubRow { id: number; name: string; subregion: string; moved: number; reach: number }
 
 export function Routes() {
   const places = usePlaces();
@@ -20,6 +24,8 @@ export function Routes() {
   const year = Number(sp.get("year") ?? 2000);
   const [routes, setRoutes] = useState<QueryResult<RouteRow> | null>(null);
   const [near, setNear] = useState<QueryResult<NearRow> | null>(null);
+  const [hubs, setHubs] = useState<QueryResult<HubRow> | null>(null);
+  const [showThin, setShowThin] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(sp);
@@ -34,10 +40,11 @@ export function Routes() {
     engine
       .routes(year)
       .then(() => Promise.all([
-        engine.query<RouteRow>("routes_into", { place, asOf: year, limit: 30 }),
+        engine.query<RouteRow>("routes_into", { place, asOf: year, limit: 120 }),
         engine.query<NearRow>("near_border", { place, asOf: year, km: 800, limit: 12 }),
+        engine.query<HubRow>("hubs", { asOf: year, group: null, limit: 12 }),
       ]))
-      .then(([r, n]) => live && (setRoutes(r), setNear(n)))
+      .then(([r, n, h]) => live && (setRoutes(r), setNear(n), setHubs(h)))
       .catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
@@ -49,6 +56,7 @@ export function Routes() {
   // one arc per source place, strongest group
   const best = new Map<number, RouteRow>();
   for (const r of routes?.rows ?? []) if (!best.has(r.id) || best.get(r.id)!.q < r.q) best.set(r.id, r);
+  const thin = (routes?.rows ?? []).filter((r) => r.eligible < MIN_EVIDENCE).length;
   const from = year === 2023 ? 2001 : year - 9;
   const until = year === 2023 ? 2010 : year;
   const bar = (
@@ -72,7 +80,7 @@ export function Routes() {
               <Table
                 idKey="key"
                 hasHover
-                data={(routes?.rows ?? []).slice(0, 20).map((r) => ({ key: `${r.id}-${r.group}`, name: r.name, group: r.group, q: r.q.toFixed(3), moved: String(r.moved), eligible: String(r.eligible) }))}
+                data={(routes?.rows ?? []).filter((r) => showThin || r.eligible >= MIN_EVIDENCE).slice(0, 20).map((r) => ({ key: `${r.id}-${r.group}`, name: r.name, group: r.group, q: r.q.toFixed(3), moved: String(r.moved), eligible: String(r.eligible) }))}
                 columns={[
                   { key: "name", header: "From" },
                   { key: "group", header: "Species group", renderCell: (r) => <Chip group={r.group}>{r.group}</Chip> },
@@ -82,6 +90,10 @@ export function Routes() {
                 ]}
               />
             </div>
+            <p className="body small">
+              {showThin ? "Showing every route, including those learned from fewer than " : "Hidden: routes learned from fewer than "}{MIN_EVIDENCE} species of their group ({thin} of them). Their strength is mostly borrowed from all species moving between the same two places.{" "}
+              <button type="button" className="linklike" onClick={() => setShowThin((v) => !v)}>{showThin ? "Hide them" : "Show them"}</button>
+            </p>
             <QueryStrip result={routes as QueryResult | null} />
           </section>
           <section style={{ display: "grid", gap: 14, alignContent: "start" }}>
@@ -103,6 +115,29 @@ export function Routes() {
             <QueryStrip result={near as QueryResult | null} />
           </section>
         </div>
+
+        <section aria-labelledby="hubs" style={{ display: "grid", gap: 16 }}>
+          <SectionHead id="hubs" title="Stepping-stone places">
+            The places the world's new species most often came through on their way somewhere else, from {from} to {until}: for each, the number of species recorded there that then turned up next in a place its routes lead to. Researchers found the same kind of hubs in first-record data and suggested watching them as an early warning (Capinha and others, 2023).
+          </SectionHead>
+          <div className="two" style={{ gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 0.9fr)", alignItems: "start" }}>
+            <RouteMap places={places} target={null} arcs={[]} marks={(hubs?.rows ?? []).map((h, i) => ({ id: h.id, kind: "cand" as const, label: `${i + 1}. ${h.name}: ${h.moved} species moved on` }))} label={`The ${hubs?.rows.length ?? 12} stepping-stone places as of ${yearLabel(year)}`} />
+            <ol className="hub-list">
+              {(hubs?.rows ?? []).map((h, i) => (
+                <li key={h.id}>
+                  <span className="brank">{i + 1}</span>
+                  <span><b>{h.name}</b><span className="small quiet"> {h.subregion}</span></span>
+                  <span className="hub-bar" aria-hidden="true"><i style={{ width: `${(h.moved / Math.max(hubs!.rows[0].moved, 1)) * 100}%` }} /></span>
+                  <span className="num">{h.moved} species, to {h.reach} places</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <Note tone="caution" title="A description, not a forecast">
+            We checked whether a species newly recorded in one of these places went on to spread further than one recorded elsewhere. It did for the lists made in 2000 (1.30 times as many new places), but not for 1990 (0.72 times). Densely recorded places also look like hubs partly because they record more. <A href={`${REPO}/blob/main/results/HUBS.md`} color="inherit" hasUnderline>The check and its numbers</A>.
+          </Note>
+          <QueryStrip result={hubs as QueryResult | null} />
+        </section>
       </div>
     </>
   );

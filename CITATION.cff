@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use STOWAWAY or its sealed forecasts, please cite it as below, and cite FirstRecords for the data."
+title: "STOWAWAY: which invasive species reaches a country next, graded against the ten years that followed"
+authors:
+  - family-names: Bhanushali
+    given-names: Harsh
+type: software
+license: MIT
+repository-code: "https://github.com/harshbhx/stowaway"
+url: "https://stowaway.byharsh.cv"
+date-released: 2026-12-03
+keywords: [invasive species, biosecurity, graph database, Relate, Neo4j, forecasting]
+references:
+  - type: dataset
+    title: "FirstRecords v4.0"
+    authors:
+      - family-names: Seebens
+        given-names: Hanno
+      - family-names: Renard Truong
+        given-names: Thomas
+    doi: 10.5281/zenodo.18759840

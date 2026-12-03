@@ -75,9 +75,9 @@ class Engine {
     return this.call<boolean>({ type: "genome" });
   }
 
-  /** Load GBIF's present-day evidence (needed by seen_in). */
-  seen() {
-    return this.call<boolean>({ type: "seen" });
+  /** Load GBIF's present-day evidence (needed by seen_in): for one place, or for every place. */
+  seen(place?: number) {
+    return this.call<boolean>({ type: "seen", place });
   }
 
   async query<R = Record<string, unknown>>(name: QueryName, params: Params): Promise<QueryResult<R>> {

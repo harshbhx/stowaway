@@ -196,9 +196,28 @@ export function seenLoaded(exec: Exec): boolean {
   return Boolean(r.rows[0]?.s);
 }
 
-/** GBIF evidence for Today's lists: present-day occurrence records by country. Never used for a past capsule. */
-export function loadSeen(exec: Exec, file: SeenFile): number {
-  for (let i = 0; i < file.rows.length; i += 8000) {
+/** Has GBIF's evidence for this place been loaded? (A place can be loaded on its own.) */
+export function seenLoadedFor(exec: Exec, place: number): boolean {
+  const r = must(exec, "MATCH (r:Region {id: $id}) RETURN coalesce(r.seenLoaded, false) AS s", { id: place });
+  return Boolean(r.rows[0]?.s);
+}
+
+/** GBIF evidence for Today's lists: present-day occurrence records by country. Never used for a past capsule.
+    With `places`, loads only those places' rows (a few hundred each), so one country's Today list needs no
+    full load; without, loads every place not loaded yet. Either way no row is ever created twice. */
+export function loadSeen(exec: Exec, file: SeenFile, places?: number[]): number {
+  const meta = must(exec, "MATCH (m:Meta) RETURN coalesce(m.seenBase, false) AS base").rows[0] as { base: boolean };
+  if (!meta.base) {
+    must(exec, "MATCH (t:Taxon) WHERE t.idx IN $idx SET t.gbifChecked = true", { idx: file.checked });
+    must(exec, "MATCH (r:Region) WHERE r.idx IN $idx SET r.gbifScope = 'country'", { idx: file.scoped });
+    if (file.evidence) must(exec, "CREATE (:Evidence {source: $source, kind: $kind, url: $url, fetchedAt: $fetchedAt, minRecords: $minRecords, citation: $citation})", file.evidence);
+    must(exec, "MATCH (m:Meta) SET m.seenBase = true");
+  }
+  const regions = must(exec, "MATCH (r:Region) RETURN r.id AS id, r.idx AS idx, coalesce(r.seenLoaded, false) AS done").rows as { id: number; idx: number; done: boolean }[];
+  const wanted = places ? new Set(places) : null;
+  const todo = new Set(regions.filter((r) => !r.done && (!wanted || wanted.has(r.id))).map((r) => r.idx));
+  const rows = file.rows.filter((e) => todo.has(e[1]));
+  for (let i = 0; i < rows.length; i += 8000) {
     must(
       exec,
       `MATCH (r:Region) WITH r ORDER BY r.idx WITH collect(r) AS regs
@@ -206,14 +225,12 @@ export function loadSeen(exec: Exec, file: SeenFile): number {
        UNWIND $rows AS e
        WITH ts[e[0]] AS t, regs[e[1]] AS r, e
        CREATE (t)-[:SEEN_IN {records: e[2], source: 'GBIF'}]->(r)`,
-      { rows: file.rows.slice(i, i + 8000) },
+      { rows: rows.slice(i, i + 8000) },
     );
   }
-  must(exec, "MATCH (t:Taxon) WHERE t.idx IN $idx SET t.gbifChecked = true", { idx: file.checked });
-  must(exec, "MATCH (r:Region) WHERE r.idx IN $idx SET r.gbifScope = 'country'", { idx: file.scoped });
-  if (file.evidence) must(exec, "CREATE (:Evidence {source: $source, kind: $kind, url: $url, fetchedAt: $fetchedAt, minRecords: $minRecords, citation: $citation})", file.evidence);
-  must(exec, "MATCH (m:Meta) SET m.seen = true");
-  return file.rows.length;
+  if (todo.size) must(exec, "MATCH (r:Region) WHERE r.idx IN $idx SET r.seenLoaded = true", { idx: [...todo] });
+  if (regions.every((r) => r.done || todo.has(r.idx))) must(exec, "MATCH (m:Meta) SET m.seen = true");
+  return rows.length;
 }
 
 export function stats(exec: Exec): { nodes: number; relationships: number } {

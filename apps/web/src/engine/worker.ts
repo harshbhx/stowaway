@@ -2,7 +2,7 @@
 // Relate runs here, in a dedicated worker, so the page never blocks and OPFS storage is allowed.
 import init, { RelateDb } from "@relate/relate-wasm";
 import wasmUrl from "@relate/relate-wasm/relate_bg.wasm?url";
-import { QUERIES, loadCore, loadRoutes, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
+import { QUERIES, loadCore, loadRoutes, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, seenLoadedFor, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
 import type { EngineInfo, FromWorker, Stage, ToWorker } from "./types";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -17,7 +17,9 @@ let ready: Promise<EngineInfo> | null = null;
 // two concurrent loads would create every route twice and double its weight in the score.
 const routeLoads = new Map<number, Promise<number>>();
 let genomeLoad: Promise<void> | null = null;
-let seenLoad: Promise<void> | null = null;
+// Evidence loads run one after another, so the same place is never loaded twice.
+let seenChain: Promise<unknown> = Promise.resolve();
+let seenFile: Promise<SeenFile> | null = null;
 
 const post = (m: FromWorker) => self.postMessage(m);
 const progress = (id: number, stage: Stage["stage"], label: string, pct: number) =>
@@ -35,7 +37,7 @@ async function boot(id: number): Promise<EngineInfo> {
   await init({ module_or_path: wasmUrl });
   const manifest = await json<{ sha256: string; builtAt: string; capsules: number[]; counts: Record<string, number> }>("manifest.json");
   // bump LOADER when the browser graph changes shape, so an old cached store is not reused
-  const LOADER = 3;
+  const LOADER = 4;
   const name = `opfs://stowaway-${manifest.sha256.slice(0, 16)}-v${LOADER}`;
   let storage: EngineInfo["storage"] = "browser storage (OPFS)";
   progress(id, "open", "Opening browser storage", 0.02);
@@ -126,16 +128,18 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
       await genomeLoad;
       post({ id: m.id, type: "ok", result: true });
     } else if (m.type === "seen") {
-      seenLoad ??= (async () => {
-        if (!seenLoaded(exec)) {
-          loadSeen(exec, await json<SeenFile>("seen.json"));
-          if (info) Object.assign(info, stats(exec));
-        }
-      })().catch((e) => {
-        seenLoad = null;
-        throw e;
+      const place = m.place;
+      const job = seenChain.then(async () => {
+        if (place === undefined ? seenLoaded(exec) : seenLoadedFor(exec, place)) return;
+        seenFile ??= json<SeenFile>("seen.json").catch((e) => {
+          seenFile = null;
+          throw e;
+        });
+        loadSeen(exec, await seenFile, place === undefined ? undefined : [place]);
+        if (info) Object.assign(info, stats(exec));
       });
-      await seenLoad;
+      seenChain = job.catch(() => {});
+      await job;
       post({ id: m.id, type: "ok", result: true });
     } else if (m.type === "query") {
       post({ id: m.id, type: "ok", result: run(m.name, QUERIES[m.name], m.params) });

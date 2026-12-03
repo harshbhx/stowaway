@@ -13,8 +13,23 @@ copyFileSync(`${root}/brand/favicon/apple-touch-icon.png`, `${pub}/apple-touch-i
 const tokens = JSON.parse(readFileSync(`${root}/brand/tokens.json`, "utf8"));
 writeFileSync(
   fileURLToPath(new URL("../src/themes/stowaway/brand.generated.ts", import.meta.url)),
-  `// Generated from brand/tokens.json by scripts/sync-brand.mjs. Do not edit.\nexport const brand = ${JSON.stringify({ color: tokens.color, font: tokens.font, radius: tokens.radius }, null, 2)} as const;\n`,
+  `// Generated from brand/tokens.json by scripts/sync-brand.mjs. Do not edit.\nexport const brand = ${JSON.stringify({ color: tokens.color, paint: tokens.paint, font: tokens.font, radius: tokens.radius }, null, 2)} as const;\n`,
 );
+// the animated mark, inline: its layers go into a component and its keyframes into one stylesheet,
+// so the site plays exactly the loop that brand/logo/mark-animated-*.svg and brand/gif/mark.gif show
+const live = readFileSync(`${root}/brand/logo/mark-animated-dark.svg`, "utf8");
+const keyframes = live.match(/<style>([\s\S]*?)<\/style>/)[1];
+const layers = live.replace(/^[\s\S]*?<\/style>/, "").replace(/<\/svg>\s*$/, "");
+writeFileSync(
+  fileURLToPath(new URL("../src/ui/mark.generated.ts", import.meta.url)),
+  `// Generated from brand/logo/mark-animated-dark.svg by scripts/sync-brand.mjs. Do not edit.\nexport const MARK_LAYERS = ${JSON.stringify(layers)};\n`,
+);
+writeFileSync(
+  fileURLToPath(new URL("../src/styles/mark.generated.css", import.meta.url)),
+  `/* Generated from brand/logo/mark-animated-dark.svg by scripts/sync-brand.mjs. Do not edit. */\n${keyframes}\n`,
+);
+// brand colours, paints and font stacks as CSS variables for the hand-written stylesheet
+copyFileSync(`${root}/brand/tokens.css`, fileURLToPath(new URL("../src/styles/brand.generated.css", import.meta.url)));
 mkdirSync(`${pub}/brand/fonts`, { recursive: true });
 cpSync(`${root}/brand/fonts`, `${pub}/brand/fonts`, { recursive: true });
 console.log("brand synced");

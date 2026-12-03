@@ -17,21 +17,22 @@ export const stowawayTheme = defineTheme({
 
   typography: {
     scale: {base: 16, ratio: 1.2},
-    body: {family: brand.font.display, fallbacks: sans},
-    heading: {family: brand.font.display, fallbacks: sans, weight: 'bold'},
+    body: {family: brand.font.text, fallbacks: sans},
+    heading: {family: brand.font.text, fallbacks: sans, weight: 'semibold'},
     code: {family: brand.font.mono, fallbacks: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'},
   },
-  radius: {base: 6, multiplier: 1},
+  radius: {base: 4, multiplier: 1},
   motion: {fast: 120, medium: 220, slow: 420, ratio: 0.75},
 
   tokens: {
-    // [light, dark]. Dark is the default: a ship's hold at night. Light is paper and ink.
-    '--color-background-body': [c.paper, c.ink],
+    // [light, dark]. Dark is the default: the terminal on the night shift. Light is the morning shift: harbour haze.
+    '--color-background-body': [c.mist, c.ink],
     '--color-background-surface': [c.card, c.deck],
     '--color-background-card': [c.card, c.deck],
     '--color-background-popover': [c.card, c.hold],
     '--color-background-muted': ['#0F1B2D0F', '#F4F1EA0F'],
     '--color-background-inverted': [c.ink, c.paper],
+    '--color-syntax-background': ['#F1F5F8', '#0B1524'],
 
     '--color-text-primary': [c.ink, c.paper],
     '--color-text-secondary': [c.slate, c.fog],
@@ -50,9 +51,9 @@ export const stowawayTheme = defineTheme({
     '--focus-outline-color': 'var(--color-accent)',
 
     '--color-border': ['#0F1B2D24', '#9DB0C938'],
-    '--color-border-emphasized': ['#8B8475', '#5E82B4'],
-    '--color-skeleton': ['#DCD5C6', c.rule],
-    '--color-track': ['#DCD5C6', c.rule],
+    '--color-border-emphasized': ['#7A8798', '#5E82B4'],
+    '--color-skeleton': ['#D3DCE3', c.rule],
+    '--color-track': ['#D3DCE3', c.rule],
     '--color-neutral': ['#0F1B2D1A', '#9DB0C933'],
     '--color-overlay-hover': ['#0F1B2D0D', '#F4F1EA0D'],
     '--color-overlay-pressed': ['#0F1B2D1A', '#F4F1EA1A'],
@@ -84,11 +85,10 @@ export const stowawayTheme = defineTheme({
     '--color-border-blue': ['#335C8E', '#8DB4E6'],
     '--color-background-blue': ['#335C8E1F', '#7FA8DD2E'],
 
-    '--color-syntax-background': ['#F8F6F1', '#0B1524'],
   },
 
   components: {
-    heading: {base: {letterSpacing: '-0.015em'}},
+    heading: {base: {letterSpacing: '-0.01em'}},
     button: {base: {fontWeight: 'var(--font-weight-semibold)'}},
   },
 });

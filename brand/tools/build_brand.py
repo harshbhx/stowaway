@@ -62,11 +62,9 @@ TOKENS = {
         "reefer": "#DDE6EA",
     },
     "font": {
-        "display": "Big Shoulders",          # signage: the wordmark, page titles, big numbers
-        "stencil": "Big Shoulders Stencil",  # numbers painted on containers, 40 px and up only
-        "text": "IBM Plex Sans",             # everything read
-        "serif": "Newsreader",               # scientific names, always italic
-        "mono": "IBM Plex Mono",             # Cypher and code only
+        "display": "Overpass",                     # signage, from Highway Gothic: titles, numbers, stamps
+        "text": "Atkinson Hyperlegible Next",      # everything read; drawn by the Braille Institute for legibility
+        "mono": "Atkinson Hyperlegible Mono",      # Cypher and code only
     },
     "radius": {"sm": 3, "md": 5, "lg": 8, "xl": 12},
     "space": [0, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128],
@@ -311,10 +309,10 @@ def main() -> None:
     (out / "social").mkdir(exist_ok=True)
     (out / "gif").mkdir(exist_ok=True)
 
-    bold = load_font(FONTS / "BigShoulders-Variable.woff2", 800)
-    cap = bold["OS/2"].sCapHeight / bold["head"].unitsPerEm      # Big Shoulders ExtraBold: 0.80
+    bold = load_font(FONTS / "Overpass-Variable.woff2", 900)
+    cap = bold["OS/2"].sCapHeight / bold["head"].unitsPerEm      # Overpass Black: 0.70
     word_size = BOX[3] / cap                                      # cap height = container height
-    word, word_w = text_path(bold, "STOWAWAY", word_size, tracking=0.02)
+    word, word_w = text_path(bold, "STOWAWAY", word_size, tracking=0.0)
     cap_h = BOX[3]
 
     themes = {
@@ -381,14 +379,14 @@ def main() -> None:
                     str(out / "favicon/favicon-48.png"), str(out / "favicon/favicon.ico")], check=True)
 
     # ------------------------------------------------------ social preview ----
-    reg = load_font(FONTS / "IBMPlexSans-Variable.woff2", 400)
-    serif = load_font(FONTS / "Newsreader-Italic-Variable.woff2", 500)
-    sten = load_font(FONTS / "BigShouldersStencil-Variable.woff2", 800)
+    reg = load_font(FONTS / "AtkinsonHyperlegibleNext-Variable.woff2", 400)
+    serif = load_font(FONTS / "AtkinsonHyperlegibleNext-Italic-Variable.woff2", 500)
+    sten = load_font(FONTS / "Overpass-Variable.woff2", 900)
     P = TOKENS["paint"]
 
     def crate(x: float, y: float, w: float, h: float, paint: str, big: str, small: str) -> str:
         """A container seen from the side: corrugated wall, rails, corner castings and stencilled markings."""
-        n, n_w = text_path(sten, big, h * 0.52, 0.01)
+        n, n_w = text_path(sten, big, h * 0.4, 0.0)
         l, _ = text_path(reg, small, h * 0.13)
         ridges = "".join(f'<rect x="{x + i:.0f}" y="{y + 7}" width="3" height="{h - 14}" fill="#000" opacity="0.16"/>'
                          for i in range(14, int(w) - 8, 14))
@@ -400,8 +398,8 @@ def main() -> None:
                 f'<path transform="translate({x + 22} {y + h * 0.60:.1f})" d="{n}" fill="{C["paper"]}"/>'
                 f'<path transform="translate({x + 24} {y + h * 0.82:.1f})" d="{l}" fill="{C["paper"]}" opacity="0.92"/>')
 
-    q1, _ = text_path(bold, "Which invasive species", 66, 0.005)
-    q2, _ = text_path(bold, "reaches your country next?", 66, 0.005)
+    q1, _ = text_path(bold, "Which invasive species", 54, 0.0)
+    q2, _ = text_path(bold, "reaches your country next?", 54, 0.0)
     sub, _ = text_path(reg, "A Relate graph of 79,621 first sightings, graded", 27)
     sub2, _ = text_path(reg, "against the ten years that followed.", 27)
     stamp_txt, stamp_w = text_path(bold, "ARRIVED 2004", 36, tracking=0.05)
@@ -481,10 +479,8 @@ def main() -> None:
     (out / "tokens.json").write_text(json.dumps(TOKENS, indent=2) + "\n")
     css = [":root {"] + [f"  --sw-{k}: {v};" for k, v in C.items()] + [
         f"  --sw-paint-{k}: {v};" for k, v in TOKENS["paint"].items()] + [
-        f"  --sw-font-display: '{TOKENS['font']['display']}', 'Arial Narrow', sans-serif;",
-        f"  --sw-font-stencil: '{TOKENS['font']['stencil']}', '{TOKENS['font']['display']}', 'Arial Narrow', sans-serif;",
+        f"  --sw-font-display: '{TOKENS['font']['display']}', ui-sans-serif, system-ui, sans-serif;",
         f"  --sw-font-text: '{TOKENS['font']['text']}', ui-sans-serif, system-ui, sans-serif;",
-        f"  --sw-font-serif: '{TOKENS['font']['serif']}', Georgia, serif;",
         f"  --sw-font-mono: '{TOKENS['font']['mono']}', ui-monospace, monospace;",
     ] + [f"  --sw-radius-{k}: {v}px;" for k, v in TOKENS["radius"].items()] + [
         f"  --sw-space-{i}: {v}px;" for i, v in enumerate(TOKENS["space"])] + [

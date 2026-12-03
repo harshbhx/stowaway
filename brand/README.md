@@ -22,7 +22,7 @@ It needs `fonttools` with `brotli` (to read WOFF2), `rsvg-convert` and `ffmpeg`.
 | `favicon/` | `favicon.svg` (thick-stroke small-size mark), `favicon.ico`, PNGs from 16 to 512 px, `apple-touch-icon.png` |
 | `social/` | `social-preview.png` (1280 × 640) for GitHub and Open Graph |
 | `gif/` | `mark.gif` and `mark.mp4` (the six-second loop: look, duck, scan, peek), for places where an SVG can't animate; `stamp-arrived.gif` (the Reveal stamp) |
-| `fonts/` | Big Shoulders, Big Shoulders Stencil, IBM Plex Sans and Newsreader Italic as variable WOFF2, IBM Plex Mono as TTF and WOFF2, with their SIL Open Font License texts. The site and the docs serve these files; the build script reads them |
+| `fonts/` | Overpass (signage) and Atkinson Hyperlegible Next, roman and italic, and Mono (reading and code) as variable WOFF2, with their SIL Open Font License texts. The site and the docs serve these files; the build script reads them |
 | `tokens.json`, `tokens.css` | Design tokens |
 
 ## The mark, in short

@@ -86,3 +86,18 @@ a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-weight: 600; 
 .sw-crate { background: var(--surface); padding: 18px 20px; display: grid; gap: 4px; align-content: start; }
 .sw-crate b { font-weight: 600; font-size: 1.9rem; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .sw-crate span { font-size: 0.82rem; line-height: 1.4; color: var(--color-fd-muted-foreground); }
+
+/* diagrams (components/diagrams.tsx) */
+.sw-diagram { margin: 1.5rem 0 2rem; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: 10px; overflow-x: auto; }
+.sw-diagram svg { width: 100%; min-width: 640px; height: auto; display: block; }
+.sw-diagram figcaption { font-size: 0.85rem; color: var(--color-fd-muted-foreground); }
+.dg-box rect { fill: var(--color-fd-background); stroke: color-mix(in srgb, var(--color-fd-foreground) 20%, transparent); stroke-width: 1; }
+.dg-box.core rect { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 10%, var(--color-fd-background)); }
+.dg-box.out rect { stroke: color-mix(in srgb, var(--color-fd-foreground) 30%, transparent); }
+.dg-box.data rect { stroke-dasharray: 4 3; }
+.dg-t { font-size: 14px; font-weight: 600; fill: var(--color-fd-foreground); }
+.dg-box.core .dg-t { fill: var(--color-fd-primary); }
+.dg-s { font-size: 12px; fill: var(--color-fd-muted-foreground); }
+.dg-edge path { fill: none; stroke: color-mix(in srgb, var(--color-fd-foreground) 35%, transparent); stroke-width: 1.4; }
+.dg-head { fill: color-mix(in srgb, var(--color-fd-foreground) 35%, transparent); }
+.dg-l { font-size: 11px; fill: var(--color-fd-muted-foreground); font-family: var(--font-mono), ui-monospace, monospace; }

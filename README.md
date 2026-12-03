@@ -5,11 +5,20 @@
   </picture>
 </p>
 
-<p align="center"><b>Which invasive species reaches your country next?</b><br>
-A Relate graph of 79,621 first sightings that ranks what's coming, shows the routes behind each name, and grades its own past warnings.</p>
+<h3 align="center">Which invasive species reaches your country next?</h3>
+
+<p align="center">A Relate graph of 79,621 first sightings that ranks what's coming,<br>shows the routes behind each name, and grades its own past warnings.</p>
 
 <p align="center">
-  <a href="https://stowaway.byharsh.cv">Live site</a> ·
+  <a href="https://github.com/harshbhx/stowaway/actions/workflows/ci.yml"><img src="https://github.com/harshbhx/stowaway/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Relate-1.5.0-0B1524" alt="Relate 1.5.0">
+  <a href="docs/PREREG.md"><img src="https://img.shields.io/badge/test-pre--registered-2E7D5B" alt="Pre-registered test"></a>
+  <a href="https://doi.org/10.5281/zenodo.18759840"><img src="https://img.shields.io/badge/data-CC%20BY%204.0-1F5FAE" alt="Data: CC BY 4.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-555" alt="Code: MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://stowaway.byharsh.cv"><b>Live site</b></a> ·
   <a href="https://stowaway.byharsh.cv/docs">Docs</a> ·
   <a href="results/RESULTS.md">Results</a> ·
   <a href="results/ROBUSTNESS.md">Stress tests</a> ·
@@ -20,57 +29,140 @@ A Relate graph of 79,621 first sightings that ranks what's coming, shows the rou
 
 ![The landing page: containers on the quay carry the numbers, and under them Spain's arrivals board as of 2000, with the Asian tiger mosquito stamped ARRIVED 2004](docs/media/landing.png)
 
-**Result: PASS.** In a test written down before it ran, the graph's watch lists put 2.4 times (1990) and 2.7 times (2000) as many real arrivals in their top 100 as the "most widespread species" rule, and about 2 times as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses. [Results](results/RESULTS.md) · [Stress tests](results/ROBUSTNESS.md)
+> **Result: PASS.** In a test written down before it ran, STOWAWAY's watch lists caught **2.4 times (1990) and 2.7 times (2000)** as many real arrivals in their top 100 as the "most widespread species" rule, and about **2 times** as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 of 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses.
+
+**Built for the Relate by Neo4j Hackathon** (December 2026) by [Harsh Bhanushali](https://github.com/harshbhx). The whole thing runs on [Relate](https://github.com/relatedb/relate): the routes are learned in Cypher, the lists are ranked in Cypher, and the live site runs the same graph in your browser tab. While building it we also found, traced and fixed [a bug in Relate itself](#a-bug-we-found-in-relate).
+
+## Contents
+
+- [Use case](#use-case)
+- [How it works](#how-it-works)
+- [What you can do on the site](#what-you-can-do-on-the-site)
+- [How it uses Relate](#how-it-uses-relate)
+- [Results](#results)
+- [A bug we found in Relate](#a-bug-we-found-in-relate)
+- [Setup and run](#setup-and-run)
+- [What's in this repository](#whats-in-this-repository)
+- [How it was built and checked](#how-it-was-built-and-checked)
+- [Statement of tools used](#statement-of-tools-used)
+- [Cite, licence and credits](#cite-licence-and-credits)
 
 ## Use case
 
-Plant-protection officers, port inspectors and farm advisers choose, every season, which few foreign species to watch for. Invasive species cost the world more than $423 billion in 2019 ([IPBES 2023](https://www.ipbes.net/ias)). A useful watch list is short, ranked and explained.
+Invasive species cost the world more than $423 billion in 2019 ([IPBES 2023](https://www.ipbes.net/ias)), and the cheapest place to stop one is before it settles. So every season, plant-protection officers, port inspectors and farm advisers choose a few foreign species to watch for out of tens of thousands. A useful watch list is **short, ranked and explained**: an officer has to know not just *what* to look for, but *why this one*.
 
-STOWAWAY answers: **given everything recorded up to a year, which foreign species are most likely to be recorded in this place in the next ten years, and why?**
+STOWAWAY answers one question:
 
-The relationships that matter form a three-step, time-ordered path:
+> **Given everything recorded up to a year, which foreign species are most likely to be recorded in this place in the next ten years, and why?**
+
+| Who | What they get |
+| --- | --- |
+| Biosecurity and plant-protection officers | A ranked shortlist for their country, with the routes behind every name, as CSV |
+| Farm advisers and extension staff | What is one step away, in plain words, with common names |
+| Students and researchers | An open graph, every query, and an honest back-test they can rerun |
+| AI agents | Grounded answers from a sealed graph over MCP, unable to peek at the future |
+
+## How it works
+
+Species don't spread at random. They move along trade and travel routes, and places that keep sending species to each other tend to keep doing it. So the question becomes a three-step, time-ordered path through a graph:
 
 ```
 (species) -[RECORDED_IN, by year T]-> (place it's already in) -[ROUTE learned from the decade before T]-> (your place)
 ```
 
-A route from place A to place B is how often species that were in A turned up next in B during the last ten years. A species scores high when it already sits in places with strong routes into yours. A flat "where is this species" table can't see this; you need the hop through the places and the time on every edge.
+```mermaid
+graph LR
+  T["(:Taxon)<br/>26,303 species"] -- "RECORDED_IN {year}<br/>79,621" --> A["(:Region)<br/>where it already is"]
+  A -- "ROUTE {asOf, group, q}<br/>160,200" --> B["(:Region)<br/>your place"]
+  T -. "SEEN_IN {records}<br/>109,031" .-> B
+```
 
-**Who benefits:** biosecurity and plant-protection officers (a shortlist with reasons, as CSV), farm advisers (what's one step away, in plain words), students and researchers (an open graph and an honest back-test), and AI agents (grounded answers from a sealed graph over MCP).
+1. **Learn the routes.** For every pair of places, Relate counts how many species that were already in place A were first recorded in place B over the previous ten years, out of how many could have been. Small samples are pulled towards the average, and each place keeps its 40 strongest incoming routes, per species group. That strength is `q`.
+2. **Score each species.** A species scores high when it already sits in places with strong routes into yours. Each route is a separate chance to make the jump:
+
+   $$\text{score} = 1 - \prod_{\text{places } a \text{ it is in}} \left(1 - q_{a \to \text{you}}\right)^{w}$$
+
+   where `w` is 1 if the species reached place `a` in the last 20 years and 0.3 if it has been there longer.
+3. **Explain it.** Every name on the list carries its routes: which places it is already in, how strong each route is, and since when.
+
+A flat "where is this species" table can't do this. You need the hop through the places, and you need time on every edge, so that a list made "as of 2000" knows nothing after 2000.
+
+**A worked example: Spain, insects, as of 2000.** This is what the graph knew at the end of 2000, and what happened next:
+
+| Rank | Species | Score | Routes into Spain it already sat on | Recorded in Spain by 2023? |
+| --- | --- | --- | --- | --- |
+| 1 | *Aedes albopictus*, Asian tiger mosquito | 0.416 | 5: Fiji, Cuba, Argentina, Dominican Republic, Barbados | **Yes, 2004** |
+| 2 | *Apis mellifera*, honey bee | 0.292 | 3: Panama, Argentina, Puerto Rico | No |
+| 3 | *Cinara cupressi*, cypress aphid | 0.278 | 2: Malawi, Yemen | No |
+| 4 | *Thrips palmi* | 0.212 | 2 | No |
+| 5 | *Monomorium destructor*, destructive trailing ant | 0.156 | 1 | No |
+
+The top pick, a mosquito that carries dengue and chikungunya, was first recorded in Spain four years later. The next four were not. That is what a good watch list looks like in this field: it is much better than the alternatives, and most of its picks still miss. STOWAWAY shows both.
+
+## What you can do on the site
+
+Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no account, no key: the graph loads into your tab and nothing you do leaves it.
+
+| Page | What it does |
+| --- | --- |
+| [Watch list](https://stowaway.byharsh.cv/watch) | Pick a place, a year and a species group. Press **Reveal** to see what really arrived, next to both simple rules. Switch to **Graph** to see the Relate graph behind the board. Download as CSV or copy a link |
+| [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
+| [Species](https://stowaway.byharsh.cv/species) | Search by scientific or common name and see where one species is likely to turn up next (the weaker view; the page says so) |
+| [Routes](https://stowaway.byharsh.cv/routes) | Where a place's new species come from, what is already within 800 km, and the stepping-stone places species pass through |
+| [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, the stress tests, where it fails, and the sealed forecasts |
+| [Engine](https://stowaway.byharsh.cv/engine) | The live schema, every query (runnable), and a Cypher console on the graph in your tab |
 
 ![The Relate graph behind Spain's insect board: species, the places they are recorded in, and the routes into Spain](docs/media/graph.png)
 
-![How a species reaches the board: the Asian tiger mosquito already sits on five of the insect routes into Spain](docs/media/story.png)
-
-![Watch list with Reveal: 4 of the top 20 arrived, against 3 for each simple rule](docs/media/watch-reveal.png)
-
-**What you can do on the site**
-
-| | |
-| --- | --- |
-| [Watch list](https://stowaway.byharsh.cv/watch) | Pick a place, a year and a group. Press Reveal to see what really arrived, next to both simple rules. Download it as CSV or copy a link. |
-| [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and show the count. |
-| [Species](https://stowaway.byharsh.cv/species) | Search by scientific or common name and see where one species is likely to turn up next. (The weaker view; the page says so.) |
-| [Routes](https://stowaway.byharsh.cv/routes) | Where a place's new species come from, and what is already within 800 km. |
-| [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, the stress tests, where it fails, and the sealed forecasts. |
-| [Engine](https://stowaway.byharsh.cv/engine) | Every query, runnable, and a Cypher console on the graph in your tab. |
-
-![Germany's list today: species GBIF already holds records of are set aside, and the American grapevine leafhopper tops what is left](docs/media/today-gbif.png)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/story.png" alt="How a species reaches the board: the Asian tiger mosquito already sits on five of the insect routes into Spain"></td>
+    <td width="50%"><img src="docs/media/watch-reveal.png" alt="Watch list with Reveal: 4 of the top 20 arrived, against 3 for each simple rule"></td>
+  </tr>
+  <tr>
+    <td>How a species reaches the board, step by step</td>
+    <td>Reveal: what really arrived, against both simple rules</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/today-gbif.png" alt="Germany's list today: species GBIF already holds records of are set aside, and the American grapevine leafhopper tops what is left"></td>
+    <td><img src="docs/media/engine.png" alt="The Engine page: the live schema, the queries and a Cypher console"></td>
+  </tr>
+  <tr>
+    <td>Today's list, checked against GBIF</td>
+    <td>The engine room: schema, queries, console</td>
+  </tr>
+</table>
 
 ## How it uses Relate
 
-- **Mode: single file.** `data/stowaway.rl` (7.6 MB, 26,596 nodes, 349,131 relationships), plus four sealed capsules in `data/capsules/` (3 to 4 MB each).
-- **Why this mode:** judges, agents and the CLI open the exact file the results came from; it lives in git; and a capsule can be handed to an agent as one read-only file that holds nothing after its year. The website runs Relate's WebAssembly build, which can't open a `.rl` bundle, so it rebuilds the same graph from an export of this file. A test checks the two answer identically.
-- **The model is Cypher.** Relate learns the routes ([`queries/learn/`](queries/learn)) and ranks the species ([`queries/watchlist.cypher`](queries/watchlist.cypher)). Each sealed capsule learns from its own records only.
-- **What the graph models:**
+**Mode: single file.** `data/stowaway.rl` (7.6 MB, 26,596 nodes, 349,131 relationships), plus four sealed capsules in `data/capsules/` (3 to 4 MB each).
+
+**Why this mode:** judges, agents and the CLI open the exact file the results came from; it lives in git; and a capsule can be handed to an agent as one read-only file that holds nothing after its year. The website runs Relate's WebAssembly build, which can't open a `.rl` bundle, so it rebuilds the same graph from an export of this file. A test checks that the two answer identically.
+
+**The model is Cypher.** Relate learns the routes ([`queries/learn/`](queries/learn)) and ranks the species ([`queries/watchlist.cypher`](queries/watchlist.cypher)). Each sealed capsule learns from its own records only.
+
+```mermaid
+flowchart LR
+  FR["FirstRecords v4.0<br/>(checksummed)"] --> PD["pandas: clean"]
+  PD --> ST[("data/stowaway.rl")]
+  GB["GBIF: counts by country,<br/>common names"] --> ST
+  ST -- "queries/learn/*.cypher" --> RT["ROUTE edges<br/>per year and group"]
+  RT --> ST
+  ST -- "records up to a year only" --> CP[("data/capsules/<br/>1980 1990 2000 2010")]
+  ST -- "watchlist.cypher" --> WL["watch lists, back-test,<br/>sealed forecasts"]
+  ST -- "export" --> WEB["live site: Relate WASM<br/>in a web worker"]
+  CP -- "relate serve --mcp" --> AG["agents, read-only"]
+```
+
+**What the graph models:**
 
 | | |
 | --- | --- |
 | `(:Taxon)` 26,303 | species, with group, taxonomy, a common name where GBIF has one, and a 24-number spread vector |
 | `(:Region)` 267 | countries, islands and large regions, with a point location |
-| `(:Subregion)` 12, `(:Continent)` 7 | the world regions the neighbour rule and native flag use |
+| `(:Subregion)` 12, `(:Continent)` 7 | the world regions the neighbour rule and the native flag use |
 | `(:Capsule)` 5, `(:Meta)` 1, `(:Evidence)` 1 | which years exist, where the data came from, and when GBIF was asked |
-| `-[:RECORDED_IN {year}]->` 79,621 | species first recorded in a place |
+| `-[:RECORDED_IN {year}]->` 79,621 | a species first recorded in a place |
 | `-[:ROUTE {asOf, group, q, moved, eligible}]->` 160,200 | the 40 strongest routes into each place, per group and capsule, learned in Relate |
 | `-[:SEEN_IN {records}]->` 109,031 | GBIF already holds occurrence records of this species in this country (full store only) |
 
@@ -80,6 +172,7 @@ A route from place A to place B is how often species that were in A turned up ne
 | --- | --- |
 | Route learning in Cypher: counts, smoothing and top-40 pruning | [`queries/learn/`](queries/learn): each sealed capsule learns from its own records |
 | Multi-hop, year-filtered Cypher with `NOT EXISTS` subqueries | [`watchlist.cypher`](queries/watchlist.cypher), [`where_next.cypher`](queries/where_next.cypher): shared by site, CLI, tests and agents |
+| Aggregation over the route graph | [`hubs.cypher`](queries/hubs.cypher): the stepping-stone places on the Routes page |
 | Single-file bundles, `relate clone` to compact them, read-only opens | [`pipeline/stowaway/store.py`](pipeline/stowaway/store.py) |
 | Sealed capsules: the graph cut at a year | [`data/capsules/`](data/capsules) |
 | Full-text indexes over scientific and common names | [`search_species.cypher`](queries/search_species.cypher), [`search_place.cypher`](queries/search_place.cypher) |
@@ -92,11 +185,52 @@ A route from place A to place B is how often species that were in A turned up ne
 
 **What Relate doesn't do here:** pandas cleans the raw CSV before loading, and GBIF's counts arrive as a CSV. Everything after that, learning the routes and ranking species, is Cypher running in Relate. A numpy twin exists only as a cross-check and for the stress tests; it learns the same routes and agrees on 100% of every top 100.
 
+## Results
+
+**The registered test.** Hits per 100 picks in each place's top 100, averaged over the 30 places with the most records up to that year. A hit is a species on the list that was first recorded in that place in the following ten years.
+
+| As of | Graph, in Relate | Size rule | Neighbour rule | Chance |
+| --- | --- | --- | --- | --- |
+| 1990 | **8.17** | 3.47 | 3.93 | 0.44 |
+| 2000 | **5.53** | 2.07 | 2.83 | 0.34 |
+
+The pass rule was fixed in advance: at least 1.5 times the size rule and 1.25 times the neighbour rule, in both years. The rule, the places, the years and the baselines are in [`docs/PREREG.md`](docs/PREREG.md), committed before the test ran, SHA-256 `51413d7602249e6d3aa418c7303dd6fcfb7b3fa35a52a8e370cd4d238509311c`. Both years pass with room to spare. [Full results](results/RESULTS.md).
+
+**Stress tests.** These were defined after the test, so they are exploratory ([`results/ROBUSTNESS.md`](results/ROBUSTNESS.md)):
+
+| Question | Answer |
+| --- | --- |
+| Does the pass depend on the settings carried over from a prototype? | No: 75 of 75 other settings pass. Worst margins 1.79 and 1.45 against bars of 1.5 and 1.25 |
+| How uncertain are the ratios? | Graph ÷ size rule: 1.78 to 3.10 (1990), 1.83 to 4.40 (2000), 95% intervals over places |
+| Would any routes do? | No: routes pointed from random places score 3.96 and 2.67, the level of the simple rules |
+| Only the 30 best-recorded places? | No: over every place with enough arrivals the ratios are 2.10 and 1.65 (1990), 2.54 and 1.64 (2000) |
+| Do routes need evidence from their own species group? | Barely matters: requiring it moves hits per 100 by under 0.3 either way, so the registered model stands ([`results/EVIDENCE.md`](results/EVIDENCE.md)) |
+| Are "stepping-stone" places a forecast? | No: species new in a top-10 place spread 0.72 times as far as others in 1990 and 1.30 times in 2000, so the site shows them as description only ([`results/HUBS.md`](results/HUBS.md)) |
+| Where does it fail? | 17 of the 30 scored places are in Europe. In the two African places the graph loses to a simple rule |
+
+![Stress tests on the scorecard: 75 of 75 settings pass, shuffled routes fall to baseline level](docs/media/stress-tests.png)
+
+**Sealed forecasts.** [`results/forecasts-2023.json`](results/forecasts-2023.json) holds today's top 20 for every place and group, for 2024 to 2033, committed with its SHA-256: `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5`. It can't be graded before the mid-2030s; the point is that nobody, including us, can change it before then. [How to check and grade it](results/FORECASTS.md).
+
+**Read with care.** Most picks miss. Within one species group the gain is smaller. Over the whole list, the neighbour rule ranks about as well. And a first record is a detection, not an arrival: a species can be present for years before anyone records it. All of this is on the site, not just here. See [Limits](https://stowaway.byharsh.cv/docs/limits) and the [research it builds on](https://stowaway.byharsh.cv/docs/research).
+
+## A bug we found in Relate
+
+Building the sealed forecasts in parallel, every worker process hung forever at 0% CPU, with no error. We traced it to Relate's load pool: after a process has loaded a store on several threads, a child made with `fork()` inherits the channels to those threads but not the threads, so the child's own `connect` waits for workers that don't exist. It affects Python's `multiprocessing` and `ProcessPoolExecutor` on Linux.
+
+| | |
+| --- | --- |
+| **Found** | Reduced to a 15-line script; `gdb` on the stuck child pointed into `relate_core::load_pool` |
+| **Fixed** | The pool remembers which process spawned its workers and starts fresh ones after a fork, with a regression test that fails without the fix |
+| **Reported** | [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227), with the cause, a workaround and the diff |
+| **Ready to take** | Branch [`fix/load-pool-after-fork`](https://github.com/harshbhx/relate/tree/fix/load-pool-after-fork) on our fork, on top of Relate's `main`; the [fork's README](https://github.com/harshbhx/relate#relate-with-a-fix-for-hangs-after-fork) tells the whole story |
+| **Here** | STOWAWAY builds with the `spawn` start method, which avoids it. Notes in [`docs/upstream/`](docs/upstream) |
+
 ## Setup and run
 
-**Fastest:** open the [live site](https://stowaway.byharsh.cv). Nothing to install, no account, no key; the graph runs in your tab and nothing leaves it.
+**Fastest:** open the [live site](https://stowaway.byharsh.cv).
 
-**Query the committed file** with the Relate CLI (1.5.0):
+**Query the committed graph** with the Relate CLI (1.5.0):
 
 ```sh
 curl -sSfL https://relatedb.ai/install.sh | bash
@@ -113,7 +247,7 @@ relate -d data/stowaway.rl --param text='tiger AND mosquito' --param limit=3 "$(
 relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest"
 ```
 
-**Give an agent the graph** over MCP: config in [`agent/mcp.json`](agent/mcp.json), brief in [`agent/PROMPT.md`](agent/PROMPT.md).
+**Give an agent the graph** over MCP. The config is in [`agent/mcp.json`](agent/mcp.json) and the brief in [`agent/PROMPT.md`](agent/PROMPT.md):
 
 ```sh
 relate serve --mcp stdio --database data/capsules/2000.rl --read-only
@@ -125,7 +259,7 @@ relate serve --mcp stdio --database data/capsules/2000.rl --read-only
 pnpm install
 pnpm dev          # site on http://localhost:5173
 pnpm dev:docs     # docs on http://localhost:3001/docs
-pnpm test         # browser graph answers exactly like data/stowaway.rl; theme contrast
+pnpm test         # the browser graph answers exactly like data/stowaway.rl; theme contrast
 pnpm build        # site + docs in apps/web/dist
 pnpm --filter @stowaway/web e2e   # every page in a real browser, with axe
 ```
@@ -139,67 +273,50 @@ stowaway robustness     # the stress tests
 pytest pipeline/tests
 ```
 
-## Where the data lives
+## What's in this repository
 
 | Path | What |
 | --- | --- |
-| `data/stowaway.rl` | The full graph: every record to 2023, routes for 1980, 1990, 2000, 2010 and today, GBIF evidence |
-| `data/capsules/<year>.rl` | Sealed capsules for 1980, 1990, 2000 and 2010 |
-| `data/gbif/` | Cached GBIF occurrence counts by country and common names |
-| `data/BUILD.json` | Counts and SHA-256 of every store |
-| `apps/web/public/graph/` | The export the website rebuilds the graph from |
-| `results/` | The back-test, the stress tests and the sealed forecasts |
-| `queries/*.cypher`, `queries/learn/*.cypher` | Every query |
-
-## Results
-
-Hits per 100 picks in each place's top 100, averaged over the 30 places with the most records up to that year:
-
-| As of | Graph, in Relate | Size rule | Neighbour rule | Chance |
-| --- | --- | --- | --- | --- |
-| 1990 (test) | **8.17** | 3.47 | 3.93 | 0.44 |
-| 2000 (test) | **5.53** | 2.07 | 2.83 | 0.34 |
-
-Pass rule, fixed in advance: at least 1.5 times the size rule and 1.25 times the neighbour rule in both years. [`docs/PREREG.md`](docs/PREREG.md) SHA-256: `51413d7602249e6d3aa418c7303dd6fcfb7b3fa35a52a8e370cd4d238509311c`.
-
-**Stress tests** (defined afterwards, so exploratory; [`results/ROBUSTNESS.md`](results/ROBUSTNESS.md)):
-
-| Question | Answer |
-| --- | --- |
-| Does the pass depend on the settings carried over from a prototype? | No: 75 of 75 other settings pass. Worst margins 1.79 and 1.45 against bars of 1.5 and 1.25 |
-| How uncertain are the ratios? | Graph ÷ size rule: 1.78 to 3.10 (1990), 1.83 to 4.40 (2000), 95% intervals over places |
-| Would any routes do? | No: routes pointed from random places score 3.96 and 2.67, the level of the simple rules |
-| Only the 30 best-recorded places? | No: over every place with enough arrivals the ratios are 2.10 and 1.65 (1990), 2.54 and 1.64 (2000) |
-| Where does it fail? | 17 of the 30 scored places are in Europe. In the two African places the graph loses to a simple rule |
-
-![Stress tests on the scorecard: 75 of 75 settings pass, shuffled routes fall to baseline level](docs/media/stress-tests.png)
-
-**Sealed forecasts.** [`results/forecasts-2023.json`](results/forecasts-2023.json) holds Today's top 20 for every place and group, for 2024 to 2033. SHA-256: `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5`. It can't be graded before the mid-2030s; the point is that it can't be changed. [How to check and grade it](results/FORECASTS.md).
-
-Read with care: most picks miss; within one species group the gain is smaller; over the whole list the neighbour rule ranks about as well; a first record is a detection, not an arrival. See [Limits](https://stowaway.byharsh.cv/docs/limits).
+| [`data/stowaway.rl`](data) | The full graph: every record to 2023, routes for 1980, 1990, 2000, 2010 and today, GBIF evidence |
+| [`data/capsules/<year>.rl`](data/capsules) | Sealed capsules for 1980, 1990, 2000 and 2010 |
+| [`data/gbif/`](data/gbif) | Cached GBIF occurrence counts by country, and common names |
+| [`data/BUILD.json`](data/BUILD.json) | Counts and SHA-256 of every store |
+| [`queries/`](queries) | Every Cypher query, shared by the site, the CLI, the tests and the agent |
+| [`pipeline/`](pipeline) | Download, clean, load, learn, back-test, stress-test and export (Python) |
+| [`apps/web/`](apps/web) | The live site (React, Vite, Relate WASM in a worker) |
+| [`apps/docs/`](apps/docs) | The docs site (Fumadocs, Next.js) |
+| [`agent/`](agent) | MCP config and the agent brief |
+| [`results/`](results) | The back-test, the stress tests, the exploratory checks and the sealed forecasts |
+| [`brand/`](brand) | The animated mark, wordmark, social card, fonts and the script that builds them |
+| [`docs/`](docs) | Requirements, pre-registration, decisions, research log, red team, issues, upstream notes |
 
 ## How it was built and checked
 
 | | |
 | --- | --- |
+| Tests | **30** pipeline tests, **72** browser-graph, contrast and paint tests, **27** end-to-end and accessibility tests (every page in a real browser, checked with axe), all run in CI |
+| [`docs/PREREG.md`](docs/PREREG.md) | The test, written down and hashed before it ran. Never edited since |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
+| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Six rounds of attacking our own entry, from the science to the design to Relate itself: 64 findings, each fixed with a check, accepted as a limit, or still open |
+| [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 28 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
-| [`docs/upstream/`](docs/upstream) | A bug we found in Relate (a forked process hangs opening a store), its cause, a workaround and a tested fix, filed as [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227) |
-| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Three rounds of attacking our own entry, the third against its design: 47 findings, each fixed with a check, accepted as a limit, or still open |
-| [`docs/RESEARCH.md`](docs/RESEARCH.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) | Sources, twelve experiments including the ideas that failed, and fifteen decisions with what was turned down |
 | [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 3, "the port of entry"), the animated mark and the brand kit |
-| Tests | 30 pipeline tests, 70 browser-graph, contrast and paint tests, 27 end-to-end and accessibility tests |
 
 ## Statement of tools used
 
-- **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. Features used are listed above.
+- **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. The features used are listed [above](#how-it-uses-relate).
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
-- **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see DESIGN.md, section 6); fonts Overpass and Atkinson Hyperlegible Next and Mono (SIL OFL).
+- **Third-party software:** pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Overpass and Atkinson Hyperlegible Next and Mono (SIL OFL).
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance, directed and reviewed by Harsh Bhanushali. The product itself makes no model calls.
 
-## Licence
+## Cite, licence and credits
+
+If you use STOWAWAY or its sealed forecasts, cite it with [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button), and cite FirstRecords for the data.
 
 Code: MIT. The stores in `data/` are adapted from FirstRecords and shared under CC BY 4.0; please credit the dataset's authors. The STOWAWAY name and logo are not covered by the MIT licence.
+
+Thanks to the FirstRecords team for an open, carefully dated record of where species turned up, to GBIF and everyone who records there, and to the Relate team for an engine that fits in one file.
 
 <p align="center"><img src="brand/gif/mark.gif" width="120" alt="The mark: the stowaway ducks from the scanner, which shows it anyway"></p>

@@ -3,17 +3,16 @@ import type { Metadata } from 'next';
 import { Provider } from '@/components/provider';
 import './global.css';
 
-// Big Shoulders for headings, IBM Plex Sans for reading, Newsreader italic for scientific names.
-const display = localFont({ src: './fonts/BigShoulders-Variable.woff2', variable: '--font-display', weight: '100 900' });
-const text = localFont({ src: './fonts/IBMPlexSans-Variable.woff2', variable: '--font-text', weight: '100 700' });
-const serif = localFont({ src: './fonts/Newsreader-Italic-Variable.woff2', variable: '--font-serif', weight: '200 800', style: 'italic' });
-const mono = localFont({
+// Overpass (road-sign lettering) for headings, Atkinson Hyperlegible for reading and code. Same as the app.
+const display = localFont({ src: './fonts/Overpass-Variable.woff2', variable: '--font-display', weight: '100 900' });
+const text = localFont({
   src: [
-    { path: './fonts/IBMPlexMono-Regular.ttf', weight: '400' },
-    { path: './fonts/IBMPlexMono-Medium.ttf', weight: '500' },
+    { path: './fonts/AtkinsonHyperlegibleNext-Variable.woff2', weight: '200 800', style: 'normal' },
+    { path: './fonts/AtkinsonHyperlegibleNext-Italic-Variable.woff2', weight: '200 800', style: 'italic' },
   ],
-  variable: '--font-mono',
+  variable: '--font-text',
 });
+const mono = localFont({ src: './fonts/AtkinsonHyperlegibleMono-Variable.woff2', variable: '--font-mono', weight: '200 800' });
 
 export const metadata: Metadata = {
   title: { template: '%s | STOWAWAY docs', default: 'STOWAWAY docs' },
@@ -23,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <Provider>{children}</Provider>
       </body>

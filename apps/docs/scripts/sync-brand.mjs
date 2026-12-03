@@ -9,9 +9,7 @@ cpSync(`${root}brand/logo`, `${here}public/brand/logo`, { recursive: true });
 cpSync(`${root}brand/gif`, `${here}public/brand/gif`, { recursive: true });
 copyFileSync(`${root}brand/favicon/favicon.svg`, `${here}public/favicon.svg`);
 mkdirSync(`${here}app/fonts`, { recursive: true });
-for (const f of ["BigShoulders-Variable.woff2", "IBMPlexSans-Variable.woff2", "Newsreader-Italic-Variable.woff2"]) copyFileSync(`${root}brand/fonts/${f}`, `${here}app/fonts/${f}`);
-copyFileSync(`${root}brand/fonts/IBMPlexMono-Regular.ttf`, `${here}app/fonts/IBMPlexMono-Regular.ttf`);
-copyFileSync(`${root}brand/fonts/IBMPlexMono-Medium.ttf`, `${here}app/fonts/IBMPlexMono-Medium.ttf`);
+for (const f of ["Overpass-Variable.woff2", "AtkinsonHyperlegibleNext-Variable.woff2", "AtkinsonHyperlegibleNext-Italic-Variable.woff2", "AtkinsonHyperlegibleMono-Variable.woff2"]) copyFileSync(`${root}brand/fonts/${f}`, `${here}app/fonts/${f}`);
 // brand colours, paints and font names as CSS variables
 copyFileSync(`${root}brand/tokens.css`, `${here}app/brand-tokens.css`);
 console.log("brand synced");

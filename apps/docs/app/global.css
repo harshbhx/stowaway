@@ -3,42 +3,43 @@
 @import 'fumadocs-ui/css/preset.css';
 @import './brand-tokens.css';
 
-/* STOWAWAY brand on top of Fumadocs (tokens from brand/tokens.json; see DESIGN.md) */
+/* STOWAWAY on top of Fumadocs: version 4, Night watch (tokens from brand/tokens.json; see DESIGN.md).
+   Linear's discipline, as in the app: near-black, a surface ladder, hairlines, one lavender accent. */
 :root {
-  --color-fd-background: #E7EDF1;
-  --color-fd-foreground: #0F1B2D;
-  --color-fd-muted: #DBE5EC;
-  --color-fd-muted-foreground: #4A5D78;
+  --color-fd-background: #FFFFFF;
+  --color-fd-foreground: #0F1011;
+  --color-fd-muted: #F7F8F8;
+  --color-fd-muted-foreground: #5E636B;
   --color-fd-popover: #FFFFFF;
-  --color-fd-popover-foreground: #0F1B2D;
-  --color-fd-card: #FFFFFF;
-  --color-fd-card-foreground: #0F1B2D;
-  --color-fd-border: #C3D0DA;
-  --color-fd-primary: #B02E22;
+  --color-fd-popover-foreground: #0F1011;
+  --color-fd-card: #F7F8F8;
+  --color-fd-card-foreground: #0F1011;
+  --color-fd-border: #E3E5E8;
+  --color-fd-primary: #4E57BF;
   --color-fd-primary-foreground: #FFFFFF;
-  --color-fd-secondary: #DBE5EC;
-  --color-fd-secondary-foreground: #0F1B2D;
-  --color-fd-accent: #DBE5EC;
-  --color-fd-accent-foreground: #0F1B2D;
-  --color-fd-ring: #C2372B;
+  --color-fd-secondary: #F0F1F3;
+  --color-fd-secondary-foreground: #0F1011;
+  --color-fd-accent: #F0F1F3;
+  --color-fd-accent-foreground: #0F1011;
+  --color-fd-ring: #5E6AD2;
 }
 .dark {
-  --color-fd-background: #0F1B2D;
-  --color-fd-foreground: #F4F1EA;
-  --color-fd-muted: #16263D;
-  --color-fd-muted-foreground: #9DB0C9;
-  --color-fd-popover: #16263D;
-  --color-fd-popover-foreground: #F4F1EA;
-  --color-fd-card: #16263D;
-  --color-fd-card-foreground: #F4F1EA;
-  --color-fd-border: #2A4363;
-  --color-fd-primary: #FF6B5E;
-  --color-fd-primary-foreground: #0F1B2D;
-  --color-fd-secondary: #1D3150;
-  --color-fd-secondary-foreground: #F4F1EA;
-  --color-fd-accent: #1D3150;
-  --color-fd-accent-foreground: #F4F1EA;
-  --color-fd-ring: #FF6B5E;
+  --color-fd-background: #010102;
+  --color-fd-foreground: #F7F8F8;
+  --color-fd-muted: #0F1011;
+  --color-fd-muted-foreground: #8A8F98;
+  --color-fd-popover: #141516;
+  --color-fd-popover-foreground: #F7F8F8;
+  --color-fd-card: #0F1011;
+  --color-fd-card-foreground: #F7F8F8;
+  --color-fd-border: #23252A;
+  --color-fd-primary: #828FFF;
+  --color-fd-primary-foreground: #010102;
+  --color-fd-secondary: #141516;
+  --color-fd-secondary-foreground: #F7F8F8;
+  --color-fd-accent: #18191A;
+  --color-fd-accent-foreground: #F7F8F8;
+  --color-fd-ring: #5E6AD2;
 }
 
 @theme {
@@ -55,54 +56,33 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
+body { font-optical-sizing: auto; font-feature-settings: "cv11", "ss03"; -webkit-font-smoothing: antialiased; }
 .prose em { font-style: italic; }
-.prose h1, #nd-page h1 { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; letter-spacing: -0.012em; line-height: 1.05; font-size: clamp(2rem, 3.6vw, 2.8rem); }
-.prose h2, .prose h3 { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; letter-spacing: -0.01em; }
-.prose h2 { font-size: 1.6rem; }
-.prose h3 { font-size: 1.25rem; }
+.prose h1, #nd-page h1 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; font-size: clamp(2rem, 3.4vw, 2.6rem); }
+.prose h2, .prose h3 { font-weight: 600; letter-spacing: -0.02em; }
+.prose h2 { font-size: 1.5rem; }
+.prose h3 { font-size: 1.15rem; }
 .prose table { font-variant-numeric: tabular-nums; }
 
+/* ------------------------------------------------------------------ the docs, in the same system as the app */
+:root { --accent: #5E6AD2; --line: #E3E5E8; --surface: #F7F8F8; }
+.dark { --accent: #5E6AD2; --line: #23252A; --surface: #0F1011; }
 
-/* ------------------------------------------------------------------ the docs, in the same port as the app */
-:root { --lamp: var(--sw-lampInk); --quay: var(--sw-ink); --line: #0f1b2d1f; --plate: #0f1b2dd9; --board: #ffffff; }
-.dark { --lamp: var(--sw-lamp); --quay: var(--sw-paper); --line: #9db0c926; --board: var(--sw-board); }
+#nd-sidebar a[data-active="true"] { background: var(--color-fd-accent) !important; color: var(--color-fd-foreground) !important; font-weight: 500; }
+#nd-page > h1 { font-weight: 600; font-size: clamp(2.1rem, 3.6vw, 2.8rem); line-height: 1.08; letter-spacing: -0.032em; }
+#nd-page > h1 + p { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 
-/* sidebar: a quiet board; the open page is marked with the scanner's lamp, not a filled pill */
-#nd-sidebar { background: var(--board); }
-#nd-sidebar a[data-active="true"] { background: transparent !important; color: var(--color-fd-foreground) !important; font-weight: 600;
-  border-radius: 0 4px 4px 0; box-shadow: inset 3px 0 0 var(--lamp); }
-#nd-sidebar p, #nd-sidebar [data-section] { font-family: var(--font-display), ui-sans-serif, sans-serif; }
+/* cards: hairline tiles on the surface ladder */
+a[data-card="true"] { border-radius: 12px; background: var(--surface); transition: background 120ms, border-color 120ms; }
+a[data-card="true"]:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; }
 
-/* page head: signage title, the lede, then the quay line every page in the app stands on */
-#nd-page > h1 { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; font-size: clamp(2.1rem, 3.8vw, 3rem); line-height: 1.05; letter-spacing: -0.012em; }
-#nd-page > h1 + p { padding-bottom: 22px; border-bottom: 4px solid var(--quay); position: relative; }
-#nd-page > h1 + p::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 7px;
-  background: repeating-linear-gradient(90deg, transparent 0 148px, var(--quay) 148px 156px); }
-
-/* cards are containers: a painted top rail, steel corners, the title in signage */
-a[data-card="true"] { border-radius: 3px; border-top: 6px solid var(--paint, var(--sw-paint-cobalt)); background: var(--board); transition: transform 160ms, background 160ms; }
-a[data-card="true"]:hover { transform: translateY(-2px); }
-a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 800; font-size: 1.1rem; }
-.prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+1) { --paint: var(--sw-paint-signal); }
-.prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+2) { --paint: var(--sw-paint-cobalt); }
-.prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+3) { --paint: var(--sw-paint-kelp); }
-.prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+4) { --paint: var(--sw-paint-mustard); }
-.prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+5) { --paint: var(--sw-paint-magenta); }
-.prose :is(div):has(> a[data-card="true"]) > a:nth-child(6n+6) { --paint: var(--sw-paint-sky); }
-
-/* tables read like a manifest */
 .prose table { border-collapse: collapse; }
-.prose thead th { border-bottom: 3px solid var(--quay) !important; font-weight: 600; }
-.prose figure, .prose pre, .prose figure > div { border-radius: 4px !important; }
+.prose thead th { font-weight: 500; }
+.prose figure, .prose pre, .prose figure > div { border-radius: 10px !important; }
 
-/* previous / next: the next stop */
-#nd-page a[class*="text-end"] p:first-child, #nd-page a[class*="rounded-lg border p-4"] p:first-child { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 700; font-size: 1.15rem; }
-
-/* containers carrying numbers (the <Yard> MDX component) */
-.sw-yard { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px; margin-block: 1.5rem 2rem; }
-.sw-crate { --on: var(--sw-paper); position: relative; min-height: 104px; padding: 12px 14px 10px; border-radius: 3px; color: var(--on); display: grid; align-content: space-between; gap: 6px; overflow: hidden;
-  background: linear-gradient(#00000038, #00000038) top / 100% 6px no-repeat, linear-gradient(#00000047, #00000047) bottom / 100% 6px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 11px, #00000024 11px 14px), var(--paint); }
-.sw-crate.ink { --on: var(--sw-ink); }
-.sw-crate b { font-family: var(--font-display), ui-sans-serif, sans-serif; font-weight: 900; font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.sw-crate span { justify-self: start; padding: 2px 7px; border-radius: 2px; background: var(--plate); color: var(--sw-paper); font-size: 0.8rem; line-height: 1.35; }
+/* numbers with what they count (the <Yard> MDX component): Linear's stat grid */
+.sw-yard { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-block: 1.5rem 2rem; }
+.sw-crate { background: var(--surface); padding: 18px 20px; display: grid; gap: 4px; align-content: start; }
+.sw-crate b { font-weight: 600; font-size: 1.9rem; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.sw-crate span { font-size: 0.82rem; line-height: 1.4; color: var(--color-fd-muted-foreground); }

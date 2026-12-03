@@ -352,14 +352,14 @@ pytest pipeline/tests
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 28 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |
-| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 3, "the port of entry"), the animated mark and the brand kit |
+| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4, "Night watch"), the animated mark and the brand kit |
 
 ## Statement of tools used
 
 - **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. The features used are listed [above](#how-it-uses-relate).
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
 - **AI in the product (optional):** the Ask page can use Anthropic's Claude (Messages API with tool use; Sonnet 5.5 by default) with the visitor's own API key. The built-in planner and every other feature use no model.
-- **Third-party software:** the MCP TypeScript SDK, pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Overpass and Atkinson Hyperlegible Next and Mono (SIL OFL).
+- **Third-party software:** the MCP TypeScript SDK, pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Inter and Geist Mono (SIL OFL); design references read through getdesign.md (Linear, Vercel, Raycast).
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product makes no model calls unless a visitor brings their own Anthropic key to the Ask page.
 
 ## Cite, licence and credits

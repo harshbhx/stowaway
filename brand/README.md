@@ -1,8 +1,8 @@
 # brand
 
-Everything visual about STOWAWAY lives here: logos, favicons, the social card, animated GIFs, fonts and design tokens. The rules for using them are in [`../DESIGN.md`](../DESIGN.md).
+Everything visual about STOWAWAY lives here: logos, the animated mark, favicons, the social card, GIFs, fonts and design tokens. The rules for using them are in [`../DESIGN.md`](../DESIGN.md).
 
-![STOWAWAY lockup](logo/lockup-dark-1200.png)
+![STOWAWAY lockup](logo/lockup-animated-dark.svg)
 
 ## Rebuild
 
@@ -12,17 +12,17 @@ Every file in this folder except `fonts/` and `tools/` is generated:
 python brand/tools/build_brand.py
 ```
 
-It needs `fonttools`, `rsvg-convert` and `ffmpeg`. Colours, spacing, radius and motion are defined once in that script and written to `tokens.json` (read by the Astryx theme, the film and scripts) and `tokens.css` (for the docs site).
+It needs `fonttools` with `brotli` (to read WOFF2), `rsvg-convert` and `ffmpeg`. Colours, spacing, radius and motion are defined once in that script and written to `tokens.json` (read by the Astryx theme, the film and scripts) and `tokens.css` (for the docs site).
 
 ## Contents
 
 | Folder | What |
 | --- | --- |
-| `logo/` | Mark, horizontal lockup, stacked lockup and wordmark, each in dark, light, mono-dark and mono-light; PNG exports; app icon; the construction sheet |
+| `logo/` | Mark, horizontal lockup, stacked lockup and wordmark, each in dark, light, mono-dark and mono-light; the animated mark and lockup (`*-animated-dark.svg`, `*-animated-light.svg`: CSS keyframes inside the file, so they play in a README or an `<img>`); PNG exports; app icon; the construction sheet |
 | `favicon/` | `favicon.svg` (thick-stroke small-size mark), `favicon.ico`, PNGs from 16 to 512 px, `apple-touch-icon.png` |
 | `social/` | `social-preview.png` (1280 × 640) for GitHub and Open Graph |
-| `gif/` | `mark-peek.gif` and `.mp4` (the bug peeks out, blinks and hides; 3 s loop); `stamp-arrived.gif` (the Reveal stamp) |
-| `fonts/` | Space Grotesk and IBM Plex Mono as TTF (for the build script) and WOFF2 (served by the site), with their SIL Open Font License texts |
+| `gif/` | `mark.gif` and `mark.mp4` (the six-second loop: look, duck, scan, peek), for places where an SVG can't animate; `stamp-arrived.gif` (the Reveal stamp) |
+| `fonts/` | Big Shoulders, Big Shoulders Stencil, IBM Plex Sans and Newsreader Italic as variable WOFF2, IBM Plex Mono as TTF and WOFF2, with their SIL Open Font License texts. The site and the docs serve these files; the build script reads them |
 | `tokens.json`, `tokens.css` | Design tokens |
 
 ## The mark, in short
@@ -35,4 +35,8 @@ Drawn on an 8-unit grid: a container 19 units wide and 11 tall with a 1-unit str
 
 The STOWAWAY name and logo are not covered by the repository's MIT licence; please don't use them for other projects. The fonts are under the SIL Open Font License 1.1 (see `fonts/`).
 
-![peek](gif/mark-peek.gif)
+## The mark, moving
+
+![The mark's loop](gif/mark.gif)
+
+The stowaway looks around, sees the scanner coming and ducks into the container; the beam sweeps across and shows its outline anyway; then it peeks back out. The loop is defined once, as keyframe tracks in `tools/build_brand.py`, and written out as CSS keyframes (the animated SVGs, the site) and as frames (the GIF and MP4), so they can't drift apart. `DESIGN.md`, section 2, says where it may loop.

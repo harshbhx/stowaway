@@ -1,5 +1,7 @@
-// The STOWAWAY theme for Astryx (Meta's open-source design system).
-// Brand colours come from brand/tokens.json through brand.generated.ts. Every pair below was measured:
+// The STOWAWAY theme for Astryx (Meta's open-source design system). Version 4, "Night watch".
+// The discipline is Linear's (getdesign.md/linear.app/design-md): a near-black canvas and a four-step surface
+// ladder, hairline borders instead of shadows, one lavender accent used sparingly, green only for an outcome.
+// Brand colours come from brand/tokens.json through brand.generated.ts. Every pair below is measured:
 // see DESIGN.md, "Colour", and src/themes/stowaway/contrast.test.ts.
 //
 // Build after every edit:  pnpm theme   (astryx theme build, then astryx theme add)
@@ -8,7 +10,7 @@ import {neutralTheme} from '@astryxdesign/theme-neutral';
 import {brand} from './brand.generated';
 
 const c = brand.color;
-const sans = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const sans = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export const stowawayTheme = defineTheme({
   name: 'stowaway',
@@ -16,79 +18,84 @@ export const stowawayTheme = defineTheme({
   extends: neutralTheme,
 
   typography: {
-    scale: {base: 16, ratio: 1.2},
+    scale: {base: 15, ratio: 1.2},
     body: {family: brand.font.text, fallbacks: sans},
-    heading: {family: brand.font.text, fallbacks: sans, weight: 'semibold'},
+    heading: {family: brand.font.display, fallbacks: sans, weight: 'semibold'},
     code: {family: brand.font.mono, fallbacks: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'},
   },
-  radius: {base: 4, multiplier: 1},
-  motion: {fast: 120, medium: 220, slow: 420, ratio: 0.75},
+  radius: {base: 6, multiplier: 1},
+  motion: {fast: 120, medium: 200, slow: 400, ratio: 0.75},
 
   tokens: {
-    // [light, dark]. Dark is the default: the terminal on the night shift. Light is the morning shift: harbour haze.
-    '--color-background-body': [c.mist, c.ink],
-    '--color-background-surface': [c.card, c.deck],
-    '--color-background-card': [c.card, c.deck],
-    '--color-background-popover': [c.card, c.hold],
-    '--color-background-muted': ['#0F1B2D0F', '#F4F1EA0F'],
-    '--color-background-inverted': [c.ink, c.paper],
-    '--color-syntax-background': ['#F1F5F8', '#0B1524'],
+    // [light, dark]. Dark is the default and the design; light is the same system inverted.
+    '--color-background-body': [c.paper, c.canvas],
+    '--color-background-surface': [c.paper1, c.surface1],
+    '--color-background-card': [c.paper1, c.surface1],
+    '--color-background-popover': [c.paper, c.surface2],
+    '--color-background-muted': ['#0F10110A', '#FFFFFF08'],
+    '--color-background-inverted': [c.paperInk, c.ink],
+    '--color-syntax-background': [c.paper2, c.surface3],
 
-    '--color-text-primary': [c.ink, c.paper],
-    '--color-text-secondary': [c.slate, c.fog],
-    '--color-text-disabled': ['#8D99AB', '#62769A'],
-    '--color-icon-primary': [c.ink, c.paper],
-    '--color-icon-secondary': [c.slate, c.fog],
-    '--color-icon-disabled': ['#8D99AB', '#62769A'],
+    '--color-text-primary': [c.paperInk, c.ink],
+    '--color-text-secondary': [c.paperSubtle, c.inkSubtle],
+    '--color-text-disabled': ['#A0A4AB', c.inkTertiary],
+    '--color-icon-primary': [c.paperInk, c.ink],
+    '--color-icon-secondary': [c.paperSubtle, c.inkSubtle],
+    '--color-icon-disabled': ['#A0A4AB', c.inkTertiary],
 
-    // The stamp: the one loud colour. It marks what arrived and the one action that matters.
-    '--color-accent': [c.stampInk, c.stamp],
-    '--color-on-accent': ['#FFFFFF', c.ink],
-    '--color-accent-muted': ['#C2372B24', '#FF6B5E33'],
-    // a shade darker than the stamp in light mode, so links also pass on the muted card (paper with an ink wash)
-    '--color-text-accent': ['#B02E22', c.stamp],
-    '--color-icon-accent': [c.stampInk, c.stamp],
+    // Lavender: the one accent. The primary action, focus, the selected row and the forecast itself.
+    '--color-accent': [c.accent, c.accent],
+    '--color-on-accent': ['#FFFFFF', '#FFFFFF'],
+    '--color-accent-muted': ['#5E6AD21F', '#5E6AD22E'],
+    '--color-text-accent': ['#4E57BF', c.accentHover],
+    '--color-icon-accent': [c.accent, c.accentHover],
     '--focus-outline-color': 'var(--color-accent)',
 
-    '--color-border': ['#0F1B2D24', '#9DB0C938'],
-    '--color-border-emphasized': ['#7A8798', '#5E82B4'],
-    '--color-skeleton': ['#D3DCE3', c.rule],
-    '--color-track': ['#D3DCE3', c.rule],
-    '--color-neutral': ['#0F1B2D1A', '#9DB0C933'],
-    '--color-overlay-hover': ['#0F1B2D0D', '#F4F1EA0D'],
-    '--color-overlay-pressed': ['#0F1B2D1A', '#F4F1EA1A'],
+    '--color-border': [c.paperLine, c.hairline],
+    '--color-border-emphasized': ['#8C9098', '#62666D'],
+    '--color-skeleton': [c.paper2, c.surface3],
+    '--color-track': [c.paperLine, c.hairlineStrong],
+    '--color-neutral': ['#0F10110F', '#FFFFFF14'],
+    '--color-overlay-hover': ['#0F10110A', '#FFFFFF0A'],
+    '--color-overlay-pressed': ['#0F101114', '#FFFFFF14'],
 
-    // Tide: it happened as forecast.
-    '--color-success': [c.tideInk, c.tideInk],
+    // Green: it happened. A species arrived, a test passed.
+    '--color-success': [c.arrivedInk, c.arrivedInk],
     '--color-on-success': ['#FFFFFF', '#FFFFFF'],
-    '--color-success-muted': ['#1E7A5526', '#5FD0A02E'],
-    '--color-text-green': ['#175E42', '#8FE3BD'],
-    '--color-icon-green': [c.tideInk, c.tide],
-    '--color-border-green': [c.tideInk, c.tide],
-    '--color-background-green': ['#1E7A5526', '#5FD0A02E'],
+    '--color-success-muted': ['#1C7A4A1A', '#4CC38A1F'],
+    '--color-on-success-muted': ['#145C37', '#8FE0B7'],
+    '--color-text-green': ['#145C37', c.arrived],
+    '--color-icon-green': [c.arrivedInk, c.arrived],
+    '--color-border-green': [c.arrivedInk, c.arrived],
+    '--color-background-green': ['#1C7A4A1A', '#4CC38A1F'],
 
-    // Amber: read this before you trust the number.
-    '--color-warning': [c.amber, c.amber],
-    '--color-on-warning': [c.ink, c.ink],
-    '--color-warning-muted': ['#E8B45A47', '#E8B45A2E'],
-    '--color-text-yellow': ['#6F4700', '#F2CF8E'],
-    '--color-icon-yellow': [c.amberInk, c.amber],
-    '--color-border-yellow': [c.amberInk, c.amber],
-    '--color-background-yellow': ['#E8B45A47', '#E8B45A2E'],
+    // Yellow: read this before you trust the number.
+    '--color-warning': [c.caution, c.caution],
+    '--color-on-warning': [c.paperInk, c.paperInk],
+    '--color-warning-muted': ['#F2C94C38', '#F2C94C1F'],
+    '--color-on-warning-muted': ['#5C4100', '#F5D77E'],
+    '--color-text-yellow': ['#6B4C00', c.caution],
+    '--color-icon-yellow': [c.cautionInk, c.caution],
+    '--color-border-yellow': [c.cautionInk, c.caution],
+    '--color-background-yellow': ['#F2C94C38', '#F2C94C1F'],
 
-    // Info sits in the brand's own blue-greys instead of a second bright hue.
-    '--color-info': ['#335C8E', '#3F6CA6'],
+    // Info stays in the accent's family instead of a second bright hue.
+    '--color-info': [c.accent, c.accent],
     '--color-on-info': ['#FFFFFF', '#FFFFFF'],
-    '--color-info-muted': ['#335C8E1F', '#7FA8DD2E'],
-    '--color-text-blue': ['#1F3F69', '#BCD4F3'],
-    '--color-icon-blue': ['#335C8E', '#8DB4E6'],
-    '--color-border-blue': ['#335C8E', '#8DB4E6'],
-    '--color-background-blue': ['#335C8E1F', '#7FA8DD2E'],
+    '--color-info-muted': ['#5E6AD214', '#5E6AD224'],
+    '--color-on-info-muted': ['#363E99', '#C5CAFF'],
+    '--color-text-blue': ['#363E99', '#B4BAFF'],
+    '--color-icon-blue': [c.accent, c.accentHover],
+    '--color-border-blue': [c.accent, c.accentHover],
+    '--color-background-blue': ['#5E6AD214', '#5E6AD224'],
 
+    '--color-error': [c.danger, c.danger],
+    '--color-error-muted': ['#EB57571A', '#EB575726'],
+    '--color-text-red': ['#B42323', '#FF8A8A'],
   },
 
   components: {
-    heading: {base: {letterSpacing: '-0.01em'}},
-    button: {base: {fontWeight: 'var(--font-weight-semibold)'}},
+    heading: {base: {letterSpacing: '-0.02em'}},
+    button: {base: {fontWeight: 'var(--font-weight-medium)'}},
   },
 });

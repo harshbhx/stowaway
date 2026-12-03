@@ -1,0 +1,156 @@
+---
+title: Architecture
+description: How STOWAWAY fits together, from the raw first records to the answer in your browser, the agent and the MCP server.
+---
+
+STOWAWAY is one Relate graph used in four places: the Python pipeline that builds and grades it, the website that rebuilds it in your browser, the agent that answers questions on it, and an MCP server that lends the agent's tools to other AI clients. Every one of them runs the same Cypher files in [`queries/`](https://github.com/harshbhx/stowaway/tree/main/queries), and a test checks that the browser's graph answers exactly like the file on disk.
+
+## The whole system
+
+<Diagram
+  width={1080}
+  height={420}
+  label="System overview. FirstRecords and GBIF feed the Python pipeline, which writes the Relate store data/stowaway.rl and the sealed capsules. The store is exported to JSON for the browser, where Relate WebAssembly rebuilds it. The site, the agent and the MCP server all query it with the files in queries/."
+  nodes={[
+    { id: 'fr', x: 10, y: 40, title: 'FirstRecords v4.0', sub: '79,621 first records' },
+    { id: 'gbif', x: 10, y: 150, title: 'GBIF', sub: 'present-day records, names' },
+    { id: 'pipe', x: 290, y: 95, title: 'stowaway pipeline', sub: 'Python + relate-db', tone: 'core' },
+    { id: 'q', x: 290, y: 240, title: 'queries/*.cypher', sub: 'one copy of every query', tone: 'core' },
+    { id: 'store', x: 570, y: 40, title: 'data/stowaway.rl', sub: 'the graph, 7.6 MB', tone: 'core' },
+    { id: 'caps', x: 570, y: 150, title: 'data/capsules/', sub: '1980 to 2010, sealed', tone: 'core' },
+    { id: 'res', x: 570, y: 260, title: 'results/', sub: 'scorecard, sealed forecast', tone: 'data' },
+    { id: 'json', x: 570, y: 350, title: 'public/graph/*.json', sub: 'the export for browsers', tone: 'data' },
+    { id: 'site', x: 860, y: 40, title: 'The website', sub: 'Relate WASM in a worker', tone: 'out' },
+    { id: 'ask', x: 860, y: 150, title: 'Ask STOWAWAY', sub: '13 tools on the graph', tone: 'out' },
+    { id: 'mcp', x: 860, y: 260, title: 'MCP server', sub: 'Node, stdio', tone: 'out' },
+    { id: 'rmcp', x: 860, y: 350, title: 'Relate MCP', sub: 'read-only, on a capsule', tone: 'out' },
+  ]}
+  edges={[['fr', 'pipe'], ['gbif', 'pipe'], ['pipe', 'store', 'build'], ['pipe', 'caps', 'seal'], ['pipe', 'res', 'grade'], ['store', 'json', ''], ['json', 'site', 'rebuild'], ['site', 'ask'], ['json', 'mcp'], ['caps', 'rmcp'], ['q', 'pipe']]}
+  caption="Solid boxes in the accent are the single sources of truth. Dashed boxes are generated files."
+/>
+
+| Part | Language | Where | What it does |
+| --- | --- | --- | --- |
+| Pipeline | Python 3.10+, `relate-db` 1.5.0 | [`pipeline/`](https://github.com/harshbhx/stowaway/tree/main/pipeline) | Downloads and cleans the data, builds the stores, learns routes in Cypher, runs the back-test and the stress tests, seals the forecast, exports for the browser, and `stowaway verify` |
+| Queries | Cypher | [`queries/`](https://github.com/harshbhx/stowaway/tree/main/queries) | Every query, used unchanged by the pipeline, the site, the agent, the MCP server and the tests |
+| Stores | Relate single-file | [`data/`](https://github.com/harshbhx/stowaway/tree/main/data) | `stowaway.rl` and five capsules, with SHA-256 in `BUILD.json` |
+| Website | TypeScript, React, Vite, Astryx | [`apps/web/`](https://github.com/harshbhx/stowaway/tree/main/apps/web) | Rebuilds the graph in a worker with `@relate/relate-wasm`, and every page asks it |
+| Agent | TypeScript | [`apps/web/src/agent/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/agent) | One table of 13 tools; a built-in planner, or Claude with the visitor's key |
+| MCP server | TypeScript, MCP SDK | [`apps/web/src/mcp/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/mcp) | The same tools over stdio for Claude Code, Claude Desktop and Cursor |
+| Docs | Next.js, Fumadocs | [`apps/docs/`](https://github.com/harshbhx/stowaway/tree/main/apps/docs) | This site, merged under `/docs` |
+
+## The graph
+
+<Diagram
+  width={1000}
+  height={250}
+  label="The graph model. Taxon RECORDED_IN Region with a year. Region ROUTE Region with a strength q per group and capsule. Taxon SEEN_IN Region from GBIF. Region IN Subregion IN Continent."
+  nodes={[
+    { id: 't', x: 20, y: 90, title: 'Taxon', sub: '26,303 species', tone: 'core' },
+    { id: 'r', x: 400, y: 90, title: 'Region', sub: '267 places', tone: 'core' },
+    { id: 'r2', x: 780, y: 20, title: 'Region', sub: 'the place routes lead to', tone: 'core' },
+    { id: 'sub', x: 780, y: 170, title: 'Subregion', sub: '12, then 7 continents' },
+  ]}
+  edges={[['t', 'r', 'RECORDED_IN {year}'], ['r', 'r2', 'ROUTE {asOf, group, q}'], ['r', 'sub', 'IN']]}
+  caption="SEEN_IN (GBIF evidence) runs from Taxon to Region beside RECORDED_IN, in the full store only. The full table of properties is on How it uses Relate."
+/>
+
+A **first record** is the year a foreign species was first found in a place. A **route** from place A to place B, for one group of species and one capsule, has a strength `q`: of the species that were in A but not in B at the start of the learning decade, the share that were first recorded in B during it, smoothed towards the average so a handful of sightings can't make a strong route. A species' **score** for a place combines the routes from every place it is already in: `1 − Π(1 − q)`. [How the model works](/docs/model) has the formulas and a worked example.
+
+## Building and grading, once
+
+<Diagram
+  width={1080}
+  height={190}
+  label="The pipeline in order: download with checksums, clean, build the store and capsules with routes learned in Relate, run the registered back-test, run the stress tests, seal the forecasts, export for the browser. verify re-checks all of it."
+  nodes={[
+    { id: 'd', x: 10, y: 20, title: 'Download', sub: 'checksums checked', w: 140 },
+    { id: 'c', x: 185, y: 20, title: 'Clean', sub: 'one row per first record', w: 160 },
+    { id: 'b', x: 380, y: 20, title: 'build', sub: 'routes learned in Cypher', w: 170, tone: 'core' },
+    { id: 'e', x: 585, y: 20, title: 'evaluate', sub: 'the registered test', w: 150, tone: 'core' },
+    { id: 'rb', x: 770, y: 20, title: 'robustness', sub: '75 settings, placebo', w: 150 },
+    { id: 'f', x: 930, y: 110, title: 'forecasts', sub: 'sealed with SHA-256', w: 140 },
+    { id: 'x', x: 585, y: 110, title: 'export', sub: 'JSON for browsers', w: 150 },
+    { id: 'v', x: 185, y: 110, title: 'verify', sub: '16 checks, about 30 s', w: 160, tone: 'core' },
+  ]}
+  edges={[['d', 'c'], ['c', 'b'], ['b', 'e'], ['e', 'rb'], ['rb', 'f'], ['b', 'x']]}
+  caption="stowaway all runs the top row in order. stowaway verify needs none of it: it re-runs the test from the committed stores."
+/>
+
+The routes are learned **inside Relate**: `queries/learn/*.cypher` counts, for every pair of places and every group, how many eligible species moved in the learning decade, and writes the `ROUTE` relationships in the same store. Each **capsule** is a copy of the graph cut at the end of its year: it holds the first records up to that year and the routes learned from the decade before, and nothing later. The back-test opens each capsule read-only, makes lists, and only then opens the full store to see what arrived. See [Capsules](/docs/capsules) and [Results](/docs/results).
+
+## The website: Relate in your tab
+
+<Diagram
+  width={1000}
+  height={300}
+  label="In the browser. React pages call the engine client, which posts messages to a dedicated worker. The worker runs Relate WebAssembly, reads the exported JSON once, and keeps the graph in OPFS browser storage. Results come back with the query's name, rows and time."
+  nodes={[
+    { id: 'p', x: 20, y: 40, title: 'Pages', sub: 'React, Astryx controls', tone: 'out' },
+    { id: 'c', x: 20, y: 170, title: 'engine client', sub: 'src/engine/client.ts' },
+    { id: 'w', x: 400, y: 170, title: 'Worker', sub: '@relate/relate-wasm 1.5.0', tone: 'core' },
+    { id: 'j', x: 400, y: 40, title: 'public/graph/*.json', sub: 'read once, then cached', tone: 'data' },
+    { id: 'o', x: 780, y: 170, title: 'OPFS', sub: 'the graph, kept for next time', tone: 'data' },
+    { id: 'q', x: 780, y: 40, title: 'queries/*.cypher', sub: 'bundled at build time' },
+  ]}
+  edges={[['p', 'c', 'query(name, params)'], ['c', 'w', 'postMessage'], ['j', 'w', 'first visit'], ['w', 'o', 'opfs://'], ['q', 'w']]}
+/>
+
+1. **First visit.** The worker reads the export (places, species, first records, routes per capsule) and replays it into Relate with batched `UNWIND … CREATE` statements, then builds the full-text, vector and point indexes. The sidebar and the loading card show each step.
+2. **Every visit after.** The worker opens the graph from browser storage (OPFS) and is ready at once.
+3. **Asking.** A page calls `engine.query("watchlist", params)`. The worker runs the bundled `watchlist.cypher` and returns rows, the time it took and the query's name; the status pill names each query as it finishes, and every result has a strip that opens its Cypher.
+4. **Loading only what is needed.** A capsule's routes load the first time its year is opened; GBIF evidence loads one country at a time.
+5. **Answering at once.** The start page and the overview show the sealed forecast for your place immediately, then replace it with Relate's live answer and say whether the two agree.
+
+[`parity.test.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/engine/parity.test.ts) rebuilds this graph under Node and checks that fourteen queries return exactly the rows `data/stowaway.rl` returns. More on the [browser build](/docs/browser).
+
+## The app's pages
+
+| Page | Asks the graph | For |
+| --- | --- | --- |
+| Overview `/dashboard` | `watchlist`, `seen_in`, `routes_into`, `near_border`, `reveal` | The top species for your place, the strongest route, what is close by, how the method did here last time |
+| Map of routes `/map` | `routes_into`, `near_border`, `hubs` | Every route into your place on real country shapes; click a country for its route |
+| Watch list `/watch` | `watchlist`, `seen_in`, `reveal`, `size_rule`, `neighbour_rule`, `species_path`, `spreads_like`, `whatif` | Any place, year and group; Reveal grades a past list against two simple rules |
+| Follow a species `/species` | `search_species`, `species_card`, `where_next`, `arrivals_of` | Where one species is likely to go next, and where it really went |
+| Ask `/ask` | the agent's tools | Questions in plain words |
+| Shortlist `/shortlist` | none (browser storage) | The species you chose to watch, as CSV |
+
+The map is drawn from Natural Earth country shapes (`public/graph/countries.json`, 105 KB) on an Equal Earth projection; the globe on the start page from 4,884 land dots (`land.json`, 41 KB). No map service is called.
+
+## The agent
+
+<Diagram
+  width={1000}
+  height={300}
+  label="The agent. A question goes to the built-in planner, or to Claude when the visitor gives a key. Both call the same table of 13 tools. Read tools run Cypher on the graph; action tools change the shortlist, export CSV, open a view or run a what-if in one transaction. Every step is shown with its queries."
+  nodes={[
+    { id: 'q', x: 20, y: 120, title: 'Your question', sub: 'plain words' },
+    { id: 'pl', x: 290, y: 40, title: 'Built-in planner', sub: 'no key, no model' },
+    { id: 'cl', x: 290, y: 200, title: 'Claude', sub: "your key, Sonnet 5.5 default" },
+    { id: 'tt', x: 560, y: 120, title: 'Tool table', sub: '7 read, 6 action', tone: 'core' },
+    { id: 'g', x: 800, y: 40, title: 'Relate graph', sub: 'the worker in your tab', tone: 'core' },
+    { id: 'a', x: 800, y: 200, title: 'Answer and steps', sub: 'each query shown', tone: 'out' },
+  ]}
+  edges={[['q', 'pl'], ['q', 'cl'], ['pl', 'tt'], ['cl', 'tt', 'tool_use'], ['tt', 'g', 'Cypher'], ['tt', 'a']]}
+/>
+
+- **One table of tools** ([`registry.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/agent/registry.ts)): the planner, Claude on the site and the MCP server all use it, so they can't drift apart. Read tools only read; `run_cypher` refuses anything but reads.
+- **The planner** recognises a place, a species, a year and a group in your question and calls the tools in a fixed order. It handles the common questions without a key.
+- **Claude** gets the tools as tool definitions and chooses them, up to 12 turns. Your key goes straight from your browser to `api.anthropic.com` and is kept only for the tab if you ask.
+- **Numbers come from tool results.** Neither the planner nor the system prompt states a number the graph didn't return.
+
+The tools are listed on [Agents and MCP](/docs/agents).
+
+## The MCP server
+
+The same 13 tools, two prompts and two resources run as a local MCP server: `pnpm build:mcp` writes `apps/web/dist-mcp/main.js`, which builds the graph under Node from the same export and speaks MCP over stdio. It runs locally because building the graph needs about 430 MB, more than a hosted worker allows. Relate's own MCP server can also be pointed at a sealed capsule, read-only, for an agent that cannot see the future. Setup for Claude Code, Claude Desktop and Cursor is on [Agents and MCP](/docs/agents).
+
+## Tests
+
+| Layer | Count | What it checks |
+| --- | --- | --- |
+| Pipeline | 31 | Cleaning, route learning, capsules sealed, the back-test, `stowaway verify` |
+| Unit | 96 | Browser graph parity with the store, the agent's tools and planner on the real graph, the MCP server through a real MCP client, colour contrast |
+| Browser | 34 | Every page in a real browser, checked with axe in both colour modes; Reveal, shared links, CSV, the agent's loop with a stubbed API |
+
+All of them run in CI on every pull request. The design decisions behind this layout are in [`docs/DECISIONS.md`](https://github.com/harshbhx/stowaway/blob/main/docs/DECISIONS.md).

@@ -1,267 +1,198 @@
-import { useEffect, useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
+// The start page, for anyone: what STOWAWAY tells you, for your own country, in the first screen; then how it
+// works in three steps, how often it was right before, what you can do with it, who it is for, and plain answers.
+// The machinery (Relate features, the graph, the test in full) is on the judges' page, not here.
+import { useState } from "react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
-import { HStack } from "@astryxdesign/core/HStack";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { engine, useEngine } from "../engine/client";
-import type { WatchRow } from "../engine/types";
-import { SplitFlap } from "../fx/SplitFlap";
-import { useScorecard, type Scorecard } from "../lib/data";
-import { A, Chip, SectionHead, Stamp, Tally, Verdict } from "../ui/kit";
-import { Mark } from "../ui/Mark";
-import { Scene, Yard } from "../ui/Scene";
-import { Story } from "../ui/Story";
-import { LiveGraph } from "../ui/LiveGraph";
-import { BoardCols, GROUP_NAME } from "../ui/WatchCard";
-import { QuickBoard } from "../ui/QuickBoard";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Icon } from "@astryxdesign/core/Icon";
+import { useScorecard } from "../lib/data";
+import { useHome } from "../lib/place";
+import { PlacePicker } from "../ui/controls";
+import { Globe } from "../ui/Globe";
+import { Bookmark, Chat, Download, ListIcon, MapIcon, Route, Search } from "../ui/icons";
+import { Verdict } from "../ui/kit";
+import { Graded, HeroBoard } from "../ui/Proof";
+import { QuickBoard, useQuick } from "../ui/QuickBoard";
+import { GROUP_NAME } from "../ui/WatchCard";
 
-const SPAIN = 80;
-
-/** The live board under the hero: Spain's insects as forecast with records up to 2000, then what really arrived. */
-function HeroBoard() {
-  const { info, stage } = useEngine();
-  const [rows, setRows] = useState<WatchRow[] | null>(null);
-  const [arrived, setArrived] = useState<Map<number, number> | null>(null);
-  const [ms, setMs] = useState(0);
-  useEffect(() => {
-    if (!info) return;
-    let live = true;
-    (async () => {
-      await engine.routes(2000);
-      const wl = await engine.query<WatchRow>("watchlist", { place: SPAIN, asOf: 2000, limit: 20, group: "insects", fine: null });
-      const top = wl.rows.filter((r) => !r.possiblyNative).slice(0, 5);
-      if (!live) return;
-      setRows(top);
-      setMs(wl.ms);
-      await new Promise((r) => setTimeout(r, 1500));
-      const rev = await engine.query<{ id: number; arrived: number }>("reveal", { place: SPAIN, asOf: 2000, ids: top.map((r) => r.id) });
-      if (live) setArrived(new Map(rev.rows.map((r) => [r.id, r.arrived])));
-    })().catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [info]);
-  const max = rows?.[0]?.score ?? 1;
-
-  return (
-    <section className="board" aria-labelledby="hero-board">
-      <div className="board-head">
-        <div className="board-title">
-          <SplitFlap text="ES" label="Spain" />
-          <SplitFlap text="2000" label="as of 2000" />
-          <h2 id="hero-board">Was it right before? Spain, 2000</h2>
-          <p className="board-sub">
-            The same query, run on the graph as it stood at the end of 2000: the five insects most likely to be recorded in Spain next. {arrived ? "The stamps are what really happened by 2010." : "Then the next ten years are opened."}
-          </p>
-        </div>
-        <Button label="Open this board" href="/watch?place=80&year=2000&group=insects" />
-      </div>
-      <BoardCols />
-      <div aria-live="polite">
-        {!rows ? (
-          <div style={{ padding: 16, display: "grid", gap: 8 }}>
-            {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={52} index={i} />)}
-            <span className="small quiet">{info ? "Asking the graph" : stage.label}</span>
-          </div>
-        ) : (
-          <ol className="cards">
-            {rows.map((r, i) => {
-              const top = [...r.via].sort((a, b) => b.q - a.q).slice(0, 3);
-              return (
-                <li key={r.id}>
-                  <div className="brow static">
-                    <span className="brank">{i + 1}</span>
-                    <span>
-                      <span className="bname sci">{r.name}</span>
-                      {r.common && <span className="bcommon">{r.common}</span>}
-                      <span className="bmeta"><Chip group={r.group}>{r.fine || GROUP_NAME[r.group]}</Chip><span>in {r.spread} places</span></span>
-                    </span>
-                    <span className="bfrom">{top.map((v, k) => <span key={v.placeId}>{k > 0 && (k === top.length - 1 ? " and " : ", ")}<b>{v.place}</b></span>)}</span>
-                    <span className="bodds">
-                      <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                      <span className="num">score {r.score.toFixed(3)}</span>
-                    </span>
-                    <span className="bout">{arrived && <Stamp year={arrived.get(r.id) ?? null} by={2010} delay={i * 140} />}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
-      {rows && (
-        <p className="small quiet" style={{ margin: 0, padding: "10px clamp(14px, 2vw, 22px)", borderTop: "1px solid var(--board-line)" }}>
-          Asked of Relate in this tab: <code>queries/watchlist.cypher</code> answered in {ms.toFixed(0)} ms. No server was involved.
-        </p>
-      )}
-    </section>
-  );
-}
-
-const LEDGER: [string, string, string][] = [
-  ["Single-file store", "The whole graph is one 7.6 MB file anyone can open. Sealed capsules for 1980 to 2010 hold nothing after their year.", "data/stowaway.rl"],
-  ["Cypher", "Routes are learned and species are ranked by queries running inside Relate; each capsule learns from its own records.", "queries/learn/*.cypher"],
-  ["WebAssembly and OPFS", "This site rebuilds the same graph in a worker and keeps it in browser storage. No server, no account.", "@relate/relate-wasm"],
-  ["Full-text index", "Find a species by its scientific or common name.", "search_species.cypher"],
-  ["Vector index", "Find species whose spread across the world looks like another's.", "spreads_like.cypher"],
-  ["Point index", "What is already within 800 km of your border.", "near_border.cypher"],
-  ["Transactions", "The what-if writes a sighting, re-scores and removes it inside one statement.", "whatif.cypher"],
-  ["Agent tools", "Ask STOWAWAY: an agent answers in plain words by calling 13 tools on the graph in this tab, and shows every query. It can act too: a what-if, a shortlist, a CSV.", "src/agent/registry.ts"],
-  ["MCP servers", "The same tools for Claude Code, Claude Desktop or Cursor; and Relate's own read-only MCP server on a sealed capsule, for an agent that can't see the future.", "agent/*.mcp.json"],
+const STEPS: { icon: typeof Route; title: string; body: string }[] = [
+  { icon: Route, title: "Species travel along the same routes again and again", body: "Insects, plants and diseases ride with trade and travel. When species from one place keep turning up in another, that is a route." },
+  { icon: Search, title: "STOWAWAY learns the routes from 79,621 first sightings", body: "Scientists recorded the year each foreign species was first found in 267 countries and islands. The graph learns, from the ten years before, which places send species where." },
+  { icon: ListIcon, title: "You get a short list, with a reason for every name", body: "Species already in places with strong routes into yours rank highest. Each one shows where it would come from, so you can check the reasoning." },
 ];
 
-function Graded({ y }: { y: Scorecard["years"][string] }) {
-  return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <h3 className="h3">Lists made with records up to {y.year}, graded on {y.window[0]} to {y.window[1]}</h3>
-      <Tally
-        decimals={2}
-        rows={[
-          { label: "Route graph", value: y.relate.p100, series: "graph" },
-          { label: "Neighbour rule", value: y.methods.neighbour.p100, series: "neighbour" },
-          { label: "Size rule", value: y.methods.size.p100, series: "size" },
-          { label: "Chance", value: y.chance_per_100, series: "chance" },
-        ]}
-      />
-    </div>
-  );
-}
+const JOURNEY: { icon: typeof Route; title: string; body: string; href: string; cta: string }[] = [
+  { icon: ListIcon, title: "See what's coming", body: "Your place's overview: the top species to watch, what is already close by, and how the method did there last time.", href: "/dashboard", cta: "Open your overview" },
+  { icon: MapIcon, title: "See where it comes from", body: "A map of every route into your country, shaded by strength. Click a country to see its route.", href: "/map", cta: "Open the map" },
+  { icon: Chat, title: "Ask why", body: "Ask in plain words. The agent answers from the graph and shows each step it took.", href: "/ask", cta: "Ask a question" },
+  { icon: Bookmark, title: "Keep and share it", body: "Save species to a shortlist, download any list as a spreadsheet, or copy a link that reopens it.", href: "/shortlist", cta: "Your shortlist" },
+];
+
+const WHO: [string, string][] = [
+  ["Plant-protection and biosecurity officers", "Decide which pests to survey for this season, with a reason for each one you can show your team."],
+  ["Port and border inspectors", "Know which species ride in from which trading partners, and which are already close by."],
+  ["Farm advisers, students and the curious", "Look up a species, see where it has spread, and where it could go next."],
+];
+
+const FAQ: [string, string][] = [
+  ["Is this a prediction?", "It is a ranking of what is most likely to be recorded next, built from the past. Most species on any list will not arrive within ten years; the list tells you where to look first, not what will happen."],
+  ["How do you know it works?", "We wrote the test down before running it: cut the data at the end of 1990 and of 2000, make lists with nothing after the cut, and count what really arrived in the next ten years. The lists found about twice as many arrivals as two simple rules. The scorecard shows the numbers, and the misses."],
+  ["Where does the data come from?", "First records from FirstRecords v4.0 (Seebens and colleagues, on Zenodo, CC BY 4.0), and present-day records and common names from GBIF."],
+  ["Is anything I do sent anywhere?", "No. The whole graph is built and searched inside your browser tab. Your shortlist stays in this browser. If you choose to let Claude answer on the Ask page, your question and your own key go to Anthropic, nowhere else."],
+  ["Does it cost anything?", "No. There is no account and no server. It is open source."],
+];
 
 export function Landing() {
   const card = useScorecard();
-  useEngine(); // start loading the graph while the visitor reads
-  const y90 = card?.years["1990"];
+  const q = useQuick(); // also starts building the graph while the visitor reads
+  const { id, places, setHome } = useHome();
+  const nav = useNavigate();
+  const [open, setOpen] = useState<string | null>(FAQ[0][0]);
+  const name = q.target?.name;
   const y00 = card?.years["2000"];
+  const ratio = y00 ? y00.relate.p100 / y00.methods.size.p100 : null;
+  const top = q.shown?.[0];
+  const bestRoute = q.routes[0] ? places?.find((p) => p.id === q.routes[0].from)?.name : undefined;
+
   return (
     <>
-      <Scene>
-        <div className="scene-copy">
-          <h1 className="sign">Which invasive species reaches your country next?</h1>
-          <p className="lede">
-            STOWAWAY turns 79,621 first sightings of foreign species into a graph of the routes they travel, ranks what is likely to turn up in your country next, and then checks its own past warnings against what really arrived.
-          </p>
-          <HStack gap={3} wrap="wrap">
-            <Button variant="primary" size="lg" label="Ask the agent" href="/ask" />
-            <Button size="lg" label="Open the watch list" href="/watch" />
-            <Button size="lg" variant="ghost" label="See how it was graded" href="/scorecard" />
-          </HStack>
+      <section className="lhero" aria-labelledby="hero-title">
+        <div className="wrap lhero-copy">
+          {card && (
+            <RouterLink className="badge" to="/#proof">
+              <i className="dot" aria-hidden="true" />
+              {card.verdict.result === "PASS" ? "Checked against what really arrived" : "Read how it was graded"}
+            </RouterLink>
+          )}
+          <h1 className="sign" id="hero-title">Which invasive species reaches your country next?</h1>
+          <p className="lede">STOWAWAY shows the foreign insects, plants and diseases most likely to turn up in your country, where they would come from, and how often its warnings came true before. Free, private, in your browser.</p>
+          <form className="hero-pick" onSubmit={(e) => { e.preventDefault(); nav("/dashboard"); }}>
+            <div className="hero-pick-field">{places && id != null && <PlacePicker places={places} value={id} onChange={setHome} label="Your country or island" />}</div>
+            <Button type="submit" variant="primary" size="lg" label={name ? `Show ${name}'s list` : "Show my list"} />
+          </form>
         </div>
-        <Yard
-          stacks={[
-            [{ paint: "cobalt", to: 79621, label: "first sightings" }],
-            [
-              y00 ? { paint: "signal", to: y00.relate.p100 / y00.methods.size.p100, decimals: 1, suffix: "×", label: "the size rule's hits, 2000" } : { paint: "signal", value: "…", label: "the size rule's hits, 2000" },
-              { paint: "kelp", to: 267, label: "countries and islands" },
-            ],
-            [
-              { paint: "reefer", value: "0", label: "servers: Relate runs in your tab" },
-              { paint: "mustard", to: 26303, label: "species" },
-            ],
-          ]}
-        />
-      </Scene>
-
-      <div className="wrap">
-        <QuickBoard />
-        <div style={{ marginTop: "clamp(28px, 3.4vw, 44px)" }}><HeroBoard /></div>
-        <div className="page">
-          <section aria-labelledby="problem" className="two">
-            <h2 className="h2" id="problem">Every season, someone decides which few pests to watch for.</h2>
-            <p className="body" style={{ fontSize: 18 }}>
-              Plant-protection officers, port inspectors and farm advisers can't watch for everything, and new species keep coming: invasive species cost the world more than $423 billion in 2019 (IPBES, 2023). They need a short list, a reason for each name on it, and a way to tell whether the list was any good.
-            </p>
-          </section>
-
-          <section aria-labelledby="agent" className="two">
-            <h2 className="h2" id="agent">Or just ask.</h2>
-            <div style={{ display: "grid", gap: 16 }}>
-              <p className="body" style={{ fontSize: 18 }}>
-                Ask STOWAWAY why a species is on your list, whether last decade's list was right, or what happens if a pest turns up next door. An agent answers from the Relate graph in this tab, lists every query it ran, and can act for you: run a what-if, prepare a CSV, keep a shortlist. It works without a key; bring your own Anthropic key to let Claude drive.
-              </p>
-              <HStack gap={3} wrap="wrap">
-                <Button variant="primary" label="Ask why the tiger mosquito reached Spain" href={`/ask?q=${encodeURIComponent("Why is the Asian tiger mosquito on Spain's list in 2000?")}`} />
-                <Button variant="ghost" label="Use it from your own agent" href="/docs/agents" />
-              </HStack>
-            </div>
-          </section>
-
-          <Story />
-
-          <section aria-labelledby="graph" style={{ display: "grid", gap: 20 }}>
-            <SectionHead id="graph" title="The graph behind the board">
-              This is the Relate graph itself, as Spain's insect board was scored with records up to 2000: the species on the left, the places they were already recorded in, and the routes from those places into Spain. It is the exact pattern the watch-list query matches, drawn from the rows it returned in this tab.
-            </SectionHead>
-            <div className="board graph-pane">
-              <LiveGraph place={80} placeName="Spain" year={2000} group="insects" />
-            </div>
-            <div><Button label="Draw it for any country" href="/engine#graph" /></div>
-          </section>
-
-          <section aria-labelledby="proof" style={{ display: "grid", gap: 28 }}>
-            <SectionHead id="proof" title="We wrote down the test first. Then we ran it.">
-              The graph is cut at the end of 1990 and 2000 with nothing after it, then graded on the ten years that followed, against two simple rules: species already in the most places, and species already in your neighbours. Each container is one species per hundred at the top of a list that really was recorded within ten years.
-            </SectionHead>
-            {y90 && y00 && (
-              <div className="proof-panel">
-                {card && <Verdict result={card.verdict.result} />}
-                <div className="proof">
-                  <Graded y={y90} />
-                  <Graded y={y00} />
-                </div>
-              </div>
-            )}
-            <p className="body">
-              Then we tried to break it: it passes at 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and we show the misses. <A href="/scorecard">Read the full scorecard</A>, including where the method fails.
-            </p>
-          </section>
-
-          <section aria-labelledby="do" style={{ display: "grid", gap: 20 }}>
-            <SectionHead id="do" title="A list you can question, check and take away." />
-            <ul className="lanes">
-              {[
-                ["Watch list", "Pick a place, a year and a group. Press Reveal to see what really arrived, next to two simple rules.", "/watch", "Open the watch list"],
-                ["Checked against GBIF", "Today's lists set aside species GBIF already holds records of in that country, and show the count.", "/watch?place=67&year=2023&group=all", "See Germany today"],
-                ["One species", "Search by scientific or common name and see where it is likely to turn up next.", "/species", "Follow a species"],
-                ["Take it with you", "Download a list as CSV with its routes and credits, or copy a link that reopens it.", "/watch?place=80&year=2000&group=insects&reveal=1", "Open a revealed list"],
-              ].map(([title, body, href, cta]) => (
-                <li key={title}>
-                  <RouterLink to={href} className="lane">
-                    <b>{title}</b>
-                    <span className="quiet">{body}</span>
-                    <span className="go">{cta}</span>
-                  </RouterLink>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="relate" style={{ display: "grid", gap: 20 }}>
-            <SectionHead id="relate" title="One graph file. The same queries everywhere.">
-              Relate is Neo4j's embedded graph database. STOWAWAY uses it for the whole job, from learning the routes to the answers on this page.
-            </SectionHead>
-            <table className="ledger">
-              <thead><tr><th scope="col">Relate feature</th><th scope="col">What STOWAWAY does with it</th><th scope="col">Where</th></tr></thead>
-              <tbody>
-                {LEDGER.map(([feature, use, where]) => (
-                  <tr key={feature}><td>{feature}</td><td>{use}</td><td><code>{where}</code></td></tr>
-                ))}
-              </tbody>
-            </table>
-            <div><Button label="See the engine at work" href="/engine" /></div>
-          </section>
-
-        </div>
-      </div>
-
-      <div style={{ marginTop: "clamp(48px, 7vw, 96px)" }}>
-        <Scene close>
-          <div className="scene-copy">
-            <h2 className="sign" style={{ fontSize: "clamp(34px, 4.4vw, 58px)" }}>Pick your country. Pick a year. Press Reveal.</h2>
-            <p className="lede">Everything runs in this tab. Nothing you look at leaves your browser.</p>
-            <div><Button variant="primary" size="lg" label="Open the watch list" href="/watch" /></div>
+        <div className="lhero-stage">
+          <div className="lhero-globe">
+            <Globe
+              places={q.places}
+              target={q.id}
+              routes={q.routes}
+              tilt={30}
+              label={name ? `A globe turned to ${name}, with the routes species would ride in on${bestRoute ? `, strongest from ${bestRoute}` : ""}. Drag to turn it.` : "A globe of the places in the graph"}
+            />
           </div>
-          <Mark size={176} play="loop" />
-        </Scene>
+          {name && (
+            <>
+              <div className="float-card left" aria-hidden="true">
+                <span className="fc-l">Most likely next in {name}</span>
+                <span className="fc-v">{top ? top.common ?? <i>{top.name}</i> : "…"}</span>
+                <span className="fc-s">{top ? (top.fine || GROUP_NAME[top.group]) : "reading the forecast"}</span>
+              </div>
+              <div className="float-card right" aria-hidden="true">
+                <span className="fc-l">Strongest route in</span>
+                <span className="fc-v">{bestRoute ?? "…"}</span>
+                <span className="fc-s">{bestRoute ? `${q.routes.length} routes drawn` : q.info ? "learning the routes" : "building the graph"}</span>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="wrap frame-wrap" id="list">
+          <div className="frame">
+            <div className="frame-bar" aria-hidden="true">
+              <span className="lights"><i /><i /><i /></span>
+              <span className="path">stowaway / {name ?? "…"} / watch list / today</span>
+            </div>
+            <QuickBoard q={q} limit={5} picker={false} />
+          </div>
+        </div>
+      </section>
+
+      <div className="wrap page">
+        <section className="section" aria-labelledby="how" id="how">
+          <div className="section-head center">
+            <h2 className="h2" id="how-h">How it works</h2>
+            <p className="body">No forecasting jargon: three ideas, each one checkable.</p>
+          </div>
+          <ol className="steps3">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <span className="step-icon" aria-hidden="true"><Icon icon={s.icon} /></span>
+                <span className="step-n">Step {i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="section" aria-labelledby="proof-h" id="proof">
+          <div className="split-head">
+            <h2 className="h2" id="proof-h">It was right before. We wrote the test down first.</h2>
+            <p className="body">We cut the data at the end of 2000, made lists with nothing after it, and counted what really arrived in the next ten years. Here is Spain's insect list from that test; green means it arrived.</p>
+          </div>
+          <div className="proof-grid">
+            <div className="proof-panel">
+              <div className="big-ratio">
+                <span className="figure num">{ratio ? ratio.toFixed(1) : "…"}<span>×</span></span>
+                <span className="body">as many species that really arrived as a simple rule found: "watch for the species already in the most places".</span>
+              </div>
+              {card && <div><Verdict result={card.verdict.result} /></div>}
+              {y00 && <Graded y={y00} />}
+              <p className="small quiet" style={{ margin: 0 }}>Most picks still miss, and we show the misses. <RouterLink to="/scorecard">The full scorecard</RouterLink> has every number, and the stress tests.</p>
+            </div>
+            <HeroBoard />
+          </div>
+        </section>
+
+        <section className="section" aria-labelledby="do-h">
+          <div className="section-head center">
+            <h2 className="h2" id="do-h">From a question to a plan</h2>
+            <p className="body">Everything runs in your browser. Pick your place once; every page starts there.</p>
+          </div>
+          <div className="tiles four">
+            {JOURNEY.map((j) => (
+              <RouterLink key={j.title} className="tile" to={j.href}>
+                <span className="tile-icon" aria-hidden="true"><Icon icon={j.icon} size="sm" /></span>
+                <h3>{j.title}</h3>
+                <p>{j.body}</p>
+                <span className="go">{j.cta}</span>
+              </RouterLink>
+            ))}
+          </div>
+        </section>
+
+        <section className="section" aria-labelledby="who-h">
+          <div className="split-head">
+            <h2 className="h2" id="who-h">Who it's for</h2>
+            <p className="body">People who can't watch for everything and need a short list they can defend. No account, and nothing leaves your browser.</p>
+          </div>
+          <div className="tiles">
+            {WHO.map(([t, b]) => <div key={t} className="tile"><h3>{t}</h3><p>{b}</p></div>)}
+          </div>
+        </section>
+
+        <section className="section faq" aria-labelledby="faq-h">
+          <div className="section-head center"><h2 className="h2" id="faq-h">Questions</h2></div>
+          <div className="faq-list">
+            {FAQ.map(([qq, a]) => (
+              <Collapsible key={qq} trigger={<span className="faq-q">{qq}</span>} isOpen={open === qq} onOpenChange={(o) => setOpen(o ? qq : null)}>
+                <p className="faq-a">{a}</p>
+              </Collapsible>
+            ))}
+          </div>
+        </section>
+
+        <section className="cta-band" aria-labelledby="close">
+          <div style={{ display: "grid", gap: 12 }}>
+            <h2 className="h2" id="close">See what could reach {name ?? "your country"} next.</h2>
+            <p className="body">Takes a few seconds. Nothing to sign up for.</p>
+          </div>
+          <div className="hero-cta">
+            <Button variant="primary" size="lg" label="Open your overview" href="/dashboard" />
+            <Button size="lg" label="Download today's list" icon={<Icon icon={Download} size="sm" />} href={`/watch?place=${id ?? ""}&year=2023&group=all`} />
+          </div>
+        </section>
       </div>
     </>
   );

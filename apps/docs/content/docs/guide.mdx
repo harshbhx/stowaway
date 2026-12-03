@@ -1,0 +1,140 @@
+---
+title: User guide
+description: How to use STOWAWAY, step by step, with no technical background. What each screen shows, how to read a list and the map, and what the numbers mean.
+---
+
+STOWAWAY answers one question: **which foreign insects, plants, animals and diseases are most likely to be found in your country next?** It gives you a short list, shows where each species would come from, and tells you how often its lists were right in the past. You don't need an account, and nothing you do leaves your browser.
+
+<Diagram
+  width={1000}
+  height={130}
+  label="The journey: pick your place, see your overview, check where species come from on the map, ask why, then save, download or share."
+  nodes={[
+    { id: 'a', x: 10, y: 34, title: '1. Pick your place', sub: 'once; it is remembered', w: 180 },
+    { id: 'b', x: 210, y: 34, title: '2. Your overview', sub: 'what to watch for', w: 180, tone: 'core' },
+    { id: 'c', x: 410, y: 34, title: '3. The map', sub: 'where it comes from', w: 180 },
+    { id: 'd', x: 610, y: 34, title: '4. Ask why', sub: 'in plain words', w: 180 },
+    { id: 'e', x: 810, y: 34, title: '5. Keep it', sub: 'shortlist, CSV, link', w: 180, tone: 'out' },
+  ]}
+  edges={[['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e']]}
+/>
+
+## 1. Pick your place
+
+Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). The start page picks the country your browser's language names (for example India for `en-IN`); change it in the box under the headline and press **Show … list**. Your place is remembered in this browser, and every page of the app starts there. You can change it at any time in the **Your place** box at the top of the sidebar.
+
+There are 267 places: countries, and islands or regions that scientists record separately, such as Hawaii, the Canary Islands or Tasmania.
+
+<Callout title="The first visit takes a little while">
+The first time, your browser downloads the records and builds the graph itself (about 10 to 40 seconds, depending on your computer). The sidebar shows each step. While it builds, the lists show the forecast we sealed on 3 December 2026, so you can start reading straight away. After that, everything opens at once.
+</Callout>
+
+## 2. Your overview
+
+The overview is the home of the app. From the top:
+
+| Part | What it tells you |
+| --- | --- |
+| **Most likely next** | The species at the top of your list |
+| **Strongest route in** | The place that most often sent new species to yours in the last full decade |
+| **Already within 800 km** | How many species are recorded close to you but not yet in your place |
+| **Last time, here** | We ran the same method on the records up to 2000, then counted how many species on that list were really found in your place by 2010 |
+| **Where new species come from** | A map of every route into your place (see section 3) |
+| **Top 10 to watch** | Your list. **Why?** asks the agent; the bookmark saves a species to your shortlist |
+| **Ask about …** | Type a question, or pick a suggested one |
+| **Was it right before?** | Opens your place's list from 2000 with what really arrived marked in green |
+
+The label beside the list says **Sealed forecast** while the graph is building, and **Live from Relate** once your browser has answered the question itself.
+
+## Reading a list
+
+Each row of a watch list shows:
+
+- **Rank**: 1 is the most likely to be recorded next.
+- **The species**: its scientific name in italics, its common name if it has one, and its group (insects, plants, fishes, fungi and so on).
+- **In … places**: how many places it has already been recorded in as a foreign species.
+- **Riding in from**: the places with the strongest routes into yours where this species already is. This is the reason it is on your list.
+- **Score**: how strong those routes are together, from 0 to 1. It is for comparing species on the same list, not a probability.
+
+Some species are set aside below the list:
+
+- **Possibly native here**: the species may be native to your part of the world (it has spread widely for decades but was never recorded in your region as foreign), so a first record would not be an invasion. It is a rule of thumb.
+- **GBIF: … records in your country**: the Global Biodiversity Information Facility already holds records of it in your country, so it may already be there. Today's lists move these off the main list and say how many.
+
+<Callout type="warn" title="Most picks still miss">
+A list says where to look first, not what will happen. In our test, about 5 to 8 species in every 100 at the top of a list were really recorded within ten years. That is two to three times as many as simple rules found, but it means most species on any list will not arrive in that time.
+</Callout>
+
+## 3. The map of routes
+
+Open **Map of routes** in the sidebar.
+
+- Your place is drawn in white.
+- Every place with a route into yours is **shaded in lavender**: the darker, the larger the share of its species that turned up in your place next.
+- Lines show the strongest 30 routes.
+- Small islands and separately recorded regions are drawn as dots.
+- **Click a place** to see its route: how many of its species moved, out of how many could have. From there you can make it your place.
+- **Zoom** with the + and − buttons or the mouse wheel, and **drag** to move around. **Zoom to …** jumps to your place; **Whole world** goes back.
+- Change **As of the end of** to see the routes learned for an earlier decade, and **Species** to see only insects, plants or other groups.
+
+Beside the map: the strongest routes as a list, and the species already within 800 km. Under it: the **stepping-stone places**, which many new species passed through on their way elsewhere.
+
+## 4. Looking back: Reveal
+
+On **Watch list**, choose a year before today (1980, 1990, 2000 or 2010). The list is then made exactly as it could have been at the end of that year, with no later records. Press **Reveal** to open the next ten years:
+
+- Species that were really found in your place are marked **Arrived** in green, with the year.
+- The rest say **Not recorded by …**.
+- Above the list, squares count the arrivals for STOWAWAY's list and for two simple rules (the species already in the most places, and the species already in your neighbours).
+
+This is how we checked the method. The [scorecard](/scorecard) does it for 30 places at once.
+
+## 5. Following one species
+
+**Follow a species** works the other way round: type a scientific or common name (try *tiger mosquito*, *lantana* or *harlequin ladybird*) to see where it already is, shaded on the map, and the places it is most likely to be recorded next. Pick a year in the past and press **Reveal** to see where it really went.
+
+## 6. Asking the agent
+
+**Ask the agent** answers questions in plain words, for example:
+
+- What should India watch for next?
+- Why is the Asian tiger mosquito on Spain's list in 2000?
+- Was the insect list for Spain in 2000 right?
+- Which plants could reach Australia?
+- Add the top three for India to my shortlist.
+
+Under each answer, the agent lists every step it took and the query it ran; open a step to see it. There are two ways to answer:
+
+| | Built-in | Claude |
+| --- | --- | --- |
+| Needs | Nothing | Your own Anthropic API key, pasted on the Ask page |
+| Handles | The common questions above | Any question about the graph, and actions such as a what-if |
+| Where your question goes | Nowhere: it stays in your browser | To Anthropic, with your key, and nowhere else |
+
+## 7. Keeping and sharing
+
+- **Shortlist**: press the bookmark (or **Add to shortlist**) beside a species. The **Shortlist** page groups them by place and downloads them as a spreadsheet (CSV). It is kept in this browser only.
+- **CSV**: every list downloads as a spreadsheet with its routes and the data credits.
+- **Copy link**: copies a link that reopens the same list, revealed if you revealed it.
+
+## Words used on the site
+
+| Word | Meaning |
+| --- | --- |
+| First record | The year a foreign species was first found in a place. It is when it was noticed, which can be years after it arrived |
+| Route | A connection from one place to another along which new species have often moved |
+| Route strength | Of the species in the first place that weren't yet in the second, the share that turned up there in the next ten years, smoothed so a few sightings can't make a strong route |
+| Score | How strong a species' routes into a place are, together |
+| Capsule | The graph as it was known at the end of a year, with nothing after it |
+| Sealed forecast | Today's lists, published with a fingerprint (a SHA-256 hash) on 3 December 2026, so anyone can check later that they weren't changed |
+| GBIF | The Global Biodiversity Information Facility, a public database of where species have been recorded |
+
+## Privacy and accessibility
+
+Everything is computed in your browser tab: there is no account, no analytics and no server that sees your choices. The site works with a keyboard and a screen reader, passes automated WCAG 2.2 AA checks in dark and light mode (switch with the sun or moon button), and respects your system's reduced-motion setting.
+
+## Something not working?
+
+- **The list says Sealed forecast for a long time**: the graph is still building; the sidebar shows how far. A private window can't keep it between visits, so it builds again each time.
+- **A place has no list**: too few first records have been published there to learn routes. Try a neighbour.
+- **Anything else**: [open an issue on GitHub](https://github.com/harshbhx/stowaway/issues).

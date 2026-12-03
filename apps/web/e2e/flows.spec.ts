@@ -9,10 +9,10 @@ test("reveal stamps what arrived and scores the list against both rules", async 
   await ready(page);
   await expect(page.locator("ol.cards li").first()).toContainText("Aedes albopictus");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
-  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("ARRIVED 2004");
+  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("Arrived 2004");
   await expect(page.locator(".tally")).toContainText("Route graph");
   await expect(page.locator(".tally")).toContainText("Size rule");
-  await expect(page.locator(".stamp.notyet").first()).toHaveText("not recorded by 2010");
+  await expect(page.locator(".stamp.notyet").first()).toHaveText("Not recorded by 2010");
   await page.waitForTimeout(2500);
   await expectAccessible(page);
   expect(problems).toEqual([]);
@@ -20,7 +20,7 @@ test("reveal stamps what arrived and scores the list against both rules", async 
 
 test("a shared link opens the list already revealed", async ({ page }) => {
   await page.goto("/watch?place=80&year=2000&group=insects&reveal=1");
-  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("ARRIVED 2004", { timeout: 150_000 });
+  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("Arrived 2004", { timeout: 150_000 });
 });
 
 test("the query strip shows the Cypher that ran", async ({ page }) => {
@@ -87,9 +87,50 @@ test("the landing page answers for the visitor's country at once, then Relate co
   await page.goto("/");
   const board = page.locator("section[aria-labelledby=quick-board]");
   await expect(board.locator("h2")).toHaveText("Expected in India");
-  await expect(board.locator("ol.cards li")).toHaveCount(10, { timeout: 10_000 });
+  await expect(board.locator("ol.cards li")).toHaveCount(5, { timeout: 10_000 });
   await expect(board).toContainText("Matches the forecast sealed on", { timeout: 150_000 });
   await expect(board.getByRole("link", { name: /^Ask why .* is on the list$/ }).first()).toHaveAttribute("href", /\/ask\?q=Why%20is/);
   expect(problems).toEqual([]);
   await context.close();
+});
+
+test("the overview answers for the visitor's place, and the map explains a route", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "en-IN" });
+  const page = await context.newPage();
+  const problems = watchConsole(page);
+  await page.goto("/dashboard");
+  await expect(page.locator("h1")).toHaveText("India");
+  await expect(page.locator(".mini-list li")).toHaveCount(10, { timeout: 10_000 });
+  await expect(page.getByText("Live from Relate")).toBeVisible({ timeout: 150_000 });
+  await expect(page.locator(".kpi").filter({ hasText: "Last time, here" })).toContainText(/of \d+/, { timeout: 150_000 });
+  await page.getByRole("link", { name: "Map of routes" }).click();
+  await expect(page.locator("h1")).toHaveText("Routes into India");
+  const first = page.locator(".route-list li button").first();
+  await first.click({ timeout: 150_000 });
+  await expect(page.locator(".picked h2")).toContainText("From ");
+  await expect(page.locator(".picked")).toContainText("moved");
+  await expectAccessible(page);
+  expect(problems).toEqual([]);
+  await context.close();
+});
+
+test("picking a place in the sidebar changes every page, and is remembered", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: /^Your place/ }).click();
+  await page.keyboard.type("Spain");
+  await page.getByRole("option", { name: /^Spain/ }).click();
+  await expect(page.locator("h1")).toHaveText("Spain");
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText("Spain");
+  await page.getByRole("link", { name: "Watch list" }).click();
+  await expect(page.locator("h1")).toHaveText("Expected in Spain", { timeout: 150_000 });
+});
+
+test("a species saved from the overview is on the shortlist", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.locator(".mini-list li").first().waitFor();
+  await page.locator(".mini-list li").first().getByRole("button", { name: /^Save .* to your shortlist$/ }).click();
+  await page.getByRole("link", { name: "Shortlist" }).click();
+  await expect(page.locator(".short-list li")).toHaveCount(1);
+  await expectAccessible(page);
 });

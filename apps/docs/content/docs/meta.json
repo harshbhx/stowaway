@@ -3,9 +3,11 @@
   "pages": [
     "---Start---",
     "index",
+    "guide",
     "quickstart",
     "agents",
     "---How it works---",
+    "architecture",
     "model",
     "relate",
     "browser",

@@ -27,7 +27,7 @@
   <a href="DESIGN.md">Design system</a>
 </p>
 
-![The landing page: containers on the quay carry the numbers, and under them Spain's arrivals board as of 2000, with the Asian tiger mosquito stamped ARRIVED 2004](docs/media/landing.png)
+![The start page: the question, a dotted globe turned to India with the routes species would ride in on, and India's list under it, live from Relate in the browser](docs/media/landing.png)
 
 > **Result: PASS.** In a test written down before it ran, STOWAWAY's watch lists caught **2.4 times (1990) and 2.7 times (2000)** as many real arrivals in their top 100 as the "most widespread species" rule, and about **2 times** as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 of 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses.
 
@@ -108,18 +108,29 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
 
 | Page | What it does |
 | --- | --- |
-| [Home](https://stowaway.byharsh.cv) | Your country's top 10 at once (from the sealed forecast, under a second), then Relate's live answer replaces it and is checked against it. Every row has **Ask why** |
-| [Ask](https://stowaway.byharsh.cv/ask) | An agent: ask in plain words, see every query, let it act. [More below](#ask-the-agent) |
-| [Watch list](https://stowaway.byharsh.cv/watch) | Pick a place, a year and a species group. Press **Reveal** to see what really arrived, next to both simple rules. Switch to **Graph** to see the Relate graph behind the board. Download as CSV or copy a link |
+| [Start page](https://stowaway.byharsh.cv) | The question, and your country's answer in the first screen: the globe turned to it and its top species, from the sealed forecast at once, then Relate's live answer. How it works, the track record and plain answers, for anyone |
+| [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the top 10 to watch, the strongest route in, the species within 800 km, how the method did there last time, a question for the agent, your shortlist |
+| [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded by strength. Zoom, pan, click a country for its route. The stepping-stone places species pass through |
+| [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Press **Reveal** to see what really arrived, next to both simple rules. Switch to **Graph** to see the Relate graph behind the list. Download as CSV or copy a link |
 | [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
-| [Species](https://stowaway.byharsh.cv/species) | Search by scientific or common name and see where one species is likely to turn up next (the weaker view; the page says so) |
-| [Routes](https://stowaway.byharsh.cv/routes) | Where a place's new species come from, what is already within 800 km, and the stepping-stone places species pass through |
+| [Follow a species](https://stowaway.byharsh.cv/species) | Search by scientific or common name and see where one species is likely to turn up next (the weaker view; the page says so) |
+| [Ask](https://stowaway.byharsh.cv/ask) | An agent: ask in plain words, see every query, let it act. [More below](#ask-the-agent) |
+| [Shortlist](https://stowaway.byharsh.cv/shortlist) | The species you saved, by place, as CSV. Kept in your browser |
+| [For judges](https://stowaway.byharsh.cv/judges) | The criteria one by one, the one-command check, the architecture, the test and every Relate feature in use |
 | [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, the stress tests, where it fails, and the sealed forecasts |
 | [Engine](https://stowaway.byharsh.cv/engine) | The live schema, every query (runnable), and a Cypher console on the graph in your tab |
 
 ![The Relate graph behind Spain's insect board: species, the places they are recorded in, and the routes into Spain](docs/media/graph.png)
 
 <table>
+  <tr>
+    <td width="50%"><img src="docs/media/dashboard.png" alt="The overview for India: the top species, the strongest route in, the species within 800 km, how the method did there last time, a map of routes and the top ten"></td>
+    <td width="50%"><img src="docs/media/map.png" alt="The map of routes into India on real country shapes, shaded by route strength, with one route opened"></td>
+  </tr>
+  <tr>
+    <td>The overview: your place at a glance</td>
+    <td>The map of routes: click a country to see its route</td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/media/story.png" alt="How a species reaches the board: the Asian tiger mosquito already sits on five of the insect routes into Spain"></td>
     <td width="50%"><img src="docs/media/watch-reveal.png" alt="Watch list with Reveal: 4 of the top 20 arrived, against 3 for each simple rule"></td>
@@ -210,7 +221,7 @@ flowchart LR
 | --- | --- |
 | Route learning in Cypher: counts, smoothing and top-40 pruning | [`queries/learn/`](queries/learn): each sealed capsule learns from its own records |
 | Multi-hop, year-filtered Cypher with `NOT EXISTS` subqueries | [`watchlist.cypher`](queries/watchlist.cypher), [`where_next.cypher`](queries/where_next.cypher): shared by site, CLI, tests and agents |
-| Aggregation over the route graph | [`hubs.cypher`](queries/hubs.cypher): the stepping-stone places on the Routes page |
+| Aggregation over the route graph | [`hubs.cypher`](queries/hubs.cypher): the stepping-stone places on the map page |
 | Single-file bundles, `relate clone` to compact them, read-only opens | [`pipeline/stowaway/store.py`](pipeline/stowaway/store.py) |
 | Sealed capsules: the graph cut at a year | [`data/capsules/`](data/capsules) |
 | Full-text indexes over scientific and common names | [`search_species.cypher`](queries/search_species.cypher), [`search_place.cypher`](queries/search_place.cypher) |
@@ -352,14 +363,14 @@ pytest pipeline/tests
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 28 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |
-| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 3, "the port of entry"), the animated mark and the brand kit |
+| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4, "Night watch"), the animated mark and the brand kit |
 
 ## Statement of tools used
 
 - **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. The features used are listed [above](#how-it-uses-relate).
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
 - **AI in the product (optional):** the Ask page can use Anthropic's Claude (Messages API with tool use; Sonnet 5.5 by default) with the visitor's own API key. The built-in planner and every other feature use no model.
-- **Third-party software:** the MCP TypeScript SDK, pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Overpass and Atkinson Hyperlegible Next and Mono (SIL OFL).
+- **Third-party software:** the MCP TypeScript SDK, pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Inter and Geist Mono (SIL OFL); design references read through getdesign.md (Linear, Vercel, Raycast).
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product makes no model calls unless a visitor brings their own Anthropic key to the Ask page.
 
 ## Cite, licence and credits

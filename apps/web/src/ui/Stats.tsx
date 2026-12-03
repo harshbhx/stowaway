@@ -1,0 +1,28 @@
+// A row of numbers, each with what it counts: hairline tiles on the surface ladder (Linear's stat grid).
+import type { ReactNode } from "react";
+import { CountUp } from "../fx/CountUp";
+
+export interface StatProps {
+  label: ReactNode;
+  /** a number to count up to, or … */
+  to?: number;
+  decimals?: number;
+  suffix?: string;
+  /** … anything else to show as the figure */
+  value?: ReactNode;
+  /** an outcome that came true (arrived, passed): the figure turns green */
+  good?: boolean;
+}
+
+export function Stat({ label, to, decimals, suffix, value, good, i = 0 }: StatProps & { i?: number }) {
+  return (
+    <div className={good ? "stat good" : "stat"}>
+      <span className="stat-n">{to != null ? <CountUp to={to} decimals={decimals} suffix={suffix} delay={0.15 + i * 0.08} /> : value}</span>
+      <span className="stat-l">{label}</span>
+    </div>
+  );
+}
+
+export function Stats({ items }: { items: StatProps[] }) {
+  return <div className="stats">{items.map((s, i) => <Stat key={i} {...s} i={i} />)}</div>;
+}

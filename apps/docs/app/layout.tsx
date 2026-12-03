@@ -3,16 +3,15 @@ import type { Metadata } from 'next';
 import { Provider } from '@/components/provider';
 import './global.css';
 
-// Overpass (road-sign lettering) for headings, Atkinson Hyperlegible for reading and code. Same as the app.
-const display = localFont({ src: './fonts/Overpass-Variable.woff2', variable: '--font-display', weight: '100 900' });
+// Inter (with its optical-size axis) for everything read, Geist Mono for code. Same as the app.
 const text = localFont({
   src: [
-    { path: './fonts/AtkinsonHyperlegibleNext-Variable.woff2', weight: '200 800', style: 'normal' },
-    { path: './fonts/AtkinsonHyperlegibleNext-Italic-Variable.woff2', weight: '200 800', style: 'italic' },
+    { path: './fonts/Inter-Latin-Variable.woff2', weight: '100 900', style: 'normal' },
+    { path: './fonts/Inter-Latin-Italic-Variable.woff2', weight: '100 900', style: 'italic' },
   ],
   variable: '--font-text',
 });
-const mono = localFont({ src: './fonts/AtkinsonHyperlegibleMono-Variable.woff2', variable: '--font-mono', weight: '200 800' });
+const mono = localFont({ src: './fonts/GeistMono-Latin-Variable.woff2', variable: '--font-mono', weight: '100 900' });
 
 export const metadata: Metadata = {
   title: { template: '%s | STOWAWAY docs', default: 'STOWAWAY docs' },
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${text.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <Provider>{children}</Provider>
       </body>

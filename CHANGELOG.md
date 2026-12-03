@@ -5,7 +5,7 @@
 - Stepping-stone places: the places species most often came through, from `queries/hubs.cypher`, on the Routes page, with a check of whether they work as early warning (results/HUBS.md). (Issue 23)
 - The Routes table hides routes learned from fewer than 3 species of their group, after checking the model doesn't need them (results/EVIDENCE.md). (Issue 23)
 - A Research page in the docs; the emerging-species limit in Limits. (Issue 23)
-- A bug found in Relate (a forked process hangs opening a store): cause, workaround and a tested fix in `docs/upstream/`. (Issue 23)
+- A bug found in Relate (a forked process hangs opening a store): cause, workaround and a tested fix in `docs/upstream/`, filed upstream as [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227). (Issue 23)
 - CONTRIBUTING, SECURITY, CITATION.cff, issue and pull request templates, and a deploy workflow. (Issue 23)
 
 - The Relate graph is drawn live: species, the places they are recorded in, and the routes into a place, laid out as the watch-list query's pattern. On the landing page, as a Board/Graph switch on every watch list, and on the engine page for any place, year and group, with a schema diagram counted by Relate. (Issue 21)

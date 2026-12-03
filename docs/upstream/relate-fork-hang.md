@@ -1,6 +1,6 @@
-# Relate: a forked process hangs opening a store (draft upstream issue)
+# Relate: a forked process hangs opening a store (upstream issue)
 
-Status: **draft, not filed.** Relate takes fixes as issues with a diff, asks for a one-line disclosure when an AI tool helped, and asks that a person who hit the problem reviews the issue before it is filed ([CONTRIBUTING.md](https://github.com/relatedb/relate/blob/main/CONTRIBUTING.md)). Harsh files it.
+Status: **filed as [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)** on 3 Dec 2026. Relate takes fixes from outside as issues with a diff, so the fix is one commit on [`fix/load-pool-after-fork`](https://github.com/harshbhx/relate/tree/fix/load-pool-after-fork) in our fork of Relate ([commit](https://github.com/harshbhx/relate/commit/d52db8809ff2d4d424dec7b476b2b5905571367b)), on top of Relate's `main` at `a86f0b1`. The issue below is the filed text.
 
 How we hit it: STOWAWAY's sealed-forecast build (`pipeline/stowaway/forecasts.py`) ran Relate queries in the parent and then used a `ProcessPoolExecutor`. The workers sat at 0% CPU forever. We switched to the `spawn` start method; this note finds the cause.
 
@@ -8,7 +8,7 @@ How we hit it: STOWAWAY's sealed-forecast build (`pipeline/stowaway/forecasts.py
 
 **Title:** A process forked after a store has loaded hangs forever in its first `connect` (load pool senders survive `fork()`)
 
-**Version and platform:** Relate 1.5.0 (`relate-db` wheel from PyPI, Python 3.13), Linux x86_64. Code read and patched at `relatedb/relate@1b90de7`.
+**Version and platform:** Relate 1.5.0 (`relate-db` wheel from PyPI, Python 3.13), Linux x86_64. Code read and patched at `relatedb/relate@a86f0b1` (current `main`).
 
 **What happens**
 
@@ -52,6 +52,6 @@ Set `RELATE_LOAD_THREADS=1` in the child before it connects: `run_load_tasks` th
 
 Remember which process spawned the workers; when the pid differs, forget the inherited senders (without dropping them, since that touches channel state the parent's threads own) and spawn fresh workers. A regression test forks a child that runs the pool, with an alarm so a regression fails instead of hanging the test run. It fails without the fix (`status 14`, the alarm) and passes with it; the other six load pool tests still pass (`cargo test -p relate-core --lib load_pool`).
 
-The diff is [`relate-fork-hang.diff`](relate-fork-hang.diff) in this folder (93 lines, `relate/relate-core/src/load_pool.rs` only).
+The diff is [`relate-fork-hang.diff`](relate-fork-hang.diff) in this folder (`relate/relate-core/src/load_pool.rs` only), the same change as the [fork commit](https://github.com/harshbhx/relate/commit/d52db8809ff2d4d424dec7b476b2b5905571367b).
 
 I found and fixed this with an AI coding assistant, and checked the reproduction, the stack and the diff myself.

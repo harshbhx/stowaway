@@ -1,5 +1,5 @@
 diff --git a/relate/relate-core/src/load_pool.rs b/relate/relate-core/src/load_pool.rs
-index a031f04..e5fb2b2 100644
+index a031f04..9b599ec 100644
 --- a/relate/relate-core/src/load_pool.rs
 +++ b/relate/relate-core/src/load_pool.rs
 @@ -204,7 +204,10 @@ mod native {
@@ -26,7 +26,7 @@ index a031f04..e5fb2b2 100644
 +    /// spawned them. A child created by `fork()` inherits the senders but not
 +    /// the threads behind them: a job sent there is never run, and the open
 +    /// that sent it waits forever. So a pid that is not ours means the
-+    /// senders belong to a parent and are dropped (without touching the
++    /// senders belong to a parent and are forgotten (without touching the
 +    /// parent's channels) before any slot is used.
 +    pub(super) struct Slots {
 +        pub(super) pid: u32,

@@ -1,0 +1,11 @@
+# Check every text file out with LF on every OS. stowaway verify hashes
+# docs/PREREG.md and results/forecasts-2023.json, and the site build hashes the
+# sealed forecasts; a CRLF checkout on Windows changes those bytes and the seal.
+* text=auto eol=lf
+*.rl binary
+*.png binary
+*.gif binary
+*.mp4 binary
+*.woff2 binary
+# Data files are kept byte for byte as committed (some source CSVs use CRLF).
+data/** -text

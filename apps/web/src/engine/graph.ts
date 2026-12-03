@@ -17,6 +17,7 @@ import whereNext from "@queries/where_next.cypher?raw";
 import arrivalsOf from "@queries/arrivals_of.cypher?raw";
 import speciesCard from "@queries/species_card.cypher?raw";
 import fineGroups from "@queries/fine_groups.cypher?raw";
+import hubs from "@queries/hubs.cypher?raw";
 import type { QueryName } from "./types";
 
 export const QUERIES: Record<QueryName, string> = {
@@ -37,6 +38,7 @@ export const QUERIES: Record<QueryName, string> = {
   arrivals_of: arrivalsOf,
   species_card: speciesCard,
   fine_groups: fineGroups,
+  hubs,
 };
 
 export interface Envelope<R = Record<string, unknown>> {

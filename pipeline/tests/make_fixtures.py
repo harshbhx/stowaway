@@ -22,6 +22,8 @@ CASES = [
     ("Tiger mosquito arrivals, 2001 to 2010", "arrivals_of", {"taxon": None, "asOf": 2000, "_taxon": "Aedes albopictus"}),
     ("GBIF evidence, Germany, today", "seen_in", {"place": None, "ids": None, "_name": "Germany", "_ids_from": {"asOf": 2023, "limit": 40, "group": None, "fine": None}}),
     ("Near the UK border, 2000", "near_border", {"place": 91, "asOf": 2000, "km": 800, "limit": 20}),
+    ("Stepping-stone places, 2000, all groups", "hubs", {"asOf": 2000, "group": None, "limit": 15}),
+    ("Stepping-stone places, 1990, insects", "hubs", {"asOf": 1990, "group": "insects", "limit": 15}),
 ]
 
 

@@ -132,6 +132,16 @@ Harsh: make the agent take actions, make the site agent-ready (llms.txt, MCP ser
 | C17 | Low | Agents reading the site had only the docs' llms.txt | llms.txt now lists the views and their URL parameters, the MCP setup and the data files; AGENTS.md briefs coding agents | fixed |
 | A18 | Med | Claude mode can't be tested end to end without a real key | Its tool loop is tested in a real browser against a stubbed Anthropic API (tool calls, results, actions, errors); a live run belongs in the demo video, as the rules ask | accepted |
 
+## Round 8 (3 December 2026: live, checked from a Windows laptop)
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| C18 | High | Not live (C7, C12, C13) | Deployed to [stowaway.byharsh.cv](https://stowaway.byharsh.cv) with `wrangler deploy`. The full browser suite with axe ran against the live site: 34 of 34 pass | fixed |
+| A19 | High | On Windows, git's CRLF checkout changed `docs/PREREG.md` and `results/forecasts-2023.json`: `stowaway verify` failed 2 of 16 checks, and a Windows build put a wrong seal hash in `graph/quick.json` | `.gitattributes`: text files check out with LF everywhere, `data/` stays byte for byte (#27). Check: on Windows, `stowaway verify` holds 16 of 16 and a build changes no file | fixed |
+| C19 | Med | A first visit from a country with many records is slow: for the United States the live answer replaces the sealed list after about 40 s in headless Chrome and about 90 s in Chrome on an i5 laptop, because the landing page's queries wait in one worker queue | The sealed list is on screen at once, and the live answer matches it when it arrives | open |
+| C20 | Low | Pushes to `main` don't deploy: the deploy workflow has no Cloudflare secrets yet | Deploy from a machine with `wrangler` until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set | needs Harsh |
+| A5 | High | Still no blinded agent run, no film | The run needs the Relate CLI on the machine and fresh sessions that have never seen the answers | needs Harsh |
+
 ## What "worth winning" means here
 
 Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.

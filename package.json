@@ -10,7 +10,8 @@
     "dev:docs": "pnpm --filter @stowaway/docs dev",
     "build": "pnpm --filter @stowaway/docs build && pnpm --filter @stowaway/web build && node scripts/merge-docs.mjs",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "build:mcp": "pnpm --filter @stowaway/web build:mcp"
   },
   "engines": {
     "node": ">=20"

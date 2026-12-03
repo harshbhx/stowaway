@@ -49,10 +49,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Type-check the site
         run: pnpm --filter @stowaway/web typecheck
-      - name: Browser graph answers exactly like data/stowaway.rl, and the theme meets contrast
+      - name: Browser graph answers exactly like data/stowaway.rl; the agent, its tools and the MCP server work; the theme meets contrast
         run: pnpm --filter @stowaway/web test
       - name: Build the site and docs
         run: pnpm build
+      - name: MCP server builds and starts
+        run: pnpm build:mcp && node apps/web/dist-mcp/main.js --help
       - uses: actions/upload-artifact@v4
         with:
           name: site

@@ -12,7 +12,7 @@ Status: `fixed` (with the check that proves it), `accepted` (a stated limit), `o
 
 | ID | Sev. | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
-| A1 | High | Route strengths are computed in numpy; Relate only stores them | [Issue 1](issues/001-learn-routes-in-relate.md) | open |
+| A1 | High | Route strengths are computed in numpy; Relate only stores them | [Issue 1](issues/001-learn-routes-in-relate.md): learning is Cypher in `queries/learn/`. Check: `pytest pipeline/tests/test_learn_parity.py` | fixed |
 | A2 | Med | The size-rule query takes 4.5 s in the browser | Direct fix: sort before the existence check | open |
 | A3 | Med | DESIGN.md claims axe runs in CI; it doesn't, and no test opens the real site | [Issue 8](issues/008-e2e-accessibility-tests.md) | open |
 | A4 | Low | Social image URL is relative, so link previews break | Direct fix | open |

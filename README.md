@@ -54,6 +54,7 @@ A route from place A to place B is how often species that were in A turned up ne
 
 | Feature | Where |
 | --- | --- |
+| Route learning in Cypher: counts, smoothing and top-40 pruning | [`queries/learn/`](queries/learn): each sealed capsule learns from its own records |
 | Multi-hop, year-filtered Cypher with `NOT EXISTS` subqueries | [`queries/watchlist.cypher`](queries/watchlist.cypher): the watch list, shared by site, CLI, test and agents |
 | Single-file bundles, `relate clone` to compact them, read-only opens | [`pipeline/stowaway/store.py`](pipeline/stowaway/store.py) |
 | Sealed capsules: the graph cut at a year | [`data/capsules/`](data/capsules) |
@@ -65,7 +66,7 @@ A route from place A to place B is how often species that were in A turned up ne
 | MCP server: read-only on a capsule, writable on a shared forecast ledger | [`agent/`](agent) |
 | Agent skill, HTTP and Bolt servers | [docs: CLI recipes](https://stowaway.byharsh.cv/docs/cli) |
 
-**What Relate doesn't do here:** pandas cleans the raw CSV before loading, and numpy counts route strengths (stored on `ROUTE`) and computes AUC. The headline number runs in Relate on each sealed capsule, and a numpy twin agrees on 100% of every top 100.
+**What Relate doesn't do here:** pandas cleans the raw CSV before loading. Everything after that, learning the routes and ranking species, is Cypher running in Relate. A numpy twin exists only as a cross-check and for AUC; it learns the same routes and agrees on 100% of every top 100.
 
 ## Setup and run
 

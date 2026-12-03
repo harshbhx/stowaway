@@ -1,7 +1,8 @@
 """The route model and the two baselines, in numpy.
 
-This is the fast twin of queries/watchlist.cypher. The evaluation runs the
-Cypher query in Relate; tests/test_parity.py checks both give the same ranks.
+This is the fast twin of the Cypher in queries/learn/ (route learning) and
+queries/watchlist.cypher (scoring). The stores are built and scored in Relate;
+pipeline/tests/test_learn_parity.py checks this module agrees with them.
 
 The idea in one sentence: if species that were in place A kept turning up in
 place B during the last ten years, then a species in A now is a candidate for B.
@@ -35,7 +36,8 @@ def _counts(present_before: np.ndarray, arrived: np.ndarray) -> tuple[np.ndarray
     A = present_before.astype(np.float32)
     moved = A.T @ arrived.astype(np.float32)      # in a before, first recorded in b during the window
     eligible = A.T @ (1.0 - A)                    # in a before, not in b before
-    return moved, eligible
+    # counts are exact integers in float32; do the divisions in float64 like Relate does
+    return moved.astype(np.float64), eligible.astype(np.float64)
 
 
 def learn_routes(d: Data, as_of: int) -> Routes:
@@ -57,9 +59,10 @@ def learn_routes(d: Data, as_of: int) -> Routes:
         moved, elig = _counts(before[m], arrived[m])
         qg = (moved + C.SHRINK * q_all) / (elig + C.SHRINK)
         np.fill_diagonal(qg, 0.0)
-        # keep the strongest incoming routes per target
+        # keep the strongest incoming routes per target; ties go to the lower place id (stable sort),
+        # the same rule as ORDER BY q DESC, a.id in queries/learn/03_one_group.cypher
         keep = np.zeros_like(qg, dtype=bool)
-        top = np.argsort(-qg, axis=0)[: C.ROUTES_PER_TARGET]
+        top = np.argsort(-qg, axis=0, kind="stable")[: C.ROUTES_PER_TARGET]
         keep[top, np.arange(R)[None, :]] = True
         np.fill_diagonal(keep, False)
         q[g] = np.where(keep, qg, 0.0)
@@ -84,7 +87,7 @@ def graph_score(d: Data, routes: Routes, T: int) -> np.ndarray:
     S = np.zeros(d.Y.shape, dtype=np.float32)
     for g in range(len(C.GROUP_ORDER)):
         m = g_idx == g
-        lq = np.log1p(-np.clip(routes.q[g], 0.0, C.Q_CAP))
+        lq = np.log1p(-np.clip(np.round(routes.q[g], 6), 0.0, C.Q_CAP)).astype(np.float32)
         S[m] = 1.0 - np.exp(W[m] @ lq)
     return S + C.TIEBREAK * present(d, T).sum(axis=1, keepdims=True).astype(np.float32)
 

@@ -1,16 +1,13 @@
-// STOWAWAY's own components, composed from Astryx parts. DESIGN.md lists each one and what it is built from.
-import type { ReactNode } from "react";
-import { Badge } from "@astryxdesign/core/Badge";
+// STOWAWAY's own parts. DESIGN.md lists each one, what it is for and where its pattern comes from.
+import type { CSSProperties, ReactNode } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
-import { Card } from "@astryxdesign/core/Card";
-import { HStack } from "@astryxdesign/core/HStack";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Link, type LinkProps } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
-import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
 import { useEngine } from "../engine/client";
+import { Mark } from "./Mark";
+import { GROUP_PAINT } from "./paints";
+import { Scene } from "./Scene";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
 export function A(props: LinkProps) {
@@ -18,30 +15,28 @@ export function A(props: LinkProps) {
 }
 
 /* ------------------------------------------------------------------ page furniture */
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <span className="eyebrow">{children}</span>;
-}
-
-export function PageHeader({ eyebrow, title, children, end }: { eyebrow: string; title: ReactNode; children?: ReactNode; end?: ReactNode }) {
+/** The head of a page: its name as signage over the quay, one sentence, and whatever the page is steered with. */
+export function PageHead({ title, children, end, controls }: { title: ReactNode; children?: ReactNode; end?: ReactNode; controls?: ReactNode }) {
   return (
-    <VStack gap={3}>
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <HStack gap={6} vAlign="center" hAlign="between" wrap="wrap">
-        <Heading level={1}>{title}</Heading>
-        {end}
-      </HStack>
-      {children && <div className="prose"><Text type="large" color="secondary" as="p" display="block">{children}</Text></div>}
-    </VStack>
+    <Scene band>
+      <div style={{ display: "grid", gap: "var(--spacing-5)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 32px", alignItems: "center", justifyContent: "space-between" }}>
+          <h1 className="sign page-title">{title}</h1>
+          {end}
+        </div>
+        {children && <p className="lede">{children}</p>}
+        {controls}
+      </div>
+    </Scene>
   );
 }
 
-export function SectionHeader({ eyebrow, title, children, id }: { eyebrow?: string; title: ReactNode; children?: ReactNode; id?: string }) {
+export function SectionHead({ title, children, id }: { title: ReactNode; children?: ReactNode; id?: string }) {
   return (
-    <VStack gap={2}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <Heading level={2} id={id}>{title}</Heading>
-      {children && <div className="prose"><Text color="secondary" as="p" display="block">{children}</Text></div>}
-    </VStack>
+    <div style={{ display: "grid", gap: 12 }}>
+      <h2 className="h2" id={id}>{title}</h2>
+      {children && <p className="body">{children}</p>}
+    </div>
   );
 }
 
@@ -50,18 +45,15 @@ export function Note({ tone = "info", title, children }: { tone?: "info" | "caut
   return <Banner status={tone === "caution" ? "warning" : "info"} title={title} description={children} />;
 }
 
-export function Stat({ value, label, accent }: { value: ReactNode; label: ReactNode; accent?: boolean }) {
-  return (
-    <div className={accent ? "stat accent" : "stat"}>
-      <b>{value}</b>
-      <Text type="supporting" color="secondary">{label}</Text>
-    </div>
-  );
+/** A small square of a group's paint, with the group's name. The name carries the meaning; the paint is a aid. */
+export function Chip({ group, children, tone }: { group?: string; children: ReactNode; tone?: "warn" | "clear" }) {
+  const paint = group ? GROUP_PAINT[group] : undefined;
+  return <span className={`chip${tone ? ` ${tone}` : ""}`} style={paint ? ({ "--paint": `var(--sw-paint-${paint})` } as CSSProperties) : undefined}>{children}</span>;
 }
 
 /* ------------------------------------------------------------------ stamp and verdict */
 export function Stamp({ year, by, delay = 0 }: { year: number | null; by?: number; delay?: number }) {
-  if (year == null) return <span className="stamp notyet">{by ? `not recorded by ${by}` : "not recorded"}</span>;
+  if (year == null) return <span className="stamp notyet" style={{ animationDelay: `${delay}ms` }}>{by ? `not recorded by ${by}` : "not recorded"}</span>;
   return <span className="stamp" style={{ animationDelay: `${delay}ms` }}>ARRIVED {year}</span>;
 }
 
@@ -74,18 +66,28 @@ export function Verdict({ result }: { result: "PASS" | "FAIL" }) {
   );
 }
 
-/* ------------------------------------------------------------------ tally and interval bars */
-export type Series = "graph" | "neighbour" | "size" | "partial";
-export function Tally({ rows, max }: { rows: { label: string; value: number; series: Series }[]; max: number }) {
+/* ------------------------------------------------------------------ charts that count in containers */
+export type Series = "graph" | "neighbour" | "size" | "partial" | "chance";
+
+/** One row per method; every container is one unit. `slots` draws the empty places up to a known total. */
+export function Tally({ rows, slots, decimals }: { rows: { label: string; value: number; series: Series }[]; slots?: number; decimals?: number }) {
   return (
     <div className="tally">
-      {rows.map((r) => (
-        <div className="tally-row" key={r.label}>
-          <Text type="supporting">{r.label}</Text>
-          <span className="tally-bar" aria-hidden="true"><i className={`fill-${r.series}`} style={{ width: `${Math.max(2, (r.value / Math.max(max, 1e-9)) * 100)}%` }} /></span>
-          <span className="num" style={{ textAlign: "end" }}>{Number.isInteger(r.value) ? r.value : r.value.toFixed(2)}</span>
-        </div>
-      ))}
+      {rows.map((r) => {
+        const full = Math.floor(r.value + 1e-9);
+        const part = r.value - full;
+        return (
+          <div className="tally-row" key={r.label}>
+            <span>{r.label}</span>
+            <span className={`units fill-${r.series}${slots != null ? " slots" : ""}`} style={slots != null ? ({ "--slots": slots } as CSSProperties) : undefined} aria-hidden="true">
+              {Array.from({ length: full }, (_, i) => <i className="unit" key={i} style={{ "--i": i } as CSSProperties} />)}
+              {part > 0.02 && <i className="unit part" style={{ "--part": `${Math.round(part * 100)}%`, "--i": full } as CSSProperties} />}
+              {slots != null && Array.from({ length: Math.max(0, slots - full - (part > 0.02 ? 1 : 0)) }, (_, i) => <i className="unit empty" key={`e${i}`} />)}
+            </span>
+            <span className="tally-val">{decimals != null ? r.value.toFixed(decimals) : Number.isInteger(r.value) ? r.value : r.value.toFixed(2)}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -96,33 +98,26 @@ export function Intervals({ rows }: { rows: { label: string; mean: number; lo: n
     <div className="tally" role="img" aria-label={rows.map((r) => `${r.label} ${r.mean.toFixed(2)}, 95% interval ${r.lo.toFixed(2)} to ${r.hi.toFixed(2)}`).join("; ")}>
       {rows.map((r) => (
         <div className="tally-row" key={r.label}>
-          <Text type="supporting">{r.label}</Text>
-          <span className="ci-track">
-            <i className={`ci-range fill-${r.series}`} style={{ left: `${(r.lo / max) * 100}%`, width: `${((r.hi - r.lo) / max) * 100}%` }} />
-            <i className={`ci-dot fill-${r.series}`} style={{ left: `${(r.mean / max) * 100}%` }} />
+          <span>{r.label}</span>
+          <span className={`ci-track fill-${r.series}`}>
+            <i className="ci-range" style={{ left: `${(r.lo / max) * 100}%`, width: `${((r.hi - r.lo) / max) * 100}%` }} />
+            <i className="ci-dot" style={{ left: `${(r.mean / max) * 100}%` }} />
           </span>
-          <span className="num" style={{ textAlign: "end" }}>{r.mean.toFixed(2)}</span>
+          <span className="tally-val">{r.mean.toFixed(2)}</span>
         </div>
       ))}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ engine status and loader */
-export function EngineChip() {
-  const { info, stage, error } = useEngine();
-  if (error) return <Badge variant="error" label="Relate failed to start" />;
-  if (!info) return <Badge variant="neutral" label={`Loading the graph ${Math.round(stage.pct * 100)}%`} />;
-  return <Badge variant="success" label={`Relate ${info.version} · ${info.nodes.toLocaleString()} nodes`} />;
-}
-
+/* ------------------------------------------------------------------ loader */
 export function Loader({ title = "Loading the graph into this tab" }: { title?: string }) {
   const { stage, error } = useEngine();
   return (
-    <Card>
+    <div className="panel">
       <div className="loader" role="status" aria-live="polite">
-        <img src="/brand/gif/mark-peek.gif" alt="" width={112} height={112} />
-        <Heading level={3}>{error ? "Relate could not start" : title}</Heading>
+        <Mark size={132} play={error ? "off" : "loop"} />
+        <h2 className="h2">{error ? "Relate could not start" : title}</h2>
         {error ? (
           <Note tone="caution" title="The graph engine failed">{error}</Note>
         ) : (
@@ -130,14 +125,12 @@ export function Loader({ title = "Loading the graph into this tab" }: { title?: 
             <div style={{ width: "min(420px, 100%)" }}>
               <ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} />
             </div>
-            <div className="prose">
-              <Text type="supporting" color="secondary" as="p" display="block">
-                The first visit downloads 79,621 first sightings and builds the graph with Relate's WebAssembly build. Your browser keeps it, so the next visit opens straight away.
-              </Text>
-            </div>
+            <p className="body small" style={{ maxWidth: "52ch" }}>
+              The first visit downloads 79,621 first sightings and builds the graph with Relate's WebAssembly build. Your browser keeps it, so the next visit opens straight away.
+            </p>
           </>
         )}
       </div>
-    </Card>
+    </div>
   );
 }

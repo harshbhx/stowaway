@@ -1,22 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Text } from "@astryxdesign/core/Text";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
-import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, SearchRow, SpeciesCard, WhereRow } from "../engine/types";
 import { usePlaces, yearLabel } from "../lib/data";
 import { toFulltext } from "../lib/search";
 import { YearControl } from "../ui/controls";
 import { Layers } from "../ui/icons";
-import { A, Eyebrow, Loader, Note, Stamp } from "../ui/kit";
+import { SplitFlap } from "../fx/SplitFlap";
+import { A, Chip, Loader, Note, PageHead, Stamp } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
 import { RouteMap, type Mark } from "../ui/RouteMap";
 import { GROUP_NAME } from "../ui/WatchCard";
@@ -31,7 +27,7 @@ const STARTERS = ["Aedes albopictus", "Harmonia axyridis", "Lantana camara", "Ha
 
 async function find(text: string, limit: number): Promise<Item[]> {
   const r = await engine.query<SearchRow>("search_species", { text, limit });
-  return r.rows.map((row) => ({ id: String(row.id), label: row.common ? `${row.name} · ${row.common}` : row.name, row }));
+  return r.rows.map((row) => ({ id: String(row.id), label: row.common ? `${row.name}, ${row.common}` : row.name, row }));
 }
 
 const source = {
@@ -120,67 +116,50 @@ export function Species() {
     ...(reveal?.rows ?? []).map((a) => ({ id: a.id, kind: (top.some((r) => r.id === a.id) ? "hit" : "miss") as Mark["kind"], label: `${a.name}: arrived ${a.arrived}` })),
   ];
 
-  return (
-    <div className="wrap split">
-      <aside aria-label="Species settings">
-        <VStack gap={2}>
-          <Eyebrow>Species</Eyebrow>
-          <Heading level={1}>Where does it turn up next?</Heading>
-        </VStack>
-        <Typeahead<Item>
-          label="Species"
-          placeholder="Scientific or common name"
-          description="Try tiger mosquito, lantana or Harmonia"
-          startIcon="search"
-          searchSource={source}
-          value={null}
-          onChange={(item) => item && set("taxon", item.id)}
-          hasClear={false}
-          hasEntriesOnFocus
-          maxMenuItems={12}
-          width="100%"
-        />
-        <YearControl value={year} onChange={(y) => set("year", String(y))} />
-        {today ? (
-          <Note title="Today's list can't be revealed yet">Its ten years haven't happened. It uses routes learned from 2001 to 2010.</Note>
-        ) : (
-          <Button variant="primary" size="lg" width="100%" label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`} icon={<Icon icon={Layers} />} isLoading={revealing} isDisabled={!top.length || !!reveal} onClick={doReveal} />
-        )}
-        {reveal && card && (
-          <Card>
-            <VStack gap={2}>
-              <Eyebrow>{year + 1} to {year + 10}</Eyebrow>
-              <Text as="p" display="block">
-                <span className="sci">{card.name}</span> was first recorded in <b className="num">{reveal.rows.length}</b> new {reveal.rows.length === 1 ? "place" : "places"}. <b className="num">{hits}</b> of them {hits === 1 ? "was" : "were"} in the top {SHOW} here.
-              </Text>
-              {missed.length > 0 && (
-                <Text type="supporting" color="secondary" as="p" display="block">
-                  Not in the top {SHOW}: {missed.map((a) => `${a.name} ${a.arrived}${rankOf.has(a.id) ? ` (ranked #${rankOf.get(a.id)})` : " (no route into it)"}`).join(", ")}.
-                </Text>
-              )}
-            </VStack>
-          </Card>
-        )}
-        <Note tone="caution" title="A weaker view than the watch list">
-          This turns the model around: one species, every place. It was not part of the registered test, and it is only a little better than ranking places by how many neighbours already have the species. Routes are pruned for one place's watch list, so arrivals in places with no kept route are missed. <A href="/docs/robustness" color="inherit" hasUnderline>The numbers</A>.
-        </Note>
-      </aside>
+  const bar = (
+    <div className="console-bar" style={{ gridTemplateColumns: "minmax(240px, 380px) minmax(300px, 420px) auto" }}>
+      <Typeahead<Item>
+        label="Species"
+        placeholder="Scientific or common name"
+        description="Try tiger mosquito, lantana or Harmonia"
+        startIcon="search"
+        searchSource={source}
+        value={null}
+        onChange={(item) => item && set("taxon", item.id)}
+        hasClear={false}
+        hasEntriesOnFocus
+        maxMenuItems={12}
+        width="100%"
+      />
+      <YearControl value={year} onChange={(y) => set("year", String(y))} />
+      {!today && (
+        <div style={{ alignSelf: "center" }}>
+          <Button variant="primary" label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`} icon={<Icon icon={Layers} />} isLoading={revealing} isDisabled={!top.length || !!reveal} onClick={doReveal} />
+        </div>
+      )}
+    </div>
+  );
 
-      <section className="results" aria-label="Results">
-        <VStack gap={4}>
+  return (
+    <>
+      <PageHead title="Follow one species" controls={bar}>
+        The model turned around: one species, every place. Where is it likely to be recorded next?
+      </PageHead>
+      <div className="wrap deck">
+        <div className="deck-main">
           {error && <Note tone="caution" title="The query failed">{error}</Note>}
           {!card ? <Skeleton height={96} /> : (
-            <VStack gap={2}>
-              <Heading level={2}><span className="sci">{card.name}</span></Heading>
-              <HStack gap={2} wrap="wrap" vAlign="center">
-                {card.common && <Text type="large">{card.common}</Text>}
-                <Badge label={card.fine || GROUP_NAME[card.group]} />
+            <div style={{ display: "grid", gap: 8 }}>
+              <h2 className="sci" style={{ margin: 0, fontSize: "clamp(34px, 4.4vw, 56px)", lineHeight: 1.05 }}>{card.name}</h2>
+              <div className="legend" style={{ fontSize: 15, alignItems: "center" }}>
+                {card.common && <span style={{ color: "var(--color-text-primary)", fontSize: 18 }}>{card.common}</span>}
+                <Chip group={card.group}>{card.fine || GROUP_NAME[card.group]}</Chip>
                 {card.gbifKey && <A href={`https://www.gbif.org/species/${card.gbifKey}`}>GBIF page</A>}
-              </HStack>
-              <Text color="secondary">
+              </div>
+              <p className="body">
                 {card.spread > 0 ? <>Recorded as a foreign species in {card.spread} {card.spread === 1 ? "place" : "places"} by {today ? "today" : year}, first in {card.firstSeen}.</> : <>Not recorded anywhere as a foreign species by {year}. Pick a later year.</>}
-              </Text>
-            </VStack>
+              </p>
+            </div>
           )}
           <RouteMap
             places={places}
@@ -189,85 +168,109 @@ export function Species() {
             marks={marks}
             label={card ? `Where ${card.name} is, and where it is likely to be recorded next` : "World map"}
           />
-          <HStack gap={4} wrap="wrap">
+          <div className="legend">
             <Legend cls="src" label="recorded here" />
             <Legend cls="cand" label={`top ${SHOW} candidates`} />
             {reveal && <Legend cls="hit" label="arrived, and was in the top 20" />}
             {reveal && <Legend cls="miss" label="arrived, not in the top 20" />}
-          </HStack>
-          <Heading level={3}>Most likely next places · as of {yearLabel(year)}</Heading>
-          {!rows ? (
-            <VStack gap={2}>{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={72} index={i} />)}</VStack>
-          ) : top.length === 0 ? (
-            <Note title="No candidates">None of the places this species is in has a kept route to a place it hasn't reached.</Note>
-          ) : (
-            <ol className="cards">
-              {top.map((r, i) => {
-                const via = [...r.via].sort((a, b) => b.q - a.q).slice(0, 3);
-                return (
-                  <li key={r.id}>
-                    <button type="button" className={`wcard${reveal && !arrivedAt.has(r.id) ? " miss" : ""}`} aria-pressed={selected === r.id} onClick={() => setSelected(r.id)}>
-                      <span className="wrank">{i + 1}</span>
-                      <span>
-                        <span className="wname" style={{ fontStyle: "normal" }}>{r.name}</span>
-                        <Text color="secondary"> · {r.subregion}</Text>
-                        <span className="wvia">
-                          Strongest routes from {via.map((v, k) => <span key={v.placeId}>{k > 0 && (k === via.length - 1 ? " and " : ", ")}<b>{v.place}</b> <span className="num">({v.since})</span></span>)}
+          </div>
+          {today && <Note title="Today's list can't be revealed yet">Its ten years haven't happened. It uses routes learned from 2001 to 2010.</Note>}
+
+          <section className="board" aria-label="Results">
+            <div className="board-head">
+              <div className="board-title">
+                <SplitFlap text={String(year)} label={`as of ${yearLabel(year)}`} />
+                <h3>Most likely next places</h3>
+              </div>
+            </div>
+            {reveal && card && (
+              <div style={{ padding: "16px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--board-line)", display: "grid", gap: 8 }}>
+                <p style={{ margin: 0, fontSize: 17 }}>
+                  From {year + 1} to {year + 10}, <span className="sci">{card.name}</span> was first recorded in <b className="num">{reveal.rows.length}</b> new {reveal.rows.length === 1 ? "place" : "places"}. <b className="num">{hits}</b> of them {hits === 1 ? "was" : "were"} in the top {SHOW} here.
+                </p>
+                {missed.length > 0 && (
+                  <span className="small quiet">
+                    Not in the top {SHOW}: {missed.map((a) => `${a.name} ${a.arrived}${rankOf.has(a.id) ? ` (ranked ${rankOf.get(a.id)})` : " (no route into it)"}`).join(", ")}.
+                  </span>
+                )}
+              </div>
+            )}
+            {!rows ? (
+              <div style={{ padding: 16, display: "grid", gap: 8 }}>{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</div>
+            ) : top.length === 0 ? (
+              <div style={{ padding: 16 }}><Note title="No candidates">None of the places this species is in has a kept route to a place it hasn't reached.</Note></div>
+            ) : (
+              <ol className="cards">
+                {top.map((r, i) => {
+                  const via = [...r.via].sort((a, b) => b.q - a.q).slice(0, 3);
+                  return (
+                    <li key={r.id}>
+                      <button type="button" className={`brow${reveal && !arrivedAt.has(r.id) ? " miss" : ""}`} aria-pressed={selected === r.id} onClick={() => setSelected(r.id)}>
+                        <span className="brank">{i + 1}</span>
+                        <span>
+                          <span className="bname" style={{ fontWeight: 600, fontSize: 19 }}>{r.name}</span>
+                          <span className="bcommon">{r.subregion}</span>
+                        </span>
+                        <span className="bfrom">
+                          {via.map((v, k) => <span key={v.placeId}>{k > 0 && (k === via.length - 1 ? " and " : ", ")}<b>{v.place}</b> <span className="num">({v.since})</span></span>)}
                           {r.via.length > 3 && <> and {r.via.length - 3} more</>}
                         </span>
-                      </span>
-                      <span className="wside">
-                        {reveal ? <Stamp year={arrivedAt.get(r.id) ?? null} by={year + 10} delay={i * 70} /> : (
-                          <>
-                            <span className="num" style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>score {r.score.toFixed(3)}</span>
-                            <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                          </>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+                        <span className="bodds">
+                          <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
+                          <span className="num">score {r.score.toFixed(3)}</span>
+                        </span>
+                        <span className="bout">{reveal && <Stamp year={arrivedAt.get(r.id) ?? null} by={year + 10} delay={i * 70} />}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+          <Note tone="caution" title="A weaker view than the watch list">
+            This was not part of the registered test, and it is only a little better than ranking places by how many neighbours already have the species. Routes are pruned for one place's watch list, so arrivals in places with no kept route are missed. <A href="/docs/robustness" color="inherit" hasUnderline>The numbers</A>.
+          </Note>
           <QueryStrip result={result} />
           {reveal && <QueryStrip result={reveal.result} />}
-        </VStack>
+        </div>
         <aside aria-label="Selected place">
-          <Card>
-            {!sel ? <Text color="secondary">Pick a place to see the routes into it.</Text> : (
-              <VStack gap={3}>
-                <Eyebrow>#{rankOf.get(sel.id)} · {sel.subregion}</Eyebrow>
-                <Heading level={3}>{sel.name}</Heading>
-                <Text as="p" display="block">
-                  {card?.name ? <span className="sci">{card.name}</span> : "This species"} is already in {sel.via.length} {sel.via.length === 1 ? "place" : "places"} with a route into {sel.name}.
-                </Text>
-                <VStack gap={1}>
+          <div className="dossier">
+            {!sel ? <span className="quiet">Pick a place to see the routes into it.</span> : (
+              <>
+                <div style={{ display: "grid", gap: 6 }}>
+                  <span className="small quiet">Number {rankOf.get(sel.id)}, {sel.subregion}</span>
+                  <h3 className="h2" style={{ fontSize: 34 }}>{sel.name}</h3>
+                  <p className="body small">
+                    {card?.name ? <span className="sci">{card.name}</span> : "This species"} is already in {sel.via.length} {sel.via.length === 1 ? "place" : "places"} with a route into {sel.name}.
+                  </p>
+                </div>
+                <dl className="kv">
+                  <dt className="head">Route from</dt><dd className="head">Strength</dd>
                   {[...sel.via].sort((a, b) => b.q - a.q).slice(0, 8).map((v) => (
-                    <HStack key={v.placeId} hAlign="between" gap={3}>
-                      <Text>{v.place} <Text color="secondary" type="supporting">since {v.since}</Text></Text>
-                      <span className="num">{v.q.toFixed(3)}</span>
-                    </HStack>
+                    <Fragment key={v.placeId}>
+                      <dt>{v.place} <span className="small quiet">since {v.since}</span></dt>
+                      <dd>{v.q.toFixed(3)}</dd>
+                    </Fragment>
                   ))}
-                </VStack>
+                </dl>
                 <HStack gap={2} wrap="wrap">
                   <Button size="sm" label={`${sel.name}'s watch list`} href={`/watch?place=${sel.id}&year=${year}&group=${card?.group ?? "all"}`} />
                   <Button size="sm" variant="ghost" label="Routes into it" href={`/routes?place=${sel.id}&year=${year}`} />
                 </HStack>
-              </VStack>
+              </>
             )}
-          </Card>
+          </div>
         </aside>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
 
 function Legend({ cls, label }: { cls: string; label: string }) {
   return (
-    <HStack gap={1.5} vAlign="center">
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
       <svg className="map" width={14} height={14} viewBox="0 0 14 14" style={{ width: 14, background: "none" }} aria-hidden="true"><circle className={cls} cx={7} cy={7} r={4.5} /></svg>
-      <Text type="supporting" color="secondary">{label}</Text>
-    </HStack>
+      {label}
+    </span>
   );
 }

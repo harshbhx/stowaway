@@ -1,9 +1,10 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes as Switch } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { AppTheme } from "./ui/theme";
 import { Shell } from "./ui/Shell";
+import { Mark } from "./ui/Mark";
+import { Scene } from "./ui/Scene";
 import { Landing } from "./pages/Landing";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 
@@ -20,15 +21,14 @@ function PageFallback() {
 
 function NotFound() {
   return (
-    <div className="wrap" style={{ paddingBlock: 96 }}>
-      <EmptyState
-        headingLevel={1}
-        icon={<img src="/brand/gif/mark-peek.gif" alt="" width={112} height={112} style={{ borderRadius: 24 }} />}
-        title="Nothing stowed away here"
-        description="This page doesn't exist. The species you're looking for might be on the watch list."
-        actions={<Button variant="primary" label="Open the watch list" href="/watch" />}
-      />
-    </div>
+    <Scene close>
+      <div className="scene-copy">
+        <h1 className="sign page-title">Nothing stowed away here</h1>
+        <p className="lede">This page doesn't exist. The species you're looking for might be on the watch list.</p>
+        <div><Button variant="primary" size="lg" label="Open the watch list" href="/watch" /></div>
+      </div>
+      <Mark size={176} play="loop" />
+    </Scene>
   );
 }
 

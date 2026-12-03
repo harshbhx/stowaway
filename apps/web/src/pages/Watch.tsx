@@ -1,25 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, SeenRow, WatchRow } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
 import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel, type PlaceRow } from "../lib/data";
 import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { Download, Layers, LinkIcon } from "../ui/icons";
-import { A, Eyebrow, Loader, Note, Tally } from "../ui/kit";
+import { SplitFlap } from "../fx/SplitFlap";
+import { A, Loader, Note, PageHead, Tally } from "../ui/kit";
 import { QueryStrip } from "../ui/query";
 import { RouteMap } from "../ui/RouteMap";
-import { WatchCard } from "../ui/WatchCard";
+import { BoardCols, WatchCard } from "../ui/WatchCard";
 
 const SHOW = 20;
 
@@ -164,135 +162,155 @@ export function Watch() {
     }
   }
 
-  return (
-    <div className="wrap split">
-      <aside aria-label="Watch list settings">
-        <VStack gap={2}>
-          <Eyebrow>Watch list</Eyebrow>
-          <Heading level={1}>What reaches {target?.name ?? "here"} next?</Heading>
-        </VStack>
-        <PlacePicker places={places} value={place} onChange={(id) => set({ place: String(id) }, ["fine"])} />
-        <YearControl value={year} onChange={(y) => set({ year: String(y) }, ["fine"])} />
-        <GroupControl value={group} onChange={(g) => set({ group: g ?? "all" })} />
-        {fineOptions.length > 1 && (
-          <Selector
-            label="Narrow to one group"
-            placeholder={`All ${group ? GROUP_LABEL[group].toLowerCase() : "species"}`}
-            options={fineOptions.map((f) => ({ value: f.fine, label: f.fine, description: `${f.species.toLocaleString()} species` }))}
-            value={fine}
-            onChange={(v) => set({ fine: v })}
-            hasClear
-            hasSearch={fineOptions.length > 8}
-            width="100%"
-          />
-        )}
-        {today ? (
-          <>
-            <Note title="Today's list can't be revealed yet">
-              Its ten years haven't happened. It uses routes learned from 2001 to 2010, the last full decade of records.{seal && !fine ? <> The top {SHOW} here {group ? `for ${GROUP_LABEL[group].toLowerCase()}` : "for all species"} is on record: <A href="/scorecard#sealed" color="inherit" hasUnderline>sealed on {seal.sealedOn}</A>.</> : null}
-            </Note>
-            {target?.gbif ? (
-              <Note title="Checked against GBIF">
-                Species GBIF already holds 10 or more occurrence records of in {target.name} are moved off the list{there.length ? ` (${there.length} here)` : ""}. GBIF counts by country, so islands and territories under the same country code are included.
-              </Note>
-            ) : (
-              <Note tone="caution" title={`No GBIF check for ${target?.name}`}>GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here.</Note>
-            )}
-          </>
-        ) : (
-          <Button
-            variant="primary"
-            size="lg"
-            width="100%"
-            label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`}
-            icon={<Icon icon={Layers} />}
-            isLoading={revealing}
-            isDisabled={!ranked.length || !!reveal}
-            onClick={() => { void doReveal(); }}
-          />
-        )}
-        {reveal && (
-          <Card>
-            <VStack gap={3}>
-              <Eyebrow>Top {SHOW}, arrived by {year + 10}</Eyebrow>
-              <Text as="p" display="block"><b className="num">{reveal.tally.graph}</b> of {SHOW} on this list were first recorded in {target?.name} within ten years.</Text>
-              <Tally
-                max={Math.max(reveal.tally.graph, reveal.tally.size, reveal.tally.neighbour, 1)}
-                rows={[
-                  { label: "Route graph", value: reveal.tally.graph, series: "graph" },
-                  { label: "Neighbour rule", value: reveal.tally.neighbour, series: "neighbour" },
-                  { label: "Size rule", value: reveal.tally.size, series: "size" },
-                ]}
-              />
-              <Text type="supporting" color="secondary">One place, one year. The pooled, pre-registered test is on the <A href="/scorecard">scorecard</A>.</Text>
-            </VStack>
-          </Card>
-        )}
-        {year === 2010 && <Note tone="caution" title="2010 is a partial capsule">Records after 2010 are thin, so fewer arrivals show up for every method.</Note>}
-        {target && target.records < 200 && <Note tone="caution" title="Thin data for this place">Only {target.records} first records exist for {target.name}, so its routes are learned from little.</Note>}
-      </aside>
+  const bar = (
+    <div className="console-bar">
+      <PlacePicker places={places} value={place} onChange={(id) => set({ place: String(id) }, ["fine"])} />
+      <YearControl value={year} onChange={(y) => set({ year: String(y) }, ["fine"])} />
+      <GroupControl value={group} onChange={(g) => set({ group: g ?? "all" })} />
+      {fineOptions.length > 1 && (
+        <Selector
+          label="Narrow to one group"
+          placeholder={`All ${group ? GROUP_LABEL[group].toLowerCase() : "species"}`}
+          options={fineOptions.map((f) => ({ value: f.fine, label: f.fine, description: `${f.species.toLocaleString()} species` }))}
+          value={fine}
+          onChange={(v) => set({ fine: v })}
+          hasClear
+          hasSearch={fineOptions.length > 8}
+          width="100%"
+        />
+      )}
+    </div>
+  );
 
-      <section className="results" aria-label="Results">
-        <VStack gap={4}>
-          <HStack gap={3} hAlign="between" vAlign="start" wrap="wrap">
-            <Heading level={2}>{what} likely to be recorded next · as of {yearLabel(year)}</Heading>
-            <HStack gap={2}>
-              <Button size="sm" label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length} onClick={exportCsv} />
-              <Button size="sm" label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
-            </HStack>
-          </HStack>
-          {error && <Note tone="caution" title="The query failed">{error}</Note>}
-          {loading && !rows ? (
-            <VStack gap={2}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={92} index={i} />)}</VStack>
-          ) : ranked.length === 0 ? (
-            <Note title="Nothing on this list">No {fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into {target?.name} by {yearLabel(year)}.</Note>
-          ) : (
-            <ol className="cards" aria-busy={loading}>
-              {ranked.map((r, i) => (
-                <WatchCard
-                  key={r.id}
-                  row={r}
-                  rank={i + 1}
-                  max={max}
-                  selected={selected === r.id}
-                  onSelect={() => setSelected(r.id)}
-                  revealed={!!reveal}
-                  arrived={reveal?.arrived.get(r.id) ?? null}
-                  stampDelay={i * 90}
-                  windowEnd={year + 10}
-                  seen={seen?.rows.get(r.id)}
-                  country={target?.name}
-                />
-              ))}
-            </ol>
+  return (
+    <>
+      <PageHead title={<>Expected in {target?.name ?? "here"}</>} controls={bar}>
+        {what} most likely to be recorded {target ? `in ${target.name} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.
+      </PageHead>
+      <div className="wrap deck">
+        <div className="deck-main">
+          {today && (
+            <>
+              <Note title="Today's list can't be revealed yet">
+                Its ten years haven't happened. It uses routes learned from 2001 to 2010, the last full decade of records.{seal && !fine ? <> The top {SHOW} here {group ? `for ${GROUP_LABEL[group].toLowerCase()}` : "for all species"} is on record: <A href="/scorecard#sealed" color="inherit" hasUnderline>sealed on {seal.sealedOn}</A>.</> : null}
+              </Note>
+              {target?.gbif ? (
+                <Note title="Checked against GBIF">
+                  Species GBIF already holds 10 or more occurrence records of in {target.name} are moved off the list{there.length ? ` (${there.length} here)` : ""}. GBIF counts by country, so islands and territories under the same country code are included.
+                </Note>
+              ) : (
+                <Note tone="caution" title={`No GBIF check for ${target?.name}`}>GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here.</Note>
+              )}
+            </>
           )}
+          {year === 2010 && <Note tone="caution" title="2010 is a partial capsule">Records after 2010 are thin, so fewer arrivals show up for every method.</Note>}
+          {target && target.records < 200 && <Note tone="caution" title="Thin data for this place">Only {target.records} first records exist for {target.name}, so its routes are learned from little.</Note>}
+          {error && <Note tone="caution" title="The query failed">{error}</Note>}
+
+          <section className="board" aria-label="Results">
+            <div className="board-head">
+              <div className="board-title">
+                {target?.iso2 && <SplitFlap text={target.iso2} label={target.name} />}
+                <SplitFlap text={String(year)} label={`as of ${yearLabel(year)}`} />
+                <h2>{what} expected next</h2>
+                <p className="board-sub">
+                  The top {SHOW}, ranked by the routes into {target?.name} learned from the ten years before {today ? "2011" : year + 1}.{" "}
+                  {reveal ? `Stamped with what was recorded by ${year + 10}.` : today ? "" : "Reveal opens the ten years that followed."}
+                </p>
+              </div>
+              <HStack gap={2} wrap="wrap">
+                {!today && (
+                  <Button
+                    variant="primary"
+                    label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`}
+                    icon={<Icon icon={Layers} />}
+                    isLoading={revealing}
+                    isDisabled={!ranked.length || !!reveal}
+                    onClick={() => { void doReveal(); }}
+                  />
+                )}
+                <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length} onClick={exportCsv} />
+                <Button label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
+              </HStack>
+            </div>
+            {reveal && (
+              <div style={{ padding: "18px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--board-line)", display: "grid", gap: 14 }}>
+                <p style={{ margin: 0, fontSize: 17 }}>
+                  <b className="figure" style={{ fontSize: 44, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this board were first recorded in {target?.name} within ten years.
+                </p>
+                <Tally
+                  slots={SHOW}
+                  rows={[
+                    { label: "Route graph", value: reveal.tally.graph, series: "graph" },
+                    { label: "Neighbour rule", value: reveal.tally.neighbour, series: "neighbour" },
+                    { label: "Size rule", value: reveal.tally.size, series: "size" },
+                  ]}
+                />
+                <span className="small quiet">One place, one year. The pooled, pre-registered test is on the <A href="/scorecard">scorecard</A>.</span>
+              </div>
+            )}
+            {loading && !rows ? (
+              <div style={{ padding: 16, display: "grid", gap: 8 }}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</div>
+            ) : ranked.length === 0 ? (
+              <div style={{ padding: 16 }}>
+                <Note title="Nothing on this list">No {fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into {target?.name} by {yearLabel(year)}.</Note>
+              </div>
+            ) : (
+              <>
+                <BoardCols outcome={reveal ? `Recorded by ${year + 10}?` : ""} />
+                <ol className="cards" aria-busy={loading}>
+                  {ranked.map((r, i) => (
+                    <WatchCard
+                      key={r.id}
+                      row={r}
+                      rank={i + 1}
+                      max={max}
+                      selected={selected === r.id}
+                      onSelect={() => setSelected(r.id)}
+                      revealed={!!reveal}
+                      arrived={reveal?.arrived.get(r.id) ?? null}
+                      stampDelay={i * 90}
+                      windowEnd={year + 10}
+                      seen={seen?.rows.get(r.id)}
+                      country={target?.name}
+                    />
+                  ))}
+                </ol>
+              </>
+            )}
+          </section>
+
           {there.length > 0 && (
-            <VStack gap={2}>
+            <div style={{ display: "grid", gap: 8 }}>
               <div><Button variant="ghost" size="sm" label={`${showThere ? "Hide" : "Show"} ${there.length} already recorded in ${target?.name}, per GBIF`} onClick={() => setShowThere((s) => !s)} /></div>
               {showThere && (
-                <ol className="cards">
-                  {there.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} seen={seen?.rows.get(r.id)} country={target?.name} />)}
-                </ol>
+                <div className="board">
+                  <ol className="cards">
+                    {there.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} seen={seen?.rows.get(r.id)} country={target?.name} />)}
+                  </ol>
+                </div>
               )}
-            </VStack>
+            </div>
           )}
           {natives.length > 0 && (
-            <VStack gap={2}>
+            <div style={{ display: "grid", gap: 8 }}>
               <div><Button variant="ghost" size="sm" label={`${showNative ? "Hide" : "Show"} ${natives.length} possibly native here`} onClick={() => setShowNative((s) => !s)} /></div>
               {showNative && (
-                <ol className="cards">
-                  {natives.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} />)}
-                </ol>
+                <div className="board">
+                  <ol className="cards">
+                    {natives.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} />)}
+                  </ol>
+                </div>
               )}
-            </VStack>
+            </div>
           )}
           <QueryStrip result={result} />
           {seen && <QueryStrip result={seen.result} note="GBIF evidence" />}
           {reveal && <QueryStrip result={reveal.result} />}
-        </VStack>
+        </div>
         <Detail row={sel} rank={sel ? ranked.findIndex((r) => r.id === sel.id) + 1 : 0} places={places} place={place} year={year} group={group} />
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -322,7 +340,7 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
     };
   }, [row, year]);
 
-  if (!row) return <aside><Card><Text color="secondary">Pick a species to see the routes behind it.</Text></Card></aside>;
+  if (!row) return <aside><div className="dossier"><span className="quiet">Pick a species to see the routes behind it.</span></div></aside>;
   const via = [...row.via].sort((a, b) => b.q - a.q);
   const arcs = via.slice(0, 14).map((v) => ({ from: v.placeId, weight: v.q, label: `${v.place}: strength ${v.q.toFixed(3)}, there since ${v.since}` }));
   const before = path?.filter((p) => p.year <= year) ?? [];
@@ -340,84 +358,79 @@ function Detail({ row, rank, places, place, year, group }: { row: WatchRow | nul
 
   return (
     <aside aria-label={`Details for ${row.name}`}>
-      <Card>
-        <VStack gap={5}>
-          <VStack gap={1}>
-            <Eyebrow>{rank > 0 ? `#${rank} on the list` : "Set aside"}</Eyebrow>
-            <Heading level={3}><span className="sci">{row.name}</span></Heading>
-            {row.common && <Text>{row.common}</Text>}
-            <Text type="supporting" color="secondary">Recorded in {row.spread} places by {year === 2023 ? "today" : year}, first in {row.firstSeen}.</Text>
-            <HStack gap={2} wrap="wrap" paddingBlockStart={1}>
-              <Button size="sm" label="Where next for this species" href={`/species?taxon=${row.id}&year=${year}`} />
-              {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
-            </HStack>
-          </VStack>
-          <RouteMap places={places} target={place} arcs={arcs} />
-          <VStack gap={2}>
-            <Eyebrow>Why it's here</Eyebrow>
-            <Text as="p" display="block">
-              In the ten years before {year === 2023 ? "2010" : year}, species found in these places often turned up next in your chosen place. This species is already in {row.via.length} of them.
-            </Text>
-            <VStack gap={1}>
-              <HStack hAlign="between" gap={3}>
-                <Text type="label" color="secondary">Route from</Text>
-                <Text type="label" color="secondary">Strength</Text>
-              </HStack>
-              {via.slice(0, 6).map((v) => (
-                <HStack key={v.placeId} hAlign="between" gap={3}>
-                  <Text>{v.place} <Text color="secondary" type="supporting">since {v.since}</Text></Text>
-                  <span className="num">{v.q.toFixed(3)}</span>
-                </HStack>
+      <div className="dossier">
+        <div style={{ display: "grid", gap: 6 }}>
+          <span className="small quiet">{rank > 0 ? `Number ${rank} on the board` : "Set aside"}</span>
+          <h2 className="bname sci" style={{ margin: 0 }}>{row.name}</h2>
+          {row.common && <span>{row.common}</span>}
+          <span className="small quiet">Recorded in {row.spread} places by {year === 2023 ? "today" : year}, first in {row.firstSeen}.</span>
+          <HStack gap={2} wrap="wrap" paddingBlockStart={1}>
+            <Button size="sm" label="Where next for this species" href={`/species?taxon=${row.id}&year=${year}`} />
+            {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
+          </HStack>
+        </div>
+        <RouteMap places={places} target={place} arcs={arcs} />
+        <div>
+          <h3>Why it is on the board</h3>
+          <p className="body small" style={{ marginBottom: 12 }}>
+            In the ten years before {year === 2023 ? "2011" : year + 1}, species found in these places often turned up next in your chosen place. This species is already in {row.via.length} of them.
+          </p>
+          <dl className="kv">
+            <dt className="head">Route from</dt><dd className="head">Strength</dd>
+            {via.slice(0, 6).map((v) => (
+              <Fragment key={v.placeId}>
+                <dt>{v.place} <span className="small quiet">since {v.since}</span></dt>
+                <dd>{v.q.toFixed(3)}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h3>Its journey so far</h3>
+          {!path ? <Skeleton height={40} /> : (
+            <p className="journey">
+              {before.slice(0, 12).map((p) => `${p.name} ${p.year}`).join(", then ")}
+              {before.length > 12 && `, then ${before.length - 12} more`}
+              {after.length > 0 && <><br /><Text weight="medium">Hidden until Reveal:</Text> {after.length} later records</>}
+            </p>
+          )}
+        </div>
+        <div>
+          <h3>What if it turns up somewhere new?</h3>
+          <Selector
+            label="Suppose it is found in"
+            isLabelHidden
+            placeholder="Suppose it is found in…"
+            options={candidates.map((p) => ({ value: String(p.id), label: p.name }))}
+            value={whatAt ?? undefined}
+            onChange={(v) => v && runWhatIf(v)}
+            hasSearch
+            width="100%"
+          />
+          {what && (
+            <p className="body small" style={{ marginTop: 10 }}>
+              <b style={{ color: "var(--color-text-primary)" }}>It would rank {what.rank ? `number ${what.rank}` : "outside the top 200"}</b>{rank > 0 ? ` (now number ${rank})` : ""}{group ? ` among ${group}` : ""}.{" "}
+              The sighting was written, scored and removed inside one Relate statement ({what.ms.toFixed(0)} ms), so the graph is unchanged.
+            </p>
+          )}
+        </div>
+        <div>
+          <h3>Spreads like this one</h3>
+          {year !== 2023 ? (
+            <p className="body small">Shown for Today only: spread profiles use every record up to 2023, which would give away what happened after {year}.</p>
+          ) : !similar ? <Skeleton height={60} /> : similar.length === 0 ? <p className="body small">No close matches.</p> : (
+            <dl className="kv">
+              {similar.slice(0, 5).map((s) => (
+                <Fragment key={s.id}>
+                  <dt><span className="sci">{s.name}</span>{s.goneWhereThisHasNot.length > 0 && <span className="small quiet"> has reached {s.goneWhereThisHasNot.slice(0, 2).join(", ")}</span>}</dt>
+                  <dd>{s.similarity.toFixed(2)}</dd>
+                </Fragment>
               ))}
-            </VStack>
-          </VStack>
-          <VStack gap={2}>
-            <Eyebrow>Its journey so far</Eyebrow>
-            {!path ? <Skeleton height={40} /> : (
-              <p className="journey">
-                {before.slice(0, 12).map((p) => `${p.name} ${p.year}`).join(" → ")}
-                {before.length > 12 && ` → … ${before.length - 12} more`}
-                {after.length > 0 && <><br /><Text weight="medium">Hidden until Reveal:</Text> {after.length} later records</>}
-              </p>
-            )}
-          </VStack>
-          <VStack gap={2}>
-            <Eyebrow>What if it turns up somewhere new?</Eyebrow>
-            <Selector
-              label="Suppose it is found in"
-              isLabelHidden
-              placeholder="Suppose it is found in…"
-              options={candidates.map((p) => ({ value: String(p.id), label: p.name }))}
-              value={whatAt ?? undefined}
-              onChange={(v) => v && runWhatIf(v)}
-              hasSearch
-              width="100%"
-            />
-            {what && (
-              <Text as="p" display="block" type="supporting">
-                It would rank <b>{what.rank ? `#${what.rank}` : "outside the top 200"}</b> {rank > 0 ? <>(now #{rank})</> : null}{group ? ` among ${group}` : ""}.{" "}
-                <Text type="supporting" color="secondary">The sighting was written, scored and removed inside one Relate statement ({what.ms.toFixed(0)} ms), so the graph is unchanged.</Text>
-              </Text>
-            )}
-          </VStack>
-          <VStack gap={2}>
-            <Eyebrow>Spreads like this one</Eyebrow>
-            {year !== 2023 ? (
-              <Text type="supporting" color="secondary">Shown for Today only: spread profiles use every record up to 2023, which would give away what happened after {year}.</Text>
-            ) : !similar ? <Skeleton height={60} /> : similar.length === 0 ? <Text type="supporting" color="secondary">No close matches.</Text> : (
-              <VStack gap={1}>
-                {similar.slice(0, 5).map((s) => (
-                  <HStack key={s.id} gap={2} wrap="wrap">
-                    <Text type="supporting"><span className="sci">{s.name}</span></Text>
-                    <Text type="supporting" color="secondary" hasTabularNumbers>{s.similarity.toFixed(2)}{s.goneWhereThisHasNot.length > 0 ? ` · has reached ${s.goneWhereThisHasNot.slice(0, 2).join(", ")}` : ""}</Text>
-                  </HStack>
-                ))}
-              </VStack>
-            )}
-            <Text type="supporting" color="secondary" size="xsm">Vector search over each species' spread across the 12 world regions.</Text>
-          </VStack>
-        </VStack>
-      </Card>
+            </dl>
+          )}
+          <p className="body small" style={{ marginTop: 8 }}>Vector search over each species' spread across the 12 world regions.</p>
+        </div>
+      </div>
     </aside>
   );
 }

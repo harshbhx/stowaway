@@ -1,0 +1,144 @@
+// The agent's tools and the built-in planner, run against the same graph the site builds, in Node.
+import { beforeAll, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { nodeHost } from "../engine/nodeHost";
+import { capsuleFor, findGroup, findPlace, parse, runPlanner, speciesWords, type PlaceName } from "./planner";
+import { memoryShortlist } from "./shortlist";
+import { runTool, type AgentEvent } from "./steps";
+import { TOOLS } from "./registry";
+import { plainWords, type Offer, type ToolContext } from "./tools";
+
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
+const graphDir = `${root}apps/web/public/graph/`;
+const places = JSON.parse(readFileSync(`${graphDir}places.json`, "utf8")) as (PlaceName & { iso2: string; records: number })[];
+const byName = (n: string) => places.find((p) => p.name === n)!;
+
+describe("reading a question", () => {
+  it("finds the place, preferring the longest name and whole words", () => {
+    expect(findPlace("What should India watch for next?", places)?.place.name).toBe("India");
+    expect(findPlace("insects for the United Kingdom", places)?.place.name).toBe("United Kingdom");
+    expect(findPlace("what will reach the UK", places)?.place.name).toBe("United Kingdom");
+    expect(findPlace("is Nigeria at risk", places)?.place.name).toBe("Nigeria");
+    expect(findPlace("tell us about Spain's list", places)?.place.name).toBe("Spain");
+    expect(findPlace("tell us more", places)).toBeNull();
+  });
+  it("maps a year to the graph that knew nothing after it", () => {
+    expect(capsuleFor(null)).toBe(2023);
+    expect(capsuleFor(2000)).toBe(2000);
+    expect(capsuleFor(1995)).toBe(1990);
+    expect(capsuleFor(1975)).toBe(1980);
+    expect(capsuleFor(2030)).toBe(2023);
+  });
+  it("reads the species group", () => {
+    expect(findGroup("Which insects could reach Kenya?")).toBe("insects");
+    expect(findGroup("weeds heading for Australia")).toBe("plants");
+    expect(findGroup("what should Japan watch for")).toBeNull();
+  });
+  it("keeps only the words that could name a species", () => {
+    expect(speciesWords("Where will the Asian tiger mosquito turn up next?", null)).toBe("asian tiger mosquito");
+    expect(speciesWords("Why is the Asian tiger mosquito on Spain's list?", "spain")).toBe("asian tiger mosquito");
+    expect(speciesWords("What should India watch for next season?", "india")).toBe("");
+  });
+  it("tells the kinds of question apart", () => {
+    expect(parse("What should India watch for next?", places)).toMatchObject({ kind: "place", year: 2023, group: null });
+    expect(parse("Which insects could reach Kenya?", places)).toMatchObject({ kind: "place", group: "insects" });
+    expect(parse("Was the list for Japan in 2000 right?", places)).toMatchObject({ kind: "check", year: 2000 });
+    expect(parse("Why is the Asian tiger mosquito on Spain's list in 2000?", places)).toMatchObject({ kind: "why", species: "asian tiger mosquito", year: 2000 });
+    expect(parse("Where will the brown marmorated stink bug turn up next?", places)).toMatchObject({ kind: "species" });
+    expect(parse("hello", places)).toMatchObject({ kind: "species" });
+    expect(parse("?", places)).toMatchObject({ kind: "unknown" });
+  });
+  it("searches names as plain words", () => {
+    expect(plainWords('tiger (mosquito) "AND" -x')).toBe("tiger mosquito AND x");
+  });
+});
+
+describe("tools and planner on the graph", () => {
+  let ctx: ToolContext;
+  const offers: Offer[] = [];
+  const events: AgentEvent[] = [];
+  const emit = (e: AgentEvent) => events.push(e);
+
+  beforeAll(async () => {
+    const host = nodeHost({ graphDir, wasmPath: `${root}apps/web/node_modules/@relate/relate-wasm/relate_bg.wasm` });
+    await host.ready();
+    ctx = { host, shortlist: memoryShortlist(), baseUrl: "https://stowaway.byharsh.cv", offer: (o) => offers.push(o) };
+  }, 120_000);
+
+  it("every tool has a unique name, a title and an object schema", () => {
+    expect(new Set(TOOLS.map((t) => t.name)).size).toBe(TOOLS.length);
+    for (const t of TOOLS) {
+      expect(t.title).toBeTruthy();
+      expect(t.input_schema.type).toBe("object");
+    }
+  });
+
+  it("answers Spain's insects as of 2000 with the tiger mosquito on top, and shows the queries", async () => {
+    events.length = 0;
+    const text = await runPlanner("Which insects should Spain have watched for in 2000?", places, ctx, emit);
+    expect(text).toContain("Aedes albopictus");
+    expect(text).toMatch(/Why \*Aedes albopictus\*/);
+    const steps = events.flatMap((e) => (e.type === "step" && e.step.status === "done" ? [e.step] : []));
+    expect(steps.map((s) => s.tool)).toEqual(["watch_list", "route_evidence"]);
+    expect(steps[0].queries.map((q) => q.name)).toContain("watchlist");
+    expect(steps[0].queries[0].query).toContain("MATCH (b:Region {id: $place})");
+  }, 60_000);
+
+  it("checks a past list against what arrived", async () => {
+    const text = await runPlanner("Was the insect list for Spain in 2000 right?", places, ctx, emit);
+    expect(text).toMatch(/Aedes albopictus\*.*recorded in 2004/);
+  }, 60_000);
+
+  it("explains why a species is on a list, with the routes' counts", async () => {
+    const text = await runPlanner("Why is the Asian tiger mosquito on Spain's list in 2000?", places, ctx, emit);
+    expect(text).toContain("is number 1");
+    expect(text).toMatch(/were first recorded in Spain between 1991 and 2000/);
+  }, 60_000);
+
+  it("says when a species is already recorded in the place", async () => {
+    const text = await runPlanner("Why is the Asian tiger mosquito on Spain's list?", places, ctx, emit);
+    expect(text).toContain("already recorded in **Spain**");
+    expect(text).toContain("2004");
+  }, 60_000);
+
+  it("ranks today's list for a country, with GBIF's records set aside", async () => {
+    const text = await runPlanner("What should India watch for next?", places, ctx, emit);
+    expect(text).toContain("**India, today.**");
+    expect(text).toMatch(/1\. \*/);
+  }, 120_000);
+
+  it("follows one species", async () => {
+    const text = await runPlanner("Where will the Asian tiger mosquito turn up next?", places, ctx, emit);
+    expect(text).toContain("Aedes albopictus");
+    expect(text).toMatch(/1\. \*\*/);
+  }, 60_000);
+
+  it("runs a what-if inside one transaction and leaves nothing behind", async () => {
+    const spain = byName("Spain").id;
+    const r = await runTool("what_if", { species_id: 6178, found_in_place_id: byName("France").id, place_id: spain, as_of: 2000 }, ctx, emit);
+    const out = r.output as { before: { rank: number }; after: { rank: number }; hypothetical_records_left_in_graph: number };
+    expect(out.hypothetical_records_left_in_graph).toBe(0);
+    expect(out.after.rank).toBeLessThanOrEqual(out.before.rank);
+  }, 60_000);
+
+  it("acts: adds to the shortlist, prepares a CSV and a link", async () => {
+    const spain = byName("Spain").id;
+    await runTool("add_to_shortlist", { species_id: 6178, place_id: spain, as_of: 2000, note: "top of the list" }, ctx, emit);
+    expect(ctx.shortlist.list()).toEqual([expect.objectContaining({ name: "Aedes albopictus", place: "Spain", note: "top of the list" })]);
+    await runTool("export_csv", { place_id: spain, as_of: 2000, group: "insects", limit: 5 }, ctx, emit);
+    const csv = offers.find((o) => o.kind === "download");
+    expect(csv && csv.kind === "download" && csv.text.split("\n").find((l) => l.startsWith("1,"))).toContain("Aedes albopictus");
+    await runTool("open_view", { view: "watch", place_id: spain, as_of: 2000, group: "insects", reveal: true }, ctx, emit);
+    expect(offers.find((o) => o.kind === "open")).toMatchObject({ href: `https://stowaway.byharsh.cv/watch?place=${spain}&year=2000&group=insects&reveal=1` });
+    await runTool("remove_from_shortlist", { species_id: 6178, place_id: spain }, ctx, emit);
+    expect(ctx.shortlist.list()).toEqual([]);
+  }, 60_000);
+
+  it("refuses writes and bad input with a reason", async () => {
+    await expect(runTool("run_cypher", { query: "MATCH (n) DETACH DELETE n" }, ctx, emit)).rejects.toThrow(/only read queries/);
+    await expect(runTool("watch_list", { place_id: 80, as_of: 1995 }, ctx, emit)).rejects.toThrow(/as_of must be one of/);
+    await expect(runTool("what_arrived", { place_id: 80, as_of: 2023, species_ids: [1] }, ctx, emit)).rejects.toThrow(/ten years haven't happened/);
+    await expect(runTool("no_such_tool", {}, ctx, emit)).rejects.toThrow(/no tool called/);
+  });
+});

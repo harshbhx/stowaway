@@ -7,12 +7,16 @@ import { fileURLToPath } from "node:url";
 
 const out = fileURLToPath(new URL("../../../docs/media/", import.meta.url));
 const base = "http://127.0.0.1:4174";
-const server = spawn("pnpm", ["exec", "vite", "preview", "--port", "4174", "--strictPort", "--host", "127.0.0.1"], { stdio: "ignore" });
-await new Promise((r) => setTimeout(r, 2500));
+const server = spawn("pnpm", ["exec", "vite", "preview", "--port", "4174", "--strictPort", "--host", "127.0.0.1", "--bypass-lock"], { stdio: "ignore" });
+// wait for the server to answer (it can take several seconds on a busy machine)
+for (let i = 0; i < 60; i++) {
+  if (await fetch(base).then((r) => r.ok, () => false)) break;
+  await new Promise((r) => setTimeout(r, 500));
+}
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: "en-IN" });
   const page = await ctx.newPage();
   const shot = (name, opts = {}) => page.screenshot({ path: `${out}${name}.png`, ...opts });
   const open = async (path, ready) => {
@@ -21,8 +25,24 @@ try {
     await page.waitForTimeout(1800);
   };
 
-  await open("/", ".stamp");
+  await open("/", ".float-card");
+  await page.waitForSelector(".live-tag.on, .quick-foot", { timeout: 240_000 });
+  await page.waitForTimeout(3000);
   await shot("landing");
+
+  await open("/dashboard", ".mini-list li");
+  await page.waitForSelector(".live-tag.on", { timeout: 240_000 });
+  await page.waitForSelector(".kpi .good", { timeout: 240_000 });
+  await page.waitForTimeout(2500);
+  await shot("dashboard");
+
+  await open("/map", ".route-list li");
+  await page.locator(".route-list li button").first().click();
+  await page.waitForTimeout(1800);
+  await shot("map");
+
+  await open("/judges", ".crit");
+  await shot("judges");
 
   await open("/watch?place=80&year=2000&group=insects", "ol.cards li");
   await shot("watch");
@@ -39,8 +59,6 @@ try {
   await page.waitForTimeout(2600);
   await shot("species");
 
-  await open("/routes?place=80&year=2000", "table tbody tr");
-  await shot("routes");
 
   await open("/scorecard", ".verdict");
   await shot("scorecard");
@@ -60,8 +78,8 @@ try {
   await shot("watch-light");
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true });
   const p2 = await phone.newPage();
-  await p2.goto(base + "/watch?place=80&year=2000&group=insects", { waitUntil: "networkidle" });
-  await p2.waitForSelector("ol.cards li", { timeout: 240_000 });
+  await p2.goto(base + "/dashboard", { waitUntil: "networkidle" });
+  await p2.waitForSelector(".mini-list li", { timeout: 240_000 });
   await p2.waitForTimeout(1200);
   await p2.screenshot({ path: `${out}phone.png` });
   console.log("screenshots written to docs/media/");

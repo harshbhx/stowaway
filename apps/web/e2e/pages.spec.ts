@@ -5,9 +5,13 @@ import { expectAccessible, ready, setMode, watchConsole } from "./helpers";
 
 const PAGES: { name: string; path: string; ready: string }[] = [
   { name: "landing", path: "/", ready: ".stamp" },
+  { name: "overview", path: "/dashboard", ready: ".kpi .kpi-v .good, .kpi-v" },
+  { name: "map", path: "/map?place=80&year=2000", ready: ".route-list li" },
+  { name: "shortlist", path: "/shortlist", ready: "h1" },
+  { name: "judges", path: "/judges", ready: ".crit" },
   { name: "watch list", path: "/watch?place=80&year=2000&group=insects", ready: "ol.cards li" },
   { name: "species", path: "/species?taxon=6178&year=2000", ready: "ol.cards li" },
-  { name: "routes", path: "/routes?place=80&year=2000", ready: "table tbody tr" },
+  { name: "routes (old address)", path: "/routes?place=80&year=2000", ready: ".route-list li" },
   { name: "scorecard", path: "/scorecard", ready: ".verdict" },
   { name: "engine", path: "/engine", ready: "h2#queries" },
   { name: "ask", path: "/ask", ready: ".ask-example:not([disabled])" },

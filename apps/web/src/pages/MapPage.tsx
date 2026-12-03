@@ -42,6 +42,7 @@ export function MapPage() {
   const [near, setNear] = useState<QueryResult<NearRow> | null>(null);
   const [hubs, setHubs] = useState<QueryResult<HubRow> | null>(null);
   const [showThin, setShowThin] = useState(false);
+  const [sort, setSort] = useState<"moved" | "q">("moved");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -73,7 +74,18 @@ export function MapPage() {
     return [...m.values()].sort((a, b) => b.q - a.q);
   }, [rows, showThin]);
   const thin = rows.filter((r) => r.eligible < MIN_EVIDENCE).length;
-  const picked = from != null ? (routes?.rows ?? []).filter((r) => r.id === from) : [];
+  // the list: by the number of species that came (what most people mean by "biggest"), or by strength
+  const listed = useMemo(() => {
+    if (sort === "q") return best;
+    const m = new Map<number, RouteRow>();
+    for (const r of rows) if (r.eligible >= MIN_EVIDENCE || showThin) {
+      const cur = m.get(r.id);
+      m.set(r.id, cur ? { ...cur, moved: cur.moved + r.moved, eligible: cur.eligible + r.eligible, q: Math.max(cur.q, r.q) } : { ...r });
+    }
+    return [...m.values()].sort((a, b) => b.moved - a.moved || b.q - a.q);
+  }, [sort, best, rows, showThin]);
+  const maxMoved = Math.max(1, ...listed.map((r) => r.moved));
+  const picked = from != null ? (routes?.rows ?? []).filter((r) => r.id === from && r.eligible > 0) : [];
   const pickedPlace = from != null ? places?.find((p) => p.id === from) : undefined;
   const learnFrom = year === 2023 ? 2001 : year - 9;
   const learnTo = year === 2023 ? 2010 : year;
@@ -100,6 +112,7 @@ export function MapPage() {
       {error && <Note tone="caution" title="The query failed">{error}</Note>}
 
       <div className="map-layout">
+        <div className="map-main">
         <section className="card map-card big" aria-label={`Map of routes into ${name}`}>
           <CountryMap
             places={places}
@@ -112,6 +125,21 @@ export function MapPage() {
           {!routes && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
           {!info && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
         </section>
+          <section className="card" aria-labelledby="near-h">
+            <div className="card-head"><h2 id="near-h">Already within 800 km</h2></div>
+            {!near ? (
+              <div className="mini-wait">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={26} index={i} />)}</div>
+            ) : near.rows.length === 0 ? (
+              <p className="empty">Nothing recorded within 800 km that isn't already here.</p>
+            ) : (
+              <ul className="near-list">
+                {near.rows.map((r) => (
+                  <li key={r.id}><span className="sci">{r.name}</span><span className="small quiet">{r.km} km, {r.near[0]}</span></li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
 
         <aside className="map-side">
           {pickedPlace && (
@@ -121,7 +149,7 @@ export function MapPage() {
                 <button type="button" className="linklike small" onClick={() => set("from", null)}>Close</button>
               </div>
               {picked.length === 0 ? (
-                <p className="card-body">No route from {pickedPlace.name} into {name} was learned for {yearLabel(year)}: too few of its species turned up here in those years.</p>
+                <p className="card-body">No route from {pickedPlace.name} into {name} was learned for {yearLabel(year)}: none of its species could have moved here in those years, or too few records exist.</p>
               ) : (
                 <dl className="kv">
                   <dt className="head">Species group</dt><dd className="head">Strength</dd>
@@ -141,20 +169,26 @@ export function MapPage() {
           )}
 
           <section className="card" aria-labelledby="best-h">
-            <div className="card-head"><h2 id="best-h">Strongest routes in</h2><span className="quiet small">{best.length} places</span></div>
+            <div className="card-head">
+              <h2 id="best-h">Routes in</h2>
+              <SegmentedControl label="Sort the routes by" value={sort} onChange={(v) => setSort(v === "q" ? "q" : "moved")} size="sm">
+                <SegmentedControlItem value="moved" label="Most species" />
+                <SegmentedControlItem value="q" label="Strongest" />
+              </SegmentedControl>
+            </div>
             {!routes ? (
               <div className="mini-wait">{Array.from({ length: 7 }, (_, i) => <Skeleton key={i} height={30} index={i} />)}</div>
             ) : best.length === 0 ? (
               <p className="empty">No routes into {name} for this year and group.</p>
             ) : (
               <ol className="route-list">
-                {best.slice(0, 12).map((r, i) => (
+                {listed.slice(0, 12).map((r, i) => (
                   <li key={r.id}>
                     <button type="button" aria-pressed={from === r.id} onClick={() => set("from", String(r.id))}>
                       <span className="mini-rank">{i + 1}</span>
-                      <span className="rl-name">{r.name}<span className="small quiet"> {r.group}</span></span>
-                      <span className="rl-bar" aria-hidden="true"><i style={{ width: `${(r.q / maxQ) * 100}%` }} /></span>
-                      <span className="rl-q">{r.q.toFixed(3)}</span>
+                      <span className="rl-name">{r.name}<span className="small quiet"> {sort === "q" ? r.group : `${r.moved} of ${r.eligible}`}</span></span>
+                      <span className="rl-bar" aria-hidden="true"><i style={{ width: `${(sort === "q" ? r.q / maxQ : r.moved / maxMoved) * 100}%` }} /></span>
+                      <span className="rl-q">{sort === "q" ? r.q.toFixed(3) : r.moved}</span>
                     </button>
                   </li>
                 ))}
@@ -167,20 +201,7 @@ export function MapPage() {
             )}
           </section>
 
-          <section className="card" aria-labelledby="near-h">
-            <div className="card-head"><h2 id="near-h">Already within 800 km</h2></div>
-            {!near ? (
-              <div className="mini-wait">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={26} index={i} />)}</div>
-            ) : near.rows.length === 0 ? (
-              <p className="empty">Nothing recorded within 800 km that isn't already here.</p>
-            ) : (
-              <ul className="near-list">
-                {near.rows.map((r) => (
-                  <li key={r.id}><span className="sci">{r.name}</span><span className="small quiet">{r.km} km, {r.near[0]}</span></li>
-                ))}
-              </ul>
-            )}
-          </section>
+
         </aside>
       </div>
 

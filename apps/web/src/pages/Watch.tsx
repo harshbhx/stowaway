@@ -122,7 +122,15 @@ export function Watch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantReveal, today, ranked, loading]);
 
-  if (!info || !places) return <div className="app-page"><Loader title="Preparing your list" /></div>;
+  if (!info || !places) {
+    const name = places?.find((p) => p.id === place)?.name ?? home.place?.name;
+    return (
+      <>
+        <PageHead title={<>Expected in {name ?? "your place"}</>}>The list appears as soon as Relate has built the graph in this tab.</PageHead>
+        <div className="app-page"><Loader title="Preparing your list" /></div>
+      </>
+    );
+  }
 
   const fineOptions = fines.filter((f) => !group || f.group === group);
   const what = fine ?? (group ? GROUP_LABEL[group] : "All species");

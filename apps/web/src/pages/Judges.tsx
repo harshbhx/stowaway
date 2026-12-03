@@ -83,7 +83,7 @@ export function Judges() {
             <h2 className="h2" id="check">Check the result in 30 seconds.</h2>
             <p className="body">One command re-runs the registered test in Relate from the committed files and checks every published hash: the stores, the sealed capsules, the pre-registration and the sealed forecast. Python 3.10 or later, nothing to download.</p>
           </div>
-          <pre className="cmd"><code>{`git clone ${REPO} && cd stowaway\npip install -e pipeline && stowaway verify`}</code></pre>
+          <pre className="cmd" tabIndex={0} aria-label="Commands to check the result"><code>{`git clone ${REPO} && cd stowaway\npip install -e pipeline && stowaway verify`}</code></pre>
           <div className="tiles four">
             <div className="tile"><h3>LLM features</h3><p>Ask STOWAWAY works with no key (a built-in planner). To let Claude drive, paste your own Anthropic key on the Ask page; the default model is Claude Sonnet 5.5 (Haiku 5.5 and Opus 5.5 can be chosen). The key goes only to api.anthropic.com.</p></div>
             <div className="tile"><h3>Where to look first</h3><p>The overview for your country, then a watch list from 2000 with Reveal pressed: the green marks are species that really arrived in the ten years after the list was made.</p></div>

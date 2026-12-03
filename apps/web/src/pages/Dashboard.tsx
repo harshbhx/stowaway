@@ -18,7 +18,7 @@ import { useQuick } from "../ui/QuickBoard";
 import { ShortlistButton } from "../ui/ShortlistButton";
 import { GROUP_NAME } from "../ui/WatchCard";
 
-interface RouteRow { id: number; name: string; group: string; q: number; eligible: number }
+interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number }
 /** Routes learned from fewer species than this are mostly prior; the map page shows them on request. */
 const MIN_EVIDENCE = 3;
 interface Track { hits: number; of: number }
@@ -81,6 +81,12 @@ export function Dashboard() {
     for (const r of d.routes ?? []) if (r.eligible >= MIN_EVIDENCE && (!m.has(r.id) || m.get(r.id)!.q < r.q)) m.set(r.id, r);
     return [...m.values()].sort((a, b) => b.q - a.q);
   }, [d.routes]);
+  /** the place that sent the most species here in the learning decade, all groups together */
+  const source = useMemo(() => {
+    const m = new Map<number, { name: string; moved: number }>();
+    for (const r of d.routes ?? []) m.set(r.id, { name: r.name, moved: (m.get(r.id)?.moved ?? 0) + r.moved });
+    return [...m.values()].sort((a, b) => b.moved - a.moved)[0];
+  }, [d.routes]);
   const top = shown?.[0];
   const max = top?.score ?? 1;
   const mine = short.filter((s) => s.place_id === id);
@@ -123,7 +129,7 @@ export function Dashboard() {
 
       <div className="kpis">
         <Kpi label="Most likely next" loading={!top} value={top?.common ?? <i>{top?.name}</i>} sub={top && <>{top.common && <i>{top.name}</i>} <Chip group={top.group}>{top.fine || GROUP_NAME[top.group]}</Chip></>} />
-        <Kpi label="Strongest route in" loading={!d.routes} value={best[0]?.name ?? "No routes learned"} sub={best[0] ? `${best.length} places with a route into ${name}` : "Too few records here"} />
+        <Kpi label="Biggest source" loading={!d.routes} value={source && source.moved > 0 ? source.name : "No routes learned"} sub={source && source.moved > 0 ? `${source.moved} of its species were first recorded here from 2001 to 2010` : "Too few records here"} />
         <Kpi label="Already within 800 km" loading={d.near == null} value={d.near?.toLocaleString()} sub={`species recorded nearby but not yet in ${name}`} />
         <Kpi
           label="Last time, here"
@@ -133,7 +139,8 @@ export function Dashboard() {
         />
       </div>
 
-      <div className="dash-grid">
+      <div className="dash-cols">
+        <div className="dash-col">
         <section className="card map-card" aria-labelledby="map-h">
           <div className="card-head">
             <h2 id="map-h">Where new species come from</h2>
@@ -147,7 +154,27 @@ export function Dashboard() {
             label={target ? `Map of the routes into ${name}${best.length ? `, strongest from ${best.slice(0, 5).map((r) => r.name).join(", ")}` : ""}` : "World map"}
           />
         </section>
-
+        <section className="card" aria-labelledby="ask-h">
+          <div className="card-head"><h2 id="ask-h">Ask about {name}</h2></div>
+          <form className="quick-ask" onSubmit={(e) => { e.preventDefault(); if (ask.trim()) nav(`/ask?q=${encodeURIComponent(ask.trim())}`); }}>
+            <label className="visually-hidden" htmlFor="dash-ask">Your question</label>
+            <input id="dash-ask" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={`Ask anything about ${name}`} autoComplete="off" />
+            <Button type="submit" variant="primary" size="sm" label="Ask" isDisabled={!ask.trim()} />
+          </form>
+          <ul className="chips">
+            {suggestions.map((s) => <li key={s}><RouterLink to={`/ask?q=${encodeURIComponent(s)}`}>{s}</RouterLink></li>)}
+          </ul>
+        </section>
+        <section className="card" aria-labelledby="track-h">
+          <div className="card-head"><h2 id="track-h">Was it right before?</h2></div>
+          <p className="card-body">
+            The same method, run on the graph as it stood at the end of 2000 with nothing after it, then checked against the next ten years.
+            {d.track && d.track !== "none" && <> For {name}, <b>{d.track.hits} of {d.track.of}</b> species on that list were recorded by 2010.</>}
+          </p>
+          <Button size="sm" label="See that list, revealed" href={`/watch?place=${id}&year=2000&group=all&reveal=1`} />
+        </section>
+        </div>
+        <div className="dash-col">
         <section className="card list-card" aria-labelledby="list-h">
           <div className="card-head">
             <h2 id="list-h">Top {shown?.length || SHOW / 2} to watch</h2>
@@ -166,7 +193,7 @@ export function Dashboard() {
                     <span className="sci">{r.name}</span>
                     <span className="mini-sub">{r.common ? `${r.common}, ` : ""}{(r.fine || GROUP_NAME[r.group]).toLowerCase()}</span>
                   </span>
-                  <span className="mini-bar" aria-label={`score ${r.score.toFixed(3)}`}><i style={{ width: `${Math.max(6, (r.score / max) * 100)}%` }} /></span>
+                  <span className="mini-bar" role="img" aria-label={`score ${r.score.toFixed(3)}`}><i style={{ width: `${Math.max(6, (r.score / max) * 100)}%` }} /></span>
                   <span className="mini-act">
                     <Button size="sm" variant="ghost" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(`Why is ${r.common ? `the ${r.common}` : r.name} on ${name}'s list?`)}`}>Why?</Button>
                     {id != null && <ShortlistButton compact row={r} place={id} placeName={name} year={TODAY} />}
@@ -176,30 +203,6 @@ export function Dashboard() {
             </ol>
           )}
         </section>
-      </div>
-
-      <div className="dash-row">
-        <section className="card" aria-labelledby="ask-h">
-          <div className="card-head"><h2 id="ask-h">Ask about {name}</h2></div>
-          <form className="quick-ask" onSubmit={(e) => { e.preventDefault(); if (ask.trim()) nav(`/ask?q=${encodeURIComponent(ask.trim())}`); }}>
-            <label className="visually-hidden" htmlFor="dash-ask">Your question</label>
-            <input id="dash-ask" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={`Ask anything about ${name}`} autoComplete="off" />
-            <Button type="submit" variant="primary" size="sm" label="Ask" isDisabled={!ask.trim()} />
-          </form>
-          <ul className="chips">
-            {suggestions.map((s) => <li key={s}><RouterLink to={`/ask?q=${encodeURIComponent(s)}`}>{s}</RouterLink></li>)}
-          </ul>
-        </section>
-
-        <section className="card" aria-labelledby="track-h">
-          <div className="card-head"><h2 id="track-h">Was it right before?</h2></div>
-          <p className="card-body">
-            The same method, run on the graph as it stood at the end of 2000 with nothing after it, then checked against the next ten years.
-            {d.track && d.track !== "none" && <> For {name}, <b>{d.track.hits} of {d.track.of}</b> species on that list were recorded by 2010.</>}
-          </p>
-          <Button size="sm" label="See that list, revealed" href={`/watch?place=${id}&year=2000&group=all&reveal=1`} />
-        </section>
-
         <section className="card" aria-labelledby="short-h">
           <div className="card-head">
             <h2 id="short-h">Your shortlist</h2>
@@ -213,6 +216,7 @@ export function Dashboard() {
             </ul>
           )}
         </section>
+        </div>
       </div>
     </div>
   );

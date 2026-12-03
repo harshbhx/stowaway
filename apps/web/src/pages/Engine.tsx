@@ -41,7 +41,7 @@ export function Engine() {
   const [gGroup, setGGroup] = useState<string | null>("insects");
   const [gResult, setGResult] = useState<QueryResult | null>(null);
 
-  if (!info) return <div className="wrap" style={{ paddingBlock: 48 }}><Loader /></div>;
+  if (!info) return <><PageHead title="The engine room">Relate 1.5.0 as WebAssembly, in a worker in this tab.</PageHead><div className="wrap"><Loader /></div></>;
 
   async function run(ex: (typeof EXAMPLES)[number]) {
     try {

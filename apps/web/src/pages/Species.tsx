@@ -105,7 +105,7 @@ export function Species() {
   const rankOf = useMemo(() => new Map((rows ?? []).map((r, i) => [r.id, i + 1])), [rows]);
   const missed = (reveal?.rows ?? []).filter((a) => !top.some((r) => r.id === a.id));
 
-  if (!info || !places) return <div className="app-page"><Loader title="Preparing the species search" /></div>;
+  if (!info || !places) return <><PageHead title="Follow one species">Search appears as soon as Relate has built the graph in this tab.</PageHead><div className="app-page"><Loader title="Preparing the species search" /></div></>;
 
   const sel = top.find((r) => r.id === selected) ?? null;
   const max = top[0]?.score ?? 1;

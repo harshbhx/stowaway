@@ -43,6 +43,7 @@ export function SiteShell() {
         <div className="site-bar">
           <RouterLink to="/" className="site-brand" aria-label="STOWAWAY, home"><Brand /></RouterLink>
           <nav className="site-nav" aria-label="Main" data-open={open}>
+            <RouterLink className="menu-only" to="/dashboard">Open the app</RouterLink>
             {SITE_NAV.map(([href, label]) =>
               href.startsWith("/docs") ? <a key={href} href={href}>{label}</a>
               : href.includes("#") ? <RouterLink key={href} to={href}>{label}</RouterLink>
@@ -52,7 +53,7 @@ export function SiteShell() {
           <div className="site-end">
             <ModeButton />
             <IconButton label="Source on GitHub" variant="ghost" size="sm" icon={<Icon icon={Github} />} href={REPO} />
-            <Button variant="primary" size="sm" label="Open the app" href="/dashboard" />
+            <span className="open-app"><Button variant="primary" size="sm" label="Open the app" href="/dashboard" /></span>
             <button type="button" className="site-menu" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}><i /><i /></button>
           </div>
         </div>

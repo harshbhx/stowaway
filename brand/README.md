@@ -21,8 +21,8 @@ It needs `fonttools` with `brotli` (to read WOFF2), `rsvg-convert` and `ffmpeg`.
 | `logo/` | Mark, horizontal lockup, stacked lockup and wordmark, each in dark, light, mono-dark and mono-light; the animated mark and lockup (`*-animated-dark.svg`, `*-animated-light.svg`: CSS keyframes inside the file, so they play in a README or an `<img>`); PNG exports; app icon; the construction sheet |
 | `favicon/` | `favicon.svg` (thick-stroke small-size mark), `favicon.ico`, PNGs from 16 to 512 px, `apple-touch-icon.png` |
 | `social/` | `social-preview.png` (1280 × 640) for GitHub and Open Graph |
-| `gif/` | `mark.gif` and `mark.mp4` (the six-second loop: look, duck, scan, peek), for places where an SVG can't animate; `stamp-arrived.gif` (the Reveal stamp) |
-| `fonts/` | Overpass (signage) and Atkinson Hyperlegible Next, roman and italic, and Mono (reading and code) as variable WOFF2, with their SIL Open Font License texts. The site and the docs serve these files; the build script reads them |
+| `gif/` | `mark.gif` and `mark.mp4` (the six-second loop: look, duck, scan, peek), for places where an SVG can't animate; `stamp-arrived.gif` (a row of the list and its green Arrived mark) |
+| `fonts/` | Inter (roman and italic, with the optical-size axis; Latin and Latin Extended) and Geist Mono, as variable WOFF2, with their SIL Open Font License texts. The site and the docs serve these files; the build script reads them |
 | `tokens.json`, `tokens.css` | Design tokens |
 
 ## The mark, in short

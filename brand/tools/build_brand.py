@@ -28,50 +28,57 @@ FONTS = ROOT / "fonts"
 TOKENS = {
     "name": "STOWAWAY",
     "tagline": "Know what's coming on the next ship.",
+    # Version 4, "Night watch". The discipline is Linear's (getdesign.md/linear.app/design-md): a near-black
+    # canvas, a four-step surface ladder, hairline borders instead of shadows, one chromatic accent used
+    # sparingly, and green only for an outcome. DESIGN.md has the rules and the measured contrast.
     "color": {
-        "ink": "#0F1B2D",        # night sea: page background (dark)
-        "deck": "#16263D",       # raised surface (dark)
-        "hold": "#1D3150",       # second surface, hover (dark)
-        "rule": "#2A4363",       # hairlines, borders (dark)
-        "fog": "#9DB0C9",        # muted text (dark), 7.8:1 on ink
-        "paper": "#F4F1EA",      # main text (dark) / background (light)
-        "card": "#FFFFFF",       # raised surface (light)
-        "stamp": "#FF6B5E",      # brand accent: the stowaway, ARRIVED stamps (dark)
-        "stampInk": "#C2372B",   # accent on paper (light), 4.8:1 on paper
-        "tide": "#5FD0A0",       # hits, pass (dark)
-        "tideInk": "#1E7A55",    # hits, pass (light)
-        "amber": "#E8B45A",      # caution, partial data
-        "amberInk": "#8A5A00",
-        "slate": "#4A5D78",      # muted text (light)
-        "night": "#0A1421",      # the sky at the top of a scene (dark)
-        "lamp": "#FFB54A",       # sodium light: the scanner beam, score bars and the selected row (dark)
-        "lampInk": "#B56A00",    # the same on light surfaces
-        "board": "#0B1524",      # an arrivals board (dark): a shade under the page
-        "mist": "#E7EDF1",       # page background (light): harbour haze
-        "foam": "#F8FAFB",       # quiet surface (light)
+        "canvas": "#010102",       # page (dark)
+        "surface1": "#0F1011",     # cards, panels, the product frame
+        "surface2": "#141516",     # hovered and featured cards
+        "surface3": "#18191A",     # inputs, sub-nav, code wells
+        "hairline": "#23252A",     # every 1px border
+        "hairlineStrong": "#34343A",
+        "ink": "#F7F8F8",          # headlines and body (dark)
+        "inkMuted": "#D0D6E0",     # secondary text
+        "inkSubtle": "#8A8F98",    # tertiary text, captions (6.1:1 on canvas)
+        "inkTertiary": "#62666D",  # disabled only
+        "accent": "#5E6AD2",       # the one accent: primary action, focus, the selected row, the forecast
+        "accentHover": "#828FFF",  # hover, and accent text on dark
+        "arrived": "#4CC38A",      # it happened: arrived, passed (dark)
+        "arrivedInk": "#1C7A4A",   # the same on light surfaces
+        "caution": "#F2C94C",      # read this before you trust the number (dark)
+        "cautionInk": "#8A6100",
+        "danger": "#EB5757",
+        "paper": "#FFFFFF",        # page (light)
+        "paper1": "#F7F8F8",       # cards (light)
+        "paper2": "#F0F1F3",
+        "paperLine": "#E3E5E8",
+        "paperInk": "#0F1011",
+        "paperMuted": "#3C4149",
+        "paperSubtle": "#5E636B",
     },
-    # Container paints. One per species group, and the colours of every scene. Never used for status.
+    # Label colours, Linear's own set. Categories only (species groups, the methods in a chart); never status.
     "paint": {
-        "signal": "#F2762E",
-        "cobalt": "#3E7BFA",
-        "kelp": "#27A376",
-        "mustard": "#EBC043",
-        "magenta": "#D9418C",
-        "sky": "#62C3E8",
-        "oxide": "#B44A33",
-        "reefer": "#DDE6EA",
+        "orange": "#F2994A",
+        "teal": "#26B5CE",
+        "purple": "#BB87FC",
+        "blue": "#4EA7FC",
+        "yellow": "#F2C94C",
+        "grey": "#95A2B3",
     },
     "font": {
-        "display": "Overpass",                     # signage, from Highway Gothic: titles, numbers, stamps
-        "text": "Atkinson Hyperlegible Next",      # everything read; drawn by the Braille Institute for legibility
-        "mono": "Atkinson Hyperlegible Mono",      # Cypher and code only
+        "display": "Inter",        # with its optical size axis: the Display cut at headline sizes
+        "text": "Inter",
+        "mono": "Geist Mono",      # Cypher, code and IDs only
     },
-    "radius": {"sm": 3, "md": 5, "lg": 8, "xl": 12},
+    "radius": {"xs": 4, "sm": 6, "md": 8, "lg": 12, "xl": 16},
     "space": [0, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128],
-    "motion": {"fast": "120ms", "base": "220ms", "slow": "420ms", "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-               "stamp": "cubic-bezier(0.3, 1.6, 0.5, 1)"},
+    "motion": {"fast": "120ms", "base": "200ms", "slow": "400ms", "ease": "cubic-bezier(0.25, 0.1, 0.25, 1)"},
 }
-C = TOKENS["color"]
+# The drawing code below names colours by what they are in the picture; these map them onto the tokens.
+_ROLE = {"ink": "canvas", "night": "canvas", "deck": "surface1", "rule": "hairline", "paper": "ink", "fog": "inkSubtle",
+         "stamp": "accent", "stampInk": "accent", "lamp": "accentHover", "card": "paper", "mist": "paper1"}
+C = {**TOKENS["color"], **{k: TOKENS["color"][v] for k, v in _ROLE.items()}}
 
 
 # ------------------------------------------------------------------ mark ----
@@ -277,10 +284,13 @@ def svg(view: str, inner: str, w: int | None = None, h: int | None = None, title
 
 
 # -------------------------------------------------------------- wordmark ----
-def load_font(path: Path, wght: int | None = None) -> TTFont:
+def load_font(path: Path, wght: int | None = None, opsz: float | None = None) -> TTFont:
     f = TTFont(path)
-    if wght is not None and "fvar" in f:
-        f = instantiateVariableFont(f, {"wght": wght})
+    if "fvar" in f:
+        axes = {a.axisTag for a in f["fvar"].axes}
+        pin = {k: v for k, v in (("wght", wght), ("opsz", opsz)) if v is not None and k in axes}
+        if pin:
+            f = instantiateVariableFont(f, pin)
     return f
 
 
@@ -309,17 +319,17 @@ def main() -> None:
     (out / "social").mkdir(exist_ok=True)
     (out / "gif").mkdir(exist_ok=True)
 
-    bold = load_font(FONTS / "Overpass-Variable.woff2", 900)
-    cap = bold["OS/2"].sCapHeight / bold["head"].unitsPerEm      # Overpass Black: 0.70
+    bold = load_font(FONTS / "Inter-Latin-Variable.woff2", 640, 32)
+    cap = bold["OS/2"].sCapHeight / bold["head"].unitsPerEm      # Inter Display: 0.727
     word_size = BOX[3] / cap                                      # cap height = container height
-    word, word_w = text_path(bold, "STOWAWAY", word_size, tracking=0.0)
+    word, word_w = text_path(bold, "STOWAWAY", word_size, tracking=0.02)
     cap_h = BOX[3]
 
     themes = {
         "dark": dict(fg=C["paper"], body=C["deck"], accent=C["stamp"], eye=C["ink"], text=C["paper"], bg=C["ink"], lamp=C["lamp"]),
-        "light": dict(fg=C["ink"], body=C["card"], accent=C["stampInk"], eye=C["card"], text=C["ink"], bg=C["mist"], lamp="#E08A00"),
+        "light": dict(fg=C["paperInk"], body=C["paper"], accent=C["accent"], eye=C["paper"], text=C["paperInk"], bg=C["paper"], lamp=C["accent"]),
         "mono-dark": dict(fg=C["paper"], body=C["ink"], accent=C["paper"], eye=C["ink"], text=C["paper"], bg=C["ink"]),
-        "mono-light": dict(fg=C["ink"], body=C["paper"], accent=C["ink"], eye=C["paper"], text=C["ink"], bg=C["paper"]),
+        "mono-light": dict(fg=C["paperInk"], body=C["paper"], accent=C["paperInk"], eye=C["paper"], text=C["paperInk"], bg=C["paper"]),
     }
     files: dict[str, str] = {}
     animated: dict[str, str] = {}
@@ -379,54 +389,74 @@ def main() -> None:
                     str(out / "favicon/favicon-48.png"), str(out / "favicon/favicon.ico")], check=True)
 
     # ------------------------------------------------------ social preview ----
-    reg = load_font(FONTS / "AtkinsonHyperlegibleNext-Variable.woff2", 400)
-    serif = load_font(FONTS / "AtkinsonHyperlegibleNext-Italic-Variable.woff2", 500)
-    sten = load_font(FONTS / "Overpass-Variable.woff2", 900)
-    P = TOKENS["paint"]
+    # The site's first screen in one picture: the question, and the dotted globe with routes into Spain.
+    T = TOKENS["color"]   # token names here, not the picture roles above
+    reg = load_font(FONTS / "Inter-Latin-Variable.woff2", 400, 14)
+    med = load_font(FONTS / "Inter-Latin-Variable.woff2", 500, 14)
+    serif = load_font(FONTS / "Inter-Latin-Italic-Variable.woff2", 500, 20)
+    head = load_font(FONTS / "Inter-Latin-Variable.woff2", 600, 32)
+    land = json.loads((ROOT.parent / "apps/web/public/graph/land.json").read_text())
+    places = {p["name"]: p for p in json.loads((ROOT.parent / "apps/web/public/graph/places.json").read_text())}
+    lon0, lat0, R, gx, gy = -2.0, 26.0, 262.0, 1000.0, 330.0
 
-    def crate(x: float, y: float, w: float, h: float, paint: str, big: str, small: str) -> str:
-        """A container seen from the side: corrugated wall, rails, corner castings and stencilled markings."""
-        n, n_w = text_path(sten, big, h * 0.4, 0.0)
-        l, _ = text_path(reg, small, h * 0.13)
-        ridges = "".join(f'<rect x="{x + i:.0f}" y="{y + 7}" width="3" height="{h - 14}" fill="#000" opacity="0.16"/>'
-                         for i in range(14, int(w) - 8, 14))
-        cast = "".join(f'<rect x="{cx_}" y="{cy_}" width="9" height="7" fill="#000" opacity="0.32"/>'
-                       for cx_ in (x, x + w - 9) for cy_ in (y, y + h - 7))
-        return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{paint}"/>{ridges}'
-                f'<rect x="{x}" y="{y}" width="{w}" height="7" fill="#000" opacity="0.22"/>'
-                f'<rect x="{x}" y="{y + h - 7}" width="{w}" height="7" fill="#000" opacity="0.28"/>{cast}'
-                f'<path transform="translate({x + 22} {y + h * 0.60:.1f})" d="{n}" fill="{C["paper"]}"/>'
-                f'<path transform="translate({x + 24} {y + h * 0.82:.1f})" d="{l}" fill="{C["paper"]}" opacity="0.92"/>')
+    def ortho(lon: float, lat: float, r: float = R) -> tuple[float, float, float]:
+        l, ph, l0, p0 = map(math.radians, (lon, lat, lon0, lat0))
+        c = math.sin(p0) * math.sin(ph) + math.cos(p0) * math.cos(ph) * math.cos(l - l0)
+        return (gx + r * math.cos(ph) * math.sin(l - l0),
+                gy - r * (math.cos(p0) * math.sin(ph) - math.sin(p0) * math.cos(ph) * math.cos(l - l0)), c)
 
-    q1, _ = text_path(bold, "Which invasive species", 54, 0.0)
-    q2, _ = text_path(bold, "reaches your country next?", 54, 0.0)
-    sub, _ = text_path(reg, "A Relate graph of 79,621 first sightings, graded", 27)
-    sub2, _ = text_path(reg, "against the ten years that followed.", 27)
-    stamp_txt, stamp_w = text_path(bold, "ARRIVED 2004", 36, tracking=0.05)
-    quay = 548
-    yard = (crate(788, quay - 124, 216, 124, P["cobalt"], "79,621", "first sightings")
-            + crate(1010, quay - 124, 216, 124, P["kelp"], "267", "countries and islands")
-            + crate(900, quay - 248, 216, 124, P["signal"], "2.7x", "the size rule's hits, 2000"))
-    stow = mark(C["paper"], C["deck"], C["stamp"], C["ink"]).split("<rect")[0]     # the stowaway without its container
+    def vec(lon: float, lat: float) -> tuple[float, float, float]:
+        l, ph = math.radians(lon), math.radians(lat)
+        return (math.cos(ph) * math.cos(l), math.cos(ph) * math.sin(l), math.sin(ph))
+
+    def arc(a: dict, b: dict) -> str:
+        va, vb = vec(a["lon"], a["lat"]), vec(b["lon"], b["lat"])
+        w = math.acos(max(-1.0, min(1.0, sum(i * j for i, j in zip(va, vb)))))
+        pts = []
+        for i in range(49):
+            t = i / 48
+            s1, s2 = math.sin((1 - t) * w) / math.sin(w), math.sin(t * w) / math.sin(w)
+            x, y, z = (s1 * va[k] + s2 * vb[k] for k in range(3))
+            px, py, _ = ortho(math.degrees(math.atan2(y, x)), math.degrees(math.asin(z)), R * (1 + 0.16 * math.sin(math.pi * t) * min(w, 1.6) / 1.6))
+            pts.append(f"{px:.1f} {py:.1f}")
+        return "M" + "L".join(pts)
+
+    dots = []
+    for i in range(0, len(land), 2):
+        x, y, c = ortho(land[i] / 10, land[i + 1] / 10)
+        if c > 0.04:
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.9" fill="{T["inkSubtle"]}" opacity="{0.18 + 0.62 * c:.2f}"/>')
+    target = places["Spain"]
+    tx, ty, _ = ortho(target["lon"], target["lat"])
+    arcs = ""
+    for k, name in enumerate(["Italy", "France", "Netherlands", "Morocco", "Turkey", "Brazil"]):
+        if name not in places:
+            continue
+        src = places[name]
+        sx, sy, sc = ortho(src["lon"], src["lat"])
+        arcs += (f'<path d="{arc(src, target)}" fill="none" stroke="{T["accentHover"]}" stroke-width="2" stroke-linecap="round" opacity="{0.9 - 0.08 * k:.2f}"/>'
+                 + (f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="4" fill="{T["ink"]}"/>' if sc > 0 else ""))
+    q1, _ = text_path(head, "Which invasive species", 54, -0.03)
+    q2, _ = text_path(head, "reaches your country next?", 54, -0.03)
+    sub, _ = text_path(reg, "A Relate graph of 79,621 first sightings, graded", 25)
+    sub2, _ = text_path(reg, "against the ten years that followed.", 25)
+    foot, _ = text_path(med, "stowaway.byharsh.cv", 20)
     social = (
-        f'<rect width="1280" height="640" fill="{C["night"]}"/>'
-        f'<rect y="320" width="1280" height="320" fill="{C["ink"]}"/>'
-        f'<defs><radialGradient id="glow"><stop offset="0" stop-color="{C["lamp"]}" stop-opacity="0.26"/>'
-        f'<stop offset="1" stop-color="{C["lamp"]}" stop-opacity="0"/></radialGradient></defs>'
-        f'<circle cx="1010" cy="{quay - 150}" r="420" fill="url(#glow)"/>'
-        f'<g transform="translate(1056 {quay - 248}) scale(1.25) translate(-100 -{TOP + 2})">{stow}</g>'
-        f'{yard}'
-        f'<rect y="{quay}" width="1280" height="6" fill="{C["paper"]}" opacity="0.9"/>'
-        + "".join(f'<rect x="{x0}" y="{quay + 22 + 18 * k}" width="{wd}" height="3" rx="1.5" fill="{C["lamp"]}" opacity="{0.34 - 0.1 * k:.2f}"/>'
-                  for k, (x0, wd) in enumerate([(800, 380), (860, 250), (930, 120)]))
-        + f'<g transform="translate(80 86) scale(0.42)">{mark(C["paper"], C["deck"], C["stamp"], C["ink"])}'
-        f'<path transform="translate({BOX[0] + BOX[2] + 4 * U} {TOP + BOX[3]})" d="{word}" fill="{C["paper"]}"/></g>'
-        f'<path transform="translate(80 310)" d="{q1}" fill="{C["paper"]}"/>'
-        f'<path transform="translate(80 382)" d="{q2}" fill="{C["paper"]}"/>'
-        f'<path transform="translate(80 446)" d="{sub}" fill="{C["fog"]}"/>'
-        f'<path transform="translate(80 484)" d="{sub2}" fill="{C["fog"]}"/>'
-        f'<g transform="translate(866 150) rotate(-7)"><rect x="-16" y="-42" width="{stamp_w + 32:.0f}" height="58" rx="4" '
-        f'fill="{C["night"]}" stroke="{C["stamp"]}" stroke-width="4"/><path d="{stamp_txt}" fill="{C["stamp"]}"/></g>'
+        f'<rect width="1280" height="640" fill="{T["canvas"]}"/>'
+        f'<defs><radialGradient id="halo"><stop offset="0.72" stop-color="{T["accent"]}" stop-opacity="0.16"/>'
+        f'<stop offset="1" stop-color="{T["accent"]}" stop-opacity="0"/></radialGradient></defs>'
+        f'<circle cx="{gx}" cy="{gy}" r="{R * 1.32}" fill="url(#halo)"/>'
+        f'<circle cx="{gx}" cy="{gy}" r="{R}" fill="{T["surface1"]}" stroke="{T["hairline"]}" stroke-width="2"/>'
+        + "".join(dots) + arcs
+        + f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="16" fill="{T["accent"]}" opacity="0.3"/>'
+        f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="7" fill="{T["ink"]}"/>'
+        f'<g transform="translate(80 70) scale(0.3)">{mark(T["ink"], T["surface1"], T["accent"], T["canvas"])}'
+        f'<path transform="translate({BOX[0] + BOX[2] + 4 * U} {TOP + BOX[3]})" d="{word}" fill="{T["ink"]}"/></g>'
+        f'<path transform="translate(80 300)" d="{q1}" fill="{T["ink"]}"/>'
+        f'<path transform="translate(80 368)" d="{q2}" fill="{T["ink"]}"/>'
+        f'<path transform="translate(80 446)" d="{sub}" fill="{T["inkSubtle"]}"/>'
+        f'<path transform="translate(80 482)" d="{sub2}" fill="{T["inkSubtle"]}"/>'
+        f'<path transform="translate(80 572)" d="{foot}" fill="{T["inkMuted"]}"/>'
     )
     (out / "social/social-preview.svg").write_text(svg("0 0 1280 640", social, title="STOWAWAY social preview"))
     png(out / "social/social-preview.svg", out / "social/social-preview.png", 1280, 640)
@@ -452,23 +482,23 @@ def main() -> None:
                         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20",
                         str(out / "gif/mark.mp4")], check=True)
 
-        # stamp GIF: ARRIVED stamp thumps onto a species card (used in README and loading screen)
-        card_title, _ = text_path(serif, "Harmonia axyridis", 38)
-        card_sub, _ = text_path(reg, "Harlequin ladybird. Number 4 on the board made with records up to 2000.", 15)
+        # outcome GIF: a row of the watch list opens and its outcome appears (README and the loading screen)
+        card_title, _ = text_path(serif, "Harmonia axyridis", 34)
+        card_sub, _ = text_path(reg, "Harlequin ladybird. Number 4 on the list made with records up to 2000.", 15)
+        pill_txt, pill_w = text_path(med, "Arrived 2004", 17)
         fps = 30
         for i in range(60):
             t = i / fps
-            s = 0.0 if t < 0.5 else min(1.0, (t - 0.5) / 0.18)
-            scale = 2.2 - 1.2 * ease(s) if s < 1 else 1.0
-            op = 0 if t < 0.5 else 1
-            shake = (math.sin((t - 0.68) * 60) * 3 * max(0, 1 - (t - 0.68) * 8)) if t > 0.68 else 0
-            body = (f'<rect width="640" height="320" fill="{C["ink"]}"/>'
-                    f'<g transform="translate({shake:.2f} 0)"><rect x="60" y="70" width="520" height="180" rx="4" fill="{C["deck"]}" stroke="{C["rule"]}" stroke-width="2"/>'
-                    f'<path transform="translate(96 140)" d="{card_title}" fill="{C["paper"]}"/>'
-                    f'<path transform="translate(96 180)" d="{card_sub}" fill="{C["fog"]}"/></g>'
-                    f'<g opacity="{op}" transform="translate(448 222) rotate(-9) scale({scale:.3f}) translate(-{(stamp_w + 32) / 2:.1f} 12)">'
-                    f'<rect x="-16" y="-42" width="{stamp_w + 32:.0f}" height="58" rx="4" fill="none" stroke="{C["stamp"]}" stroke-width="4"/>'
-                    f'<path d="{stamp_txt}" fill="{C["stamp"]}"/></g>')
+            s_ = 0.0 if t < 0.5 else min(1.0, (t - 0.5) / 0.3)
+            e_ = ease(s_)
+            body = (f'<rect width="640" height="320" fill="{T["canvas"]}"/>'
+                    f'<rect x="60" y="80" width="520" height="160" rx="12" fill="{T["surface1"]}" stroke="{T["hairline"]}" stroke-width="1.5"/>'
+                    f'<path transform="translate(92 148)" d="{card_title}" fill="{T["ink"]}"/>'
+                    f'<path transform="translate(92 182)" d="{card_sub}" fill="{T["inkSubtle"]}"/>'
+                    f'<g opacity="{e_:.3f}" transform="translate({436 + 8 * (1 - e_):.2f} 112)">'
+                    f'<rect width="{pill_w + 44:.0f}" height="32" rx="16" fill="{T["arrived"]}" fill-opacity="0.14" stroke="{T["arrived"]}" stroke-opacity="0.5"/>'
+                    f'<circle cx="18" cy="16" r="4" fill="{T["arrived"]}"/>'
+                    f'<path transform="translate(30 22)" d="{pill_txt}" fill="{T["arrived"]}"/></g>')
             f = tdp / f"s{i:03d}.svg"
             f.write_text(svg("0 0 640 320", body))
             png(f, tdp / f"s{i:03d}.png", 640)
@@ -477,7 +507,7 @@ def main() -> None:
                         "-loop", "0", str(out / "gif/stamp-arrived.gif")], check=True)
 
     (out / "tokens.json").write_text(json.dumps(TOKENS, indent=2) + "\n")
-    css = [":root {"] + [f"  --sw-{k}: {v};" for k, v in C.items()] + [
+    css = [":root {"] + [f"  --sw-{k}: {v};" for k, v in TOKENS["color"].items()] + [
         f"  --sw-paint-{k}: {v};" for k, v in TOKENS["paint"].items()] + [
         f"  --sw-font-display: '{TOKENS['font']['display']}', ui-sans-serif, system-ui, sans-serif;",
         f"  --sw-font-text: '{TOKENS['font']['text']}', ui-sans-serif, system-ui, sans-serif;",

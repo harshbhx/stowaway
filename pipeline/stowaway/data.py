@@ -4,7 +4,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import time
 import unicodedata
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,6 +51,22 @@ def _md5(path: Path) -> str:
     return h.hexdigest()
 
 
+def _download(url: str, dst: Path, tries: int = 6) -> None:
+    """Download to a temporary file and move it into place. Zenodo answers 500 now and then, so try again."""
+    tmp = dst.with_suffix(dst.suffix + ".tmp")
+    for attempt in range(1, tries + 1):
+        try:
+            urllib.request.urlretrieve(url, tmp)
+            tmp.replace(dst)
+            return
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
+            if attempt == tries:
+                raise
+            wait = 2 ** attempt
+            print(f"  {err}; trying again in {wait} s ({attempt}/{tries - 1})")
+            time.sleep(wait)
+
+
 def fetch() -> dict[str, Path]:
     """Download the three FirstRecords tables and the Natural Earth layers, checking checksums."""
     C.RAW.mkdir(parents=True, exist_ok=True)
@@ -58,7 +76,7 @@ def fetch() -> dict[str, Path]:
         if not dst.exists() or _md5(dst) != md5:
             url = f"https://zenodo.org/api/records/{C.ZENODO_RECORD}/files/{name}/content"
             print(f"downloading {name}")
-            urllib.request.urlretrieve(url, dst)
+            _download(url, dst)
         got = _md5(dst)
         if got != md5:
             raise SystemExit(f"checksum mismatch for {name}: {got} != {md5}")
@@ -68,7 +86,7 @@ def fetch() -> dict[str, Path]:
         dst = C.RAW / f"{layer}.geojson"
         if not dst.exists():
             print(f"downloading {layer}")
-            urllib.request.urlretrieve(C.NATURAL_EARTH.format(name=layer), dst)
+            _download(C.NATURAL_EARTH.format(name=layer), dst)
         out[layer] = dst
     return out
 

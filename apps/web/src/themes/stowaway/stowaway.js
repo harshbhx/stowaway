@@ -92,9 +92,9 @@ export const stowawayTheme = {
     "--_astryx-pre-tempo-duration-slow": "420ms",
     "--_astryx-pre-tempo-duration-slow-max": "560ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "--font-family-heading": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "--font-family-code": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+    "--font-family-body": "\"Atkinson Hyperlegible Next\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "--font-family-heading": "\"Atkinson Hyperlegible Next\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "--font-family-code": "\"Atkinson Hyperlegible Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
     "--color-syntax-comment": "light-dark(#525252, #b9b9b9)",
@@ -529,16 +529,16 @@ export const stowawayTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "IBM Plex Sans",
+        "family": "Atkinson Hyperlegible Next",
         "fallbacks": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
       },
       "heading": {
-        "family": "IBM Plex Sans",
+        "family": "Atkinson Hyperlegible Next",
         "fallbacks": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
         "weight": "semibold"
       },
       "code": {
-        "family": "IBM Plex Mono",
+        "family": "Atkinson Hyperlegible Mono",
         "fallbacks": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
       }
     },

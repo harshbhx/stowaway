@@ -9,7 +9,7 @@ cpSync(`${root}brand/logo`, `${here}public/brand/logo`, { recursive: true });
 cpSync(`${root}brand/gif`, `${here}public/brand/gif`, { recursive: true });
 copyFileSync(`${root}brand/favicon/favicon.svg`, `${here}public/favicon.svg`);
 mkdirSync(`${here}app/fonts`, { recursive: true });
-copyFileSync(`${root}brand/fonts/SpaceGrotesk[wght].ttf`, `${here}app/fonts/SpaceGrotesk.ttf`);
+for (const f of ["BigShoulders-Variable.woff2", "IBMPlexSans-Variable.woff2", "Newsreader-Italic-Variable.woff2"]) copyFileSync(`${root}brand/fonts/${f}`, `${here}app/fonts/${f}`);
 copyFileSync(`${root}brand/fonts/IBMPlexMono-Regular.ttf`, `${here}app/fonts/IBMPlexMono-Regular.ttf`);
 copyFileSync(`${root}brand/fonts/IBMPlexMono-Medium.ttf`, `${here}app/fonts/IBMPlexMono-Medium.ttf`);
 console.log("brand synced");

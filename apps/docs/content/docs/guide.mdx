@@ -5,6 +5,10 @@ description: How to use STOWAWAY, step by step, with no technical background. Wh
 
 STOWAWAY answers one question: **which foreign insects, plants, animals and diseases are most likely to be found in your country next?** It gives you a short list, shows where each species would come from, and tells you how often its lists were right in the past. You don't need an account, and nothing you do leaves your browser.
 
+<Pip mood="idle" crate caption="Pip, the guide. Beetles like Pip cross the world hidden in cargo, the way many species on a watch list did." />
+
+**Meet Pip.** Every page of the app opens with a short note from Pip: what the page shows and one thing to try. Close a note with its × and it stays closed; **Explain this page** brings it back. Words that may be new, like *route* or *first record*, have a small (i) beside them that explains them. If you'd rather not see Pip, turn **Pip, the guide** off in the sidebar: the notes keep their words, only the drawing goes. Pip never gives you a number or a warning; the page does that in plain text.
+
 <Diagram
   width={1000}
   height={130}
@@ -35,14 +39,13 @@ The overview is the home of the app. From the top:
 
 | Part | What it tells you |
 | --- | --- |
-| **Most likely next** | The species at the top of your list |
-| **Strongest route in** | The place that most often sent new species to yours in the last full decade |
-| **Already within 800 km** | How many species are recorded close to you but not yet in your place |
-| **Last time, here** | We ran the same method on the records up to 2000, then counted how many species on that list were really found in your place by 2010 |
-| **Where new species come from** | A map of every route into your place (see section 3) |
-| **Top 10 to watch** | Your list. **Why?** asks the agent; the bookmark saves a species to your shortlist |
+| **Pip's note** | What the page shows, in two sentences. Close it once you know |
+| **In short** | The answer in a sentence: the species most likely to be recorded next, the places most of the list would come from, and how many more foreign species are already within 800 km. Under it: what the top 10 is made of (plants, insects, others), the biggest source, and the count close by |
+| **Last time, here** | We made your place's list from the records up to 2000, then counted how many of its species were really recorded by 2010. Each square is one species; green ones arrived. **See that list, checked** opens it with every arrival marked |
+| **Where they would come from** | A map of the routes into your place, with lines for the ten strongest (see section 3) |
+| **Top 10 to watch** | Your list. Each species shows its everyday name first when it has one, its scientific name under it, and a line saying which places with routes to you it is already in. **Why?** asks the agent; the bookmark saves it to your shortlist |
+| **Think you've seen one?** | What to do: note where and when, take a photo, leave it where it is, and tell your plant-protection office or environment agency |
 | **Ask about …** | Type a question, or pick a suggested one |
-| **Was it right before?** | Opens your place's list from 2000 with what really arrived marked in green |
 
 The label beside the list says **Sealed forecast** while the graph is building, and **Live from Relate** once your browser has answered the question itself.
 
@@ -51,10 +54,10 @@ The label beside the list says **Sealed forecast** while the graph is building, 
 Each row of a watch list shows:
 
 - **Rank**: 1 is the most likely to be recorded next.
-- **The species**: its scientific name in italics, its common name if it has one, and its group (insects, plants, fishes, fungi and so on).
-- **In … places**: how many places it has already been recorded in as a foreign species.
-- **Riding in from**: the places with the strongest routes into yours where this species already is. This is the reason it is on your list.
-- **Score**: how strong those routes are together, from 0 to 1. It is for comparing species on the same list, not a probability.
+- **The species**: its everyday name when it has one, its scientific name in italics, and its group (insects, plants, fishes, fungi and so on).
+- **Already in … places**: how many places it has already been recorded in as a foreign species.
+- **Would come from**: the places with the strongest routes into yours where this species already is. This is the reason it is on your list.
+- **Odds**: how strong those routes are together, as a bar against the first species (and, on a watch list, a score from 0 to 1). It is for comparing species on the same list, not a probability.
 
 Some species are set aside below the list:
 
@@ -70,10 +73,11 @@ A list says where to look first, not what will happen. In our test, about 5 to 8
 Open **Map of routes** in the sidebar.
 
 - Your place is drawn in white.
-- Every place with a route into yours is **shaded in lavender**: the darker, the larger the share of its species that turned up in your place next.
-- Lines show the strongest 30 routes.
+- Every place with a route into yours is **shaded in lavender, in five steps from very weak to very strong**: the darker, the larger the share of its species that turned up in your place next. Each step holds about a fifth of the places.
+- Lines show the ten strongest routes. **Draw all … routes**, under the map, draws every one.
+- **Shading is about the past.** It doesn't show where species are now, and a pale or blank country isn't a safe one: it may just have fewer records.
 - Small islands and separately recorded regions are drawn as dots.
-- **Click a place** to see its route: how many of its species moved, out of how many could have. From there you can make it your place.
+- **Click a place** to see its route in sentences, one per group: for example "2 of 48 plants found in New Caledonia but not in India by 2000 were recorded in India by 2010". The model's strength numbers are one click further, under **Route strength, as the model scores it**. From there you can make it your place.
 - **Zoom** with the + and − buttons or the mouse wheel, and **drag** to move around. **Zoom to …** jumps to your place; **Whole world** goes back.
 - Change **As of the end of** to see the routes learned for an earlier decade, and **Species** to see only insects, plants or other groups.
 
@@ -118,6 +122,8 @@ Under each answer, the agent lists every step it took and the query it ran; open
 - **Copy link**: copies a link that reopens the same list, revealed if you revealed it.
 
 ## Words used on the site
+
+The full list, the same one the site's (i) tips use, is on [Words we use](/docs/words).
 
 | Word | Meaning |
 | --- | --- |

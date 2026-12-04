@@ -1,6 +1,8 @@
 # STOWAWAY design system
 
-Version 4, "Night watch" (4 December 2026). Controls come from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system. The discipline comes from Linear.
+Version 4.1, "Night watch, with Pip" (4 December 2026). Controls come from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system. The discipline comes from Linear.
+
+Version 4.1 is a pass for people who have never seen a watch list. It adds **Pip**, a drawn guide (section 6a), a plain-words layer (one word list, (i) tips, a note at the top of every app page), the track record counted in squares instead of ratios, a map shaded in five named classes with a note on what shading is not, and an [unslop](https://heydamir.design/unslop) pass (by Damir Sokolovsky, CC BY 4.0) that took out the grid backdrop, the colour washes, the globe's glow, the pill badge and tinted icon boxes. Research behind it: lay readers misread uncertainty graphics by default and read frequencies ("6 in 100") better than ratios or percentages (Franconeri et al., 2021); a guide character helps when it is pulled, not pushed, and never speaks for the data (Mailchimp's Freddie and FiveThirtyEight's Fivey Fox, against Clippy); explained steps should be real lookups, not narrated reasoning.
 
 Version 3 built every screen out of a container terminal: painted boxes, cranes, split-flap boards, red stamps. It was distinctive, and it read as a theme park: the decoration competed with the list, which is the product. Version 4 keeps the subject in one place, the globe, and makes everything else quiet. The reference is Linear's marketing system, read from its published analysis at [getdesign.md/linear.app/design-md](https://getdesign.md/linear.app/design-md): a near-black canvas with a four-step surface ladder, hairline borders instead of shadows, one chromatic accent used sparingly, and the product itself as the hero. Vercel's Geist (mono for code only), Raycast (one bright moment per page) and GitHub's dotted globe were read alongside it.
 
@@ -18,7 +20,7 @@ Change a brand value, run the brand script and `pnpm theme`, and every surface p
 ## 1. Principles
 
 1. **The list is the product.** The first screen answers the question in the headline: the globe turns to your country and the live list sits right under it, framed as the product it is. Nothing decorative stands between a visitor and their list.
-2. **One picture.** The dotted globe is the only illustration on the site. It always shows real routes from the graph, never a stock image.
+2. **One picture, one guide.** The dotted globe is the only illustration on the site, and it always shows real routes from the graph. Pip, the guide, is the only character: it keeps the words company and never replaces them.
 3. **Show the path, not just the answer.** Every ranked species carries the places it would ride in from. A score without its routes is never shown.
 4. **Misses stay on screen.** Reveal marks hits in green and leaves misses visible and counted. Hit rates sit next to the simple rules and chance, never alone.
 5. **Say what the data cannot.** A caveat goes where the number is, in a yellow banner, not in a footnote.
@@ -26,6 +28,7 @@ Change a brand value, run the brand script and `pnpm theme`, and every surface p
 7. **One colour, one meaning.** Lavender is the forecast and the action, green is an outcome, yellow is a caution. Section 3 has the full table.
 8. **Quiet by default.** Hairlines, not shadows. Medium and semibold, never black weights. Motion only where something changed.
 9. **Use the system for controls.** If Astryx has a control for it, use that control, themed.
+10. **Plain words first.** Every app page opens with what it shows, in two sentences. A word a newcomer may not know has its meaning one tap away, from one table (`lib/words.ts`). Everyday names come before scientific ones. Numbers a newcomer meets are counted ("1 of 20", "about 6 in 100"), never a ratio or a bare score.
 
 ## 2. Brand
 
@@ -174,9 +177,9 @@ Two frames, for two audiences.
 | The app, for someone using it | Overview, Map of routes, Watch list, Follow a species, Ask, Shortlist | Astryx's app shell with a sidebar: the mark, **Your place** (the one place picker), the views in two sections, the graph's status card, links to the judges' page and the user guide. A drawer on phones |
 
 - **The visitor's place** is picked once (start page or sidebar), kept in the browser, and every app page starts there. An address with `?place=` still shows that place, with a button back to yours.
-- **Start page**: the question, centred, with the place picker and one button; the globe rising under it with two floating cards (most likely next, strongest route in); the list in a product frame overlapping the globe; then how it works, the track record, the journey, who it is for, questions, and a closing band.
-- **Overview**: a title and actions (copy link, CSV, open the full list); four stat cards; the map and the top ten side by side; then Ask, the track record and the shortlist.
-- **Map of routes**: the map large on the left, a side column with the chosen route, the strongest routes and what is within 800 km; the stepping-stone places under it.
+- **Start page**: a split hero, the words on the left (a quiet "Checked against what really arrived" link, the question, a sentence, the place picker and one button) and the globe on the right with Pip in a crate saying hello once; the live list in a product frame under it; then how it works in four plain steps (one Pip each), the track record in squares, the journey, the words we use, who it is for, questions, and a closing band.
+- **Overview**: a title and actions (copy link, CSV, open the full list); Pip's note; a wide "In short" card (the answer in a sentence, then three facts) beside a narrow "Last time, here" card (squares); the map and the top ten side by side, every species with a line saying where it would come from; then what to do if you see one, Ask and the shortlist.
+- **Map of routes**: a question as the title; Pip's note on how to read the map; the map large on the left with a sentence under it on what shading is not; a side column with the chosen route in sentences, the routes in a list, and what is within 800 km; the stepping-stone places under it.
 - Containers: 1200 px on the site, 1320 px in the app. Sections are 64 to 104 px apart on the site, cards 16 px apart in the app.
 
 ## 6. Components
@@ -189,19 +192,33 @@ Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented co
 
 | Part | File | What it is |
 | --- | --- | --- |
-| Country map | `ui/CountryMap.tsx` | Natural Earth country shapes (world-atlas, 110m) on an Equal Earth projection. Places with a route into the chosen place are shaded by strength; arcs for the strongest 30; dots for islands and regions without a shape. Zoom, pan, tooltips, click to pick. Used on the overview, the map, the watch list and species |
+| Country map | `ui/CountryMap.tsx` | Natural Earth country shapes (world-atlas, 110m) on an Equal Earth projection. Places with a route into the chosen place are shaded in five classes by rank, named "very weak" to "very strong" in the legend and the tooltips; lines for the strongest routes (ten on the overview and the map page, all on request); dots for islands and regions without a shape. Zoom, pan, tooltips, click to pick. Used on the overview, the map, the watch list and species |
 | Globe | `ui/Globe.tsx` | Canvas. 4,884 land dots on a near-equal-area grid, an orthographic view turned to the chosen place, arcs along great circles lifted towards the middle, one slow light per route. Drag to turn it. Colours from CSS variables |
-| The list | `ui/WatchCard.tsx`, `.board` | Rank, species (italic), common name, group dot, the places it rides in from, a 4 px score bar in the accent, and the outcome |
+| The list | `ui/WatchCard.tsx`, `.board` | Rank, species (everyday name first, scientific name in italics under it), group dot, the places it would come from, a 4 px bar against the first species (the score in numbers on watch lists only), and the outcome |
+| Pip | `ui/pip/` | The guide (section 6a) |
+| Page note | `Guide` in `ui/pip/Guide.tsx` | Pip, a title, two sentences and at most two actions; closes with ×, remembered per page; "Explain this page" brings it back |
+| A word's meaning | `Term` in `ui/Term.tsx` | The word with an Astryx info tip from `lib/words.ts`; used where a page first says the word |
+| Squares | `ui/PerHundred.tsx` | The track record as a frequency: a 10 by 10 grid, hits in green ("about 6 in 100"), or one square per species on a place's list |
 | Outcome mark | `Stamp` in `ui/kit.tsx` | A green pill, "Arrived 2004", or quiet text, "Not recorded by 2010" |
 | Verdict | `Verdict` in `ui/kit.tsx` | A green "Passed" pill with a check |
 | Stats | `ui/Stats.tsx` | A number and what it counts, in hairline tiles |
 | Tally | `Tally` in `ui/kit.tsx` | One 14 px square per hit, empty squares up to the list's length |
 | Sidebar and status | `ui/Shell.tsx` | The app frame; the status card shows each step of the first build with a progress bar, then "Graph ready" |
-| Loading card | `Loader` in `ui/kit.tsx` | The steps of the first build, ticked off as they finish |
+| Loading card | `Loader` in `ui/kit.tsx` | Pip searching, the steps of the first build ticked off as they finish, and one plain line to read while you wait |
 | Architecture | `ui/Architecture.tsx` | The system diagram on the judges' page |
 | Dossier | `.dossier` | The panel beside a list: the chosen species, its routes and its map |
 | Status pill | `fx/Island.tsx` | Names each Relate query as it finishes, with rows and milliseconds |
 | Ask | `pages/Ask.tsx`, `styles/ask.css` | The question as an accent bubble, the run log as numbered steps, the answer on a card with an accent rule |
+
+## 6a. Pip, the guide
+
+Pip is a small beetle that crossed the world hidden in cargo, the way many species on a watch list did. Drawn in-house as one SVG (`ui/pip/pipSvg.ts`), shared by the site, the docs and the brand kit (`brand/pip/`, written by `apps/web/scripts/pip-export.mts`; a test keeps the files in step). The idea comes from Probate's family faces: a drawn character with moods, blinking, and eyes that follow the pointer.
+
+- **Look.** An orange shell (the insects label colour: Pip is an insect) with a darker seam and four spots, a slate head that reads on black and on white, big eyes, rosy cheeks, two antennae with orange tips. In the crate pose, Pip peeks out of a wooden cargo crate with this-way-up marks and no letters.
+- **Moods** follow what the page is doing: *idle* by default; *thinking* (eyes up, three dots) while the agent works; *searching* (a magnifying glass) on loading screens; *happy* (closed smiling eyes) at the end of the start page and on the track record step; *curious* (a bent antenna and a question mark) on empty and lost pages; *concerned* (worried brows, a flat mouth; calm, never alarmed) on errors.
+- **Where:** the start page's hero (in the crate, with a hello you can close), one per step of how it works, the closing band; every app page's note; the loading card; the agent's pending and failed answers; the empty shortlist and the empty list; the not-found page; the sidebar's switch; the docs' guide and glossary.
+- **Rules.** Pip is pulled, not pushed: every note closes and stays closed, and **Pip, the guide** in the sidebar turns Pip off everywhere while the notes keep their words. Pip never carries a number, a warning or an answer: the page says those in plain text (Mailchimp's rule for Freddie). Pip is decorative (`aria-hidden`); nothing is said only by Pip's face. No red on Pip, no Pip on charts or maps.
+- **Motion.** A blink every six seconds, eyes that follow the pointer where asked (the hero, page notes, not found), antennae that lean on hover. All of it stops under reduced motion.
 
 ## 7. Motion
 
@@ -212,20 +229,23 @@ Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented co
 | Outcome marks appear | Reveal | 360 ms rise, staggered down the list |
 | Numbers count up | Stats | Once, when first shown |
 | The status pill stretches | Top bar | Spring, when a query finishes |
-| The mark | Top bar, loading, not found | Section 2 |
+| The mark | Top bar | Section 2 |
+| Pip blinks, and looks at the pointer | Hero, page notes, not found | Section 6a |
 
 With reduced motion everything is still: the globe jumps to the place and draws its routes at once, and nothing loops.
 
 ## 8. Data display rules
 
 - A score is shown with its routes, and a hit rate with the simple rules and chance beside it.
+- Where a newcomer meets a number, it is counted: "1 of its 20 species", "about 6 in every 100 species named", with squares beside it. Ratios and scores stay on the scorecard and the watch lists.
+- Shading on a map says what it is not: under every route map, a line says it shows the past, not where species are now, and that a pale country is not a safe one.
 - Misses keep their rows. Reveal counts hits and misses for the graph and both rules.
 - Numbers are tabular. Scores and route strengths use Geist Mono with three decimals.
 - Every number on the landing page comes from the graph in the tab or from `scorecard.json`, never typed into the page.
 
 ## 9. Voice and copy
 
-Plain words, sentence case, no hype. Say what fails as clearly as what works: most picks miss, and the site says so. Buttons say what happens ("Open the watch list", "Reveal 2001 to 2010"). Name things by what a visitor understands: a list, a route, a place, not nodes and edges, except on the engine page.
+Plain words, sentence case, no hype, no exclamation marks. Say what fails as clearly as what works: most picks miss, and the site says so. Buttons say what happens ("Open the watch list", "Reveal 2001 to 2010"). Name things by what a visitor understands: a list, a route, a place, not nodes and edges, except on the engine page. "Foreign" for a species living outside its native area; "invasive" only for one that spreads and causes harm, which STOWAWAY can't predict. Every word a newcomer may not know is in `lib/words.ts`, which the (i) tips, the start page and the docs glossary all read.
 
 ## 10. Accessibility
 
@@ -243,6 +263,10 @@ Every page passes axe at WCAG 2.2 AA in both modes in the end-to-end suite. Focu
 ## 12. References
 
 - Linear, through [getdesign.md/linear.app/design-md](https://getdesign.md/linear.app/design-md): canvas and surface ladder, hairlines, the single accent, type scale and tracking, the product frame.
+- [unslop](https://heydamir.design/unslop) by Damir Sokolovsky (CC BY 4.0): the audit list and the passes behind version 4.1 (no washes, glows or grid backdrops, quiet icon boxes, one bright element per screen, a split hero, sentence-case labels).
+- Probate's family faces (the author's earlier project): the idea of a drawn guide with moods, blinking and eyes that follow the pointer.
+- Franconeri, Padilla, Shah, Zacks and Hullman, "The Science of Visual Data Communication" (*Psychological Science in the Public Interest*, 2021): frequencies and icon arrays for lay readers.
+- Nielsen Norman Group on onboarding tutorials and progressive disclosure; Microsoft's Guidelines for Human-AI Interaction (Amershi et al., CHI 2019); Mailchimp's style guide on Freddie.
 - Vercel Geist: mono only where the text is code.
 - Raycast: one bright moment per page, white space between sections.
 - GitHub's homepage globe: land as dots, routes as lifted arcs.

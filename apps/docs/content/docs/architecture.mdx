@@ -97,7 +97,7 @@ The routes are learned **inside Relate**: `queries/learn/*.cypher` counts, for e
 />
 
 1. **First visit.** The worker reads the export (places, species, first records, routes per capsule) and replays it into Relate with batched `UNWIND … CREATE` statements, then builds the full-text, vector and point indexes. The sidebar and the loading card show each step.
-2. **Every visit after.** The worker opens the graph from browser storage (OPFS) and is ready at once.
+2. **Every visit after.** The worker opens the graph from browser storage (OPFS); on a laptop that takes a few seconds, and the lists show the sealed forecast meanwhile.
 3. **Asking.** A page calls `engine.query("watchlist", params)`. The worker runs the bundled `watchlist.cypher` and returns rows, the time it took and the query's name; the status pill names each query as it finishes, and every result has a strip that opens its Cypher.
 4. **Loading only what is needed.** A capsule's routes load the first time its year is opened; GBIF evidence loads one country at a time.
 5. **Answering at once.** The start page and the overview show the sealed forecast for your place immediately, then replace it with Relate's live answer and say whether the two agree.

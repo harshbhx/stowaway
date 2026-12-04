@@ -95,8 +95,8 @@ export function Engine() {
         <section aria-label="The graph in this tab" style={{ display: "grid", gap: 16 }}>
           <Stats
             items={[
-              { to: info.nodes, label: "nodes" },
-              { to: info.relationships, label: "relationships" },
+              { to: info.nodes, label: "nodes when the graph opened" },
+              { to: info.relationships, label: "relationships when the graph opened" },
               { to: info.loadMs / 1000, decimals: 1, suffix: " s", label: info.fromCache ? "to open from browser storage" : "to build from the export" },
               { value: info.storage === "memory" ? "memory" : "OPFS", label: info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits" },
             ]}

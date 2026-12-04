@@ -217,7 +217,7 @@ export function Species() {
                         </span>
                         <span className="bodds">
                           <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                          <span className="num">score {r.score.toFixed(3)}</span>
+                          <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as number 1</span>
                         </span>
                         <span className="bout">{reveal && <Stamp year={arrivedAt.get(r.id) ?? null} by={year + 10} delay={i * 70} />}</span>
                       </button>

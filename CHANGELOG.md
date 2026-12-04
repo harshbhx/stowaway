@@ -2,6 +2,13 @@
 
 ## Unreleased (v4)
 
+- **The watch list and the agent's answers, read by a newcomer** (issue 32):
+  - On a phone, the watch list's column no longer runs off the right edge of the screen. The phone test now catches a column that is cut off, not only a page that scrolls sideways.
+  - The two info boxes above the list are now two short lines inside it, so on a phone the first species is near the top.
+  - Rows show a bar under "Compared with No. 1" instead of "score 0.174". The score moves to the panel beside the list, with a new glossary word, "score", that says it is not a chance.
+  - The panel leads with the everyday name, gives each route's strength "in every 100", and lists the species' journey a line per year.
+  - The agent's answers lead with everyday names, drop bare scores and show their list numbers and bullets again. Claude is told a score only ranks species.
+
 - **A detail pass on every screen** (issue 31):
   - The engine room's schema drew its three node circles in black under dark labels: they still used colour names from the old design. They now use the current label colours.
   - "First record" everywhere: the footer, the loading steps, the page description and the README no longer say "first sightings".

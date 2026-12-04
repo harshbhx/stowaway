@@ -5,7 +5,7 @@ description: Every word on STOWAWAY that a newcomer may not know, in plain langu
 
 <Pip mood="searching" caption="On the site, a small (i) beside a word opens its meaning. These are the same meanings, all in one place." />
 
-Fourteen words do most of the work on STOWAWAY. Each means exactly one thing everywhere on the site: the site's tips, the start page and this page all read the same table (`apps/web/src/lib/words.ts`), and a test fails if this page drifts from it.
+Fifteen words do most of the work on STOWAWAY. Each means exactly one thing everywhere on the site: the site's tips, the start page and this page all read the same table (`apps/web/src/lib/words.ts`), and a test fails if this page drifts from it.
 
 | Word | What it means |
 | --- | --- |
@@ -16,6 +16,7 @@ Fourteen words do most of the work on STOWAWAY. Each means exactly one thing eve
 | Source | A place a route starts from: somewhere that has sent species to your place before. |
 | Moved | Of the species in a source but not yet in your place at the start of a ten-year window, how many were first recorded in your place by its end. |
 | Watch list | The species not yet recorded in your place that the routes point to most strongly, in order. Only the order matters. |
+| Score | The number the routes give each species on a list. A higher score ranks higher. It is not a chance: most species on any list are never recorded within ten years. |
 | Within 800 km | Species already recorded in a place less than 800 km from yours, but not in yours. Being close is one way species spread. |
 | Stepping stone | A place many routes run through. A species that reaches one often reaches the places it sends to next. |
 | Track record | We made lists using only the records up to a past year, then counted how many of those species really were recorded in the next ten years. |

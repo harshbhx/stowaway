@@ -78,7 +78,7 @@ describe("tools and planner on the graph", () => {
     events.length = 0;
     const text = await runPlanner("Which insects should Spain have watched for in 2000?", places, ctx, emit);
     expect(text).toContain("Aedes albopictus");
-    expect(text).toMatch(/Why \*Aedes albopictus\*/);
+    expect(text).toMatch(/Why Asian tiger mosquito \(\*Aedes albopictus\*\) is number 1/);
     const steps = events.flatMap((e) => (e.type === "step" && e.step.status === "done" ? [e.step] : []));
     expect(steps.map((s) => s.tool)).toEqual(["watch_list", "route_evidence"]);
     expect(steps[0].queries.map((q) => q.name)).toContain("watchlist");
@@ -105,7 +105,7 @@ describe("tools and planner on the graph", () => {
   it("ranks today's list for a country, with GBIF's records set aside", async () => {
     const text = await runPlanner("What should India watch for next?", places, ctx, emit);
     expect(text).toContain("**India, today.**");
-    expect(text).toMatch(/1\. \*/);
+    expect(text).toMatch(/1\. .+\. Already in \d+ places; would ride in from/);
   }, 120_000);
 
   it("follows one species", async () => {

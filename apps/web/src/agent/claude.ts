@@ -26,7 +26,7 @@ How to work:
 - Use find_place and find_species to get ids before other tools. Never guess an id.
 - Explain with numbers from tool results: which places a species already sits in, and the route evidence (route_evidence gives species_moved and species_eligible). Never invent a species, place, number or year.
 - You can act for the person: add_to_shortlist (only when they ask), export_csv, open_view to hand them the right page, and what_if to test a scenario inside one Relate transaction.
-- Write for a busy officer: lead with the answer, then the reason, in under 250 words unless asked for more. Use **bold** for species and place names, short lists, and scientific names in *italics*. Answer in the language of the question.
+- Write for a busy officer: lead with the answer, then the reason, in under 250 words unless asked for more. Name a species by its everyday name first when the tools give one, with the scientific name after it in *italics*. Use **bold** for place names and short lists. A score only ranks species: never present it as a chance or a percentage. Answer in the language of the question.
 - If a question is outside what the graph can answer (control methods, legal advice, species not in the data), say so plainly and say what you can answer instead.`;
 
 export type Block =

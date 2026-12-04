@@ -237,11 +237,12 @@ With reduced motion everything is still: the globe jumps to the place and draws 
 ## 8. Data display rules
 
 - A score is shown with its routes, and a hit rate with the simple rules and chance beside it.
-- Where a newcomer meets a number, it is counted: "1 of its 20 species", "about 6 in every 100 species named", with squares beside it. Ratios and scores stay on the scorecard and the watch lists.
+- Where a newcomer meets a number, it is counted: "1 of its 20 species", "about 6 in every 100 species named", with squares beside it. Ratios stay on the scorecard. A list's rows show a bar against number 1, never a bare score; the score sits in the panel beside its routes, next to the word "score", which says it is not a chance. Route strengths read "in every 100".
 - On Ask, the agent's real lookups sit under "What it looked up in the records", its limits sit beside the question box, a question it can't read gets a plain reply, and every answer can be reported as wrong in one click (a prefilled GitHub issue).
 - Shading on a map says what it is not: under every route map, a line says it shows the past, not where species are now, and that a pale country is not a safe one.
 - Misses keep their rows. Reveal counts hits and misses for the graph and both rules.
-- Numbers are tabular. Scores and route strengths use Geist Mono with three decimals.
+- Numbers are tabular, in Geist Mono. Scores keep three decimals; route strengths in every 100 keep one.
+- A species is named by its everyday name first, its scientific name after it in italics, on the pages and in the agent's answers.
 - Every number on the landing page comes from the graph in the tab or from `scorecard.json`, never typed into the page.
 
 ## 9. Voice and copy

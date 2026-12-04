@@ -35,6 +35,10 @@ export const WORDS = {
     word: "watch list",
     text: "The species not yet recorded in your place that the routes point to most strongly, in order. Only the order matters.",
   },
+  score: {
+    word: "score",
+    text: "The number the routes give each species on a list. A higher score ranks higher. It is not a chance: most species on any list are never recorded within ten years.",
+  },
   nearby: {
     word: "within 800 km",
     text: "Species already recorded in a place less than 800 km from yours, but not in yours. Being close is one way species spread.",

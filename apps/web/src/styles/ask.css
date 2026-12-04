@@ -52,7 +52,11 @@
 .ask-md { display: grid; gap: 12px; font-size: 15.5px; line-height: 1.65; max-width: 72ch; color: var(--t2); }
 .ask-md strong { color: var(--t1); font-weight: 600; }
 .ask-md p, .ask-md ul, .ask-md ol { margin: 0; }
-.ask-md ul, .ask-md ol { padding-inline-start: 1.4em; display: grid; gap: 6px; }
+.ask-md ul, .ask-md ol { padding-inline-start: 1.6em; display: grid; gap: 6px; }
+/* the reset strips list markers; an answer's ranks and bullets need them back */
+.ask-md ul { list-style: disc outside; }
+.ask-md ol { list-style: decimal outside; }
+.ask-md li { display: list-item; padding-inline-start: 2px; }
 .ask-md li::marker { color: var(--t3); font-variant-numeric: tabular-nums; }
 .ask-md em { font-style: italic; }
 .ask-md .ask-h { font-size: 16px; font-weight: 600; color: var(--t1); margin: 4px 0 0; }

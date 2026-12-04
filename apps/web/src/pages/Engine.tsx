@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult } from "../engine/types";
@@ -10,8 +15,7 @@ import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { LiveGraph } from "../ui/LiveGraph";
 import { SchemaView } from "../ui/SchemaView";
 import { Play } from "../ui/icons";
-import { Loader, Note, PageHead, SectionHead } from "../ui/kit";
-import { Card } from "@astryxdesign/core/Card";
+import { Hash, Loader, Note, PageHead, SectionHead } from "../ui/kit";
 import { Stats } from "../ui/Stats";
 import { Cypher, QueryStrip, ResultTable } from "../ui/query";
 
@@ -97,7 +101,7 @@ export function Engine() {
               { value: info.storage === "memory" ? "memory" : "OPFS", label: info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits" },
             ]}
           />
-          <div className="seal">SHA-256 of data/stowaway.rl: {build?.sha256 ?? info.sha256}. Built {new Date(info.builtAt).toUTCString()}.</div>
+          <Hash title={`SHA-256 of data/stowaway.rl, built ${new Date(info.builtAt).toUTCString()}`} value={build?.sha256 ?? info.sha256} />
           <Note title="One set of queries everywhere">The same .cypher files run here, in the Python pipeline and in the CLI. A test checks that the browser graph returns exactly the same rows as the .rl file.</Note>
         </section>
 
@@ -106,14 +110,14 @@ export function Engine() {
             What is in the graph in this tab, counted by Relate, and the part of it one watch list stands on. Pick any country, year and group: the picture is drawn from the rows the watch-list query returns.
           </SectionHead>
           <Card><div><SchemaView /></div></Card>
-          <div className="console-bar" style={{ gridTemplateColumns: "minmax(220px, 320px) minmax(300px, 420px) minmax(250px, 340px)" }}>
+          <Grid columns={{ minWidth: 260, max: 3 }} gap={4} align="end">
             <PlacePicker places={places ?? []} value={gPlace} onChange={setGPlace} />
             <YearControl value={gYear} onChange={setGYear} years={[1980, 1990, 2000, 2010]} />
             <GroupControl value={gGroup} onChange={setGGroup} />
-          </div>
-          <div className="board graph-pane">
+          </Grid>
+          <Card>
             <LiveGraph place={gPlace} placeName={places?.find((p) => p.id === gPlace)?.name ?? "here"} year={gYear} group={gGroup} onResult={setGResult} />
-          </div>
+          </Card>
           <QueryStrip result={gResult} />
         </section>
 
@@ -122,9 +126,9 @@ export function Engine() {
           {EXAMPLES.map((ex) => {
             const r = results[ex.title];
             return (
-              <Card key={ex.title}><div style={{ display: "grid", gap: 12 }}>
+              <Card key={ex.title}><VStack gap={3}>
                 <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <h3 className="h3">{ex.title}</h3>
+                  <Heading level={3}>{ex.title}</Heading>
                   <Button size="sm" label="Run it" icon={<Icon icon={Play} />} clickAction={() => run(ex)} />
                 </HStack>
                 <Cypher code={QUERIES[ex.name]} title={`queries/${ex.name}.cypher`} />
@@ -135,7 +139,7 @@ export function Engine() {
                     <QueryStrip result={r} />
                   </>
                 )}
-              </div></Card>
+              </VStack></Card>
             );
           })}
         </section>
@@ -144,8 +148,9 @@ export function Engine() {
           <SectionHead id="console" title="Console">
             Ask the graph anything, in Cypher. Read queries only: writes are refused so the graph stays as published. Labels: Taxon, Region, Subregion, Capsule, Meta. Relationships: RECORDED_IN {"{year}"}, ROUTE {"{asOf, group, q}"}, IN.
           </SectionHead>
-          <label className="visually-hidden" htmlFor="console-input">Cypher query</label>
-          <textarea id="console-input" className="console" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+          <div className="console-field">
+            <TextArea label="Cypher query" isLabelHidden rows={6} hasSpellCheck={false} value={text} onChange={(v) => setText(v)} />
+          </div>
           <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={runConsole} /></div>
           {consoleError && <Note tone="caution" title="Relate refused or failed">{consoleError}</Note>}
           {consoleResult && <><ResultTable result={consoleResult} /><QueryStrip result={consoleResult} /></>}

@@ -1,5 +1,7 @@
 // The scorecard: the registered test, every capsule, the stress tests run after it, and the sealed forecast.
 import { Card } from "@astryxdesign/core/Card";
+import { Code } from "@astryxdesign/core/Code";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Table } from "@astryxdesign/core/Table";
@@ -7,7 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Decrypt } from "../fx/Decrypt";
 import { fmt, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
-import { A, Check, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
+import { A, Check, Hash, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
 import { REPO } from "../ui/Shell";
 import { Stat } from "../ui/Stats";
 const end = "end" as const;
@@ -24,9 +26,9 @@ export function Scorecard() {
       </PageHead>
       <div className="wrap page">
         <section aria-label="The registered test" style={stack(20)}>
-          <div className="proof">
+          <Grid columns={{ minWidth: 340, max: 2 }} gap={4}>
             {card.verdict.checks.map((c) => (
-              <Card key={c.year}><div style={stack(18)}>
+              <Card key={c.year}><VStack gap={4}>
                 <Heading level={2}>Lists made with records up to {c.year}</Heading>
                 <Tally
                   decimals={2}
@@ -40,11 +42,11 @@ export function Scorecard() {
                   <Check ok={c.passSize}>{fmt(c.vsSize, 2)} times the size rule, needed 1.5</Check>
                   <Check ok={c.passNeighbour}>{fmt(c.vsNeighbour, 2)} times the neighbour rule, needed 1.25</Check>
                 </VStack>
-              </div></Card>
+              </VStack></Card>
             ))}
-          </div>
+          </Grid>
           <Text as="p" type="supporting">Each square is one species per hundred at the top of a watch list that was first recorded in that place within the next ten years. The registered rules are fixed by this hash of PREREG.md:</Text>
-          <div className="seal">{card.prereg.sha256}</div>
+          <Hash title="SHA-256 of docs/PREREG.md" value={card.prereg.sha256} />
         </section>
 
         <section aria-labelledby="capsules" style={stack(20)}>
@@ -68,11 +70,11 @@ export function Scorecard() {
               ]}
             />
           </div>
-          <Card><div style={stack(14)}>
+          <Card><VStack gap={3}>
             <Heading level={3}>Graph hits per 100 picks, capsule by capsule</Heading>
             <Tally decimals={2} rows={years.map((y) => ({ label: `${y.year} (${y.role})`, value: y.relate.p100, series: y.role === "test" ? "graph" : y.role === "partial" ? "partial" : "size" }))} />
             <div className="legend"><span className="chip fill-graph">test years</span><span className="chip fill-size">tuning year and partial capsule</span></div>
-          </div></Card>
+          </VStack></Card>
         </section>
 
         <section aria-labelledby="groups" style={stack(20)}>
@@ -125,26 +127,26 @@ function StressTests() {
       <SectionHead id="stress" title="Stress tests, run after the registered test">
         These are exploratory: they were defined after the registered test. They ask what a sceptic would: does the pass hang on a lucky setting, how wide is the uncertainty, and would any set of routes do as well?
       </SectionHead>
-      <div className="cols-3">
-        <div style={stack(10)}>
+      <Grid columns={{ minWidth: 260, max: 3 }} gap={4}>
+        <VStack gap={2}>
           <Stat good value={`${r.sensitivity.passed} of ${r.sensitivity.total}`} label="other settings pass" />
           <Text as="p" type="supporting">Every setting of the three carried-over knobs passes the registered rule. The worst still beats the size rule {fmt(Math.min(...years.map((y) => r.sensitivity.worst[y].vsSize)), 2)} times and the neighbour rule {fmt(Math.min(...years.map((y) => r.sensitivity.worst[y].vsNeighbour)), 2)} times.</Text>
-        </div>
-        <div style={stack(10)}>
+        </VStack>
+        <VStack gap={2}>
           <Stat value={both((y) => fmt(r.placebo[y].placeboMean, 1))} label="hits per 100 with shuffled routes" />
           <Text as="p" type="supporting">When each route points from a random place ({r.placebo[years[0]].runs} shuffles), hits fall to {both((y) => fmt(r.placebo[y].placeboMean, 1))} in {years.join(" and ")}, against {both((y) => fmt(r.placebo[y].real, 1))} for the real routes.</Text>
-        </div>
-        <div style={stack(10)}>
+        </VStack>
+        <VStack gap={2}>
           <Stat value={both((y) => `${r.uncertainty[y].signVsSize.wins}/${r.uncertainty[y].signVsSize.wins + r.uncertainty[y].signVsSize.losses + r.uncertainty[y].signVsSize.ties}`)} label="places where the graph wins" />
           <Text as="p" type="supporting">Places where the graph beats the size rule in {years.join(" and ")}. It loses in {both((y) => String(r.uncertainty[y].signVsSize.losses))}.</Text>
-        </div>
-      </div>
+        </VStack>
+      </Grid>
 
-      <div className="proof">
+      <Grid columns={{ minWidth: 340, max: 2 }} gap={4}>
         {years.map((y) => {
           const u = r.uncertainty[y];
           return (
-            <Card key={y}><div style={stack(14)}>
+            <Card key={y}><VStack gap={3}>
               <Heading level={3}>{y}: hits per 100, with 95% intervals</Heading>
               <Intervals rows={[
                 { label: "Route graph", mean: u.graph.mean, lo: u.graph.ci[0], hi: u.graph.ci[1], series: "graph" },
@@ -154,15 +156,15 @@ function StressTests() {
               <Text as="p" type="supporting" hasTabularNumbers>
                 Graph over size rule: {fmt(u.vsSize.mean, 2)} ({fmt(u.vsSize.ci[0], 2)} to {fmt(u.vsSize.ci[1], 2)}). Graph over neighbour rule: {fmt(u.vsNeighbour.mean, 2)} ({fmt(u.vsNeighbour.ci[0], 2)} to {fmt(u.vsNeighbour.ci[1], 2)}). From 10,000 resamples of the 30 places.
               </Text>
-            </div></Card>
+            </VStack></Card>
           );
         })}
-      </div>
+      </Grid>
 
       <SettingsGrid r={r} />
 
-      <div className="cols-2">
-        <div style={stack(10)}>
+      <Grid columns={{ minWidth: 340, max: 2 }} gap={4}>
+        <VStack gap={2}>
           <Heading level={3}>What each part adds</Heading>
           <Table
             idKey="name"
@@ -171,8 +173,8 @@ function StressTests() {
             columns={[{ key: "name", header: "Variant" }, ...years.map((y) => ({ key: y, header: y, align: end }))]}
           />
           <Text as="p" type="supporting">Each part helps a little. Giving every kept route the same strength costs little, so most of the signal is in which routes exist.</Text>
-        </div>
-        <div style={stack(10)}>
+        </VStack>
+        <VStack gap={2}>
           <Heading level={3}>More places than the registered 30</Heading>
           <Table
             idKey="key"
@@ -181,10 +183,10 @@ function StressTests() {
             columns={[{ key: "year", header: "Year" }, { key: "places", header: "Places", align: end }, { key: "graph", header: "Graph", align: end }, { key: "vsSize", header: "Over size", align: end }, { key: "vsNeighbour", header: "Over neighbour", align: end }]}
           />
           <Text as="p" type="supporting">Scoring every place with enough arrivals lowers all hit rates and keeps both ratios above the bars (1.5 and 1.25).</Text>
-        </div>
-      </div>
+        </VStack>
+      </Grid>
       <Text as="p" type="supporting">
-        Full tables, by continent and by list length: <A href={`${REPO}/blob/main/results/ROBUSTNESS.md`}>results/ROBUSTNESS.md</A>. Reproduce with <code>stowaway robustness</code> (seed {r.seed}).
+        Full tables, by continent and by list length: <A href={`${REPO}/blob/main/results/ROBUSTNESS.md`}>results/ROBUSTNESS.md</A>. Reproduce with <Code>stowaway robustness</Code> (seed {r.seed}).
       </Text>
     </section>
   );
@@ -195,10 +197,10 @@ function SettingsGrid({ r }: { r: Robustness }) {
   const years = r.years.map(String);
   const worst = (c: Robustness["sensitivity"]["cells"][number]) => Math.min(...years.map((y) => Math.min(c.years[y].vsSize / 1.5, c.years[y].vsNeighbour / 1.25)));
   return (
-    <div style={stack(10)}>
+    <VStack gap={2}>
       <Heading level={3}>The registered rule at {r.sensitivity.total} other settings</Heading>
       <Text as="p" type="supporting">Each cell is one setting. The number is its margin over the bar in its weakest year and baseline: 1.00 would be a bare pass. The outlined cell is the registered setting.</Text>
-      <div className="cols-3">
+      <Grid columns={{ minWidth: 300, max: 3 }} gap={4}>
         {g.RECENT_YEARS.map((ry) => (
           <div key={ry} className="scroll-x">
             <table className="heat">
@@ -220,8 +222,8 @@ function SettingsGrid({ r }: { r: Robustness }) {
             </table>
           </div>
         ))}
-      </div>
-    </div>
+      </Grid>
+    </VStack>
   );
 }
 
@@ -233,13 +235,13 @@ function Sealed() {
       <SectionHead id="sealed" title={`Sealed forecasts for ${seal.window[0]} to ${seal.window[1]}`}>
         A back-test looks backwards. On {new Date(seal.sealedOn + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} we committed {seal.lists.toLocaleString()} of Today's lists ({seal.picks.toLocaleString()} picks across {seal.places} places) with their hash, so nobody, including us, can adjust them once the records come in.
       </SectionHead>
-      <Card><div style={stack(12)}>
+      <Card><VStack gap={3}>
         <Heading level={3}>SHA-256 of results/forecasts-2023.json</Heading>
         <div className="seal"><Decrypt text={seal.sha256} /></div>
         <Text as="p" type="supporting">
           Grade it with a later release of FirstRecords: a pick is a hit if the species has a first record in that place dated {seal.window[0]} to {seal.window[1]}. Records take years to be published, so that is a job for the mid-2030s. <A href={`${REPO}/blob/main/results/FORECASTS.md`}>How to check and grade it</A>.
         </Text>
-      </div></Card>
+      </VStack></Card>
     </section>
   );
 }

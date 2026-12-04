@@ -67,7 +67,7 @@ test("the engine console answers a read query and refuses a write", async ({ pag
   await page.waitForSelector("h2#queries", { timeout: 150_000 });
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator("table").last()).toContainText("species");
-  await page.locator("#console-input").fill("MATCH (n) DETACH DELETE n");
+  await page.getByRole("textbox", { name: "Cypher query" }).fill("MATCH (n) DETACH DELETE n");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.getByText("The console runs read queries only")).toBeVisible();
 });

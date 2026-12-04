@@ -2,6 +2,11 @@
 
 ## Unreleased (v4)
 
+- **The overview and the map, rebuilt on Astryx** (issue 35):
+  - The overview follows Astryx's dashboard pattern: the summary beside last time's record, three stat cards, then the top 10 as list rows next to the map, a question box with suggestion tokens, and the shortlist.
+  - The map page keeps the map in the content and the routes in the side panel, as list rows with a bar. A picked country opens above the routes, with its numbers in sentences and its strength folded away. On a phone, the routes sit under the map.
+  - About 60 lines of old hand-made styles are gone.
+
 - **The watch list and the species page, rebuilt on Astryx** (issue 34). Both pages now use Astryx's own frame and parts instead of hand-made styles:
   - a page header with the title, one line, the actions and the controls, which stays put while the list scrolls;
   - the list as Astryx list rows, each with a group token, a bar against number 1, or a status dot and words once revealed;

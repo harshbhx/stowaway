@@ -17,4 +17,5 @@ finding: "Harsh, 4 Dec: the watch list and species page looked hand-made; build 
 - [x] The watch list and the species page use it, with `List`/`ListItem`, `MetadataList`, `Table`, `Collapsible`, `Banner`, `Token`, `StatusDot`, `ProgressBar`, `Section`, `Toolbar`, `EmptyState`
 - [x] Pip's note sits on an Astryx `Card`
 - [x] Browser tests with axe pass in both colour modes, on a desktop and a phone
-- [ ] The overview, the map, Ask and the shortlist follow (next PRs)
+- [x] The overview and the map follow (issue 35)
+- [ ] Ask and the shortlist follow

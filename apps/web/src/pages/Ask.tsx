@@ -18,6 +18,7 @@ import { download, shortlistCsv } from "../lib/csv";
 import { usePlaces } from "../lib/data";
 import { useHome } from "../lib/place";
 import { A, Note, PageHead } from "../ui/kit";
+import { REPO } from "../ui/Shell";
 import { Guide } from "../ui/pip/Guide";
 import { Pip } from "../ui/pip/Pip";
 import { QueryStrip } from "../ui/query";
@@ -101,13 +102,21 @@ function OfferCard({ offer }: { offer: Offer }) {
   );
 }
 
+/** A wrong answer is reported as a GitHub issue the visitor writes and sends themselves: the question and
+ *  who answered, nothing else (never a key). Correction stays one click away (Amershi et al., guideline 9). */
+function wrongAnswerLink(turn: Turn): string {
+  const body = `**Question**\n\n${turn.question}\n\n**Answered by**\n\n${turn.mode === "claude" ? turn.model : "the built-in planner"}\n\n**What looks wrong**\n\n`;
+  return `${REPO}/issues/new?title=${encodeURIComponent("Wrong answer on Ask")}&labels=agent&body=${encodeURIComponent(body)}`;
+}
+
 function TurnView({ turn }: { turn: Turn }) {
   let n = 0;
   return (
     <article className="ask-turn" aria-label={`Question: ${turn.question}`}>
       <p className="ask-q"><span className="visually-hidden">You asked: </span>{turn.question}</p>
       {turn.steps.length > 0 && (
-        <section className="ask-log" aria-label="How it was answered">
+        <section className="ask-log" aria-labelledby={`log-${turn.id}`}>
+          <p className="ask-log-h" id={`log-${turn.id}`}>What it looked up in the records</p>
           <ol className="ask-steps">{turn.steps.map((s) => <StepLine key={s.id} step={s} n={++n} />)}</ol>
         </section>
       )}
@@ -122,7 +131,8 @@ function TurnView({ turn }: { turn: Turn }) {
           {turn.offers.length > 0 && <HStack gap={2} wrap="wrap">{turn.offers.map((o, i) => <OfferCard key={i} offer={o} />)}</HStack>}
           <p className="ask-by small quiet">
             {turn.mode === "claude" ? `Answered by ${MODELS.find((m) => m.id === turn.model)?.label ?? turn.model} with your key` : "Answered by the built-in planner, no model involved"}
-            {turn.ms !== null ? `, in ${(turn.ms / 1000).toFixed(1)} s` : ""}. Every number above came from the queries listed.
+            {turn.ms !== null ? `, in ${(turn.ms / 1000).toFixed(1)} s` : ""}. Every number above came from the lookups listed.{" "}
+            <a href={wrongAnswerLink(turn)} target="_blank" rel="noreferrer">Answer looks wrong? Tell us</a>
           </p>
         </div>
       )}
@@ -292,6 +302,7 @@ export function Ask() {
                 {!info ? `Loading the graph: ${stage.label}` : mode === "claude" && !keyOk ? "Add your Anthropic API key to ask Claude, or switch to the built-in planner." : "Enter to ask, Shift+Enter for a new line."}
               </span>
             </HStack>
+            <p className="ask-scope small quiet">Answers come only from STOWAWAY's records and can be wrong. Check the lookups listed with each answer; for harm or control of a species, ask your plant-protection office.</p>
           </form>
         </div>
         <aside style={{ display: "grid", gap: 16 }}>

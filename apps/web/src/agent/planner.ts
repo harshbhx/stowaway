@@ -230,7 +230,7 @@ async function whyAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kin
 }
 
 const HELP =
-  "I answer questions about the graph, such as:\n\n- *What should India watch for next?*\n- *Which insects could reach Kenya?*\n- *Why is the Asian tiger mosquito on Spain's list?*\n- *Where will the brown marmorated stink bug turn up next?*\n- *Was the list for Japan in 2000 right?*\n\nName a country, a species, or both. Add a year from 1980 to 2010 to ask the graph as it stood then.";
+  "I couldn't find a place or a species in that question, so I haven't looked anything up. I answer questions about the records, such as:\n\n- *What should India watch for next?*\n- *Which insects could reach Kenya?*\n- *Why is the Asian tiger mosquito on Spain's list?*\n- *Where will the brown marmorated stink bug turn up next?*\n- *Was the list for Japan in 2000 right?*\n\nName a country, a species, or both. Add a year from 1980 to 2010 to ask the graph as it stood then. For other questions, switch **Who answers** to Claude and use your own key.";
 
 /** Answer a question with the built-in plan. Returns the answer's text (also emitted). */
 export async function runPlanner(question: string, places: PlaceName[], ctx: ToolContext, emit: Emit): Promise<string> {

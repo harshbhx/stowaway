@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { ChatComposer, ChatComposerInput, ChatMessage, ChatMessageBubble, ChatMessageList, ChatToolCalls, type ChatToolCallItem } from "@astryxdesign/core/Chat";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
-import { TextArea } from "@astryxdesign/core/TextArea";
+import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import { MODELS, runClaude, type Message } from "../agent/claude";
 import { Markdown } from "../agent/Markdown";
@@ -17,7 +28,8 @@ import type { Offer, ToolContext } from "../agent/tools";
 import { download, shortlistCsv } from "../lib/csv";
 import { usePlaces } from "../lib/data";
 import { useHome } from "../lib/place";
-import { A, Note, PageHead } from "../ui/kit";
+import { AppPage } from "../ui/app/AppPage";
+import { A } from "../ui/kit";
 import { REPO } from "../ui/Shell";
 import { Guide } from "../ui/pip/Guide";
 import { Pip } from "../ui/pip/Pip";
@@ -58,41 +70,24 @@ function readKey(): string {
   }
 }
 
-function StepLine({ step, n }: { step: Step; n: number }) {
-  const [open, setOpen] = useState(false);
+/** One lookup as Astryx shows a tool call: its title, the call, its status and time, and the Cypher behind it. */
+function toolCall(step: Step): ChatToolCallItem {
   const rows = step.queries.reduce((a, q) => a + q.rows, 0);
   const ms = step.queries.reduce((a, q) => a + q.ms, 0);
   const args = Object.entries(step.input)
     .filter(([, v]) => v !== undefined && v !== null && v !== "")
     .map(([k, v]) => `${k}: ${Array.isArray(v) ? `[${v.length}]` : typeof v === "object" ? "{…}" : String(v).slice(0, 60)}`)
     .join(", ");
-  return (
-    <li className={`ask-step ${step.status}${step.kind === "action" ? " action" : ""}`}>
-      <span className="ask-step-n" aria-hidden="true">{n}</span>
-      <div className="ask-step-body">
-        <div className="ask-step-head">
-          <b>{step.title}</b>
-          <code>{step.tool}({args})</code>
-        </div>
-        <div className="ask-step-meta small quiet">
-          {step.status === "running" ? "Running in Relate…"
-          : step.status === "error" ? <span className="ask-err">Refused: {step.error}</span>
-          : step.queries.length ? (
-            <button type="button" className="linklike" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {step.queries.length} {step.queries.length === 1 ? "query" : "queries"}, {rows.toLocaleString()} {rows === 1 ? "row" : "rows"} in {ms.toFixed(0)} ms. {open ? "Hide" : "Show"} the Cypher
-            </button>
-          ) : step.kind === "action" ? "Done in this tab" : "Read in this tab"}
-        </div>
-        {open && (
-          <div className="ask-queries">
-            {step.queries.map((q, i) => (
-              <QueryStrip key={i} result={q} />
-            ))}
-          </div>
-        )}
-      </div>
-    </li>
-  );
+  return {
+    key: step.id,
+    name: step.title,
+    target: `${step.tool}(${args})`,
+    status: step.status === "running" ? "running" : step.status === "error" ? "error" : "complete",
+    duration: step.status === "done" && step.queries.length ? `${ms.toFixed(0)} ms` : undefined,
+    stats: step.status === "done" ? (step.queries.length ? `${step.queries.length} ${step.queries.length === 1 ? "query" : "queries"}, ${rows.toLocaleString()} ${rows === 1 ? "row" : "rows"}` : step.kind === "action" ? "done in this tab" : "read in this tab") : undefined,
+    errorMessage: step.status === "error" ? `Refused: ${step.error}` : undefined,
+    resultDetail: step.queries.length ? <VStack gap={2}>{step.queries.map((q, i) => <QueryStrip key={i} result={q} />)}</VStack> : undefined,
+  };
 }
 
 function OfferCard({ offer }: { offer: Offer }) {
@@ -111,32 +106,45 @@ function wrongAnswerLink(turn: Turn): string {
 }
 
 function TurnView({ turn }: { turn: Turn }) {
-  let n = 0;
+  const by = turn.mode === "claude" ? `Answered by ${MODELS.find((m) => m.id === turn.model)?.label ?? turn.model} with your key` : "Answered by the built-in planner, no model involved";
   return (
     <article className="ask-turn" aria-label={`Question: ${turn.question}`}>
-      <p className="ask-q"><span className="visually-hidden">You asked: </span>{turn.question}</p>
-      {turn.steps.length > 0 && (
-        <section className="ask-log" aria-labelledby={`log-${turn.id}`}>
-          <p className="ask-log-h" id={`log-${turn.id}`}>What it looked up in the records</p>
-          <ol className="ask-steps">{turn.steps.map((s) => <StepLine key={s.id} step={s} n={++n} />)}</ol>
-        </section>
-      )}
-      {turn.notes.map((t, i) => <p key={i} className="ask-note small quiet">{t}</p>)}
-      {turn.error ? (
-        <div className="ask-wait"><Pip mood="concerned" size={40} /><Note tone="caution" title="No answer this time">{turn.error}</Note></div>
-      ) : turn.answer === null ? (
-        <p className="ask-wait small quiet" role="status"><Pip mood="thinking" size={40} />{turn.mode === "claude" ? "Claude is looking things up in the records…" : "Looking things up in the records…"}</p>
-      ) : (
-        <div className="ask-answer" aria-live="polite">
-          <Markdown text={turn.answer} />
-          {turn.offers.length > 0 && <HStack gap={2} wrap="wrap">{turn.offers.map((o, i) => <OfferCard key={i} offer={o} />)}</HStack>}
-          <p className="ask-by small quiet">
-            {turn.mode === "claude" ? `Answered by ${MODELS.find((m) => m.id === turn.model)?.label ?? turn.model} with your key` : "Answered by the built-in planner, no model involved"}
-            {turn.ms !== null ? `, in ${(turn.ms / 1000).toFixed(1)} s` : ""}. Every number above came from the lookups listed.{" "}
-            <a href={wrongAnswerLink(turn)} target="_blank" rel="noreferrer">Answer looks wrong? Tell us</a>
-          </p>
-        </div>
-      )}
+      <VStack gap={4}>
+        <ChatMessage sender="user">
+          <ChatMessageBubble><span className="visually-hidden">You asked: </span>{turn.question}</ChatMessageBubble>
+        </ChatMessage>
+        <ChatMessage sender="assistant" name="STOWAWAY">
+          <VStack gap={3}>
+            {turn.steps.length > 0 && (
+              <section className="ask-log" aria-label="What it looked up in the records">
+                <ChatToolCalls calls={turn.steps.map(toolCall)} label="What it looked up in the records" defaultIsExpanded />
+              </section>
+            )}
+            {turn.notes.map((t, i) => <div key={i} className="ask-note"><Text type="supporting" color="secondary">{t}</Text></div>)}
+            {turn.error ? (
+              <HStack gap={3} vAlign="center"><Pip mood="concerned" size={40} /><StackItem size="fill"><Banner status="warning" title="No answer this time" description={turn.error} /></StackItem></HStack>
+            ) : turn.answer === null ? (
+              <div role="status"><HStack gap={3} vAlign="center"><Pip mood="thinking" size={40} /><Text type="body" color="secondary">{turn.mode === "claude" ? "Claude is looking things up in the records…" : "Looking things up in the records…"}</Text></HStack></div>
+            ) : (
+              <div className="ask-answer" aria-live="polite">
+                <Card>
+                  <VStack gap={4}>
+                    <Markdown text={turn.answer} />
+                    {turn.offers.length > 0 && <HStack gap={2} wrap="wrap">{turn.offers.map((o, i) => <OfferCard key={i} offer={o} />)}</HStack>}
+                    <Divider />
+                    <div className="ask-by">
+                      <Text type="supporting" color="secondary">
+                        {by}{turn.ms !== null ? `, in ${(turn.ms / 1000).toFixed(1)} s` : ""}. Every number above came from the lookups listed.{" "}
+                        <Link href={wrongAnswerLink(turn)} target="_blank" rel="noreferrer">Answer looks wrong? Tell us</Link>
+                      </Text>
+                    </div>
+                  </VStack>
+                </Card>
+              </div>
+            )}
+          </VStack>
+        </ChatMessage>
+      </VStack>
     </article>
   );
 }
@@ -144,28 +152,29 @@ function TurnView({ turn }: { turn: Turn }) {
 function Shortlist() {
   const stable = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
   return (
-    <section className="panel ask-side" aria-labelledby="shortlist">
-      <h2 className="h3" id="shortlist">Your shortlist</h2>
+    <VStack gap={2}>
+      <Heading level={4} accessibilityLevel={2}>Your shortlist</Heading>
       {stable.length === 0 ? (
-        <p className="small quiet">Empty. Press <i>Add to shortlist</i> beside a species on any watch list, or ask Claude to, for example <i>"add the top three for India to my shortlist"</i>.</p>
+        <Text type="supporting" color="secondary">Empty. Press <i>Add to shortlist</i> beside a species on any watch list, or ask Claude to, for example <i>"add the top three for India to my shortlist"</i>.</Text>
       ) : (
         <>
-          <ul className="ask-short">
-            {stable.map((it) => (
-              <li key={`${it.species_id}-${it.place_id}`}>
-                <span>
-                  <i>{it.name}</i>{it.common ? `, ${it.common}` : ""}
-                  <span className="small quiet"> for {it.place}{it.note ? `: ${it.note}` : ""}</span>
-                </span>
-                <button type="button" className="linklike small" onClick={() => localShortlist.remove(it.species_id, it.place_id)} aria-label={`Remove ${it.name} for ${it.place}`}>Remove</button>
-              </li>
-            ))}
-          </ul>
-          <Button size="sm" label="Save as CSV" onClick={() => download("stowaway-shortlist.csv", shortlistCsv(stable))} />
+          <div className="ask-short">
+            <List hasDividers density="compact">
+              {stable.map((it) => (
+                <ListItem
+                  key={`${it.species_id}-${it.place_id}`}
+                  label={it.common ?? <i>{it.name}</i>}
+                  description={<Text type="supporting" color="secondary">{it.common && <><i>{it.name}</i>, </>}for {it.place}{it.note ? `: ${it.note}` : ""}</Text>}
+                  endContent={<Button size="sm" variant="ghost" label="Remove" tooltip={`Remove ${it.name} for ${it.place}`} onClick={() => localShortlist.remove(it.species_id, it.place_id)} />}
+                />
+              ))}
+            </List>
+          </div>
+          <div><Button size="sm" label="Save as CSV" onClick={() => download("stowaway-shortlist.csv", shortlistCsv(stable))} /></div>
         </>
       )}
-      <p className="small quiet">Kept in this browser only.</p>
-    </section>
+      <Text type="supporting" color="secondary">Kept in this browser only.</Text>
+    </VStack>
   );
 }
 
@@ -249,93 +258,83 @@ export function Ask() {
   }, [turns.length]);
 
   const keyOk = /^sk-ant-/.test(key.trim());
-  const canAsk = !!info && !!places && !busy && question.trim().length > 0 && (mode === "planner" || keyOk);
+
+  const side = (
+    <VStack gap={6}>
+      <VStack gap={3}>
+        <Heading level={4} accessibilityLevel={2}>Who answers</Heading>
+        <SegmentedControl label="Who answers" value={mode} onChange={(v) => setMode(v as Mode)} layout="fill" size="sm">
+          <SegmentedControlItem value="planner" label="Built-in, no key" />
+          <SegmentedControlItem value="claude" label="Claude, your key" />
+        </SegmentedControl>
+        {mode === "planner" ? (
+          <Text type="supporting" color="secondary">A fixed plan reads your question for a place, a species, a year and a group, calls the same tools Claude would, and writes the answer from their rows. It handles the common questions; for anything else, use Claude.</Text>
+        ) : (
+          <VStack gap={3}>
+            <Selector label="Model" options={MODELS.map((m) => ({ value: m.id, label: m.label, description: m.note }))} value={model} onChange={(v) => v && setModel(v)} width="100%" />
+            <TextInput label="Anthropic API key" type="password" value={key} onChange={(v) => setKey(v)} placeholder="sk-ant-…" autoComplete="off" hasSpellCheck={false} width="100%" status={key && !keyOk ? { type: "error", message: "Anthropic keys start with sk-ant-" } : undefined} />
+            <Switch label="Keep it until this tab closes" value={remember} onChange={setRemember} size="sm" />
+            <Text type="supporting" color="secondary">Provider: Anthropic. Your key goes from this tab straight to api.anthropic.com and nowhere else: STOWAWAY has no server. Claude sees only the compact results of the tools it calls. Usage is billed to your Anthropic account.</Text>
+          </VStack>
+        )}
+      </VStack>
+      <Divider />
+      <Shortlist />
+      <Divider />
+      <VStack gap={2}>
+        <Heading level={4} accessibilityLevel={2}>Use it from your own agent</Heading>
+        <Text type="supporting" color="secondary">The same tools run as an MCP server for Claude Desktop, Claude Code, Cursor or any MCP client. <A href="/docs/agents">Set it up</A>, or read <A href="/llms.txt">llms.txt</A>.</Text>
+      </VStack>
+    </VStack>
+  );
+
+  const hint = !info ? `Loading the graph: ${stage.label}` : mode === "claude" && !keyOk ? "Add your Anthropic API key to ask Claude, or switch to the built-in planner." : "Enter to ask, Shift+Enter for a new line.";
 
   return (
-    <>
-      <PageHead title="Ask STOWAWAY">
-        Ask in your own words. An agent looks the answer up in the records in this tab and lists every lookup, so you can check it. It can also act for you: run a what-if, prepare a CSV, open the right list, or keep a shortlist.
-      </PageHead>
-      <div className="wrap deck">
-        <div className="deck-main">
-          <Guide id="ask" mood="thinking" title="What the agent knows, and what it doesn't">
-            <p>It answers only from STOWAWAY's records: which species were first recorded where, and when, and the routes learned from them. It can be wrong, so every number in an answer comes from a lookup listed above it. It can't tell you how harmful a species is, or what to spray; your plant-protection office can.</p>
-          </Guide>
-          {turns.length === 0 && (
-            <section className="ask-empty" aria-labelledby="try">
-              <h2 className="h3" id="try">Try one of these</h2>
-              <ul className="ask-examples">
-                {examplesFor(the(home.place?.name ?? "India")).map((e) => (
-                  <li key={e}>
-                    <button type="button" className="ask-example" disabled={!info || !places || busy} onClick={() => void ask(e, mode === "claude" && !keyOk ? "planner" : mode)}>{e}</button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <div className="ask-thread">{turns.map((t) => <TurnView key={t.id} turn={t} />)}</div>
-          <div ref={bottom} />
-          <form
-            className="ask-box"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void ask(question);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && (e.target as HTMLElement).tagName === "TEXTAREA") {
-                e.preventDefault();
-                void ask(question);
-              }
-            }}
-          >
-            <TextArea
-              label="Your question"
-              value={question}
-              onChange={(v) => setQuestion(v)}
-              placeholder="Which insects could reach Kenya? Why is the red palm weevil on the USA's list?"
-              rows={2}
-              maxLength={600}
-            />
-            <HStack gap={2} wrap="wrap" vAlign="center">
-              <Button type="submit" variant="primary" label={busy ? "Answering…" : "Ask"} isDisabled={!canAsk} />
-              {busy && mode === "claude" && <Button label="Stop" onClick={() => abort.current?.abort()} />}
-              {turns.length > 0 && !busy && <Button variant="ghost" label="Start over" onClick={() => { setTurns([]); setHistory([]); }} />}
-              <span className="small quiet" role="status">
-                {!info ? `Loading the graph: ${stage.label}` : mode === "claude" && !keyOk ? "Add your Anthropic API key to ask Claude, or switch to the built-in planner." : "Enter to ask, Shift+Enter for a new line."}
-              </span>
-            </HStack>
-            <p className="ask-scope small quiet">Answers come only from STOWAWAY's records and can be wrong. Check the lookups listed with each answer; for harm or control of a species, ask your plant-protection office.</p>
-          </form>
-        </div>
-        <aside style={{ display: "grid", gap: 16 }}>
-          <section className="panel ask-side" aria-labelledby="who">
-            <h2 className="h3" id="who">Who answers</h2>
-            <SegmentedControl label="Who answers" value={mode} onChange={(v) => setMode(v as Mode)} layout="fill" size="sm">
-              <SegmentedControlItem value="planner" label="Built-in, no key" />
-              <SegmentedControlItem value="claude" label="Claude, your key" />
-            </SegmentedControl>
-            {mode === "planner" ? (
-              <p className="small quiet">
-                A fixed plan reads your question for a place, a species, a year and a group, calls the same tools Claude would, and writes the answer from their rows. It handles the common questions; for anything else, use Claude.
-              </p>
-            ) : (
-              <div style={{ display: "grid", gap: 12 }}>
-                <Selector label="Model" options={MODELS.map((m) => ({ value: m.id, label: m.label, description: m.note }))} value={model} onChange={(v) => v && setModel(v)} width="100%" />
-                <TextInput label="Anthropic API key" type="password" value={key} onChange={(v) => setKey(v)} placeholder="sk-ant-…" autoComplete="off" hasSpellCheck={false} width="100%" status={key && !keyOk ? { type: "error", message: "Anthropic keys start with sk-ant-" } : undefined} />
-                <Switch label="Keep it until this tab closes" value={remember} onChange={setRemember} size="sm" />
-                <p className="small quiet">
-                  Provider: Anthropic. Your key goes from this tab straight to api.anthropic.com and nowhere else: STOWAWAY has no server. Claude sees only the compact results of the tools it calls. Usage is billed to your Anthropic account.
-                </p>
-              </div>
-            )}
-          </section>
-          <Shortlist />
-          <section className="panel ask-side" aria-labelledby="own">
-            <h2 className="h3" id="own">Use it from your own agent</h2>
-            <p className="small quiet">The same tools run as an MCP server for Claude Desktop, Claude Code, Cursor or any MCP client. <A href="/docs/agents">Set it up</A>, or read <A href="/llms.txt">llms.txt</A>.</p>
-          </section>
-        </aside>
-      </div>
-    </>
+    <AppPage
+      title="Ask STOWAWAY"
+      description="Ask in your own words. An agent looks the answer up in the records in this tab and lists every lookup, so you can check it. It can also act for you: run a what-if, prepare a CSV, open the right list, or keep a shortlist."
+      panel={{ label: "Who answers, and your shortlist", content: side, isOpen: false, onClose: () => {}, inlineOnNarrow: true }}
+    >
+      <VStack gap={6} padding={4}>
+        <Guide id="ask" mood="thinking" title="What the agent knows, and what it doesn't">
+          <Text type="body">It answers only from STOWAWAY's records: which species were first recorded where, and when, and the routes learned from them. It can be wrong, so every number in an answer comes from a lookup listed above it. It can't tell you how harmful a species is, or what to spray; your plant-protection office can.</Text>
+        </Guide>
+        {turns.length === 0 && (
+          <VStack gap={3}>
+            <Heading level={4} accessibilityLevel={2}>Try one of these</Heading>
+            <Grid columns={{ minWidth: 280, max: 2, repeat: "fit" }} gap={2}>
+              {examplesFor(the(home.place?.name ?? "India")).map((e) => (
+                <ClickableCard key={e} label={e} isDisabled={!info || !places || busy} onClick={() => void ask(e, mode === "claude" && !keyOk ? "planner" : mode)}>
+                  <Text type="body">{e}</Text>
+                </ClickableCard>
+              ))}
+            </Grid>
+          </VStack>
+        )}
+        {turns.length > 0 && (
+          <ChatMessageList gap={6} align="top" isStreaming={busy}>
+            {turns.map((t) => <TurnView key={t.id} turn={t} />)}
+          </ChatMessageList>
+        )}
+        <div ref={bottom} />
+        <VStack gap={2}>
+          <ChatComposer
+            value={question}
+            onChange={setQuestion}
+            onSubmit={(v) => void ask(v)}
+            onStop={() => abort.current?.abort()}
+            isStopShown={busy && mode === "claude"}
+            isDisabled={!info || !places || busy || (mode === "claude" && !keyOk)}
+            placeholder="Which insects could reach Kenya? Why is the red palm weevil on the USA's list?"
+            input={<ChatComposerInput label="Your question" value={question} onChange={setQuestion} onSubmit={(v) => void ask(v)} isDisabled={!info || !places || busy || (mode === "claude" && !keyOk)} placeholder="Which insects could reach Kenya? Why is the red palm weevil on the USA's list?" />}
+            headerContext={<Text type="supporting" color="secondary">{mode === "claude" ? MODELS.find((m) => m.id === model)?.label : "Built-in planner"}</Text>}
+            footerActions={turns.length > 0 && !busy ? <Button size="sm" variant="ghost" label="Start over" onClick={() => { setTurns([]); setHistory([]); }} /> : undefined}
+          />
+          <div role="status"><Text type="supporting" color="secondary">{hint}</Text></div>
+          <div className="ask-scope"><Text type="supporting" color="secondary">Answers come only from STOWAWAY's records and can be wrong. Check the lookups listed with each answer; for harm or control of a species, ask your plant-protection office.</Text></div>
+        </VStack>
+      </VStack>
+    </AppPage>
   );
 }

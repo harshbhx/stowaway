@@ -2,6 +2,18 @@
 
 ## Unreleased (v4)
 
+- **An end-to-end product audit** (issue 40). Every screen was checked in dark, light and on a phone, along with the main flows: reveal, follow a species, pick a route, ask, and keep a shortlist and print it. Fixes:
+  - **Lists on a phone:** a row's action ("Ask why") moves under the row's text, so names no longer run under the bar. Long scientific names wrap.
+  - **Printing the shortlist** gives a white page; before, the dark theme printed the list as a black box.
+  - **Repeat visits** say "Opening the graph" instead of "First visit only: building…". The build steps show only on a first visit, and "opens at once" became "opens in a few seconds" (also in the user guide and the architecture page).
+  - **The sidebar** gives the records count (79,621), which never changes, instead of a node count that grows as routes load. The engine room labels its counts "when the graph opened".
+  - **Sealed dates** read "3 December 2026", not "2026-12-03".
+  - **The revealed summary** names each rule once, not three times.
+  - **Species search:** the result people usually mean comes first (Wild sage for "lantana", not a hybrid), with the everyday name first.
+  - **Ask's lookups** show the tool's name and a plain title in full; the arguments sit in the detail.
+  - **Scorecard tables** scroll sideways on a phone instead of breaking headers mid-word. The graph drawings keep a readable size and scroll too.
+  - **The map:** the route panel says "From the Canary Islands", and short cards no longer stretch.
+
 - **The engine room and the scorecard on Astryx** (issue 39):
   - Published hashes (the store, PREREG.md) are Astryx code blocks with a copy button.
   - The console is an Astryx text area, and the graph's controls sit in an Astryx grid.

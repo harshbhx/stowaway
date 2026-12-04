@@ -247,7 +247,7 @@ With reduced motion everything is still: the globe jumps to the place and draws 
 
 ## 9. Voice and copy
 
-Plain words, sentence case, no hype, no exclamation marks. Say what fails as clearly as what works: most picks miss, and the site says so. Buttons say what happens ("Open the watch list", "Reveal 2001 to 2010"). Name things by what a visitor understands: a list, a route, a place, not nodes and edges, except on the engine page. "Foreign" for a species living outside its native area; "invasive" only for one that spreads and causes harm, which STOWAWAY can't predict. Every word a newcomer may not know is in `lib/words.ts`, which the (i) tips, the start page and the docs glossary all read.
+Plain words, sentence case, no hype, no exclamation marks. Say what fails as clearly as what works: most picks miss, and the site says so. Buttons say what happens ("Open the watch list", "Reveal 2001 to 2010"). Name things by what a visitor understands: a list, a route, a place, not nodes and edges, except on the engine page. "Foreign" for a species living outside its native area; "invasive" only for one that spreads and causes harm, which STOWAWAY can't predict. Every word a newcomer may not know is in `lib/words.ts`, which the (i) tips, the start page and the docs glossary all read. A place name inside a sentence goes through `the()` in `lib/names.ts` ("species reach the United Kingdom"); titles, lists and menus show the bare name.
 
 ## 10. Accessibility
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>STOWAWAY · Which invasive species reaches your country next?</title>
+    <title>STOWAWAY · Which foreign species could turn up in your country next?</title>
     <meta name="description" content="A Relate graph of 79,621 first sightings of foreign species in 267 places, graded against the ten years that followed. Runs entirely in your browser." />
     <meta name="theme-color" content="#010102" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -21,9 +21,39 @@
     <meta name="twitter:image" content="https://stowaway.byharsh.cv/brand/social/social-preview.png" />
     <link rel="canonical" href="https://stowaway.byharsh.cv/" />
     <link rel="preload" href="/brand/fonts/Inter-Latin-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The first paint, before the app's script arrives: on a slow phone connection the script takes
+         seconds, so the page says what it is at once instead of staying blank. React replaces it. -->
+    <style>
+      html { background: #010102; color-scheme: dark; }
+      html[data-mode="light"] { background: #fff; color-scheme: light; }
+      body { margin: 0; }
+      .boot { min-height: 100vh; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f7f8f8; }
+      html[data-mode="light"] .boot { color: #0f1011; }
+      .boot-bar { height: 60px; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #23252a; font-weight: 600; font-size: 16px; letter-spacing: 0.02em; }
+      html[data-mode="light"] .boot-bar { border-color: #e3e5e8; }
+      .boot-body { max-width: 640px; padding: 64px 24px; }
+      .boot-h { margin: 0 0 20px; font-size: clamp(34px, 5vw, 56px); line-height: 1.06; font-weight: 600; letter-spacing: -0.03em; }
+      .boot-p { margin: 0; font-size: 17px; line-height: 1.55; color: #8a8f98; max-width: 34em; }
+      html[data-mode="light"] .boot-p { color: #5e636b; }
+    </style>
+    <script>
+      try { var m = localStorage.getItem("stowaway-mode"); if (m === "light" || m === "dark") document.documentElement.dataset.mode = m; } catch (e) {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" aria-busy="true">
+        <div class="boot-bar">STOWAWAY</div>
+        <div class="boot-body">
+          <p class="boot-h" id="boot-h">Which foreign species could turn up in your country next?</p>
+          <p class="boot-p">Opening the site. Plants, insects, fish, fungi and more cross borders with trade and travel; STOWAWAY lists the ones most likely to be found in your country next.</p>
+        </div>
+      </div>
+      <script>
+        // inside the app the question would be out of place: say what is opening instead
+        if (location.pathname !== "/") document.getElementById("boot-h").textContent = "Opening STOWAWAY";
+      </script>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

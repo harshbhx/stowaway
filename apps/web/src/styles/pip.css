@@ -123,3 +123,6 @@
   min-height: 36px;
   padding: 0 4px;
 }
+
+/* a heading with its (i) beside it, outside the heading so the title reads cleanly */
+.head-tip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }

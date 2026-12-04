@@ -18,7 +18,7 @@ import { Squares } from "../ui/PerHundred";
 import { SeenOne } from "../ui/SeenOne";
 import { Guide } from "../ui/pip/Guide";
 import { Pip } from "../ui/pip/Pip";
-import { Term } from "../ui/Term";
+import { Term, Tip } from "../ui/Term";
 import type { WatchRow } from "../engine/types";
 import { useQuick } from "../ui/QuickBoard";
 import { ShortlistButton } from "../ui/ShortlistButton";
@@ -181,7 +181,7 @@ export function Dashboard() {
           </dl>
         </section>
         <section className="card track-card" aria-labelledby="track-h">
-          <h2 id="track-h" className="card-kicker"><Term k="backtest">Last time, here</Term></h2>
+          <div className="head-tip"><h2 id="track-h" className="card-kicker">Last time, here</h2><Tip k="backtest" /></div>
           {d.track == null ? (
             <div className="summary-wait"><Skeleton height={64} width={168} /><Skeleton height={16} width="80%" index={1} /></div>
           ) : d.track === "none" ? (
@@ -209,7 +209,7 @@ export function Dashboard() {
             routes={best.map((r) => ({ from: r.id, q: r.q }))}
             arcs={10}
             onPick={(p) => nav(`/map?from=${p}`)}
-            label={target ? `Map of the routes into ${name}${best.length ? `, strongest from ${best.slice(0, 5).map((r) => r.name).join(", ")}` : ""}` : "World map"}
+            label={target ? `Map of the routes into ${name}${fromNames.length ? `. Most of the list would come from ${fromNames.join(", ")}` : ""}. The list of species beside it says the same in words.` : "World map"}
           />
         </section>
         <section className="card" aria-labelledby="ask-h">
@@ -228,7 +228,7 @@ export function Dashboard() {
         <div className="dash-col">
         <section className="card list-card" aria-labelledby="list-h">
           <div className="card-head">
-            <h2 id="list-h">Top {shown?.length || SHOW / 2} to <Term k="watchlist">watch</Term></h2>
+            <div className="head-tip"><h2 id="list-h">Top {shown?.length || SHOW / 2} to watch</h2><Tip k="watchlist" /></div>
             <span className={live ? "live-tag on" : "live-tag"}>{live ? "Live from Relate" : "Sealed forecast"}</span>
           </div>
           {!shown ? (

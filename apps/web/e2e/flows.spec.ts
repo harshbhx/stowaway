@@ -160,3 +160,13 @@ test("words a newcomer may not know explain themselves", async ({ page }) => {
   await page.getByRole("button", { name: 'What "route" means' }).first().click();
   await expect(page.getByRole("tooltip")).toContainText("learned from past records");
 });
+
+test("Pip keeps still for people who ask for less motion", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  const eye = page.locator(".hero-pip .pip-eye").first();
+  await expect(eye).toBeAttached();
+  expect(await eye.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await ctx.close();
+});

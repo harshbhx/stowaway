@@ -26,14 +26,14 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     points: [
       "Live at stowaway.byharsh.cv, no account, no server: the graph is built in your tab and kept in browser storage.",
       "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV and share links.",
-      "31 pipeline tests, 96 unit tests, 34 browser tests checked with axe in both colour modes, all in CI.",
+      "31 pipeline tests, 108 unit tests, 53 browser tests checked with axe in both colour modes, all in CI.",
     ],
     links: [["/dashboard", "Open the app"], [`${REPO}/actions`, "CI runs"]],
   },
   {
     n: "usefulness", title: "Usefulness", weight: "20",
     points: [
-      "For plant-protection officers, port inspectors and farm advisers who must pick a few pests to watch for.",
+      "For plant-protection officers, port inspectors and farm advisers who must pick a few pests to watch for, and for anyone curious: Pip, a drawn guide, explains every page in plain words.",
       "Each species comes with the routes behind it, and the method was graded on the ten years after each cut.",
       "It says what it can't do: most picks still miss, and the limits page lists the rest.",
     ],
@@ -42,7 +42,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
   {
     n: "docs", title: "Documentation", weight: "15",
     points: [
-      "A user guide for non-technical visitors, an architecture page, the model, the data, every query and the CLI.",
+      "A user guide for non-technical visitors, a glossary shared with the site's tips, an architecture page, the model, the data, every query and the CLI.",
       "A pre-registration committed before the test ran, a decisions log, a research log and a red-team log.",
       "llms.txt, AGENTS.md and an MCP setup page for agents.",
     ],
@@ -80,7 +80,7 @@ export function Judges() {
       <div className="wrap page">
         <section className="section" aria-labelledby="check">
           <div className="split-head">
-            <h2 className="h2" id="check">Check the result in 30 seconds.</h2>
+            <h2 className="h2" id="check">Check the result in 30 seconds</h2>
             <p className="body">One command re-runs the registered test in Relate from the committed files and checks every published hash: the stores, the sealed capsules, the pre-registration and the sealed forecast. Python 3.10 or later, nothing to download.</p>
           </div>
           <pre className="cmd" tabIndex={0} aria-label="Commands to check the result"><code>{`git clone ${REPO} && cd stowaway\npip install -e pipeline && stowaway verify`}</code></pre>
@@ -94,7 +94,7 @@ export function Judges() {
 
         <section className="section" aria-labelledby="criteria">
           <div className="split-head">
-            <h2 className="h2" id="criteria">The judging criteria, one by one.</h2>
+            <h2 className="h2" id="criteria">The judging criteria, one by one</h2>
             <p className="body">The hackathon weighs five things. Here is what STOWAWAY offers for each, with a link to see it.</p>
           </div>
           <div className="criteria">
@@ -110,7 +110,7 @@ export function Judges() {
 
         <section className="section" aria-labelledby="arch">
           <div className="split-head">
-            <h2 className="h2" id="arch">How it fits together.</h2>
+            <h2 className="h2" id="arch">How it fits together</h2>
             <p className="body">Python builds and grades the graph once; the same Relate store and the same Cypher files then serve the site, the agent and the MCP server. <A href="/docs/architecture">The architecture page</A> walks through each part.</p>
           </div>
           <div className="card"><Architecture /></div>
@@ -118,7 +118,7 @@ export function Judges() {
 
         <section className="section" aria-labelledby="proof">
           <div className="split-head">
-            <h2 className="h2" id="proof">The registered test.</h2>
+            <h2 className="h2" id="proof">The registered test</h2>
             <p className="body">Lists made with records up to 1990 and 2000, graded on the ten years that followed, against two simple rules: the species already in the most places, and the species already in your neighbours.</p>
           </div>
           <div className="proof-grid">
@@ -135,7 +135,7 @@ export function Judges() {
 
         <section className="section" aria-labelledby="graph">
           <div className="split-head">
-            <h2 className="h2" id="graph">The graph behind one list.</h2>
+            <h2 className="h2" id="graph">The graph behind one list</h2>
             <p className="body">Spain's insect list as it was scored with records up to 2000: species, the places they were already recorded in, and the routes from those places into Spain. The exact pattern the watch-list query matches, drawn from the rows it returned in this tab.</p>
           </div>
           <div className="board graph-pane"><LiveGraph place={80} placeName="Spain" year={2000} group="insects" /></div>
@@ -143,7 +143,7 @@ export function Judges() {
 
         <section className="section" aria-labelledby="relate">
           <div className="split-head">
-            <h2 className="h2" id="relate">Every Relate feature it uses.</h2>
+            <h2 className="h2" id="relate">Every Relate feature it uses</h2>
             <p className="body">Relate is Neo4j's embedded graph database. STOWAWAY uses it for the whole job, from learning the routes to every answer on this site.</p>
           </div>
           <RelateLedger />

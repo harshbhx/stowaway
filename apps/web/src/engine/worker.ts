@@ -56,7 +56,7 @@ async function boot(id: number): Promise<EngineInfo> {
     progress(id, "cached", "Graph found in browser storage", 0.95);
   } else {
     if (!has.error && has.rows.length) db.reset();
-    progress(id, "download", "Downloading 79,621 first sightings", 0.03);
+    progress(id, "download", "Downloading 79,621 first records", 0.03);
     const core = await json<Core>("core.json");
     groups = core.groups;
     loadCore(exec, core, (label, pct) => progress(id, pct < 0.05 ? "places" : pct < 0.92 ? "species" : "indexes", label, pct));

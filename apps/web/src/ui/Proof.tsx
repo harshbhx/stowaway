@@ -7,7 +7,7 @@ import { engine, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { Scorecard } from "../lib/data";
 import { Chip, Stamp, Tally } from "./kit";
-import { BoardCols, GROUP_NAME } from "./WatchCard";
+import { BoardCols, GROUP_NAME, SpeciesName } from "./WatchCard";
 
 const SPAIN = 80;
 
@@ -64,14 +64,13 @@ export function HeroBoard() {
                   <div className="brow static">
                     <span className="brank">{i + 1}</span>
                     <span>
-                      <span className="bname sci">{r.name}</span>
-                      {r.common && <span className="bcommon">{r.common}</span>}
+                      <SpeciesName name={r.name} common={r.common} />
                       <span className="bmeta"><Chip group={r.group}>{r.fine || GROUP_NAME[r.group]}</Chip><span>in {r.spread} {r.spread === 1 ? "place" : "places"}</span></span>
                     </span>
                     <span className="bfrom">{top.map((v, k) => <span key={v.placeId}>{k > 0 && (k === top.length - 1 ? " and " : ", ")}<b>{v.place}</b></span>)}</span>
                     <span className="bodds">
                       <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                      <span className="num">score {r.score.toFixed(3)}</span>
+                      <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as the first</span>
                     </span>
                     <span className="bout">{arrived && <Stamp year={arrived.get(r.id) ?? null} by={2010} delay={i * 140} />}</span>
                   </div>

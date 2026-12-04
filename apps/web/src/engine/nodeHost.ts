@@ -30,7 +30,7 @@ export function nodeHost(o: NodeHostOptions): AgentHost & { ready(): Promise<voi
     const e: Exec = (q, p) => JSON.parse(db.execute(q, p ? JSON.stringify(p) : null));
     const core = read<Core>("core.json");
     groups = core.groups;
-    o.onProgress?.("Loading 79,621 first sightings into Relate");
+    o.onProgress?.("Loading 79,621 first records into Relate");
     loadCore(e, core);
     exec = e;
     return e;

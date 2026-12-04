@@ -70,23 +70,23 @@ export function Story() {
 
   const steps: { title: string; body: string }[] = [
     {
-      title: "267 places keep records of foreign species.",
+      title: "267 places keep records of foreign species",
       body: "Each dot is a country or an island. FirstRecords lists the year each foreign species was first found in each of them: 79,621 records.",
     },
     {
-      title: first ? `One species: the Asian tiger mosquito, ${first.year} to 2000.` : "One species: the Asian tiger mosquito.",
+      title: first ? `One species: the Asian tiger mosquito, ${first.year} to 2000` : "One species: the Asian tiger mosquito",
       body: `By the end of 2000 it had been recorded in ${before.length || "23"} places outside its native range, first in ${first?.name ?? "Hawaii"}. Nothing after 2000 is used from here on.`,
     },
     {
-      title: "Routes into Spain, learned from the ten years before.",
+      title: "Routes into Spain, learned from the ten years before",
       body: `Between 1991 and 2000, insects that were in these ${routes?.length ?? 40} places kept turning up in Spain next. The thicker the line, the stronger the route. Relate learned them with Cypher.`,
     },
     {
-      title: `The mosquito already sits on ${row ? row.via.length : 5} of those routes.`,
+      title: `The mosquito already sits on ${row ? row.via.length : 5} of those routes`,
       body: "That is the whole score: a species ranks high when it is already in places with strong routes into yours. Its strongest are lit; the rest fade.",
     },
     {
-      title: "So it topped Spain's list for 2001 to 2010.",
+      title: "So it topped Spain's list for 2001 to 2010",
       body: arrived ? `Then the next ten years were opened. Spain's first record of the Asian tiger mosquito: ${arrived}.` : "Then the next ten years were opened.",
     },
   ];

@@ -21,7 +21,7 @@ export function Shortlist() {
       <div className="app-head">
         <div className="app-head-text">
           <h1 className="app-title">Your shortlist</h1>
-          <p className="quiet">The species you chose to watch for, by place. Kept in this browser only; print it as a one-page briefing or download it to share it.</p>
+          <p className="quiet screen-only">The species you chose to watch for, by place. Kept in this browser only; print it as a one-page briefing or download it to share it.</p>
           <p className="print-only small">From STOWAWAY (stowaway.byharsh.cv), printed {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Each species is ranked by the routes into its place learned from first records up to 2023; most ranked species are never recorded within ten years. To report a sighting, contact your country's plant-protection office or environment agency.</p>
         </div>
         <div className="app-actions">
@@ -49,7 +49,7 @@ export function Shortlist() {
             <ul className="short-list">
               {list.map((it) => (
                 <li key={`${it.species_id}-${it.place_id}`}>
-                  <span className="sl-name"><span className="sci">{it.name}</span>{it.common && <span className="quiet"> {it.common}</span>}{it.note && <span className="small quiet">: {it.note}</span>}</span>
+                  <span className="sl-name">{it.common ? <>{it.common} <span className="sci quiet">{it.name}</span></> : <span className="sci">{it.name}</span>}{it.note && <span className="small quiet">: {it.note}</span>}</span>
                   <span className="small quiet">{it.as_of === 2023 ? "today's list" : `list as of ${it.as_of}`}</span>
                   <span className="row-actions">
                     <Button size="sm" variant="ghost" label={`Ask why ${it.common ?? it.name} is on the list`} href={`/ask?q=${encodeURIComponent(`Why is ${it.common ? `the ${it.common}` : it.name} on ${place}'s list?`)}`}>Why?</Button>

@@ -74,7 +74,7 @@ function SiteFooter() {
         <div className="footer-top">
           <div className="footer-lead">
             <span className="brand"><Mark size={26} play="off" /><span className="wordmark">STOWAWAY</span></span>
-            <p>Which invasive species reaches your country next? A Relate graph of 79,621 first sightings, graded against the ten years that followed. Built for the Relate by Neo4j Hackathon 2026 by Harsh Bhanushali.</p>
+            <p>Which foreign species could turn up in your country next? A Relate graph of 79,621 first records, graded against the ten years that followed. Built for the Relate by Neo4j Hackathon 2026 by Harsh Bhanushali.</p>
           </div>
           <nav className="footer-cols" aria-label="Footer">
             <div>

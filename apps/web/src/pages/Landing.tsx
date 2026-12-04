@@ -61,7 +61,7 @@ export function Landing() {
     },
   ];
   const FAQ: [string, string][] = [
-    ["Do I need to know any science?", "No. Every page in the app starts with a short note in plain words, and words like route or first record have a small (i) beside them that explains them. Pip, the beetle, keeps you company; you can turn Pip off in the sidebar."],
+    ["Do I need to know any science?", "No. The first time you open each page of the app, a short note in plain words says what it shows, and words like route or first record have a small (i) beside them that explains them. Pip, the beetle, keeps you company; you can turn Pip off in the sidebar."],
     ["Is this a prediction?", "It is a ranking of what is most likely to be recorded next, built from the past. Most species on any list will not be recorded within ten years; the list tells you where to look first, not what will happen."],
     ["Will every species on my list cause harm?", "No. A foreign species is not always harmful, and STOWAWAY can't tell which ones will be. It tells you which are most likely to turn up; local experts decide which matter."],
     ["How do you know it works?", "We wrote the test down before running it: cut the records at the end of 1990 and of 2000, make lists with nothing after the cut, and count what really arrived in the next ten years. The lists found about twice as many arrivals as two simple rules. The scorecard shows every number, and the misses."],

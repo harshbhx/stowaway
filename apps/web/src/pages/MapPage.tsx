@@ -119,7 +119,7 @@ export function MapPage() {
           <Card variant="muted">
             <VStack gap={3}>
               <HStack hAlign="between" vAlign="center">
-                <Heading level={4} accessibilityLevel={2}>From {pickedPlace.name}</Heading>
+                <Heading level={4} accessibilityLevel={2}>From {the(pickedPlace.name)}</Heading>
                 <Button size="sm" variant="ghost" label="Close" onClick={() => set("from", null)} />
               </HStack>
               {picked.length === 0 ? (
@@ -225,7 +225,7 @@ export function MapPage() {
           {best.length > 10 && <Button size="sm" variant="ghost" label={allArcs ? "Show the ten strongest lines" : `Draw all ${best.length} routes`} onClick={() => setAllArcs((v) => !v)} />}
         </HStack>
 
-        <Grid columns={{ minWidth: 340, max: 2, repeat: "fit" }} gap={4}>
+        <Grid columns={{ minWidth: 340, max: 2, repeat: "fit" }} gap={4} align="start">
           <Card>
             <VStack gap={3}>
               <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Already within 800 km</Heading><Tip k="nearby" /></HStack>

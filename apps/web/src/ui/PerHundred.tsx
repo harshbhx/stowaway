@@ -19,6 +19,9 @@ export function PerHundred({ value, tone = "arrived", label, caption }: { value:
   );
 }
 
+/** A route's strength, a share, as a number in every 100 to one decimal: 0.023 → "2.3". */
+export const in100 = (q: number) => (q * 100).toFixed(1);
+
 /** Whole numbers from 1 up (6.0 → "6", 2.33 → "2"); under 1 keeps one decimal (0.34 → "0.3"). */
 export function fmt(v: number): string {
   return v >= 1 ? String(Math.round(v)) : v.toFixed(1);

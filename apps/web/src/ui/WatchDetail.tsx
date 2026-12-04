@@ -8,7 +8,9 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { engine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { PlaceRow } from "../lib/data";
+import { the } from "../lib/names";
 import { CountryMap } from "./CountryMap";
+import { in100 } from "./PerHundred";
 import { ShortlistButton } from "./ShortlistButton";
 import { Tip } from "./Term";
 
@@ -24,9 +26,6 @@ export function journeyByYear(stops: Stop[]): { year: number; places: string[] }
   }
   return out;
 }
-
-/** A route's strength as a share of 100, to one decimal: 0.023 → "2.3". */
-export const per100 = (q: number) => (q * 100).toFixed(1);
 
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
@@ -58,6 +57,7 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
 
   if (!row) return <aside><div className="dossier"><span className="quiet">Pick a species to see the routes behind it.</span></div></aside>;
   const placeName = places.find((p) => p.id === place)?.name ?? "this place";
+  const inPlace = the(placeName);
   const via = [...row.via].sort((a, b) => b.q - a.q);
   const arcs = via.slice(0, 14).map((v) => ({ from: v.placeId, q: v.q }));
   const before = path?.filter((p) => p.year <= year) ?? [];
@@ -95,7 +95,7 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
           <HStack gap={2} wrap="wrap" paddingBlockStart={1}>
             <ShortlistButton row={row} place={place} placeName={placeName} year={year} />
             <Button size="sm" label="Where it could go next" href={`/species?taxon=${row.id}&year=${year}`} />
-            <Button size="sm" variant="ghost" label="Ask why" href={`/ask?q=${encodeURIComponent(`Why is ${row.common ? `the ${row.common}` : row.name} on ${placeName}'s list${year === 2023 ? "" : ` in ${year}`}?`)}`} />
+            <Button size="sm" variant="ghost" label="Ask why" href={`/ask?q=${encodeURIComponent(`Why is ${row.common ? `the ${row.common}` : row.name} on ${inPlace}'s list${year === 2023 ? "" : ` in ${year}`}?`)}`} />
             {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
           </HStack>
         </div>
@@ -103,14 +103,14 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
         <div>
           <h3>Why it is on the list</h3>
           <p className="body small" style={{ marginBottom: 12 }}>
-            It is already in {row.via.length} {row.via.length === 1 ? "place" : "places"} with a route into {placeName}. For each, the number is roughly how many of every 100 species found there (and not yet in {placeName}) were first recorded in {placeName} from {learned[0]} to {learned[1]}.
+            It is already in {row.via.length} {row.via.length === 1 ? "place" : "places"} with a route into {inPlace}. For each, the number is roughly how many of every 100 species found there (and not yet in {inPlace}) were first recorded in {inPlace} from {learned[0]} to {learned[1]}.
           </p>
           <dl className="kv">
             <dt className="head">Route from</dt><dd className="head">In every 100</dd>
             {via.slice(0, 6).map((v) => (
               <Fragment key={v.placeId}>
                 <dt>{v.place} <span className="small quiet">since {v.since}</span></dt>
-                <dd>{per100(v.q)}</dd>
+                <dd>{in100(v.q)}</dd>
               </Fragment>
             ))}
           </dl>

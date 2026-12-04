@@ -23,6 +23,7 @@ import { Guide } from "../ui/pip/Guide";
 import { Pip } from "../ui/pip/Pip";
 import { QueryStrip } from "../ui/query";
 import "../styles/ask.css";
+import { the } from "../lib/names";
 
 const examplesFor = (place: string) => [
   `What should ${place} watch for next?`,
@@ -242,8 +243,9 @@ export function Ask() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [info, places]);
 
+  // follow a new answer down; on arrival, with nothing asked yet, stay at the top so the page's title shows
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (turns.length) bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [turns.length]);
 
   const keyOk = /^sk-ant-/.test(key.trim());
@@ -263,7 +265,7 @@ export function Ask() {
             <section className="ask-empty" aria-labelledby="try">
               <h2 className="h3" id="try">Try one of these</h2>
               <ul className="ask-examples">
-                {examplesFor(home.place?.name ?? "India").map((e) => (
+                {examplesFor(the(home.place?.name ?? "India")).map((e) => (
                   <li key={e}>
                     <button type="button" className="ask-example" disabled={!info || !places || busy} onClick={() => void ask(e, mode === "claude" && !keyOk ? "planner" : mode)}>{e}</button>
                   </li>

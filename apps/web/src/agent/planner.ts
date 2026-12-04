@@ -2,6 +2,7 @@
 // a year and a group, picks a fixed plan of tools, and writes the answer from the rows those tools return.
 // It is narrower than a model, and the page says so, but every number in its answer comes from the graph.
 import { TODAY } from "../lib/lists";
+import { the } from "../lib/names";
 import { CAPSULES } from "./tools";
 import { runTool, type Emit } from "./steps";
 import type { ToolContext } from "./tools";
@@ -120,7 +121,7 @@ const TRUST =
 
 function routeSentence(r: Route, to: string, decade: [number, number]): string {
   const kind = r.group === "other" ? ["species (other than insects and plants)", "species (other than insects and plants)"] : r.group === "insects" ? ["insect", "insects"] : ["plant", "plants"];
-  return `Of the ${plural(r.species_eligible, kind[0], kind[1])} recorded in **${r.from}** but not yet in ${to} by ${decade[0] - 1}, ${r.species_moved.toLocaleString("en")} ${r.species_moved === 1 ? "was" : "were"} first recorded in ${to} between ${decade[0]} and ${decade[1]}. Smoothed towards the route for all species, that is about ${(r.route_q * 100).toFixed(1)} in every 100.`;
+  return `Of the ${plural(r.species_eligible, kind[0], kind[1])} recorded in **${the(r.from)}** but not yet in ${to} by ${decade[0] - 1}, ${r.species_moved.toLocaleString("en")} ${r.species_moved === 1 ? "was" : "were"} first recorded in ${to} between ${decade[0]} and ${decade[1]}. Smoothed towards the route for all species, that is about ${(r.route_q * 100).toFixed(1)} in every 100.`;
 }
 
 async function evidenceFor(ctx: ToolContext, emit: Emit, place: number, year: number, sp: Sp): Promise<Evidence> {
@@ -130,7 +131,7 @@ async function evidenceFor(ctx: ToolContext, emit: Emit, place: number, year: nu
 
 /** "Vietnam, Taiwan and 9 more", or "Vietnam and Taiwan" */
 function from(s: Sp): string {
-  const xs = s.rides_in_from.map((v) => `**${v.place}**`);
+  const xs = s.rides_in_from.map((v) => `**${the(v.place)}**`);
   return s.other_routes ? `${xs.join(", ")} and ${s.other_routes} more` : names(xs);
 }
 
@@ -143,16 +144,16 @@ function listLines(species: Sp[]): string {
 async function placeAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kind: "place" }>): Promise<string> {
   const list = (await runTool("watch_list", { place_id: it.place.id, as_of: it.year, group: it.group ?? "all", limit: 10 }, ctx, emit)).output as List;
   const what = GROUP_WORD[it.group ?? "all"];
-  if (!list.species.length) return `The graph has no routes into **${it.place.name}** for ${what} ${when(it.year)}, so it can't rank anything there. Few first records have been published for it.`;
+  if (!list.species.length) return `The graph has no routes into **${the(it.place.name)}** for ${what} ${when(it.year)}, so it can't rank anything there. Few first records have been published for it.`;
   const aside = list.set_aside_already_recorded_in_country_per_gbif;
   const top = list.species[0];
   const ev = await evidenceFor(ctx, emit, it.place.id, it.year, top);
   const strongest = ev.routes.find((r) => r.from_place_id === top.rides_in_from[0]?.place_id);
   const link = `/watch?place=${it.place.id}&year=${it.year}&group=${it.group ?? "all"}`;
   return [
-    `**${it.place.name}, ${when(it.year)}.** The ${list.species.length} foreign ${what} most likely to be recorded in ${it.place.name} next${it.year === TODAY ? "" : `, using nothing after ${it.year}`}${aside ? `, after setting aside ${aside} that GBIF already holds records of there` : ""}:`,
+    `**${it.place.name}, ${when(it.year)}.** The ${list.species.length} foreign ${what} most likely to be recorded in ${the(it.place.name)} next${it.year === TODAY ? "" : `, using nothing after ${it.year}`}${aside ? `, after setting aside ${aside} that GBIF already holds records of there` : ""}:`,
     listLines(list.species),
-    `**Why ${label(top)} is number 1.** It is already recorded in ${plural(top.recorded_in_places, "place")}, ${top.rides_in_from.length + top.other_routes} of them with a route into ${it.place.name}. ${strongest ? routeSentence(strongest, it.place.name, ev.learning_decade) : ""} Each route is a separate chance for it to make the jump, so several strong routes add up.`,
+    `**Why ${label(top)} is number 1.** It is already recorded in ${plural(top.recorded_in_places, "place")}, ${top.rides_in_from.length + top.other_routes} of them with a route into ${the(it.place.name)}. ${strongest ? routeSentence(strongest, the(it.place.name), ev.learning_decade) : ""} Each route is a separate chance for it to make the jump, so several strong routes add up.`,
     TRUST,
     `[Open the full list](${link})${it.year === TODAY ? "" : ` or [see what really arrived](${link}&reveal=1)`}.`,
   ].join("\n\n");
@@ -160,13 +161,13 @@ async function placeAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { k
 
 async function checkAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kind: "check" }>): Promise<string> {
   const list = (await runTool("watch_list", { place_id: it.place.id, as_of: it.year, group: it.group ?? "all", limit: 20 }, ctx, emit)).output as List;
-  if (!list.species.length) return `The graph had no routes into **${it.place.name}** ${when(it.year)}, so there is no list to check.`;
+  if (!list.species.length) return `The graph had no routes into **${the(it.place.name)}** ${when(it.year)}, so there is no list to check.`;
   const got = (await runTool("what_arrived", { place_id: it.place.id, as_of: it.year, species_ids: list.species.map((s) => s.id) }, ctx, emit)).output as { arrived: { species_id: number; first_recorded: number }[] };
   const hit = new Map(got.arrived.map((a) => [a.species_id, a.first_recorded]));
   const hits = list.species.filter((s) => hit.has(s.id));
   const what = GROUP_WORD[it.group ?? "all"];
   return [
-    `**${it.place.name}, as of ${it.year}.** Of the top ${list.species.length} ${what} the graph ranked using nothing after ${it.year}, **${hits.length}** ${hits.length === 1 ? "was" : "were"} first recorded in ${it.place.name} between ${it.year + 1} and ${it.year + 10}.`,
+    `**${it.place.name}, as of ${it.year}.** Of the top ${list.species.length} ${what} the graph ranked using nothing after ${it.year}, **${hits.length}** ${hits.length === 1 ? "was" : "were"} first recorded in ${the(it.place.name)} between ${it.year + 1} and ${it.year + 10}.`,
     hits.length ? hits.map((s) => `- ${label(s)}, ranked ${s.rank}, recorded in ${hit.get(s.id)}.`).join("\n") : "None of them was recorded in those ten years.",
     `In the registered test, the average over the 30 best-recorded places was 8.2 hits per 100 picks for lists made in 1990 and 5.5 for 2000, against 3.5 and 2.1 for the most-widespread rule. One place and one list can land well above or below that.`,
     `[Open this list with its stamps](/watch?place=${it.place.id}&year=${it.year}&group=${it.group ?? "all"}&reveal=1), next to both simple rules.`,
@@ -187,7 +188,7 @@ async function speciesAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, {
   const others = matches.slice(1, 3).map((m) => label(m));
   return [
     `**${label(sp)}**, recorded outside its native range in ${plural(sp.recorded_in_places, "place")}, the first in ${sp.first_recorded}. Where it is most likely to be recorded next, ${when(it.year)}:`,
-    next.places.length ? next.places.map((p) => `${p.rank}. **${p.name}**, from ${names(p.rides_in_from.map((v) => v.place))}.`).join("\n") : "No place has a route from where it is now strong enough to rank.",
+    next.places.length ? next.places.map((p) => `${p.rank}. **${p.name}**, from ${names(p.rides_in_from.map((v) => the(v.place)))}.`).join("\n") : "No place has a route from where it is now strong enough to rank.",
     "Following one species is the weaker view: in the back-test it found the next place about as often as simple rules did. The watch list for a place is the stronger one.",
     others.length ? `Did you mean another species? Close matches: ${names(others)}.` : "",
     `[Follow it on the map](/species?taxon=${sp.species_id}&year=${it.year}).`,
@@ -209,21 +210,21 @@ async function whyAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kin
     emit,
   )).output as { rows: { year: number }[] };
   if (there.rows.length) {
-    return `${label(sp)} is already recorded in **${it.place.name}**: its first record there is from ${there.rows[0].year}. So it isn't on ${it.place.name}'s watch list ${when(it.year)}; the list only holds species not yet recorded there.`;
+    return `${label(sp)} is already recorded in **${the(it.place.name)}**: its first record there is from ${there.rows[0].year}. So it isn't on ${the(it.place.name)}'s watch list ${when(it.year)}; the list only holds species not yet recorded there.`;
   }
   const list = (await runTool("watch_list", { place_id: it.place.id, as_of: it.year, group: sp.group, limit: 50 }, ctx, emit)).output as List;
   const row = list.species.find((s) => s.id === sp.species_id);
   if (!row) {
-    return `${label(sp)} isn't in the top 50 ${GROUP_WORD[sp.group]} for **${it.place.name}** ${when(it.year)}. Either too few of the places it is in have strong routes into ${it.place.name}, or GBIF already holds records of it there. [See the list](/watch?place=${it.place.id}&year=${it.year}&group=${sp.group}).`;
+    return `${label(sp)} isn't in the top 50 ${GROUP_WORD[sp.group]} for **${the(it.place.name)}** ${when(it.year)}. Either too few of the places it is in have strong routes into ${the(it.place.name)}, or GBIF already holds records of it there. [See the list](/watch?place=${it.place.id}&year=${it.year}&group=${sp.group}).`;
   }
   const ev = await evidenceFor(ctx, emit, it.place.id, it.year, row);
   const lines = row.rides_in_from
     .map((v) => ev.routes.find((r) => r.from_place_id === v.place_id))
     .filter((r): r is Route => !!r)
-    .map((r) => `- ${routeSentence(r, it.place.name, ev.learning_decade)}`);
+    .map((r) => `- ${routeSentence(r, the(it.place.name), ev.learning_decade)}`);
   return [
-    `**${label(row)} is number ${row.rank}** of the ${GROUP_WORD[row.group]} on ${it.place.name}'s watch list ${when(it.year)}.`,
-    `It is recorded in ${plural(row.recorded_in_places, "place")}, and ${row.rides_in_from.length + row.other_routes} of them ${row.rides_in_from.length + row.other_routes === 1 ? "has" : "have"} a route into ${it.place.name}. The strongest:`,
+    `**${label(row)} is number ${row.rank}** of the ${GROUP_WORD[row.group]} on ${the(it.place.name)}'s watch list ${when(it.year)}.`,
+    `It is recorded in ${plural(row.recorded_in_places, "place")}, and ${row.rides_in_from.length + row.other_routes} of them ${row.rides_in_from.length + row.other_routes === 1 ? "has" : "have"} a route into ${the(it.place.name)}. The strongest:`,
     lines.join("\n"),
     "Each route is a separate chance for it to make the jump, and its place on the list comes from all of them together, with routes from places it reached more than 20 years ago counting less.",
     TRUST,

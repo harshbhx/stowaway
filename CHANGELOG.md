@@ -2,6 +2,13 @@
 
 ## Unreleased (v4)
 
+- **Place names read as English, and route strengths read the same everywhere** (issue 33):
+  - Sentences now say "the United Kingdom", "the Netherlands" and "the Canary Islands" (39 of the 267 places take "the"); titles and lists keep the bare name.
+  - The species page and the map give route strengths "in every 100", like the watch list.
+  - The map's route list says each number once, in words ("24 of 3,131 moved"), instead of twice.
+  - On a phone, the Ask page no longer opens scrolled past its own title.
+  - The overview's shortlist card leads with everyday names.
+
 - **The watch list and the agent's answers, read by a newcomer** (issue 32):
   - On a phone, the watch list's column no longer runs off the right edge of the screen. The phone test now catches a column that is cut off, not only a page that scrolls sideways.
   - The two info boxes above the list are now two short lines inside it, so on a phone the first species is near the top.

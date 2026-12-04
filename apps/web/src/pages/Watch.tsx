@@ -272,7 +272,7 @@ export function Watch() {
                 <MetadataList label={{ width: 132 }}>
                   {([["Route graph", reveal.tally.graph, "accent"], ["Neighbour rule", reveal.tally.neighbour, "neutral"], ["Size rule", reveal.tally.size, "neutral"]] as const).map(([label, value, variant]) => (
                     <MetadataListItem key={label} label={label}>
-                      <ProgressBar label={`${label}: ${value} of ${SHOW}`} value={value} max={SHOW} variant={variant} hasValueLabel formatValueLabel={(v, m) => `${v} of ${m}`} />
+                      <ProgressBar label={`${label}: ${value} of ${SHOW}`} isLabelHidden value={value} max={SHOW} variant={variant} hasValueLabel formatValueLabel={(v, m) => `${v} of ${m}`} />
                     </MetadataListItem>
                   ))}
                 </MetadataList>

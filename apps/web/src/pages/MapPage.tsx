@@ -12,9 +12,11 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
+import { the } from "../lib/names";
 import { CountryMap } from "../ui/CountryMap";
 import { YearControl } from "../ui/controls";
 import { A, Chip, Note } from "../ui/kit";
+import { in100 } from "../ui/PerHundred";
 import { Guide } from "../ui/pip/Guide";
 import { Term, Tip } from "../ui/Term";
 import { QueryStrip } from "../ui/query";
@@ -71,7 +73,7 @@ export function MapPage() {
   }, [info, place, year]);
 
   const target = places?.find((p) => p.id === place);
-  const name = target?.name ?? "this place";
+  const name = target ? the(target.name) : "this place";
   const rows = useMemo(() => (routes?.rows ?? []).filter((r) => group === "all" || r.group === group), [routes, group]);
   const best = useMemo(() => {
     const m = new Map<number, RouteRow>();
@@ -163,29 +165,29 @@ export function MapPage() {
                 <button type="button" className="linklike small" onClick={() => set("from", null)}>Close</button>
               </div>
               {picked.length === 0 ? (
-                <p className="card-body">No route from {pickedPlace.name} into {name} was learned for {yearLabel(year)}: none of its species could have moved here in those years, or too few records exist.</p>
+                <p className="card-body">No route from {the(pickedPlace.name)} into {name} was learned for {yearLabel(year)}: none of its species could have moved here in those years, or too few records exist.</p>
               ) : (
                 <>
                   <ul className="picked-lines">
                     {picked.map((r) => (
                       <li key={r.group}>
                         <Chip group={r.group}>{r.group}</Chip>
-                        <span><b>{r.moved} of {r.eligible}</b> {r.group === "other" ? "other species" : r.group} found in {pickedPlace.name} but not in {name} by {learnFrom - 1} were recorded in {name} by {learnTo}.</span>
+                        <span><b>{r.moved} of {r.eligible}</b> {r.group === "other" ? "other species" : r.group} found in {the(pickedPlace.name)} but not in {name} by {learnFrom - 1} were recorded in {name} by {learnTo}.</span>
                       </li>
                     ))}
                   </ul>
                   <details className="more">
                     <summary>Route strength, as the model scores it</summary>
                     <dl className="kv">
-                      <dt className="head">Species group</dt><dd className="head">Strength</dd>
+                      <dt className="head">Species group</dt><dd className="head">In every 100</dd>
                       {picked.map((r) => (
                         <Fragment key={r.group}>
                           <dt>{r.group}</dt>
-                          <dd>{r.q.toFixed(3)}</dd>
+                          <dd>{in100(r.q)}</dd>
                         </Fragment>
                       ))}
                     </dl>
-                    <p className="small quiet" style={{ margin: 0 }}>A share smoothed toward the average route, so a route seen in few species doesn't look stronger than it is. The <A href="/docs/model">model page</A> has the formula.</p>
+                    <p className="small quiet" style={{ margin: 0 }}>The same share, in every 100, smoothed toward the average route so a route seen in few species doesn't look stronger than it is. The <A href="/docs/model">model page</A> has the formula.</p>
                   </details>
                 </>
               )}
@@ -197,7 +199,7 @@ export function MapPage() {
 
           <section className="card" aria-labelledby="best-h">
             <div className="card-head">
-              <h2 id="best-h">Routes in</h2>
+              <div className="head-tip"><h2 id="best-h">Routes in</h2><Tip k="moved" /></div>
               <SegmentedControl label="Sort the routes by" value={sort} onChange={(v) => setSort(v === "q" ? "q" : "moved")} size="sm">
                 <SegmentedControlItem value="moved" label="Most species" />
                 <SegmentedControlItem value="q" label="Strongest" />
@@ -213,9 +215,11 @@ export function MapPage() {
                   <li key={r.id}>
                     <button type="button" aria-pressed={from === r.id} onClick={() => set("from", String(r.id))}>
                       <span className="mini-rank">{i + 1}</span>
-                      <span className="rl-name">{r.name}<span className="small quiet"> {sort === "q" ? r.group : `${r.moved} of ${r.eligible}`}</span></span>
+                      <span className="rl-name">
+                        {r.name}
+                        <span className="small quiet">{sort === "q" ? `${r.group === "other" ? "other species" : r.group}: about ${in100(r.q)} in every 100` : `${r.moved.toLocaleString("en")} of ${r.eligible.toLocaleString("en")} moved`}</span>
+                      </span>
                       <span className="rl-bar" aria-hidden="true"><i style={{ width: `${(sort === "q" ? r.q / maxQ : r.moved / maxMoved) * 100}%` }} /></span>
-                      <span className="rl-q">{sort === "q" ? r.q.toFixed(3) : r.moved}</span>
                     </button>
                   </li>
                 ))}

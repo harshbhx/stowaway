@@ -22,6 +22,7 @@ import type { PipMood } from "../ui/pip/pipSvg";
 import { usePipPrefs } from "../ui/pip/prefs";
 import { HeroBoard } from "../ui/Proof";
 import { QuickBoard, useQuick } from "../ui/QuickBoard";
+import { the } from "../lib/names";
 
 const JOURNEY: { icon: typeof ListIcon; title: string; body: string; href: string; cta: string }[] = [
   { icon: ListIcon, title: "See what's coming", body: "Your country's overview: the species to watch first, what is already close by, and how the method did there last time.", href: "/dashboard", cta: "Open your overview" },
@@ -44,7 +45,7 @@ export function Landing() {
   const { id, places, setHome } = useHome();
   const nav = useNavigate();
   const { on: pipOn, isClosed, setClosed } = usePipPrefs();
-  const name = q.target?.name;
+  const name = q.target ? the(q.target.name) : undefined;
   const y00 = card?.years["2000"];
   const bestRoute = q.routes[0] ? places?.find((p) => p.id === q.routes[0].from)?.name : undefined;
 
@@ -98,7 +99,7 @@ export function Landing() {
                 target={q.id}
                 routes={q.routes}
                 tilt={30}
-                label={name ? `A globe turned to ${name}, with the routes species would ride in on${bestRoute ? `, strongest from ${bestRoute}` : ""}. Drag to turn it.` : "A globe of the places in the graph"}
+                label={name ? `A globe turned to ${name}, with the routes species would ride in on${bestRoute ? `, strongest from ${the(bestRoute)}` : ""}. Drag to turn it.` : "A globe of the places in the graph"}
               />
             </div>
             <div className="hero-pip">

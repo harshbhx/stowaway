@@ -14,6 +14,7 @@ import { fetchList, rankList, TODAY } from "../lib/lists";
 import { PlacePicker } from "./controls";
 import { Chip } from "./kit";
 import { BoardCols, GROUP_NAME, SpeciesName } from "./WatchCard";
+import { the } from "../lib/names";
 
 const SHOW = 10;
 
@@ -87,7 +88,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
     <section className="board" aria-labelledby="quick-board">
       <div className="board-head">
         <div className="board-title">
-          <h2 id="quick-board">Expected in {target?.name ?? "your country"}</h2>
+          <h2 id="quick-board">Expected in {target ? the(target.name) : "your country"}</h2>
           <p className="board-sub">
             The foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, leaving out ${aside} that are already seen there` : ""}. None of them is recorded there yet.
           </p>
@@ -108,12 +109,12 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
             <span className="small quiet">{info ? "Asking the graph" : stage.label}</span>
           </div>
         ) : shown.length === 0 ? (
-          <p className="small quiet" style={{ padding: 16, margin: 0 }}>Too few first records have been published for {target?.name} to learn routes into it. Try a neighbour.</p>
+          <p className="small quiet" style={{ padding: 16, margin: 0 }}>Too few first records have been published for {target ? the(target.name) : "this place"} to learn routes into it. Try a neighbour.</p>
         ) : (
           <ol className="cards">
             {shown.map((r, i) => {
               const top = [...r.via].sort((a, b) => b.q - a.q).slice(0, 3);
-              const why = `Why is ${r.common ? `the ${r.common}` : r.name} on ${target?.name}'s list?`;
+              const why = `Why is ${r.common ? `the ${r.common}` : r.name} on ${target ? the(target.name) : "this place"}'s list?`;
               return (
                 <li key={r.id}>
                   <div className="brow static">

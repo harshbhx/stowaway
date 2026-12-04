@@ -17,6 +17,7 @@ import { A, Loader, Note, PageHead, Tally } from "../ui/kit";
 import { Guide } from "../ui/pip/Guide";
 import { QueryStrip } from "../ui/query";
 import { useHome } from "../lib/place";
+import { the } from "../lib/names";
 import { BoardCols, WatchCard } from "../ui/WatchCard";
 import { GraphView } from "../ui/GraphView";
 import { WatchDetail } from "../ui/WatchDetail";
@@ -92,6 +93,8 @@ export function Watch() {
   const { ranked, there, natives } = lists;
   const max = ranked[0]?.score ?? 1;
   const target = places?.find((p) => p.id === place);
+  /** the place as it reads in a sentence: "the United Kingdom" */
+  const tn = target ? the(target.name) : "this place";
   const sel = rows?.find((r) => r.id === selected) ?? null;
 
   async function doReveal() {
@@ -124,9 +127,10 @@ export function Watch() {
 
   if (!info || !places) {
     const name = places?.find((p) => p.id === place)?.name ?? home.place?.name;
+    const named = name ? the(name) : null;
     return (
       <>
-        <PageHead title={<>Expected in {name ?? "your place"}</>}>The list appears as soon as Relate has built the graph in this tab.</PageHead>
+        <PageHead title={<>Expected in {named ?? "your place"}</>}>The list appears as soon as Relate has built the graph in this tab.</PageHead>
         <div className="app-page"><Loader title="Preparing your list" /></div>
       </>
     );
@@ -176,19 +180,19 @@ export function Watch() {
 
   return (
     <>
-      <PageHead title={<>Expected in {target?.name ?? "here"}</>} controls={bar} end={elsewhere ? <Button size="sm" label={`Back to ${elsewhere.name}`} onClick={() => set({ place: null }, [])} /> : undefined}>
-        {what} most likely to be recorded {target ? `in ${target.name} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.
+      <PageHead title={<>Expected in {tn}</>} controls={bar} end={elsewhere ? <Button size="sm" label={`Back to ${the(elsewhere.name)}`} onClick={() => set({ place: null }, [])} /> : undefined}>
+        {what} most likely to be recorded {target ? `in ${tn} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.
       </PageHead>
       <div className={view === "graph" ? "wrap deck wide" : "wrap deck"}>
         <div className="deck-main">
           <Guide id="watch" title="How to read a watch list">
-            <p>Each row is a foreign species not yet recorded in {target?.name ?? "this place"}, most likely first. To test a list, pick a past year such as 2000, then press Reveal to see which species really arrived.</p>
+            <p>Each row is a foreign species not yet recorded in {tn}, most likely first. To test a list, pick a past year such as 2000, then press Reveal to see which species really arrived.</p>
           </Guide>
           {today && !target?.gbif && (
-            <Note tone="caution" title={`No GBIF check for ${target?.name}`}>GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here.</Note>
+            <Note tone="caution" title={`No GBIF check for ${tn}`}>GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here.</Note>
           )}
           {year === 2010 && <Note tone="caution" title="2010 is a partial capsule">Records after 2010 are thin, so fewer arrivals show up for every method.</Note>}
-          {target && target.records < 200 && <Note tone="caution" title="Thin data for this place">Only {target.records} first records exist for {target.name}, so its routes are learned from little.</Note>}
+          {target && target.records < 200 && <Note tone="caution" title="Thin data for this place">Only {target.records} first records exist for {tn}, so its routes are learned from little.</Note>}
           {error && <Note tone="caution" title="The query failed">{error}</Note>}
 
           <section className="board" aria-label="Results">
@@ -196,7 +200,7 @@ export function Watch() {
               <div className="board-title">
                 <h2>{what} expected next</h2>
                 <p className="board-sub">
-                  The top {SHOW}, ranked by the routes into {target?.name} learned from the ten years before {today ? "2011" : year + 1}.{" "}
+                  The top {SHOW}, ranked by the routes into {tn} learned from the ten years before {today ? "2011" : year + 1}.{" "}
                   {reveal ? `Marked with what was recorded by ${year + 10}.` : today ? "" : "Reveal opens the ten years that followed."}
                 </p>
               </div>
@@ -223,7 +227,7 @@ export function Watch() {
                 </li>
                 {target?.gbif && (
                   <li>
-                    {there.length ? `${there.length} species` : "Species"} that <Term k="gbif" /> already holds 10 or more records of in {target.name} {there.length ? "are set aside; they are under the list" : "would be set aside"}. GBIF counts by country, so territories with the same country code count too.
+                    {there.length ? `${there.length} species` : "Species"} that <Term k="gbif" /> already holds 10 or more records of in {tn} {there.length ? "are set aside; they are under the list" : "would be set aside"}. GBIF counts by country, so territories with the same country code count too.
                   </li>
                 )}
               </ul>
@@ -231,7 +235,7 @@ export function Watch() {
             {reveal && (
               <div style={{ padding: "18px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--line)", display: "grid", gap: 14 }}>
                 <p style={{ margin: 0, fontSize: 17 }}>
-                  <b className="figure" style={{ fontSize: 38, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this list were first recorded in {target?.name} within ten years.
+                  <b className="figure" style={{ fontSize: 38, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this list were first recorded in {tn} within ten years.
                 </p>
                 <Tally
                   slots={SHOW}
@@ -252,12 +256,12 @@ export function Watch() {
               <span className="small quiet">{view === "graph" ? "The Relate graph behind the top of this list" : "Ranked, with the routes behind each species. Each bar compares a species with number 1."}</span>
             </div>
             {view === "graph" && rows ? (
-              <div className="graph-pane"><GraphView rows={ranked} target={target?.name ?? "here"} /></div>
+              <div className="graph-pane"><GraphView rows={ranked} target={tn} /></div>
             ) : loading && !rows ? (
               <div style={{ padding: 16, display: "grid", gap: 8 }}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</div>
             ) : ranked.length === 0 ? (
               <div style={{ padding: 16 }}>
-                <Note title="Nothing on this list">No {fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into {target?.name} by {yearLabel(year)}.</Note>
+                <Note title="Nothing on this list">No {fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into {tn} by {yearLabel(year)}.</Note>
               </div>
             ) : (
               <>
@@ -276,7 +280,7 @@ export function Watch() {
                       stampDelay={i * 90}
                       windowEnd={year + 10}
                       seen={seen?.rows.get(r.id)}
-                      country={target?.name}
+                      country={tn}
                     />
                   ))}
                 </ol>
@@ -290,7 +294,7 @@ export function Watch() {
               {showThere && (
                 <div className="board">
                   <ol className="cards">
-                    {there.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} seen={seen?.rows.get(r.id)} country={target?.name} />)}
+                    {there.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} seen={seen?.rows.get(r.id)} country={tn} />)}
                   </ol>
                 </div>
               )}

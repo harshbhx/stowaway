@@ -148,14 +148,14 @@
 .map-side, .map-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .picked { box-shadow: inset 0 0 0 1px #5e6ad266, inset 0 2px 0 var(--accent); }
 .route-list { list-style: none; margin: 0 -8px; padding: 0; display: grid; }
-.route-list button { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) 60px 44px; gap: 10px; align-items: center; padding: 7px 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.route-list button { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) 64px; gap: 10px; align-items: center; padding: 7px 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .route-list button:hover { background: var(--row-hover); }
 .route-list button[aria-pressed="true"] { background: var(--row-on); }
 .route-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.rl-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-name { display: grid; font-size: 14px; line-height: 1.35; min-width: 0; }
+.rl-name .small { font-size: 12.5px; }
 .rl-bar { height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
 .rl-bar i { display: block; height: 100%; background: var(--accent); }
-.rl-q { font-family: var(--mono); font-size: 12px; color: var(--t3); text-align: end; }
 .near-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
 .near-list li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .near-list .small { white-space: nowrap; }

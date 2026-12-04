@@ -12,6 +12,8 @@ import { toFulltext } from "../lib/search";
 import { YearControl } from "../ui/controls";
 import { Layers } from "../ui/icons";
 import { A, Chip, Loader, Note, PageHead, Stamp } from "../ui/kit";
+import { in100 } from "../ui/PerHundred";
+import { the } from "../lib/names";
 import { Guide } from "../ui/pip/Guide";
 import { SeenOne } from "../ui/SeenOne";
 import { QueryStrip } from "../ui/query";
@@ -242,20 +244,20 @@ export function Species() {
                   <span className="small quiet">Number {rankOf.get(sel.id)}, {sel.subregion}</span>
                   <h3 className="h2" style={{ fontSize: 34 }}>{sel.name}</h3>
                   <p className="body small">
-                    {card?.name ? <span className="sci">{card.name}</span> : "This species"} is already in {sel.via.length} {sel.via.length === 1 ? "place" : "places"} with a route into {sel.name}.
+                    {card?.common ? `The ${card.common}` : card?.name ? <span className="sci">{card.name}</span> : "This species"} is already in {sel.via.length} {sel.via.length === 1 ? "place" : "places"} with a route into {the(sel.name)}. The number beside each is roughly how many of every 100 species found there, and not yet in {the(sel.name)}, were first recorded in {the(sel.name)} in the ten years its routes were learned from.
                   </p>
                 </div>
                 <dl className="kv">
-                  <dt className="head">Route from</dt><dd className="head">Strength</dd>
+                  <dt className="head">Route from</dt><dd className="head">In every 100</dd>
                   {[...sel.via].sort((a, b) => b.q - a.q).slice(0, 8).map((v) => (
                     <Fragment key={v.placeId}>
                       <dt>{v.place} <span className="small quiet">since {v.since}</span></dt>
-                      <dd>{v.q.toFixed(3)}</dd>
+                      <dd>{in100(v.q)}</dd>
                     </Fragment>
                   ))}
                 </dl>
                 <HStack gap={2} wrap="wrap">
-                  <Button size="sm" label={`${sel.name}'s watch list`} href={`/watch?place=${sel.id}&year=${year}&group=${card?.group ?? "all"}`} />
+                  <Button size="sm" label={`${the(sel.name)}'s watch list`} href={`/watch?place=${sel.id}&year=${year}&group=${card?.group ?? "all"}`} />
                   <Button size="sm" variant="ghost" label="Routes into it" href={`/routes?place=${sel.id}&year=${year}`} />
                 </HStack>
               </>

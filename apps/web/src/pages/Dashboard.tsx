@@ -11,6 +11,7 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { localShortlist } from "../agent/shortlist";
 import { engine } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
+import { the } from "../lib/names";
 import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
 import { CountryMap } from "../ui/CountryMap";
 import { Download, LinkIcon } from "../ui/icons";
@@ -101,7 +102,7 @@ export function Dashboard() {
   const toast = useToast();
   const short = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
   const [ask, setAsk] = useState("");
-  const name = target?.name ?? "your place";
+  const name = target ? the(target.name) : "your place";
   const best = useMemo(() => {
     const m = new Map<number, RouteRow>();
     for (const r of d.routes ?? []) if (r.eligible >= MIN_EVIDENCE && (!m.has(r.id) || m.get(r.id)!.q < r.q)) m.set(r.id, r);
@@ -115,7 +116,7 @@ export function Dashboard() {
   }, [d.routes]);
   const top = shown?.[0];
   /** the places the listed species would ride in from, heaviest first (the same routes the start page's globe draws) */
-  const fromNames = q.routes.slice(0, 3).map((r) => places?.find((p) => p.id === r.from)?.name).filter((n): n is string => !!n);
+  const fromNames = q.routes.slice(0, 3).map((r) => places?.find((p) => p.id === r.from)?.name).filter((n): n is string => !!n).map(the);
   const mine = short.filter((s) => s.place_id === id);
 
   const share = async () => {
@@ -129,7 +130,7 @@ export function Dashboard() {
   };
   const csv = () => {
     if (!shown || !live) return;
-    download(`stowaway-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-today.csv`, watchListCsv({ place: name, asOf: "today", group: "All species", rows: shown, url: `${location.origin}/watch?place=${id}&year=${TODAY}&group=all` }));
+    download(`stowaway-${(target?.name ?? "place").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-today.csv`, watchListCsv({ place: target?.name ?? "place", asOf: "today", group: "All species", rows: shown, url: `${location.origin}/watch?place=${id}&year=${TODAY}&group=all` }));
   };
   const suggestions = [`What should ${name} watch for next?`, top ? `Why is ${top.common ? `the ${top.common}` : top.name} on ${name}'s list?` : null, `Which plants could reach ${name}?`].filter(Boolean) as string[];
 
@@ -137,7 +138,7 @@ export function Dashboard() {
     <div className="app-page">
       <div className="app-head">
         <div className="app-head-text">
-          <h1 className="app-title">{target ? name : <Skeleton height={34} width={220} />}</h1>
+          <h1 className="app-title">{target ? target.name : <Skeleton height={34} width={220} />}</h1>
           <p className="quiet">What could turn up in {name} next, and where it would come from. Built from every first record up to 2023.</p>
         </div>
         <div className="app-actions">
@@ -247,7 +248,7 @@ export function Dashboard() {
                   </span>
                   <span className="mini-act">
                     <Button size="sm" variant="ghost" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(`Why is ${r.common ? `the ${r.common}` : r.name} on ${name}'s list?`)}`}>Why?</Button>
-                    {id != null && <ShortlistButton compact row={r} place={id} placeName={name} year={TODAY} />}
+                    {id != null && <ShortlistButton compact row={r} place={id} placeName={target?.name ?? String(id)} year={TODAY} />}
                   </span>
                 </li>
               ))}
@@ -263,7 +264,7 @@ export function Dashboard() {
             <p className="card-body">Nothing saved for {name} yet. Press the bookmark beside a species to keep it here.</p>
           ) : (
             <ul className="short-mini">
-              {mine.slice(0, 4).map((s) => <li key={s.species_id}><span className="sci">{s.name}</span>{s.common && <span className="quiet"> {s.common}</span>}</li>)}
+              {mine.slice(0, 4).map((s) => <li key={s.species_id}>{s.common ? <>{s.common} <span className="quiet sci">{s.name}</span></> : <span className="sci">{s.name}</span>}</li>)}
             </ul>
           )}
         </section>

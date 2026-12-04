@@ -1,6 +1,8 @@
 # STOWAWAY design system
 
-Version 4.1, "Night watch, with Pip" (4 December 2026). Controls come from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system. The discipline comes from Linear.
+Version 4.2, "Night watch, with Pip", built on Astryx (4 December 2026). Every screen is made from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system, from the smallest part (a status dot, a badge) to the frames (the app shell, the site's top nav). The discipline comes from Linear.
+
+Version 4.2 replaces the hand-made parts with Astryx ones on every screen: the app pages, the start page, the judges' page, the scorecard, the engine room, the site's header and footer, and the sidebar. The brand's headline sizes moved into the Astryx theme, so a headline is always an Astryx `Heading`. Sections 5 and 6 say which part does what.
 
 Version 4.1 is a pass for people who have never seen a watch list. It adds **Pip**, a drawn guide (section 6a), a plain-words layer (one word list, (i) tips, a note at the top of every app page), the track record counted in squares instead of ratios, a map shaded in five named classes with a note on what shading is not, and an [unslop](https://heydamir.design/unslop) pass (by Damir Sokolovsky, CC BY 4.0) that took out the grid backdrop, the colour washes, the globe's glow, the pill badge and tinted icon boxes. A second pass (issue 28) removed negative tracking from small text and periods from headings, drew the scorecard's simple rules in one neutral so the route graph is its only accent, and quieted the judges page's weight pills. Research behind it: lay readers misread uncertainty graphics by default and read frequencies ("6 in 100") better than ratios or percentages (Franconeri et al., 2021); a guide character helps when it is pulled, not pushed, and never speaks for the data (Mailchimp's Freddie and FiveThirtyEight's Fivey Fox, against Clippy); explained steps should be real lookups, not narrated reasoning.
 
@@ -155,15 +157,17 @@ The route graph itself is drawn in the accent, because it is the forecast.
 | Inter, with its optical-size axis | Everything: headlines use the Display cut automatically (`font-optical-sizing: auto`), reading text the Text cut | Features `cv11` and `ss03`; tabular figures for every number |
 | Geist Mono | Cypher, file names, hashes, IDs and scores only | Never for labels or eyebrows |
 
-| Style | Size | Weight | Tracking |
+Headlines are Astryx `Heading`s; the theme (`src/themes/stowaway/stowawayTheme.ts`) sets the display sizes, fluid, so phones need no second scale. Reading text is Astryx `Text`.
+
+| Style | Astryx | Size | Weight |
 | --- | --- | --- | --- |
-| Hero | 40 to 64 px | 600 | -0.032em |
-| Page title | 34 to 52 px | 600 | -0.03em |
-| Section heading | 28 to 40 px | 600 | -0.028em |
-| Card title | 16 to 21 px | 600 | -0.012 to -0.018em |
-| Lede | 17 to 19 px | 400 | -0.006em |
-| Body | 16 px, line height 1.6 | 400 | 0 |
-| Caption | 12.5 to 14 px | 400 or 500 | 0 |
+| Hero, a site page's name | `Heading type="display-1"` | 36 to 56 px | 600 |
+| Section of the site | `Heading type="display-2"` | 28 to 40 px | 600 |
+| An app page's name, the scorecard's | `Heading type="display-3"` | 24 to 32 px | 600 |
+| Card title | `Heading level={3}` or `4` | the theme's heading sizes | 600 |
+| Lede | `Text type="large"`, secondary | 18 px | 400 |
+| Body | `Text` | 15 px | 400 |
+| Caption | `Text type="supporting"` | 13 px | 400 |
 
 Scientific names are set in Inter italic at 500. Sentence case everywhere; no all-caps labels. Fonts are served from the site (`brand/fonts/`), Latin and Latin Extended, under the SIL Open Font License.
 
@@ -173,11 +177,11 @@ Two frames, for two audiences.
 
 | Frame | Pages | Layout |
 | --- | --- | --- |
-| The site, for anyone arriving | Start page, For judges, Scorecard, Engine room, not found | A sticky top bar, translucent with a hairline: the mark on the left, four links in the centre, the mode switch, GitHub and **Open the app** on the right. A full menu under 860 px |
+| The site, for anyone arriving | Start page, For judges, Scorecard, Engine room, not found | An Astryx `TopNav` in a sticky, translucent bar with a hairline: the mark on the left (`TopNavHeading`), four `TopNavItem`s in the centre, the mode switch, GitHub and **Open the app** on the right. Under 860 px the links move into an Astryx `MobileNav` drawer |
 | The app, for someone using it | Overview, Map of routes, Watch list, Follow a species, Ask, Shortlist | Astryx's app shell with a sidebar: the mark, **Your place** (the one place picker), the views in two sections, the graph's status card, links to the judges' page and the user guide. A drawer on phones |
 
 - **The visitor's place** is picked once (start page or sidebar), kept in the browser, and every app page starts there. An address with `?place=` still shows that place, with a button back to yours.
-- **Start page**: a split hero, the words on the left (a quiet "Checked against what really arrived" link, the question, a sentence, the place picker and one button) and the globe on the right with Pip in a crate saying hello once; the live list in a product frame under it; then how it works in four plain steps (one Pip each), the track record in squares, the journey, the words we use, who it is for, questions, and a closing band.
+- **Start page**: a split hero, the words on the left (a quiet "Checked against what really arrived" link, the question, a sentence, the place picker and one button) and the globe on the right with Pip in a crate saying hello once; the live list in an Astryx card under it; then how it works in four step cards (one Pip each), the track record in squares, the journey as four `ClickableCard`s, the words we use in a `MetadataList`, who it is for, questions in a `CollapsibleGroup`, and a closing card. Every section head is `SiteHead` in `ui/kit.tsx`.
 - **Overview**: a title and actions (copy link, CSV, open the full list); Pip's note; a wide "In short" card (the answer in a sentence, then three facts) beside a narrow "Last time, here" card (squares); the map and the top ten side by side, every species with a line saying where it would come from; then what to do if you see one, Ask and the shortlist.
 - **Map of routes**: a question as the title; Pip's note on how to read the map; the map large on the left with a sentence under it on what shading is not; a side column with the chosen route in sentences, the routes in a list, and what is within 800 km; the stepping-stone places under it.
 - Containers: 1200 px on the site, 1320 px in the app. Sections are 64 to 104 px apart on the site, cards 16 px apart in the app.
@@ -190,7 +194,9 @@ From version 4.2 the app's pages follow Astryx's own rules (`astryx docs princip
 
 ### From Astryx, themed
 
-Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented controls, selectors with search, typeahead, text area, switch, tables, banners, toasts, skeletons, code blocks, the app shell and its top nav. The top bar is sticky, translucent with a 16 px blur, a hairline under it, and the open page as a surface-2 pill.
+Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented controls, selectors with search, typeahead, text area, switch, tables, banners, toasts, skeletons, code blocks, cards, the app shell, its side nav and the site's top nav. The top bar is sticky, translucent with a 16 px blur, a hairline under it, and the open page as a surface-2 pill.
+
+The site's pages follow the same rule as the app's: tiles are `Card` (or `ClickableCard` when the whole tile is a link) in a `Grid` that reflows, the judges' command is a `CodeBlock`, the Relate ledger a `Table`, numbers are `Stats` (cards), and the footer is `Text` and `Link`. Hand-made CSS is left for the frame's widths and spacing, the hero's globe, Pip and the squares.
 
 ### STOWAWAY's own
 
@@ -205,9 +211,9 @@ Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented co
 | Squares | `ui/PerHundred.tsx` | The track record as a frequency: a 10 by 10 grid, hits in green ("about 6 in 100"), or one square per species on a place's list |
 | Outcome | `Outcome` in `ui/app/SpeciesList.tsx` | An Astryx `StatusDot` and the words: "Arrived 2004" (green) or "Not recorded by 2010" (neutral) |
 | Verdict and checks | `Verdict`, `Check` in `ui/kit.tsx` | An Astryx success `Badge`, "Passed"; each rule as a `StatusDot` and its sentence |
-| Stats | `ui/Stats.tsx` | A number and what it counts, in hairline tiles |
+| Stats | `ui/Stats.tsx` | A number and what it counts, each on an Astryx `Card`, in a `Grid` |
 | Tally | `Tally` in `ui/kit.tsx` | One 14 px square per hit, empty squares up to the list's length |
-| Sidebar and status | `ui/Shell.tsx` | The app frame; the status card shows each step of the first build with a progress bar, then "Graph ready" |
+| Sidebar and status | `ui/Shell.tsx` | The app frame on Astryx `SideNav`: `SideNavHeading`, the place picker, `SideNavItem`s (the shortlist's count is a `Badge`), and a muted `Card` with the graph's status: a progress bar during the first build, then a green `StatusDot` and "Graph ready" |
 | Loading card | `Loader` in `ui/kit.tsx` | Pip searching, the steps of the first build ticked off as they finish, and one plain line to read while you wait |
 | Architecture | `ui/Architecture.tsx` | The system diagram on the judges' page |
 | Dossier | `.dossier` | The panel beside a list: the chosen species, its routes and its map |

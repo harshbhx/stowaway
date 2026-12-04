@@ -15,6 +15,7 @@ import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel, type PlaceRow } fro
 import { GroupControl, YearControl } from "../ui/controls";
 import { Download, Layers, LinkIcon } from "../ui/icons";
 import { A, Loader, Note, PageHead, Tally } from "../ui/kit";
+import { Guide } from "../ui/pip/Guide";
 import { QueryStrip } from "../ui/query";
 import { CountryMap } from "../ui/CountryMap";
 import { useHome } from "../lib/place";
@@ -181,6 +182,9 @@ export function Watch() {
       </PageHead>
       <div className={view === "graph" ? "wrap deck wide" : "wrap deck"}>
         <div className="deck-main">
+          <Guide id="watch" title="How to read a watch list">
+            <p>Each row is a foreign species not yet recorded in {target?.name ?? "this place"}, most likely first, with the places it would come from. To see how good a list is, pick a past year such as 2000: you get the list as it would have looked then, and Reveal shows which species really arrived over the next ten years.</p>
+          </Guide>
           {today && (
             <>
               <Note title="Today's list can't be revealed yet">

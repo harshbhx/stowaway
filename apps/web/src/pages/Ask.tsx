@@ -18,6 +18,8 @@ import { download, shortlistCsv } from "../lib/csv";
 import { usePlaces } from "../lib/data";
 import { useHome } from "../lib/place";
 import { A, Note, PageHead } from "../ui/kit";
+import { Guide } from "../ui/pip/Guide";
+import { Pip } from "../ui/pip/Pip";
 import { QueryStrip } from "../ui/query";
 import "../styles/ask.css";
 
@@ -111,9 +113,9 @@ function TurnView({ turn }: { turn: Turn }) {
       )}
       {turn.notes.map((t, i) => <p key={i} className="ask-note small quiet">{t}</p>)}
       {turn.error ? (
-        <Note tone="caution" title="No answer this time">{turn.error}</Note>
+        <div className="ask-wait"><Pip mood="concerned" size={40} /><Note tone="caution" title="No answer this time">{turn.error}</Note></div>
       ) : turn.answer === null ? (
-        <p className="small quiet" role="status">{turn.mode === "claude" ? "Claude is working through the graph…" : "Working through the graph…"}</p>
+        <p className="ask-wait small quiet" role="status"><Pip mood="thinking" size={40} />{turn.mode === "claude" ? "Claude is looking things up in the records…" : "Looking things up in the records…"}</p>
       ) : (
         <div className="ask-answer" aria-live="polite">
           <Markdown text={turn.answer} />
@@ -240,10 +242,13 @@ export function Ask() {
   return (
     <>
       <PageHead title="Ask STOWAWAY">
-        Ask in plain words. An agent answers from the Relate graph in this tab, shows every query it ran, and can act for you: run a what-if on the graph, prepare a CSV, open the right list, or keep a shortlist.
+        Ask in your own words. An agent looks the answer up in the records in this tab and lists every lookup, so you can check it. It can also act for you: run a what-if, prepare a CSV, open the right list, or keep a shortlist.
       </PageHead>
       <div className="wrap deck">
         <div className="deck-main">
+          <Guide id="ask" mood="thinking" title="What the agent knows, and what it doesn't">
+            <p>It answers only from STOWAWAY's records: which species were first recorded where, and when, and the routes learned from them. It can be wrong, so every number in an answer comes from a lookup listed above it. It can't tell you how harmful a species is, or what to spray; your plant-protection office can.</p>
+          </Guide>
           {turns.length === 0 && (
             <section className="ask-empty" aria-labelledby="try">
               <h2 className="h3" id="try">Try one of these</h2>

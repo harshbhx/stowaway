@@ -1,6 +1,8 @@
-// Map of routes: where a place's new species come from, on real country shapes. Every place with a route in is
-// shaded by its strength; click one to see what that route is made of, or to make it your place. Beside the
-// map: the strongest routes, and the species already within 800 km. Under it: the stepping-stone places.
+// Map of routes: where a place's new species could come from, on real country shapes. Every place with a route
+// in is shaded in one of five named classes, and the ten strongest get a line (all of them on request). A note
+// says what shading is not: where species are now, or that pale places are safe. Tap a place to see, in a
+// sentence, what moved from there. Beside the map: the routes in a list; under it: what is already close by,
+// and the stepping-stone places.
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
@@ -13,6 +15,8 @@ import { useHome } from "../lib/place";
 import { CountryMap } from "../ui/CountryMap";
 import { YearControl } from "../ui/controls";
 import { A, Chip, Note } from "../ui/kit";
+import { Guide } from "../ui/pip/Guide";
+import { Term } from "../ui/Term";
 import { QueryStrip } from "../ui/query";
 import { REPO } from "../ui/Shell";
 
@@ -43,6 +47,7 @@ export function MapPage() {
   const [hubs, setHubs] = useState<QueryResult<HubRow> | null>(null);
   const [showThin, setShowThin] = useState(false);
   const [sort, setSort] = useState<"moved" | "q">("moved");
+  const [allArcs, setAllArcs] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -95,8 +100,8 @@ export function MapPage() {
     <div className="app-page">
       <div className="app-head">
         <div className="app-head-text">
-          <h1 className="app-title">Routes into {target ? name : "…"}</h1>
-          <p className="quiet">Each shaded place sent species here in the ten years from {learnFrom} to {learnTo}: the darker, the larger the share of its species that turned up here next. Click a place to see its route.</p>
+          <h1 className="app-title">Where could new species reach {target ? name : "your place"} from?</h1>
+          <p className="quiet">The darker a country, the larger the share of its species that turned up in {name} in the ten years {learnFrom} to {learnTo}. Tap a country to see what moved.</p>
         </div>
         <div className="app-controls">
           <YearControl value={year} onChange={(y) => set("year", String(y))} />
@@ -111,6 +116,10 @@ export function MapPage() {
 
       {error && <Note tone="caution" title="The query failed">{error}</Note>}
 
+      <Guide id="map" title="How to read this map">
+        <p>Each shaded country has sent foreign species to {name} before; the lines show the ten strongest <Term k="route">routes</Term>. Shading doesn't show where species are now, and pale or blank countries aren't safe: they may just have fewer records.</p>
+      </Guide>
+
       <div className="map-layout">
         <div className="map-main">
         <section className="card map-card big" aria-label={`Map of routes into ${name}`}>
@@ -118,6 +127,7 @@ export function MapPage() {
             places={places}
             target={place}
             routes={best.map((r) => ({ from: r.id, q: r.q }))}
+            arcs={allArcs ? best.length : 10}
             onPick={(id) => (id === place ? set("from", null) : set("from", String(id)))}
             wheel="always"
             label={`Map of the routes into ${name}${best.length ? `. Strongest from ${best.slice(0, 6).map((r) => r.name).join(", ")}` : ""}`}
@@ -125,8 +135,12 @@ export function MapPage() {
           {!routes && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
           {!info && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
         </section>
+          <div className="map-under">
+            <p className="small quiet">Shading shows the past: how strongly each country sent species to {name}. It is not where species are today, and a pale country is not a safe one.</p>
+            {best.length > 10 && <button type="button" className="linklike small" onClick={() => setAllArcs((v) => !v)}>{allArcs ? "Show the ten strongest lines" : `Draw all ${best.length} routes`}</button>}
+          </div>
           <section className="card" aria-labelledby="near-h">
-            <div className="card-head"><h2 id="near-h">Already within 800 km</h2></div>
+            <div className="card-head"><h2 id="near-h"><Term k="nearby">Already within 800 km</Term></h2></div>
             {!near ? (
               <div className="mini-wait">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={26} index={i} />)}</div>
             ) : near.rows.length === 0 ? (
@@ -151,17 +165,30 @@ export function MapPage() {
               {picked.length === 0 ? (
                 <p className="card-body">No route from {pickedPlace.name} into {name} was learned for {yearLabel(year)}: none of its species could have moved here in those years, or too few records exist.</p>
               ) : (
-                <dl className="kv">
-                  <dt className="head">Species group</dt><dd className="head">Strength</dd>
-                  {picked.map((r) => (
-                    <Fragment key={r.group}>
-                      <dt><Chip group={r.group}>{r.group}</Chip> <span className="small quiet">{r.moved} of {r.eligible} moved</span></dt>
-                      <dd>{r.q.toFixed(3)}</dd>
-                    </Fragment>
-                  ))}
-                </dl>
+                <>
+                  <ul className="picked-lines">
+                    {picked.map((r) => (
+                      <li key={r.group}>
+                        <Chip group={r.group}>{r.group}</Chip>
+                        <span><b>{r.moved} of {r.eligible}</b> {r.group === "other" ? "other species" : r.group} found in {pickedPlace.name} but not in {name} by {learnFrom - 1} were recorded in {name} by {learnTo}.</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <details className="more">
+                    <summary>Route strength, as the model scores it</summary>
+                    <dl className="kv">
+                      <dt className="head">Species group</dt><dd className="head">Strength</dd>
+                      {picked.map((r) => (
+                        <Fragment key={r.group}>
+                          <dt>{r.group}</dt>
+                          <dd>{r.q.toFixed(3)}</dd>
+                        </Fragment>
+                      ))}
+                    </dl>
+                    <p className="small quiet" style={{ margin: 0 }}>A share smoothed toward the average route, so a route seen in few species doesn't look stronger than it is. The <A href="/docs/model">model page</A> has the formula.</p>
+                  </details>
+                </>
               )}
-              {picked[0] && <p className="small quiet" style={{ margin: 0 }}>"{picked[0].moved} of {picked[0].eligible} moved": of the {picked[0].group} in {pickedPlace.name} and not in {name} by {learnFrom - 1}, how many were first recorded in {name} by {learnTo}.</p>}
               <div className="row-actions">
                 <Button size="sm" label={`Make ${pickedPlace.name} your place`} onClick={() => { home.setHome(pickedPlace.id); setSp(new URLSearchParams({ place: String(pickedPlace.id), ...(year !== 2023 ? { year: String(year) } : {}) }), { replace: true }); }} />
               </div>
@@ -206,7 +233,7 @@ export function MapPage() {
       </div>
 
       <section className="card" aria-labelledby="hubs">
-        <div className="card-head"><h2 id="hubs">Stepping-stone places, {learnFrom} to {learnTo}</h2></div>
+        <div className="card-head"><h2 id="hubs"><Term k="hub">Stepping-stone places</Term>, {learnFrom} to {learnTo}</h2></div>
         <p className="card-body">The places the world's new species most often came through on their way somewhere else: species recorded there that then turned up next in a place its routes lead to. A description of the past, not a warning: the early-warning effect held for 2000 but not for 1990 (<A href={`${REPO}/blob/main/results/HUBS.md`}>the check</A>).</p>
         {!hubs ? <Skeleton height={120} /> : (
           <ol className="hub-list">

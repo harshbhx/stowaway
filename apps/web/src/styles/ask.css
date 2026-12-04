@@ -69,3 +69,7 @@
 .ask-side p { margin: 0; }
 .ask-short { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ask-short li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+/* Pip beside a pending or failed answer: the words carry the state, Pip keeps them company */
+.ask-wait { display: flex; gap: 12px; align-items: center; margin: 0; }
+.ask-wait > :last-child { flex: 1; min-width: 0; }

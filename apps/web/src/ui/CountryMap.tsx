@@ -32,9 +32,22 @@ function owners(places: PlaceRow[], shapes: Shape[]) {
   return own;
 }
 
-export function CountryMap({ places, target, routes = [], marks = [], onPick, label, height, wheel = "modifier" }: {
+/** Route strength in five classes, named in words (a newcomer reads words, not a colour ramp). */
+export const ROUTE_CLASSES = ["Very weak", "Weak", "Medium", "Strong", "Very strong"] as const;
+const CLASS_OP = [0.2, 0.36, 0.52, 0.7, 0.9];
+
+/** Each source's class: fifths by rank, so every class holds about as many places whatever the spread. */
+export function routeClasses(strength: Map<number, number>): Map<number, number> {
+  const sorted = [...strength].sort((a, b) => a[1] - b[1]);
+  const n = sorted.length;
+  return new Map(sorted.map(([id], i) => [id, n <= 1 ? 4 : Math.min(4, Math.floor((i / n) * 5))]));
+}
+
+export function CountryMap({ places, target, routes = [], marks = [], onPick, label, height, wheel = "modifier", arcs: arcCount = 30 }: {
   places: PlaceRow[] | null; target: number | null; routes?: MapRoute[]; marks?: MapMark[];
   onPick?: (id: number) => void; label: string; height?: number | string;
+  /** how many of the strongest routes get a line drawn in (the shading shows them all) */
+  arcs?: number;
   /** "always": the wheel zooms (a full-page map); "modifier": only with Ctrl or a pinch, so the page still scrolls */
   wheel?: "always" | "modifier";
 }) {
@@ -56,6 +69,7 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
     return m;
   }, [routes]);
   const maxQ = Math.max(1e-9, ...strength.values());
+  const classOf = useMemo(() => routeClasses(strength), [strength]);
   const markBy = useMemo(() => new Map(marks.map((m) => [m.id, m])), [marks]);
   const t = target != null ? byId.get(target) : undefined;
   const at = (p: PlaceRow) => projection([p.lon, p.lat]) ?? [0, 0];
@@ -70,13 +84,13 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
     const m = markBy.get(p.id);
     if (m) return { cls: m.kind, op: 1 };
     const q = strength.get(p.id);
-    if (q != null) return { cls: "src", op: 0.18 + 0.72 * (q / maxQ) };
+    if (q != null) return { cls: "src", op: CLASS_OP[classOf.get(p.id) ?? 0] };
     return { cls: "plain", op: 0 };
   };
   const tip = (p: PlaceRow) => {
     const q = strength.get(p.id);
     const m = markBy.get(p.id);
-    return { text: p.name, sub: p.id === target ? "the chosen place" : m?.label ?? (q != null ? `route strength ${q.toFixed(3)}` : `${p.records.toLocaleString()} first records`) };
+    return { text: p.name, sub: p.id === target ? "the chosen place" : m?.label ?? (q != null ? `${ROUTE_CLASSES[classOf.get(p.id) ?? 0]} route in` : `${p.records.toLocaleString()} first records`) };
   };
 
   const toLocal = (e: { clientX: number; clientY: number }) => {
@@ -122,9 +136,9 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
     setView({ k, x: W / 2 - tx * k, y: H / 2 - ty * k });
   };
 
-  // arcs: the strongest 30 routes, from the source's point to the target's
+  // arcs: the strongest routes (ten by default on the map page), from the source's point to the target's
   const arcs = t
-    ? [...strength].sort((a, b) => b[1] - a[1]).slice(0, 30).flatMap(([id, q]) => {
+    ? [...strength].sort((a, b) => b[1] - a[1]).slice(0, arcCount).flatMap(([id, q]) => {
         const s = byId.get(id);
         if (!s || id === target) return [];
         const [sx, sy] = at(s);
@@ -209,7 +223,13 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
       </div>
       <div className="cmap-legend" aria-hidden="true">
         {t && <span><i className="sw target" />{t.name}</span>}
-        {routes.length > 0 && <span className="ramp"><i className="sw grad" />Route in: weak to strong</span>}
+        {routes.length > 0 && (
+          <span className="ramp">
+            <span>Route in</span>
+            {ROUTE_CLASSES.map((c, i) => <i key={c} className="sw step" style={{ ["--op" as string]: CLASS_OP[i] }} title={c} />)}
+            <span className="ramp-ends">{ROUTE_CLASSES[0].toLowerCase()} to {ROUTE_CLASSES[4].toLowerCase()}</span>
+          </span>
+        )}
         {marks.some((m) => m.kind === "here") && <span><i className="sw here" />Recorded there</span>}
         {marks.some((m) => m.kind === "cand") && <span><i className="sw cand" />On the list</span>}
         {marks.some((m) => m.kind === "hit") && <span><i className="sw hit" />Arrived</span>}

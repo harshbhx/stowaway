@@ -13,7 +13,7 @@ import { useHome } from "../lib/place";
 import { fetchList, rankList, TODAY } from "../lib/lists";
 import { PlacePicker } from "./controls";
 import { Chip } from "./kit";
-import { BoardCols, GROUP_NAME } from "./WatchCard";
+import { BoardCols, GROUP_NAME, SpeciesName } from "./WatchCard";
 
 const SHOW = 10;
 
@@ -89,7 +89,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
         <div className="board-title">
           <h2 id="quick-board">Expected in {target?.name ?? "your country"}</h2>
           <p className="board-sub">
-            The foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, after setting aside ${aside} that GBIF already holds records of there` : ""}. Pick any of 267 places.
+            The foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, leaving out ${aside} that are already seen there` : ""}. None of them is recorded there yet.
           </p>
         </div>
         {picker && (
@@ -98,7 +98,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
           </div>
         )}
       </div>
-      <BoardCols outcome="Ask the agent" />
+      <BoardCols outcome="Ask the agent" odds="How likely, against the first" />
       <div aria-busy={!live && !error}>
         {error && !shown ? (
           <p className="small quiet" style={{ padding: 16, margin: 0 }}>The graph couldn't answer: {error}</p>
@@ -119,14 +119,13 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
                   <div className="brow static">
                     <span className="brank">{i + 1}</span>
                     <span>
-                      <span className="bname sci">{r.name}</span>
-                      {r.common && <span className="bcommon">{r.common}</span>}
-                      <span className="bmeta"><Chip group={r.group}>{r.fine || GROUP_NAME[r.group]}</Chip>{live && <span>in {r.spread} {r.spread === 1 ? "place" : "places"}</span>}</span>
+                      <SpeciesName name={r.name} common={r.common} />
+                      <span className="bmeta"><Chip group={r.group}>{r.fine || GROUP_NAME[r.group]}</Chip>{live && <span>already in {r.spread} {r.spread === 1 ? "place" : "places"}</span>}</span>
                     </span>
                     <span className="bfrom">{live ? top.map((v, k) => <span key={v.placeId}>{k > 0 && (k === top.length - 1 ? " and " : ", ")}<b>{v.place}</b></span>) : <span className="quiet small">routes arrive with the graph</span>}</span>
                     <span className="bodds">
                       <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                      <span className="num">score {r.score.toFixed(3)}</span>
+                      <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as the first</span>
                     </span>
                     <span className="bout"><Button size="sm" variant="secondary" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(why)}`}>Ask why</Button></span>
                   </div>
@@ -142,7 +141,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
             {live ? (
               <>Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>seen_in.cypher</code> answered in {ms.toFixed(0)} ms, no server involved.{quick && (agrees ? <> Matches the forecast sealed on {quick.sealedOn}.</> : <> Differs from the forecast sealed on {quick.sealedOn}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
             ) : (
-              <>From the forecast sealed on {quick?.sealedOn}, while Relate builds the graph in this tab ({info ? "asking the graph" : stage.label.toLowerCase()}). The live answer replaces it.</>
+              <>This is the forecast we sealed on {quick?.sealedOn}. Your browser is reading the records now ({info ? "asking the graph" : stage.label.toLowerCase()}); the live answer, with where each would come from, replaces it in a moment.</>
             )}
           </p>
           <Button label="Open the full list" href={`/watch?place=${id}&year=${TODAY}&group=all`} />

@@ -12,6 +12,7 @@ import { toFulltext } from "../lib/search";
 import { YearControl } from "../ui/controls";
 import { Layers } from "../ui/icons";
 import { A, Chip, Loader, Note, PageHead, Stamp } from "../ui/kit";
+import { Guide } from "../ui/pip/Guide";
 import { QueryStrip } from "../ui/query";
 import { CountryMap, type MapMark } from "../ui/CountryMap";
 import { GROUP_NAME } from "../ui/WatchCard";
@@ -142,10 +143,13 @@ export function Species() {
   return (
     <>
       <PageHead title="Follow one species" controls={bar}>
-        The model turned around: one species, every place. Where is it likely to be recorded next?
+        One species, every place: where it is recorded already, and where it is most likely to be recorded next.
       </PageHead>
       <div className="wrap deck">
         <div className="deck-main">
+          <Guide id="species" mood="searching" title="Look up any species">
+            <p>Type a name, everyday or scientific. The map shows where the species has been recorded and the places its routes point to next; the list says when it first arrived in each place.</p>
+          </Guide>
           {error && <Note tone="caution" title="The query failed">{error}</Note>}
           {!card ? <Skeleton height={96} /> : (
             <div style={{ display: "grid", gap: 8 }}>

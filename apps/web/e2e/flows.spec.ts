@@ -7,12 +7,12 @@ test("reveal stamps what arrived and scores the list against both rules", async 
   const problems = watchConsole(page);
   await page.goto("/watch?place=80&year=2000&group=insects");
   await ready(page);
-  await expect(page.locator("ol.cards li").first()).toContainText("Aedes albopictus");
+  await expect(page.locator(".species-list li").first()).toContainText("Aedes albopictus");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
-  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("Arrived 2004");
+  await expect(page.locator(".outcome.arrived").first()).toHaveText("Arrived 2004");
   await expect(page.locator(".tally")).toContainText("Route graph");
   await expect(page.locator(".tally")).toContainText("Size rule");
-  await expect(page.locator(".stamp.notyet").first()).toHaveText("Not recorded by 2010");
+  await expect(page.locator(".outcome.notyet").first()).toHaveText("Not recorded by 2010");
   await page.waitForTimeout(2500);
   await expectAccessible(page);
   expect(problems).toEqual([]);
@@ -20,7 +20,7 @@ test("reveal stamps what arrived and scores the list against both rules", async 
 
 test("a shared link opens the list already revealed", async ({ page }) => {
   await page.goto("/watch?place=80&year=2000&group=insects&reveal=1");
-  await expect(page.locator(".stamp:not(.notyet)").first()).toHaveText("Arrived 2004", { timeout: 150_000 });
+  await expect(page.locator(".outcome.arrived").first()).toHaveText("Arrived 2004", { timeout: 150_000 });
 });
 
 test("the query strip shows the Cypher that ran", async ({ page }) => {
@@ -46,9 +46,9 @@ test("today's list is checked against GBIF and sets present species aside", asyn
   await ready(page);
   await expect(page.locator("h1")).toContainText("Germany");
   await expect(page.locator(".board-notes")).toContainText(/species that GBIF already holds 10 or more records of in Germany are set aside/);
-  await page.getByRole("button", { name: /^Show the \d+ set aside$/ }).click();
-  await expect(page.locator(".aside-row").first()).toContainText(/GBIF: [\d,]+ records in Germany/);
-  await expect(page.locator("ol.cards li").first()).toContainText(/GBIF: none in Germany/);
+  await page.getByText(/^The \d+ set aside: GBIF already has records in Germany$/).click();
+  await expect(page.locator(".set-aside li").first()).toContainText(/GBIF: [\d,]+ records in Germany/);
+  await expect(page.locator(".species-list li").first()).toContainText(/GBIF: none in Germany/);
 });
 
 test("species search finds a species by its common name", async ({ page }) => {

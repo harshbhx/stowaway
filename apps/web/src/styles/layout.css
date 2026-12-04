@@ -314,6 +314,11 @@ details.more[open] { gap: 12px; }
 }
 
 /* a species' own page: the everyday name leads, the scientific name follows in italics */
-.sp-title { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(32px, 4vw, 52px); line-height: 1.06; letter-spacing: -0.03em; color: var(--t1); }
-.sp-title.sci { font-weight: 500; }
-.sp-latin { font-size: 17px; color: var(--t2); }
+
+/* Pages built on Astryx's Layout (ui/app/AppPage.tsx): the frame gives the layout the app shell's
+   full height, so on a desktop the header stays put while the content and the panel scroll. */
+.app-main:has(> .app-page-frame) { height: 100%; }
+.app-page-frame { height: 100%; min-height: 0; }
+.compare { width: 112px; }
+.sp-title.sci { font-style: italic; }
+.guide-text p { margin: 0; }

@@ -1,0 +1,115 @@
+// A ranked list of species, one Astryx ListItem per species: its rank, its everyday name (the scientific
+// name under it), its group, where it would come from, and a bar against number 1, or, once a past list
+// is revealed, whether it was recorded in the ten years after. Picking a row selects it for the panel.
+import type { ReactNode } from "react";
+import { HStack } from "@astryxdesign/core/HStack";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
+import { VStack } from "@astryxdesign/core/VStack";
+import type { SeenRow, WatchRow } from "../../engine/types";
+import { the } from "../../lib/names";
+import { GROUP_PAINT } from "../paints";
+
+const GROUP_WORD: Record<string, string> = { insects: "Insect", plants: "Plant", other: "Other" };
+const TOKEN: Record<string, "orange" | "teal" | "purple"> = { orange: "orange", teal: "teal", purple: "purple" };
+
+/** "Barbados (1993), Cuba (1995) and Fiji (1988), and 2 more" */
+export function fromLine(row: Pick<WatchRow, "via">, shown = 3): string {
+  const top = [...row.via].sort((a, b) => b.q - a.q).slice(0, shown).map((v) => `${the(v.place)} (${v.since})`);
+  const list = top.length < 2 ? top.join("") : `${top.slice(0, -1).join(", ")} and ${top[top.length - 1]}`;
+  const more = row.via.length - top.length;
+  return more > 0 ? `${list}, and ${more} more` : list;
+}
+
+/** The species' group as a coloured token: the colour is a category, the word carries the meaning. */
+export function GroupToken({ group, fine }: { group: string; fine?: string | null }) {
+  const paint = GROUP_PAINT[group];
+  return <Token size="sm" label={fine || GROUP_WORD[group] || group} color={paint ? TOKEN[paint] : "gray"} />;
+}
+
+/** What happened in the ten years after a past list: "Arrived 2004", or "Not recorded by 2010". */
+export function Outcome({ year, by }: { year: number | null; by: number }) {
+  const text = year == null ? `Not recorded by ${by}` : `Arrived ${year}`;
+  return (
+    <HStack gap={1.5} vAlign="center" className={year == null ? "outcome notyet" : "outcome arrived"}>
+      <StatusDot variant={year == null ? "neutral" : "success"} label={year == null ? "Not recorded" : "Arrived"} />
+      <Text type="supporting" color={year == null ? "secondary" : "primary"} weight={year == null ? undefined : "medium"}>{text}</Text>
+    </HStack>
+  );
+}
+
+/** A bar for how a species' score compares with number 1's. Only the order is meant to be read. */
+export function Compare({ score, max, rank }: { score: number; max: number; rank: number | null }) {
+  const pct = Math.max(3, Math.round((score / max) * 100));
+  return (
+    <div className="compare">
+      <ProgressBar label={rank === 1 ? "Number 1" : `${pct}% of number 1`} value={pct} isLabelHidden />
+    </div>
+  );
+}
+
+export function SpeciesName({ name, common }: { name: string; common: string | null }) {
+  return common ? <>{common}</> : <i>{name}</i>;
+}
+
+export function SpeciesList({
+  rows,
+  max,
+  selected,
+  onSelect,
+  ranked = true,
+  outcome,
+  seen,
+  country,
+  header,
+}: {
+  rows: WatchRow[];
+  max: number;
+  selected: number | null;
+  onSelect: (id: number) => void;
+  /** false for set-aside species, which have no rank */
+  ranked?: boolean;
+  /** after Reveal: the year each species arrived (absent = not recorded) and the window's last year */
+  outcome?: { arrived: Map<number, number>; by: number };
+  /** Today's lists: GBIF's evidence per species, and the place it was checked in */
+  seen?: Map<number, SeenRow>;
+  country?: string;
+  header?: ReactNode;
+}) {
+  return (
+    <List hasDividers density="spacious" header={header}>
+      {rows.map((r, i) => {
+        const ev = seen?.get(r.id);
+        const there = !!ev && ev.records > 0;
+        return (
+          <ListItem
+            key={r.id}
+            itemKey={r.id}
+            isSelected={selected === r.id}
+            onClick={() => onSelect(r.id)}
+            align="first-line"
+            startContent={<Text type="body" color="secondary" hasTabularNumbers>{ranked ? i + 1 : "–"}</Text>}
+            label={<SpeciesName name={r.name} common={r.common} />}
+            description={
+              <VStack gap={1}>
+                {r.common && <Text type="supporting" color="secondary"><i>{r.name}</i></Text>}
+                <HStack gap={1.5} vAlign="center" wrap="wrap">
+                  <GroupToken group={r.group} fine={r.fine} />
+                  <Text type="supporting" color="secondary">in {r.spread} {r.spread === 1 ? "place" : "places"}</Text>
+                  {r.possiblyNative && <Token size="sm" color="yellow" label="Possibly native here" />}
+                  {there && <Token size="sm" color="yellow" label={`GBIF: ${ev!.records.toLocaleString("en")} records in ${country}`} />}
+                  {ev && !there && ev.checked && ev.scope && <Token size="sm" color="green" label={`GBIF: none in ${country}`} />}
+                </HStack>
+                {r.via.length > 0 && <Text type="supporting">Would come from {fromLine(r)}</Text>}
+              </VStack>
+            }
+            endContent={outcome && ranked ? <Outcome year={outcome.arrived.get(r.id) ?? null} by={outcome.by} /> : ranked ? <Compare score={r.score} max={max} rank={i + 1} /> : undefined}
+          />
+        );
+      })}
+    </List>
+  );
+}

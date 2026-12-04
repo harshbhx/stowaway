@@ -27,6 +27,6 @@ export async function expectAccessible(page: Page) {
 }
 
 /** The graph is loaded and the first watch-list rows are on screen. */
-export async function ready(page: Page, selector = "ol.cards li") {
+export async function ready(page: Page, selector = ".species-list li, ol.cards li") {
   await page.waitForSelector(selector, { timeout: 150_000 });
 }

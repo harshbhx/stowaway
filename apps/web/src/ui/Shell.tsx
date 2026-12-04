@@ -204,7 +204,7 @@ export function AppFrame({ children }: { children?: ReactNode }) {
     </SideNav>
   );
   return (
-    <AppShell sideNav={nav} variant="wash" height="fill" contentPadding={0}>
+    <AppShell sideNav={nav} height="fill" contentPadding={0}>
       <div id="content" className="app-main" tabIndex={-1}>{children ?? <Outlet />}</div>
     </AppShell>
   );

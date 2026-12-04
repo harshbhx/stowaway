@@ -26,7 +26,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     points: [
       "Live at stowaway.byharsh.cv, no account, no server: the graph is built in your tab and kept in browser storage.",
       "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV and share links.",
-      "31 pipeline tests, 108 unit tests, 53 browser tests checked with axe in both colour modes, all in CI.",
+      "31 pipeline tests, 108 unit tests, 55 browser tests checked with axe in both colour modes, all in CI.",
     ],
     links: [["/dashboard", "Open the app"], [`${REPO}/actions`, "CI runs"]],
   },

@@ -13,6 +13,7 @@ import { YearControl } from "../ui/controls";
 import { Layers } from "../ui/icons";
 import { A, Chip, Loader, Note, PageHead, Stamp } from "../ui/kit";
 import { Guide } from "../ui/pip/Guide";
+import { SeenOne } from "../ui/SeenOne";
 import { QueryStrip } from "../ui/query";
 import { CountryMap, type MapMark } from "../ui/CountryMap";
 import { GROUP_NAME } from "../ui/WatchCard";
@@ -153,9 +154,9 @@ export function Species() {
           {error && <Note tone="caution" title="The query failed">{error}</Note>}
           {!card ? <Skeleton height={96} /> : (
             <div style={{ display: "grid", gap: 8 }}>
-              <h2 className="sci" style={{ margin: 0, fontSize: "clamp(34px, 4.4vw, 56px)", lineHeight: 1.05 }}>{card.name}</h2>
+              <h2 className={`sp-title${card.common ? "" : " sci"}`}>{card.common ?? card.name}</h2>
               <div className="legend" style={{ fontSize: 15, alignItems: "center" }}>
-                {card.common && <span style={{ color: "var(--color-text-primary)", fontSize: 18 }}>{card.common}</span>}
+                {card.common && <span className="sci sp-latin">{card.name}</span>}
                 <Chip group={card.group}>{card.fine || GROUP_NAME[card.group]}</Chip>
                 {card.gbifKey && <A href={`https://www.gbif.org/species/${card.gbifKey}`}>GBIF page</A>}
               </div>
@@ -229,6 +230,7 @@ export function Species() {
           <Note tone="caution" title="A weaker view than the watch list">
             This was not part of the registered test, and it is only a little better than ranking places by how many neighbours already have the species. Routes are pruned for one place's watch list, so arrivals in places with no kept route are missed. <A href="/docs/robustness" color="inherit" hasUnderline>The numbers</A>.
           </Note>
+          {card && <SeenOne name={card.common ?? card.name} />}
           <QueryStrip result={result} />
           {reveal && <QueryStrip result={reveal.result} />}
         </div>

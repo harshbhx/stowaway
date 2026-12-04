@@ -6,7 +6,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { localShortlist } from "../agent/shortlist";
 import { download, shortlistCsv } from "../lib/csv";
-import { Download } from "../ui/icons";
+import { Download, Printer } from "../ui/icons";
 import { Pip } from "../ui/pip/Pip";
 
 export function Shortlist() {
@@ -21,9 +21,11 @@ export function Shortlist() {
       <div className="app-head">
         <div className="app-head-text">
           <h1 className="app-title">Your shortlist</h1>
-          <p className="quiet">The species you chose to watch for, by place. Kept in this browser only; download it to share it.</p>
+          <p className="quiet">The species you chose to watch for, by place. Kept in this browser only; print it as a one-page briefing or download it to share it.</p>
+          <p className="print-only small">From STOWAWAY (stowaway.byharsh.cv), printed {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Each species is ranked by the routes into its place learned from first records up to 2023; most ranked species are never recorded within ten years. To report a sighting, contact your country's plant-protection office or environment agency.</p>
         </div>
         <div className="app-actions">
+          <Button size="sm" label="Print a briefing" icon={<Icon icon={Printer} size="sm" />} isDisabled={!items.length} onClick={() => window.print()} />
           <Button size="sm" label="Download CSV" icon={<Icon icon={Download} size="sm" />} isDisabled={!items.length} onClick={() => download("stowaway-shortlist.csv", shortlistCsv(items))} />
         </div>
       </div>

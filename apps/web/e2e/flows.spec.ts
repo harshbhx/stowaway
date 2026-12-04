@@ -56,7 +56,8 @@ test("species search finds a species by its common name", async ({ page }) => {
   const box = page.getByRole("combobox", { name: "Species" });
   await box.fill("harlequin");
   await page.getByRole("option", { name: /Harmonia axyridis/ }).click();
-  await expect(page.locator("#content h2")).toContainText("Harmonia axyridis");
+  // the everyday name leads; the scientific name sits under it (or leads when there is no everyday name)
+  await expect(page.locator(".sp-latin, .sp-title.sci").first()).toContainText("Harmonia axyridis");
   await expect(page).toHaveURL(/taxon=\d+/);
 });
 
@@ -169,4 +170,20 @@ test("Pip keeps still for people who ask for less motion", async ({ browser }) =
   await expect(eye).toBeAttached();
   expect(await eye.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   await ctx.close();
+});
+
+test("a page's note opens by itself only the first time, so returning visitors reach the list first", async ({ page }) => {
+  await page.goto("/map");
+  await expect(page.getByRole("complementary", { name: "How to read this map" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("complementary", { name: "How to read this map" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Explain this page" }).click();
+  await expect(page.getByRole("complementary", { name: "How to read this map" })).toBeVisible();
+});
+
+test("a species page leads with its everyday name and says what to do if you see it", async ({ page }) => {
+  await page.goto("/species?taxon=6178&year=2000");
+  await expect(page.locator(".sp-title")).not.toHaveText("", { timeout: 150_000 });
+  await expect(page.getByRole("heading", { name: /^Think you've seen / })).toBeVisible();
+  await expect(page.getByRole("link", { name: "IPPC country pages" }).first()).toHaveAttribute("href", "https://www.ippc.int/en/countries/");
 });

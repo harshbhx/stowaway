@@ -40,3 +40,4 @@ export const Check = make("M5 12l5 5 9-10");
 export const Close = make("M6 6l12 12M18 6 6 18");
 export const Help = make("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01");
 export const Flag = make("M5 21V4h11l-2 4 2 4H5");
+export const Printer = make("M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z");

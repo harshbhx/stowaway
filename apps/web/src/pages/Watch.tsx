@@ -183,7 +183,7 @@ export function Watch() {
       <div className={view === "graph" ? "wrap deck wide" : "wrap deck"}>
         <div className="deck-main">
           <Guide id="watch" title="How to read a watch list">
-            <p>Each row is a foreign species not yet recorded in {target?.name ?? "this place"}, most likely first, with the places it would come from. To see how good a list is, pick a past year such as 2000: you get the list as it would have looked then, and Reveal shows which species really arrived over the next ten years.</p>
+            <p>Each row is a foreign species not yet recorded in {target?.name ?? "this place"}, most likely first. To test a list, pick a past year such as 2000, then press Reveal to see which species really arrived.</p>
           </Guide>
           {today && (
             <>

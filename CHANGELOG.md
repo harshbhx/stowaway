@@ -2,6 +2,13 @@
 
 ## Unreleased (v4)
 
+- **Ask and the shortlist, rebuilt on Astryx** (issue 36):
+  - Ask is now an Astryx chat. Your question is a message, and the agent's lookups show as Astryx tool calls: each with its status, time and row count, and the Cypher behind it when opened.
+  - The answer sits in a card, and you type into Astryx's chat composer. The examples are cards you click.
+  - The settings, the shortlist and the MCP note sit in the side panel, and under the chat on a phone.
+  - The shortlist page lists species by place as list rows, with an empty state that says what to do. It still prints as a one-page briefing.
+  - About 50 lines of old Ask styles are gone.
+
 - **The overview and the map, rebuilt on Astryx** (issue 35):
   - The overview follows Astryx's dashboard pattern: the summary beside last time's record, three stat cards, then the top 10 as list rows next to the map, a question box with suggestion tokens, and the shortlist.
   - The map page keeps the map in the content and the routes in the side panel, as list rows with a bar. A picked country opens above the routes, with its numbers in sentences and its strength folded away. On a phone, the routes sit under the map.

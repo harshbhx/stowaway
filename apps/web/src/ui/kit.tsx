@@ -5,7 +5,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Link, type LinkProps } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { useEngine } from "../engine/client";
-import { Mark } from "./Mark";
+import { Pip } from "./pip/Pip";
 import { GROUP_PAINT } from "./paints";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
@@ -118,12 +118,12 @@ const STEPS: [string[], string][] = [
 ];
 
 /** The first visit: Relate builds the graph in this tab. Shows each step, so the wait reads as progress. */
-export function Loader({ title = "Preparing the graph" }: { title?: string }) {
+export function Loader({ title = "Getting the records ready" }: { title?: string }) {
   const { stage, error } = useEngine();
   const at = STEPS.findIndex(([s]) => s.includes(stage.stage));
   return (
     <div className="loader-card" role="status" aria-live="polite">
-      <Mark size={56} play={error ? "off" : "loop"} />
+      <Pip mood={error ? "concerned" : "searching"} size={88} />
       <h2 className="h3">{error ? "Relate could not start" : title}</h2>
       {error ? (
         <Note tone="caution" title="The graph engine failed">{error}</Note>
@@ -136,6 +136,7 @@ export function Loader({ title = "Preparing the graph" }: { title?: string }) {
           </ol>
           <div style={{ width: "100%" }}><ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} /></div>
           <p className="small quiet" style={{ margin: 0 }}>First visit only. Your browser keeps the graph, so next time this page opens at once. Nothing you do here leaves this tab.</p>
+          <p className="small loader-aside">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place.</p>
         </>
       )}
     </div>

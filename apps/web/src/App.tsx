@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { AppTheme } from "./ui/theme";
 import { AppFrame, SiteShell } from "./ui/Shell";
-import { Mark } from "./ui/Mark";
+import { Pip } from "./ui/pip/Pip";
 import { HomePlaceProvider } from "./lib/place";
 import { Landing } from "./pages/Landing";
 
@@ -33,9 +33,9 @@ function PageFallback() {
 function NotFound() {
   return (
     <section className="wrap" style={{ display: "grid", justifyItems: "start", gap: 20, paddingBlock: "clamp(72px, 12vw, 160px)" }}>
-      <Mark size={72} play="loop" />
+      <Pip mood="curious" size={112} follow />
       <h1 className="sign page-title">Nothing stowed away here</h1>
-      <p className="lede">This page doesn't exist. The species you're looking for might be on your watch list.</p>
+      <p className="lede">This page isn't on any route. The species you're looking for might be on your watch list.</p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <Button variant="primary" label="Open your place" href="/dashboard" />
         <Button label="Go to the start" href="/" />

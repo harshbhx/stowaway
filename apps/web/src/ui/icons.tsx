@@ -37,3 +37,6 @@ export const Chat = make("M4 5h16v11H9l-5 4z");
 export const Book = make("M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3");
 export const Gavel = make("M14 4l6 6M11 7l6 6M8 10l5-5 6 6-5 5zM3 21l7-7");
 export const Check = make("M5 12l5 5 9-10");
+export const Close = make("M6 6l12 12M18 6 6 18");
+export const Help = make("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01");
+export const Flag = make("M5 21V4h11l-2 4 2 4H5");

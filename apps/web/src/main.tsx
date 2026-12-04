@@ -7,6 +7,7 @@ import "./styles/brand.generated.css";
 import "./styles/mark.generated.css";
 import "./styles/app.css";
 import "./styles/layout.css";
+import "./styles/pip.css";
 import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(

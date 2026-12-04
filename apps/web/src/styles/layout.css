@@ -148,6 +148,9 @@ details.more[open] { gap: 12px; }
 .app-main:has(> .app-page-frame) { height: 100%; }
 .app-page-frame { height: 100%; min-height: 0; }
 .compare { width: 112px; }
+@media (max-width: 640px) { .compare { width: 64px; } }
+.sp-name { overflow-wrap: anywhere; }
+.row-trailing { padding-top: 4px; }
 .sp-title.sci { font-style: italic; }
 .guide-text p { margin: 0; }
 .map-frame { position: relative; }

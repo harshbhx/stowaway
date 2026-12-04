@@ -54,21 +54,23 @@ export function Scorecard() {
             Each capsule is the graph cut at the end of a year with nothing after it. Hits per 100 picks are averaged over the 30 places with the most records up to that year (chosen without looking ahead). "In Relate" is the Cypher watch list running on the sealed capsule file; the numpy twin is the same model in Python and must agree.
           </SectionHead>
           <div className="scroll-x">
-            <Table
-              idKey="year"
-              density="compact"
-              data={years.map((y) => ({
-                year: String(y.year), role: y.role, arrivals: y.arrivals.toLocaleString(), relate: fmt(y.relate.p100, 2), twin: fmt(y.methods.graph.p100, 2),
-                size: fmt(y.methods.size.p100, 2), neighbour: fmt(y.methods.neighbour.p100, 2), chance: fmt(y.chance_per_100, 2), auc: fmt(y.methods.graph.auc, 3),
-                ms: y.relate.medianQueryMs.toFixed(0), overlap: `${(y.relate.parityTop100Overlap * 100).toFixed(0)}%`,
-              }))}
-              columns={[
-                { key: "year", header: "Capsule" }, { key: "role", header: "Role" }, { key: "arrivals", header: "Arrivals", align: end },
-                { key: "relate", header: "Graph, in Relate", align: end, renderCell: (r) => <b>{r.relate}</b> },
-                { key: "twin", header: "Numpy twin", align: end }, { key: "size", header: "Size rule", align: end }, { key: "neighbour", header: "Neighbour", align: end },
-                { key: "chance", header: "Chance", align: end }, { key: "auc", header: "Graph AUC", align: end }, { key: "ms", header: "Query ms", align: end }, { key: "overlap", header: "Twin overlap", align: end },
-              ]}
-            />
+            <div style={{ minWidth: 1040 }}>
+              <Table
+                idKey="year"
+                density="compact"
+                data={years.map((y) => ({
+                  year: String(y.year), role: y.role, arrivals: y.arrivals.toLocaleString(), relate: fmt(y.relate.p100, 2), twin: fmt(y.methods.graph.p100, 2),
+                  size: fmt(y.methods.size.p100, 2), neighbour: fmt(y.methods.neighbour.p100, 2), chance: fmt(y.chance_per_100, 2), auc: fmt(y.methods.graph.auc, 3),
+                  ms: y.relate.medianQueryMs.toFixed(0), overlap: `${(y.relate.parityTop100Overlap * 100).toFixed(0)}%`,
+                }))}
+                columns={[
+                  { key: "year", header: "Capsule" }, { key: "role", header: "Role" }, { key: "arrivals", header: "Arrivals", align: end },
+                  { key: "relate", header: "Graph, in Relate", align: end, renderCell: (r) => <b>{r.relate}</b> },
+                  { key: "twin", header: "Numpy twin", align: end }, { key: "size", header: "Size rule", align: end }, { key: "neighbour", header: "Neighbour", align: end },
+                  { key: "chance", header: "Chance", align: end }, { key: "auc", header: "Graph AUC", align: end }, { key: "ms", header: "Query ms", align: end }, { key: "overlap", header: "Twin overlap", align: end },
+                ]}
+              />
+            </div>
           </div>
           <Card><VStack gap={3}>
             <Heading level={3}>Graph hits per 100 picks, capsule by capsule</Heading>
@@ -82,18 +84,20 @@ export function Scorecard() {
             Within one group the gain is smaller. Part of the overall gain comes from routes learning which kinds of species each place tends to receive.
           </SectionHead>
           <div className="scroll-x">
-            <Table
-              idKey="key"
-              density="compact"
-              data={years.flatMap((y) => Object.entries(y.byGroup).map(([g, r]) => ({
-                key: `${y.year}${g}`, year: String(y.year), group: g, graph: r.graph == null ? "n/a" : fmt(r.graph, 2), size: r.size == null ? "n/a" : fmt(r.size, 2),
-                neighbour: r.neighbour == null ? "n/a" : fmt(r.neighbour, 2), places: String(r.places),
-              })))}
-              columns={[
-                { key: "year", header: "Capsule" }, { key: "group", header: "Group" }, { key: "graph", header: "Graph", align: end },
-                { key: "size", header: "Size rule", align: end }, { key: "neighbour", header: "Neighbour", align: end }, { key: "places", header: "Places", align: end },
-              ]}
-            />
+            <div style={{ minWidth: 600 }}>
+              <Table
+                idKey="key"
+                density="compact"
+                data={years.flatMap((y) => Object.entries(y.byGroup).map(([g, r]) => ({
+                  key: `${y.year}${g}`, year: String(y.year), group: g, graph: r.graph == null ? "n/a" : fmt(r.graph, 2), size: r.size == null ? "n/a" : fmt(r.size, 2),
+                  neighbour: r.neighbour == null ? "n/a" : fmt(r.neighbour, 2), places: String(r.places),
+                })))}
+                columns={[
+                  { key: "year", header: "Capsule" }, { key: "group", header: "Group" }, { key: "graph", header: "Graph", align: end },
+                  { key: "size", header: "Size rule", align: end }, { key: "neighbour", header: "Neighbour", align: end }, { key: "places", header: "Places", align: end },
+                ]}
+              />
+            </div>
           </div>
         </section>
 

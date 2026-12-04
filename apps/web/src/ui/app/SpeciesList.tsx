@@ -9,6 +9,7 @@ import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import type { SeenRow, WatchRow } from "../../engine/types";
 import { the } from "../../lib/names";
 import { GROUP_PAINT } from "../paints";
@@ -52,8 +53,11 @@ export function Compare({ score, max, rank }: { score: number; max: number; rank
 }
 
 export function SpeciesName({ name, common }: { name: string; common: string | null }) {
-  return common ? <>{common}</> : <i>{name}</i>;
+  return <span className="sp-name">{common ? common : <i>{name}</i>}</span>;
 }
+
+/** Under this width a row has no room beside the name for an action: it moves under the row's text. */
+const NARROW_ROW = "(max-width: 640px)";
 
 export function SpeciesList({
   rows,
@@ -86,6 +90,7 @@ export function SpeciesList({
   country?: string;
   header?: ReactNode;
 }) {
+  const narrow = useMediaQuery(NARROW_ROW);
   return (
     <List hasDividers density="spacious" header={header}>
       {rows.map((r, i) => {
@@ -111,12 +116,13 @@ export function SpeciesList({
                   {ev && !there && ev.checked && ev.scope && <Token size="sm" color="green" label={`GBIF: none in ${country}`} />}
                 </HStack>
                 {r.via.length > 0 ? <Text type="supporting">Would come from {fromLine(r)}</Text> : noRoutes ? <Text type="supporting" color="secondary">{noRoutes}</Text> : null}
+                {narrow && trailing && <div className="row-trailing">{trailing(r, i)}</div>}
               </VStack>
             }
             endContent={
               <HStack gap={3} vAlign="center">
                 {outcome && ranked ? <Outcome year={outcome.arrived.get(r.id) ?? null} by={outcome.by} /> : ranked ? <Compare score={r.score} max={max} rank={i + 1} /> : null}
-                {trailing?.(r, i)}
+                {!narrow && trailing?.(r, i)}
               </HStack>
             }
           />

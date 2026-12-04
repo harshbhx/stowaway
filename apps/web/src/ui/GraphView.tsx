@@ -67,53 +67,55 @@ export function GraphView({ rows, target, max = 7, regionsMax = 12 }: { rows: Wa
       <div className="gv-pattern" aria-hidden="true">
         <span className="n">(:Taxon)</span><span className="e">-[:RECORDED_IN]-&gt;</span><span className="n">(:Region)</span><span className="e">-[:ROUTE]-&gt;</span><span className="n t">(:Region {"{"}{target}{"}"})</span>
       </div>
-      <svg viewBox={`0 0 1000 ${H}`} role="group" aria-label={`The graph behind this list: ${taxa.length} species, ${regions.length} places with routes into ${target}`}>
-        {/* RECORDED_IN: species to the places they are already in */}
-        {taxa.map((t, i) =>
-          [...t.via].filter((v) => regionIdx.has(v.placeId)).map((v, k) => {
-            const j = regionIdx.get(v.placeId)!;
-            const lit = recLit(t.id, v.placeId);
-            const y1 = ty(i), y2 = ry(j);
-            return (
-              <g key={`${t.id}-${v.placeId}`} className={`gv-rec${lit ? " lit" : ""}`}>
-                <path d={curve(X.taxon + 9, y1, X.region - 8, y2)} pathLength={1} style={{ "--d": `${(i * 6 + k) * 18}ms`, "--paint": `var(--sw-paint-${GROUP_PAINT[t.group] ?? "grey"})` } as CSSProperties} />
-                {focus && lit && (onTaxon(t.id) || onRegion(v.placeId)) && (
-                  <text x={(X.taxon + X.region) / 2} y={(y1 + y2) / 2 - 5} className="gv-elabel">{v.since}</text>
-                )}
-              </g>
-            );
-          }),
-        )}
-        {/* ROUTE: places to the target, thicker for a stronger route */}
-        {regions.map((r, j) => (
-          <g key={`r${r.id}`} className={`gv-route${routeLit(r.id) ? " lit" : ""}`}>
-            <path d={curve(X.region + 8, ry(j), X.target - 14, tgtY)} pathLength={1} style={{ strokeWidth: 1 + 6 * (r.q / qMax), "--d": `${400 + j * 30}ms` } as CSSProperties} />
-            {focus && routeLit(r.id) && <text x={X.region + 40} y={ry(j) - 6} className="gv-elabel">q {r.q.toFixed(3)}</text>}
+      <div className="scroll-x">
+        <svg viewBox={`0 0 1000 ${H}`} role="group" aria-label={`The graph behind this list: ${taxa.length} species, ${regions.length} places with routes into ${target}`}>
+          {/* RECORDED_IN: species to the places they are already in */}
+          {taxa.map((t, i) =>
+            [...t.via].filter((v) => regionIdx.has(v.placeId)).map((v, k) => {
+              const j = regionIdx.get(v.placeId)!;
+              const lit = recLit(t.id, v.placeId);
+              const y1 = ty(i), y2 = ry(j);
+              return (
+                <g key={`${t.id}-${v.placeId}`} className={`gv-rec${lit ? " lit" : ""}`}>
+                  <path d={curve(X.taxon + 9, y1, X.region - 8, y2)} pathLength={1} style={{ "--d": `${(i * 6 + k) * 18}ms`, "--paint": `var(--sw-paint-${GROUP_PAINT[t.group] ?? "grey"})` } as CSSProperties} />
+                  {focus && lit && (onTaxon(t.id) || onRegion(v.placeId)) && (
+                    <text x={(X.taxon + X.region) / 2} y={(y1 + y2) / 2 - 5} className="gv-elabel">{v.since}</text>
+                  )}
+                </g>
+              );
+            }),
+          )}
+          {/* ROUTE: places to the target, thicker for a stronger route */}
+          {regions.map((r, j) => (
+            <g key={`r${r.id}`} className={`gv-route${routeLit(r.id) ? " lit" : ""}`}>
+              <path d={curve(X.region + 8, ry(j), X.target - 14, tgtY)} pathLength={1} style={{ strokeWidth: 1 + 6 * (r.q / qMax), "--d": `${400 + j * 30}ms` } as CSSProperties} />
+              {focus && routeLit(r.id) && <text x={X.region + 40} y={ry(j) - 6} className="gv-elabel">q {r.q.toFixed(3)}</text>}
+            </g>
+          ))}
+          {/* nodes */}
+          {taxa.map((t, i) => (
+            <g key={`t${t.id}`} className={`gv-node gv-taxon${taxonLit(t.id) ? " lit" : ""}`} transform={`translate(${X.taxon} ${ty(i)})`}
+              tabIndex={0} role="button" aria-pressed={!!(pinned && pinned.kind === "taxon" && pinned.id === t.id)}
+              aria-label={`${t.name} #${i + 1}, score ${t.score.toFixed(3)}: recorded in ${t.via.length} places with a route into ${target}`} {...act({ kind: "taxon", id: t.id })}>
+              <circle r={9} style={{ fill: `var(--sw-paint-${GROUP_PAINT[t.group] ?? "grey"})` }} />
+              <text x={-20} y={-2} textAnchor="end" className="gv-name">{t.name}</text>
+              <text x={-20} y={15} textAnchor="end" className="gv-sub">#{i + 1}, score {t.score.toFixed(3)}</text>
+            </g>
+          ))}
+          {regions.map((r, j) => (
+            <g key={`n${r.id}`} className={`gv-node gv-region${regionLit(r.id) ? " lit" : ""}`} transform={`translate(${X.region} ${ry(j)})`}
+              tabIndex={0} role="button" aria-pressed={!!(pinned && pinned.kind === "region" && pinned.id === r.id)}
+              aria-label={`${r.name}: route into ${target} of strength ${r.q.toFixed(3)}; ${r.taxa.size} of these species are recorded here`} {...act({ kind: "region", id: r.id })}>
+              <rect x={-8} y={-6} width={16} height={12} rx={1.5} />
+              <text x={14} y={4} className="gv-place">{r.name}</text>
+            </g>
+          ))}
+          <g className="gv-node gv-target lit" transform={`translate(${X.target} ${tgtY})`}>
+            <circle r={14} />
+            <text y={36} textAnchor="middle" className="gv-tname">{target}</text>
           </g>
-        ))}
-        {/* nodes */}
-        {taxa.map((t, i) => (
-          <g key={`t${t.id}`} className={`gv-node gv-taxon${taxonLit(t.id) ? " lit" : ""}`} transform={`translate(${X.taxon} ${ty(i)})`}
-            tabIndex={0} role="button" aria-pressed={!!(pinned && pinned.kind === "taxon" && pinned.id === t.id)}
-            aria-label={`${t.name} #${i + 1}, score ${t.score.toFixed(3)}: recorded in ${t.via.length} places with a route into ${target}`} {...act({ kind: "taxon", id: t.id })}>
-            <circle r={9} style={{ fill: `var(--sw-paint-${GROUP_PAINT[t.group] ?? "grey"})` }} />
-            <text x={-20} y={-2} textAnchor="end" className="gv-name">{t.name}</text>
-            <text x={-20} y={15} textAnchor="end" className="gv-sub">#{i + 1}, score {t.score.toFixed(3)}</text>
-          </g>
-        ))}
-        {regions.map((r, j) => (
-          <g key={`n${r.id}`} className={`gv-node gv-region${regionLit(r.id) ? " lit" : ""}`} transform={`translate(${X.region} ${ry(j)})`}
-            tabIndex={0} role="button" aria-pressed={!!(pinned && pinned.kind === "region" && pinned.id === r.id)}
-            aria-label={`${r.name}: route into ${target} of strength ${r.q.toFixed(3)}; ${r.taxa.size} of these species are recorded here`} {...act({ kind: "region", id: r.id })}>
-            <rect x={-8} y={-6} width={16} height={12} rx={1.5} />
-            <text x={14} y={4} className="gv-place">{r.name}</text>
-          </g>
-        ))}
-        <g className="gv-node gv-target lit" transform={`translate(${X.target} ${tgtY})`}>
-          <circle r={14} />
-          <text y={36} textAnchor="middle" className="gv-tname">{target}</text>
-        </g>
-      </svg>
+        </svg>
+      </div>
       <figcaption className="gv-cap">
         {focusedTaxon ? (
           <>

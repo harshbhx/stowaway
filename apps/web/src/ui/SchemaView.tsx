@@ -40,19 +40,21 @@ export function SchemaView() {
   );
   return (
     <figure className="sv">
-      <svg viewBox="0 0 1000 330" role="img" aria-label={`The graph in this tab: ${Object.entries(L).map(([k, v]) => `${v} ${k} nodes`).join(", ")}; ${Object.entries(R).map(([k, v]) => `${v} ${k} relationships`).join(", ")}`}>
-        <defs>
-          <marker id="sv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" className="sv-head" /></marker>
-        </defs>
-        {edge("M178 150 C 300 110, 380 110, 452 140", "RECORDED_IN", 315, 96, "{year}")}
-        {edge("M178 176 C 300 222, 380 222, 452 190", "SEEN_IN", 315, 236, "{records}")}
-        {edge("M548 165 L 768 165", "IN", 658, 136)}
-        {edge("M478 124 C 440 20, 560 20, 522 124", "ROUTE", 500, 30, "{asOf, group, q}")}
-        {node(132, 165, "Taxon", "orange")}
-        {node(500, 165, "Region", "blue")}
-        {node(816, 165, "Subregion", "teal")}
-        <text x={500} y={300} textAnchor="middle" className="sv-props">Counted by Relate in this tab. Routes load one capsule at a time; GBIF's SEEN_IN loads with Today's lists.</text>
-      </svg>
+      <div className="scroll-x">
+        <svg viewBox="0 0 1000 330" role="img" aria-label={`The graph in this tab: ${Object.entries(L).map(([k, v]) => `${v} ${k} nodes`).join(", ")}; ${Object.entries(R).map(([k, v]) => `${v} ${k} relationships`).join(", ")}`}>
+          <defs>
+            <marker id="sv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" className="sv-head" /></marker>
+          </defs>
+          {edge("M178 150 C 300 110, 380 110, 452 140", "RECORDED_IN", 315, 96, "{year}")}
+          {edge("M178 176 C 300 222, 380 222, 452 190", "SEEN_IN", 315, 236, "{records}")}
+          {edge("M548 165 L 768 165", "IN", 658, 136)}
+          {edge("M478 124 C 440 20, 560 20, 522 124", "ROUTE", 500, 30, "{asOf, group, q}")}
+          {node(132, 165, "Taxon", "orange")}
+          {node(500, 165, "Region", "blue")}
+          {node(816, 165, "Subregion", "teal")}
+          <text x={500} y={300} textAnchor="middle" className="sv-props">Counted by Relate in this tab. Routes load one capsule at a time; GBIF's SEEN_IN loads with Today's lists.</text>
+        </svg>
+      </div>
     </figure>
   );
 }

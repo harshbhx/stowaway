@@ -2,6 +2,10 @@
 
 ## Unreleased (v4)
 
+- **A first paint before the script arrives** (issue 30). On a slow phone connection (1.6 Mbps, 150 ms, a 4× slower phone) the page used to stay blank for 3.8 s; it now says what it is at 1.5 s, in the visitor's colour mode, while the app loads.
+- **The docs open with STOWAWAY in one minute**, with Pip, in plain words, then say which pages to read for using it, for how it fits together and for the full method (the three layers the research recommends). (Issue 30)
+- **Cleaner for screen readers** (issue 30). The (i) tips sit beside headings instead of inside them, so a heading reads "Last time, here", not "Last time, here What "track record" means". The maps' descriptions now name the same places as the summary and the list beside them, instead of the strongest thin routes.
+
 - **Found by using the site as a newcomer, on a phone and a desktop** (issue 29). Pip's page notes now open by themselves only the first time you see a page, then wait folded as "Explain this page", so on a phone the watch list's species are on the first screen when you come back. Each species' "already in …" line wraps instead of being cut off. "Biggest source" says "None yet" instead of "No routes learned yet" for places where no single place sent species in the last decade, which had contradicted the map. The map and watch-list notes are shorter.
 - **The shortlist prints as a one-page briefing**: a Print button, and print styles that drop the app around it and add the date, the source and who to tell about a sighting. (Issue 29)
 - **Species pages lead with the everyday name**, the scientific name under it, and end with what to do if you think you've seen it (the same card as the overview, now one component). (Issue 29)

@@ -131,7 +131,7 @@ export function loadCore(exec: Exec, core: Core, onProgress: (label: string, pct
        CREATE (x)-[:RECORDED_IN {year: e[1]}]->(p)`,
       { rows: rows.slice(i, i + BATCH) },
     );
-    onProgress(`Loading species and first sightings (${Math.min(i + BATCH, rows.length).toLocaleString()} of ${rows.length.toLocaleString()})`, 0.05 + 0.85 * ((i + BATCH) / rows.length));
+    onProgress(`Loading species and first records (${Math.min(i + BATCH, rows.length).toLocaleString()} of ${rows.length.toLocaleString()})`, 0.05 + 0.85 * ((i + BATCH) / rows.length));
   }
   onProgress("Building search indexes", 0.93);
   must(exec, "CREATE FULLTEXT INDEX taxon_name FOR (t:Taxon) ON EACH [t.name, t.common]");

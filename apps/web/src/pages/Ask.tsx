@@ -143,7 +143,7 @@ function TurnView({ turn }: { turn: Turn }) {
 function Shortlist() {
   const stable = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
   return (
-    <section className="panel lamp ask-side" aria-labelledby="shortlist">
+    <section className="panel ask-side" aria-labelledby="shortlist">
       <h2 className="h3" id="shortlist">Your shortlist</h2>
       {stable.length === 0 ? (
         <p className="small quiet">Empty. Press <i>Add to shortlist</i> beside a species on any watch list, or ask Claude to, for example <i>"add the top three for India to my shortlist"</i>.</p>

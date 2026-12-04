@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-<h3 align="center">Which invasive species reaches your country next?</h3>
+<h3 align="center">Which foreign species could turn up in your country next?</h3>
 
-<p align="center">A Relate graph of 79,621 first sightings that ranks what's coming,<br>shows the routes behind each name, and grades its own past warnings.</p>
+<p align="center">A Relate graph of 79,621 first records that ranks what's coming,<br>shows the routes behind each name, explains it in plain words, and grades its own past warnings.</p>
 
 <p align="center">
   <a href="https://github.com/harshbhx/stowaway/actions/workflows/ci.yml"><img src="https://github.com/harshbhx/stowaway/actions/workflows/ci.yml/badge.svg" alt="CI"></a>

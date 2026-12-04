@@ -40,7 +40,7 @@ import { Term, Tip } from "../ui/Term";
 import type { WatchRow } from "../engine/types";
 import { useQuick } from "../ui/QuickBoard";
 import { ShortlistButton } from "../ui/ShortlistButton";
-import { GROUP_NAME } from "../ui/WatchCard";
+import { GROUP_NAME } from "../ui/app/SpeciesList";
 
 interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number }
 /** Routes learned from fewer species than this are mostly prior; the map page shows them on request. */

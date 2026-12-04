@@ -44,17 +44,17 @@ try {
   await open("/judges", ".crit");
   await shot("judges");
 
-  await open("/watch?place=80&year=2000&group=insects", "ol.cards li");
+  await open("/watch?place=80&year=2000&group=insects", ".species-list li");
   await shot("watch");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
   await page.waitForSelector(".tally");
   await page.waitForTimeout(2600);
   await shot("watch-reveal");
 
-  await open("/watch?place=67&year=2023&group=all", "ol.cards li");
+  await open("/watch?place=67&year=2023&group=all", ".species-list li");
   await shot("today-gbif");
 
-  await open("/species?taxon=6178&year=2000", "ol.cards li");
+  await open("/species?taxon=6178&year=2000", ".species-list li");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
   await page.waitForTimeout(2600);
   await shot("species");
@@ -74,7 +74,7 @@ try {
 
   // light mode and a phone
   await page.getByRole("button", { name: "Switch to light mode" }).click();
-  await open("/watch?place=80&year=2000&group=insects", "ol.cards li");
+  await open("/watch?place=80&year=2000&group=insects", ".species-list li");
   await shot("watch-light");
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true });
   const p2 = await phone.newPage();

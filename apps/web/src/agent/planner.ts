@@ -109,7 +109,8 @@ type Route = { from: string; from_place_id: number; group: string; route_q: numb
 type Evidence = { learning_decade: [number, number]; routes: Route[] };
 
 const GROUP_WORD: Record<string, string> = { insects: "insects", plants: "plants", other: "species other than insects and plants", all: "species" };
-const label = (s: { name: string; common: string | null }) => `*${s.name}*${s.common ? ` (${s.common})` : ""}`;
+/** The everyday name first when there is one, the scientific name after it: "Asian tiger mosquito (*Aedes albopictus*)". */
+const label = (s: { name: string; common: string | null }) => (s.common ? `${s.common} (*${s.name}*)` : `*${s.name}*`);
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
 const names = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const when = (year: number) => (year === TODAY ? "today" : `with records up to ${year}`);
@@ -119,7 +120,7 @@ const TRUST =
 
 function routeSentence(r: Route, to: string, decade: [number, number]): string {
   const kind = r.group === "other" ? ["species (other than insects and plants)", "species (other than insects and plants)"] : r.group === "insects" ? ["insect", "insects"] : ["plant", "plants"];
-  return `Of the ${plural(r.species_eligible, kind[0], kind[1])} recorded in **${r.from}** but not yet in ${to} by ${decade[0] - 1}, ${r.species_moved.toLocaleString("en")} ${r.species_moved === 1 ? "was" : "were"} first recorded in ${to} between ${decade[0]} and ${decade[1]}. Smoothed towards the route for all species, that gives a route strength of ${r.route_q.toFixed(3)}.`;
+  return `Of the ${plural(r.species_eligible, kind[0], kind[1])} recorded in **${r.from}** but not yet in ${to} by ${decade[0] - 1}, ${r.species_moved.toLocaleString("en")} ${r.species_moved === 1 ? "was" : "were"} first recorded in ${to} between ${decade[0]} and ${decade[1]}. Smoothed towards the route for all species, that is about ${(r.route_q * 100).toFixed(1)} in every 100.`;
 }
 
 async function evidenceFor(ctx: ToolContext, emit: Emit, place: number, year: number, sp: Sp): Promise<Evidence> {
@@ -135,7 +136,7 @@ function from(s: Sp): string {
 
 function listLines(species: Sp[]): string {
   return species
-    .map((s) => `${s.rank}. ${label(s)}, score ${s.score.toFixed(3)}. In ${plural(s.recorded_in_places, "place")}; rides in from ${from(s)}.`)
+    .map((s) => `${s.rank}. ${label(s)}. Already in ${plural(s.recorded_in_places, "place")}; would ride in from ${from(s)}.`)
     .join("\n");
 }
 
@@ -151,7 +152,7 @@ async function placeAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { k
   return [
     `**${it.place.name}, ${when(it.year)}.** The ${list.species.length} foreign ${what} most likely to be recorded in ${it.place.name} next${it.year === TODAY ? "" : `, using nothing after ${it.year}`}${aside ? `, after setting aside ${aside} that GBIF already holds records of there` : ""}:`,
     listLines(list.species),
-    `**Why ${label(top)} comes first.** It is already recorded in ${plural(top.recorded_in_places, "place")}, ${top.rides_in_from.length + top.other_routes} of them with a route into ${it.place.name}. ${strongest ? routeSentence(strongest, it.place.name, ev.learning_decade) : ""} Each route is a separate chance for it to make the jump, so several strong routes add up.`,
+    `**Why ${label(top)} is number 1.** It is already recorded in ${plural(top.recorded_in_places, "place")}, ${top.rides_in_from.length + top.other_routes} of them with a route into ${it.place.name}. ${strongest ? routeSentence(strongest, it.place.name, ev.learning_decade) : ""} Each route is a separate chance for it to make the jump, so several strong routes add up.`,
     TRUST,
     `[Open the full list](${link})${it.year === TODAY ? "" : ` or [see what really arrived](${link}&reveal=1)`}.`,
   ].join("\n\n");
@@ -186,7 +187,7 @@ async function speciesAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, {
   const others = matches.slice(1, 3).map((m) => label(m));
   return [
     `**${label(sp)}**, recorded outside its native range in ${plural(sp.recorded_in_places, "place")}, the first in ${sp.first_recorded}. Where it is most likely to be recorded next, ${when(it.year)}:`,
-    next.places.length ? next.places.map((p) => `${p.rank}. **${p.name}**, score ${p.score.toFixed(3)}, from ${names(p.rides_in_from.map((v) => v.place))}.`).join("\n") : "No place has a route from where it is now strong enough to rank.",
+    next.places.length ? next.places.map((p) => `${p.rank}. **${p.name}**, from ${names(p.rides_in_from.map((v) => v.place))}.`).join("\n") : "No place has a route from where it is now strong enough to rank.",
     "Following one species is the weaker view: in the back-test it found the next place about as often as simple rules did. The watch list for a place is the stronger one.",
     others.length ? `Did you mean another species? Close matches: ${names(others)}.` : "",
     `[Follow it on the map](/species?taxon=${sp.species_id}&year=${it.year}).`,
@@ -221,10 +222,10 @@ async function whyAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kin
     .filter((r): r is Route => !!r)
     .map((r) => `- ${routeSentence(r, it.place.name, ev.learning_decade)}`);
   return [
-    `**${label(row)} is number ${row.rank}** of the ${GROUP_WORD[row.group]} on ${it.place.name}'s watch list ${when(it.year)}, with a score of ${row.score.toFixed(3)}.`,
+    `**${label(row)} is number ${row.rank}** of the ${GROUP_WORD[row.group]} on ${it.place.name}'s watch list ${when(it.year)}.`,
     `It is recorded in ${plural(row.recorded_in_places, "place")}, and ${row.rides_in_from.length + row.other_routes} of them ${row.rides_in_from.length + row.other_routes === 1 ? "has" : "have"} a route into ${it.place.name}. The strongest:`,
     lines.join("\n"),
-    "Each route is a separate chance for it to make the jump; the score is the chance that at least one does, with routes from places it reached more than 20 years ago counting less.",
+    "Each route is a separate chance for it to make the jump, and its place on the list comes from all of them together, with routes from places it reached more than 20 years ago counting less.",
     TRUST,
   ].join("\n\n");
 }

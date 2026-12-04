@@ -117,7 +117,7 @@ export function MapPage() {
       {error && <Note tone="caution" title="The query failed">{error}</Note>}
 
       <Guide id="map" title="How to read this map">
-        <p>Each shaded country has sent foreign species to {name} before; the lines show the ten strongest <Term k="route">routes</Term>. Shading doesn't show where species are now, and pale or blank countries aren't safe: they may just have fewer records.</p>
+        <p>Shaded countries have sent foreign species to {name} before, and the lines show the ten strongest <Term k="route">routes</Term>. Pale doesn't mean safe: it may just mean fewer records.</p>
       </Guide>
 
       <div className="map-layout">

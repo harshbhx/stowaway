@@ -15,6 +15,7 @@ import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
 import { CountryMap } from "../ui/CountryMap";
 import { Download, LinkIcon } from "../ui/icons";
 import { Squares } from "../ui/PerHundred";
+import { SeenOne } from "../ui/SeenOne";
 import { Guide } from "../ui/pip/Guide";
 import { Pip } from "../ui/pip/Pip";
 import { Term } from "../ui/Term";
@@ -69,7 +70,7 @@ function fromWhere(r: WatchRow): string | null {
   const by = [...r.via].sort((a, b) => b.q - a.q);
   const names = by.slice(0, 2).map((v) => v.place);
   const more = by.length - names.length;
-  return `Already in ${names.join(" and ")}${more > 0 ? ` and ${more} more place${more > 1 ? "s" : ""}` : ""} with routes here`;
+  return more > 0 ? `Already in ${names.join(", ")} and ${more} more place${more > 1 ? "s" : ""} with routes here` : `Already in ${names.join(" and ")}, with ${names.length > 1 ? "routes" : "a route"} here`;
 }
 
 /** What a list is made of, in words, by its finer groups: "fishes (3), birds (2), fungi (2) and 3 more". */
@@ -175,7 +176,7 @@ export function Dashboard() {
           )}
           <dl className="facts">
             <div><dt>In the top {shown?.length || 10}</dt><dd>{shown?.length ? mix(shown) : <Skeleton height={16} width={120} />}</dd></div>
-            <div><dt>Biggest <Term k="source">source</Term></dt><dd>{!d.routes ? <Skeleton height={16} width={120} /> : source && source.moved > 0 ? <>{source.name} <span className="quiet">{source.moved} species moved here, 2001 to 2010</span></> : "No routes learned yet"}</dd></div>
+            <div><dt>Biggest <Term k="source">source</Term></dt><dd>{!d.routes ? <Skeleton height={16} width={120} /> : source && source.moved > 0 ? <>{source.name} <span className="quiet">{source.moved} species moved here, 2001 to 2010</span></> : <>None yet <span className="quiet">no single place sent species here in 2001 to 2010</span></>}</dd></div>
             <div><dt><Term k="nearby">Within 800 km</Term></dt><dd>{d.near == null ? <Skeleton height={16} width={80} /> : <>{d.near.toLocaleString()} <span className="quiet">species close by, not yet here</span></>}</dd></div>
           </dl>
         </section>
@@ -222,15 +223,7 @@ export function Dashboard() {
             {suggestions.map((s) => <li key={s}><RouterLink to={`/ask?q=${encodeURIComponent(s)}`}>{s}</RouterLink></li>)}
           </ul>
         </section>
-        <section className="card seen-card" aria-labelledby="seen-h">
-          <div className="card-head"><h2 id="seen-h">Think you've seen one?</h2></div>
-          <ol className="seen-steps">
-            <li>Note where and when you saw it.</li>
-            <li>Take a clear photo, with something for scale.</li>
-            <li>Leave it where it is, so you don't spread it.</li>
-          </ol>
-          <p className="card-body">Then tell your country's plant-protection office (find yours on the <a href="https://www.ippc.int/en/countries/">IPPC country pages</a>) or its environment agency. You can also share the photo on <a href="https://www.inaturalist.org">iNaturalist</a>, where people help name it.</p>
-        </section>
+        <SeenOne />
         </div>
         <div className="dash-col">
         <section className="card list-card" aria-labelledby="list-h">

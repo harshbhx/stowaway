@@ -2,6 +2,16 @@
 
 ## Unreleased (v4)
 
+- **A detail pass on every screen** (issue 31):
+  - The engine room's schema drew its three node circles in black under dark labels: they still used colour names from the old design. They now use the current label colours.
+  - "First record" everywhere: the footer, the loading steps, the page description and the README no longer say "first sightings".
+  - Everyday names come first on the start page's Spain example and on the shortlist, and the start page no longer shows raw scores.
+  - The printed briefing drops the buttons and links.
+  - The overview's what-to-do steps show their numbers, and long scientific names wrap instead of being cut off.
+  - The questions on the start page line up with their heading, and glossary words start with a capital.
+  - The Ask page's shortlist panel loses an accent line that meant nothing.
+  - The story steps on the judges page lose their trailing full stops.
+
 - **A first paint before the script arrives** (issue 30). On a slow phone connection (1.6 Mbps, 150 ms, a 4× slower phone) the page used to stay blank for 3.8 s; it now says what it is at 1.5 s, in the visitor's colour mode, while the app loads.
 - **The docs open with STOWAWAY in one minute**, with Pip, in plain words, then say which pages to read for using it, for how it fits together and for the full method (the three layers the research recommends). (Issue 30)
 - **Cleaner for screen readers** (issue 30). The (i) tips sit beside headings instead of inside them, so a heading reads "Last time, here", not "Last time, here What "track record" means". The maps' descriptions now name the same places as the summary and the list beside them, instead of the strongest thin routes.

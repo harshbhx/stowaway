@@ -2,12 +2,19 @@
 // really arrived, the graded hit rates, and the ledger of Relate features.
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { Scorecard } from "../lib/data";
-import { Chip, Stamp, Tally } from "./kit";
-import { BoardCols, GROUP_NAME, SpeciesName } from "./WatchCard";
+import { Tally } from "./kit";
+import { SpeciesList } from "./app/SpeciesList";
 
 const SPAIN = 80;
 
@@ -38,53 +45,43 @@ export function HeroBoard() {
   const max = rows?.[0]?.score ?? 1;
 
   return (
-    <section className="board" aria-labelledby="hero-board">
-      <div className="board-head">
-        <div className="board-title">
-          <h3 id="hero-board">Spain's insect list, made with records up to 2000</h3>
-          <p className="board-sub">
-            The same query, run on the graph as it stood at the end of 2000: the five insects most likely to be recorded in Spain next. {arrived ? "The green marks are what was recorded there by 2010." : "Then the next ten years are opened."}
-          </p>
-        </div>
-        <Button size="sm" label="Open this list" href="/watch?place=80&year=2000&group=insects" />
-      </div>
-      <BoardCols />
-      <div aria-live="polite">
-        {!rows ? (
-          <div style={{ padding: 16, display: "grid", gap: 8 }}>
-            {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={52} index={i} />)}
-            <span className="small quiet">{info ? "Asking the graph" : stage.label}</span>
+    <section aria-labelledby="hero-board">
+      <Card padding={0}>
+        <VStack gap={0}>
+          <HStack gap={4} vAlign="start" wrap="wrap" padding={4}>
+            <StackItem size="fill">
+              <VStack gap={1}>
+                <Heading level={3} id="hero-board">Spain's insect list, made with records up to 2000</Heading>
+                <Text type="body" color="secondary">
+                  The same query, run on the graph as it stood at the end of 2000: the five insects most likely to be recorded in Spain next. {arrived ? "The green dots mark what was recorded there by 2010." : "Then the next ten years are opened."}
+                </Text>
+              </VStack>
+            </StackItem>
+            <Button size="sm" label="Open this list" href="/watch?place=80&year=2000&group=insects" />
+          </HStack>
+          <Divider />
+          <div aria-live="polite">
+            {!rows ? (
+              <VStack gap={2} padding={4}>
+                {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={52} index={i} />)}
+                <Text type="supporting" color="secondary">{info ? "Asking the graph" : stage.label}</Text>
+              </VStack>
+            ) : (
+              <div className="species-list">
+                <SpeciesList rows={rows} max={max} outcome={arrived ? { arrived, by: 2010 } : undefined} />
+              </div>
+            )}
           </div>
-        ) : (
-          <ol className="cards">
-            {rows.map((r, i) => {
-              const top = [...r.via].sort((a, b) => b.q - a.q).slice(0, 3);
-              return (
-                <li key={r.id}>
-                  <div className="brow static">
-                    <span className="brank">{i + 1}</span>
-                    <span>
-                      <SpeciesName name={r.name} common={r.common} />
-                      <span className="bmeta"><Chip group={r.group}>{r.fine || GROUP_NAME[r.group]}</Chip><span>in {r.spread} {r.spread === 1 ? "place" : "places"}</span></span>
-                    </span>
-                    <span className="bfrom">{top.map((v, k) => <span key={v.placeId}>{k > 0 && (k === top.length - 1 ? " and " : ", ")}<b>{v.place}</b></span>)}</span>
-                    <span className="bodds">
-                      <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                      <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as number 1</span>
-                    </span>
-                    <span className="bout">{arrived && <Stamp year={arrived.get(r.id) ?? null} by={2010} delay={i * 140} />}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
-      {rows && (
-        <p className="small quiet" style={{ margin: 0, padding: "12px clamp(16px, 2vw, 24px)", borderTop: "1px solid var(--line)" }}>
-          Asked of Relate in this tab: <code>queries/watchlist.cypher</code> answered in {ms.toFixed(0)} ms. No server was involved.
-        </p>
-      )}
+          {rows && (
+            <>
+              <Divider />
+              <VStack padding={4}>
+                <Text type="supporting" color="secondary">Asked of Relate in this tab: <code>queries/watchlist.cypher</code> answered in {ms.toFixed(0)} ms. No server was involved.</Text>
+              </VStack>
+            </>
+          )}
+        </VStack>
+      </Card>
     </section>
   );
 }

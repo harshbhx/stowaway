@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { expectAccessible, ready, setMode, watchConsole } from "./helpers";
 
 const PAGES: { name: string; path: string; ready: string }[] = [
-  { name: "landing", path: "/", ready: ".stamp" },
+  { name: "landing", path: "/", ready: ".outcome" },
   { name: "overview", path: "/dashboard", ready: ".track-card .per100, .track-card .card-body" },
   { name: "map", path: "/map?place=80&year=2000", ready: ".route-list li" },
   { name: "shortlist", path: "/shortlist", ready: "h1" },

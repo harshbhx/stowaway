@@ -2,6 +2,12 @@
 
 ## Unreleased (v4)
 
+- **The start page's lists and the site pages, on Astryx** (issue 37):
+  - The start page's two lists use the same Astryx list rows as the app, in Astryx cards. The fake browser bar above the first one is gone.
+  - Page and section heads on the scorecard and the engine room are Astryx headings, and their panels are Astryx cards.
+  - "Passed" is an Astryx badge, and each rule's check is a status dot with its sentence.
+  - The old row, stamp, pill and frame styles are deleted, and the last hand-made list component (`ui/WatchCard.tsx`) with them.
+
 - **Ask and the shortlist, rebuilt on Astryx** (issue 36):
   - Ask is now an Astryx chat. Your question is a message, and the agent's lookups show as Astryx tool calls: each with its status, time and row count, and the Cypher behind it when opened.
   - The answer sits in a card, and you type into Astryx's chat composer. The examples are cards you click.

@@ -114,13 +114,7 @@ export function Landing() {
           </div>
         </div>
         <div className="wrap frame-wrap" id="list">
-          <div className="frame">
-            <div className="frame-bar" aria-hidden="true">
-              <span className="lights"><i /><i /><i /></span>
-              <span className="path">stowaway / {name ?? "…"} / watch list / today</span>
-            </div>
-            <QuickBoard q={q} limit={5} picker={false} />
-          </div>
+          <QuickBoard q={q} limit={5} picker={false} />
         </div>
       </section>
 

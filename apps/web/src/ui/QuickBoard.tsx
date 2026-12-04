@@ -5,15 +5,21 @@
 // then Relate's live answer replaces it, with the routes, and is checked against the sealed list.
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import { useJson } from "../lib/data";
 import { useHome } from "../lib/place";
 import { fetchList, rankList, TODAY } from "../lib/lists";
 import { PlacePicker } from "./controls";
-import { Chip } from "./kit";
-import { BoardCols, GROUP_NAME, SpeciesName } from "./WatchCard";
+import { SpeciesList } from "./app/SpeciesList";
 import { the } from "../lib/names";
 
 const SHOW = 10;
@@ -85,69 +91,67 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
   const shown = limit && q.shown ? q.shown.slice(0, limit) : q.shown;
   const max = shown?.[0]?.score ?? 1;
   return (
-    <section className="board" aria-labelledby="quick-board">
-      <div className="board-head">
-        <div className="board-title">
-          <h2 id="quick-board">Expected in {target ? the(target.name) : "your country"}</h2>
-          <p className="board-sub">
-            The foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, leaving out ${aside} that are already seen there` : ""}. None of them is recorded there yet.
-          </p>
-        </div>
-        {picker && (
-          <div className="quick-pick">
-            {places && id !== null && <PlacePicker places={places} value={id} onChange={setPlace} label="Country or territory" />}
-          </div>
-        )}
-      </div>
-      <BoardCols outcome="Ask the agent" />
-      <div aria-busy={!live && !error}>
-        {error && !shown ? (
-          <p className="small quiet" style={{ padding: 16, margin: 0 }}>The graph couldn't answer: {error}</p>
-        ) : !shown ? (
-          <div style={{ padding: 16, display: "grid", gap: 8 }}>
-            {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={52} index={i} />)}
-            <span className="small quiet">{info ? "Asking the graph" : stage.label}</span>
-          </div>
-        ) : shown.length === 0 ? (
-          <p className="small quiet" style={{ padding: 16, margin: 0 }}>Too few first records have been published for {target ? the(target.name) : "this place"} to learn routes into it. Try a neighbour.</p>
-        ) : (
-          <ol className="cards">
-            {shown.map((r, i) => {
-              const top = [...r.via].sort((a, b) => b.q - a.q).slice(0, 3);
-              const why = `Why is ${r.common ? `the ${r.common}` : r.name} on ${target ? the(target.name) : "this place"}'s list?`;
-              return (
-                <li key={r.id}>
-                  <div className="brow static">
-                    <span className="brank">{i + 1}</span>
-                    <span>
-                      <SpeciesName name={r.name} common={r.common} />
-                      <span className="bmeta"><Chip group={r.group}>{r.fine || GROUP_NAME[r.group]}</Chip>{live && <span>already in {r.spread} {r.spread === 1 ? "place" : "places"}</span>}</span>
-                    </span>
-                    <span className="bfrom">{live ? top.map((v, k) => <span key={v.placeId}>{k > 0 && (k === top.length - 1 ? " and " : ", ")}<b>{v.place}</b></span>) : <span className="quiet small">routes arrive with the graph</span>}</span>
-                    <span className="bodds">
-                      <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                      <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as number 1</span>
-                    </span>
-                    <span className="bout"><Button size="sm" variant="secondary" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(why)}`}>Ask why</Button></span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
-      {shown && shown.length > 0 && (
-        <div className="quick-foot">
-          <p className="small quiet" style={{ margin: 0 }} role="status">
-            {live ? (
-              <>Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>seen_in.cypher</code> answered in {ms.toFixed(0)} ms, no server involved.{quick && (agrees ? <> Matches the forecast sealed on {quick.sealedOn}.</> : <> Differs from the forecast sealed on {quick.sealedOn}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
+    <section aria-labelledby="quick-board">
+      <Card padding={0}>
+        <VStack gap={0}>
+          <HStack gap={4} vAlign="end" wrap="wrap" padding={4}>
+            <StackItem size="fill">
+              <VStack gap={1}>
+                <Heading level={2} id="quick-board">Expected in {target ? the(target.name) : "your country"}</Heading>
+                <Text type="body" color="secondary">
+                  The foreign species most likely to be recorded there next, from every record up to 2023{aside ? `, leaving out ${aside} that are already seen there` : ""}. None of them is recorded there yet.
+                </Text>
+              </VStack>
+            </StackItem>
+            {picker && places && id !== null && <div className="quick-pick"><PlacePicker places={places} value={id} onChange={setPlace} label="Country or territory" /></div>}
+          </HStack>
+          <Divider />
+          <div aria-busy={!live && !error}>
+            {error && !shown ? (
+              <VStack padding={4}><Text type="supporting" color="secondary">The graph couldn't answer: {error}</Text></VStack>
+            ) : !shown ? (
+              <VStack gap={2} padding={4}>
+                {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={52} index={i} />)}
+                <Text type="supporting" color="secondary">{info ? "Asking the graph" : stage.label}</Text>
+              </VStack>
+            ) : shown.length === 0 ? (
+              <VStack padding={4}><Text type="supporting" color="secondary">Too few first records have been published for {target ? the(target.name) : "this place"} to learn routes into it. Try a neighbour.</Text></VStack>
             ) : (
-              <>This is the forecast we sealed on {quick?.sealedOn}. Your browser is reading the records now ({info ? "asking the graph" : stage.label.toLowerCase()}); the live answer, with where each would come from, replaces it in a moment.</>
+              <div className="species-list">
+                <SpeciesList
+                  rows={shown}
+                  max={max}
+                  noRoutes="Where each would come from arrives with the graph"
+                  trailing={(r) => (
+                    <Button size="sm" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(`Why is ${r.common ? `the ${r.common}` : r.name} on ${target ? the(target.name) : "this place"}'s list?`)}`}>Ask why</Button>
+                  )}
+                />
+              </div>
             )}
-          </p>
-          <Button label="Open the full list" href={`/watch?place=${id}&year=${TODAY}&group=all`} />
-        </div>
-      )}
+          </div>
+          {shown && shown.length > 0 && (
+            <>
+              <Divider />
+              <div className="quick-foot">
+                <HStack gap={4} vAlign="center" wrap="wrap" padding={4}>
+                  <StackItem size="fill">
+                    <div role="status">
+                      <Text type="supporting" color="secondary">
+                        {live ? (
+                          <>Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>seen_in.cypher</code> answered in {ms.toFixed(0)} ms, no server involved.{quick && (agrees ? <> Matches the forecast sealed on {quick.sealedOn}.</> : <> Differs from the forecast sealed on {quick.sealedOn}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
+                        ) : (
+                          <>This is the forecast we sealed on {quick?.sealedOn}. Your browser is reading the records now ({info ? "asking the graph" : stage.label.toLowerCase()}); the live answer, with where each would come from, replaces it in a moment.</>
+                        )}
+                      </Text>
+                    </div>
+                  </StackItem>
+                  <Button label="Open the full list" href={`/watch?place=${id}&year=${TODAY}&group=all`} />
+                </HStack>
+              </div>
+            </>
+          )}
+        </VStack>
+      </Card>
     </section>
   );
 }

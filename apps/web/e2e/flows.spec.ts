@@ -89,7 +89,7 @@ test("the landing page answers for the visitor's country at once, then Relate co
   await page.goto("/");
   const board = page.locator("section[aria-labelledby=quick-board]");
   await expect(board.locator("h2")).toHaveText("Expected in India");
-  await expect(board.locator("ol.cards li")).toHaveCount(5, { timeout: 10_000 });
+  await expect(board.locator(".species-list li")).toHaveCount(5, { timeout: 10_000 });
   await expect(board).toContainText("Matches the forecast sealed on", { timeout: 150_000 });
   await expect(board.getByRole("link", { name: /^Ask why .* is on the list$/ }).first()).toHaveAttribute("href", /\/ask\?q=Why%20is/);
   expect(problems).toEqual([]);

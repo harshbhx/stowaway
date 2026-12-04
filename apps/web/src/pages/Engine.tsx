@@ -11,6 +11,7 @@ import { LiveGraph } from "../ui/LiveGraph";
 import { SchemaView } from "../ui/SchemaView";
 import { Play } from "../ui/icons";
 import { Loader, Note, PageHead, SectionHead } from "../ui/kit";
+import { Card } from "@astryxdesign/core/Card";
 import { Stat } from "../ui/Stats";
 import { Cypher, QueryStrip, ResultTable } from "../ui/query";
 
@@ -102,7 +103,7 @@ export function Engine() {
           <SectionHead id="graph" title="The graph">
             What is in the graph in this tab, counted by Relate, and the part of it one watch list stands on. Pick any country, year and group: the picture is drawn from the rows the watch-list query returns.
           </SectionHead>
-          <div className="panel"><SchemaView /></div>
+          <Card><div><SchemaView /></div></Card>
           <div className="console-bar" style={{ gridTemplateColumns: "minmax(220px, 320px) minmax(300px, 420px) minmax(250px, 340px)" }}>
             <PlacePicker places={places ?? []} value={gPlace} onChange={setGPlace} />
             <YearControl value={gYear} onChange={setGYear} years={[1980, 1990, 2000, 2010]} />
@@ -119,7 +120,7 @@ export function Engine() {
           {EXAMPLES.map((ex) => {
             const r = results[ex.title];
             return (
-              <div className="panel" key={ex.title} style={{ display: "grid", gap: 12 }}>
+              <Card key={ex.title}><div style={{ display: "grid", gap: 12 }}>
                 <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
                   <h3 className="h3">{ex.title}</h3>
                   <Button size="sm" label="Run it" icon={<Icon icon={Play} />} clickAction={() => run(ex)} />
@@ -132,7 +133,7 @@ export function Engine() {
                     <QueryStrip result={r} />
                   </>
                 )}
-              </div>
+              </div></Card>
             );
           })}
         </section>

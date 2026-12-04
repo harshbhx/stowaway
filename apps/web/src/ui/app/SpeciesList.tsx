@@ -13,7 +13,7 @@ import type { SeenRow, WatchRow } from "../../engine/types";
 import { the } from "../../lib/names";
 import { GROUP_PAINT } from "../paints";
 
-const GROUP_WORD: Record<string, string> = { insects: "Insect", plants: "Plant", other: "Other" };
+export const GROUP_NAME: Record<string, string> = { insects: "Insect", plants: "Plant", other: "Other" };
 const TOKEN: Record<string, "orange" | "teal" | "purple"> = { orange: "orange", teal: "teal", purple: "purple" };
 
 /** "Barbados (1993), Cuba (1995) and Fiji (1988), and 2 more" */
@@ -27,7 +27,7 @@ export function fromLine(row: Pick<WatchRow, "via">, shown = 3): string {
 /** The species' group as a coloured token: the colour is a category, the word carries the meaning. */
 export function GroupToken({ group, fine }: { group: string; fine?: string | null }) {
   const paint = GROUP_PAINT[group];
-  return <Token size="sm" label={fine || GROUP_WORD[group] || group} color={paint ? TOKEN[paint] : "gray"} />;
+  return <Token size="sm" label={fine || GROUP_NAME[group] || group} color={paint ? TOKEN[paint] : "gray"} />;
 }
 
 /** What happened in the ten years after a past list: "Arrived 2004", or "Not recorded by 2010". */
@@ -65,11 +65,18 @@ export function SpeciesList({
   seen,
   country,
   header,
+  trailing,
+  noRoutes,
 }: {
   rows: WatchRow[];
   max: number;
-  selected: number | null;
-  onSelect: (id: number) => void;
+  selected?: number | null;
+  /** picking a row selects it for a panel; without it the rows are plain */
+  onSelect?: (id: number) => void;
+  /** something to act on at the end of each row, such as "Ask why" */
+  trailing?: (row: WatchRow, index: number) => ReactNode;
+  /** said in place of the routes while they are not known yet */
+  noRoutes?: string;
   /** false for set-aside species, which have no rank */
   ranked?: boolean;
   /** after Reveal: the year each species arrived (absent = not recorded) and the window's last year */
@@ -88,8 +95,8 @@ export function SpeciesList({
           <ListItem
             key={r.id}
             itemKey={r.id}
-            isSelected={selected === r.id}
-            onClick={() => onSelect(r.id)}
+            isSelected={onSelect ? selected === r.id : undefined}
+            onClick={onSelect ? () => onSelect(r.id) : undefined}
             align="first-line"
             startContent={<Text type="body" color="secondary" hasTabularNumbers>{ranked ? i + 1 : "–"}</Text>}
             label={<SpeciesName name={r.name} common={r.common} />}
@@ -98,15 +105,20 @@ export function SpeciesList({
                 {r.common && <Text type="supporting" color="secondary"><i>{r.name}</i></Text>}
                 <HStack gap={1.5} vAlign="center" wrap="wrap">
                   <GroupToken group={r.group} fine={r.fine} />
-                  <Text type="supporting" color="secondary">in {r.spread} {r.spread === 1 ? "place" : "places"}</Text>
+                  {r.spread > 0 && <Text type="supporting" color="secondary">in {r.spread} {r.spread === 1 ? "place" : "places"}</Text>}
                   {r.possiblyNative && <Token size="sm" color="yellow" label="Possibly native here" />}
                   {there && <Token size="sm" color="yellow" label={`GBIF: ${ev!.records.toLocaleString("en")} records in ${country}`} />}
                   {ev && !there && ev.checked && ev.scope && <Token size="sm" color="green" label={`GBIF: none in ${country}`} />}
                 </HStack>
-                {r.via.length > 0 && <Text type="supporting">Would come from {fromLine(r)}</Text>}
+                {r.via.length > 0 ? <Text type="supporting">Would come from {fromLine(r)}</Text> : noRoutes ? <Text type="supporting" color="secondary">{noRoutes}</Text> : null}
               </VStack>
             }
-            endContent={outcome && ranked ? <Outcome year={outcome.arrived.get(r.id) ?? null} by={outcome.by} /> : ranked ? <Compare score={r.score} max={max} rank={i + 1} /> : undefined}
+            endContent={
+              <HStack gap={3} vAlign="center">
+                {outcome && ranked ? <Outcome year={outcome.arrived.get(r.id) ?? null} by={outcome.by} /> : ranked ? <Compare score={r.score} max={max} rank={i + 1} /> : null}
+                {trailing?.(r, i)}
+              </HStack>
+            }
           />
         );
       })}

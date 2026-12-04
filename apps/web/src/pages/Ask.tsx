@@ -80,13 +80,18 @@ function toolCall(step: Step): ChatToolCallItem {
     .join(", ");
   return {
     key: step.id,
-    name: step.title,
-    target: `${step.tool}(${args})`,
+    name: step.tool,
+    target: step.title,
     status: step.status === "running" ? "running" : step.status === "error" ? "error" : "complete",
     duration: step.status === "done" && step.queries.length ? `${ms.toFixed(0)} ms` : undefined,
     stats: step.status === "done" ? (step.queries.length ? `${step.queries.length} ${step.queries.length === 1 ? "query" : "queries"}, ${rows.toLocaleString()} ${rows === 1 ? "row" : "rows"}` : step.kind === "action" ? "done in this tab" : "read in this tab") : undefined,
     errorMessage: step.status === "error" ? `Refused: ${step.error}` : undefined,
-    resultDetail: step.queries.length ? <VStack gap={2}>{step.queries.map((q, i) => <QueryStrip key={i} result={q} />)}</VStack> : undefined,
+    resultDetail: !args && !step.queries.length ? undefined : (
+      <VStack gap={2}>
+        {args && <Text type="supporting" color="secondary">Asked with {args}</Text>}
+        {step.queries.map((q, i) => <QueryStrip key={i} result={q} />)}
+      </VStack>
+    ),
   };
 }
 

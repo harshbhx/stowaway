@@ -95,4 +95,7 @@ export const GROUP_LABEL: Record<string, string> = { plants: "Plants", insects: 
 /** Equirectangular projection into the 1000 x 500 map. */
 export const project = (lat: number, lon: number): [number, number] => [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
 
+/** "2026-12-03" as people say it: "3 December 2026". */
+export const longDate = (iso: string) =>
+  new Date(iso.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export const fmt = (n: number, d = 1) => n.toLocaleString("en", { minimumFractionDigits: d, maximumFractionDigits: d });

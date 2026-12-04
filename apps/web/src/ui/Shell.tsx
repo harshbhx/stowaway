@@ -22,7 +22,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Pip } from "./pip/Pip";
 import { usePipPrefs } from "./pip/prefs";
 import { localShortlist } from "../agent/shortlist";
-import { useEngine } from "../engine/client";
+import { building, useEngine } from "../engine/client";
 import { useHome } from "../lib/place";
 import { A } from "./kit";
 import { BrandMark, Mark } from "./Mark";
@@ -143,14 +143,18 @@ function EngineStatus() {
           </VStack>
         ) : !info ? (
           <VStack gap={2}>
-            <Text weight="semibold">Preparing the graph</Text>
-            <Text type="supporting">First visit only: Relate is building 79,621 records in your browser. Lists already show the sealed forecast.</Text>
+            <Text weight="semibold">{building(stage.stage) ? "Preparing the graph" : "Opening the graph"}</Text>
+            <Text type="supporting">
+              {building(stage.stage)
+                ? "First visit only: Relate is building 79,621 records in your browser. Lists already show the sealed forecast."
+                : "Starting Relate in this tab and opening the graph your browser keeps."}
+            </Text>
             <ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} />
           </VStack>
         ) : (
           <VStack gap={1}>
             <HStack gap={2} vAlign="center"><StatusDot variant="success" label="Ready" /><Text weight="semibold">Graph ready</Text></HStack>
-            <Text type="supporting">Relate {info.version}, {info.nodes.toLocaleString()} nodes, in this tab</Text>
+            <Text type="supporting">Relate {info.version}, {info.records.toLocaleString("en")} first records, in this tab</Text>
           </VStack>
         )}
       </div>

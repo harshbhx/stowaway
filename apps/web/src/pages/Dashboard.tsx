@@ -25,8 +25,9 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { localShortlist } from "../agent/shortlist";
-import { engine } from "../engine/client";
+import { building, engine } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
+import { longDate } from "../lib/data";
 import { the } from "../lib/names";
 import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
 import { AppPage } from "../ui/app/AppPage";
@@ -175,7 +176,11 @@ export function Dashboard() {
     >
       <VStack gap={6} padding={4}>
         {!info && (
-          <Banner status="info" title={`Getting the records ready in your browser: ${Math.round(stage.pct * 100)}%`} description={`Until then the list shows the forecast we sealed on ${q.quick?.sealedOn ?? "3 December"}; the map and the details fill in after. This happens on your first visit only.`} />
+          <Banner
+            status="info"
+            title={building(stage.stage) ? `Getting the records ready in your browser: ${Math.round(stage.pct * 100)}%` : "Opening the records your browser keeps"}
+            description={`Until then the list shows the forecast we sealed on ${q.quick ? longDate(q.quick.sealedOn) : "3 December 2026"}; the map and the details fill in after.${building(stage.stage) ? " This happens on your first visit only." : ""}`}
+          />
         )}
 
         <Guide

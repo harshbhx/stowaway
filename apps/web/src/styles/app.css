@@ -316,6 +316,8 @@ html[data-mode="light"] .fill-size, html[data-mode="light"] .fill-partial { --pa
 /* ---------------------------------------------------------------- the schema */
 .sv { margin: 0; }
 .sv svg { width: 100%; height: auto; display: block; }
+/* on a phone the two graph drawings keep a readable size and scroll sideways in their own box */
+@media (max-width: 640px) { .gv svg, .sv svg { min-width: 640px; } }
 .sv-node circle { stroke: var(--s1); stroke-width: 3; }
 .sv-label { font-weight: 600; font-size: 16px; fill: #0f1011; }
 .sv-count { font-size: 13px; font-weight: 500; fill: #0f1011; font-variant-numeric: tabular-nums; }

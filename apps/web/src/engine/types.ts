@@ -110,6 +110,8 @@ export interface SearchRow {
   name: string;
   common: string | null;
   group: string;
+  /** the full-text index's relevance */
+  score: number;
   places: number;
   firstSeen: number;
 }

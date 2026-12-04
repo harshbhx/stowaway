@@ -39,9 +39,16 @@ type Arrival = { id: number; name: string; arrived: number };
 
 const STARTERS = ["Aedes albopictus", "Harmonia axyridis", "Lantana camara", "Halyomorpha halys", "Vespa velutina", "Bemisia tabaci"];
 
+/** Everyday name first, as on every list: "Wild sage (Lantana camara)". */
+const label = (row: SearchRow) => (row.common ? `${row.common} (${row.name})` : row.name);
+
+/** The full-text score favours names that repeat the word (hybrids, cultivars). A species recorded in many
+ *  places is the one people mean, so the score is weighed by how far each species has spread. */
+const useful = (row: SearchRow) => row.score * Math.log2(2 + row.places);
+
 async function find(text: string, limit: number): Promise<Item[]> {
-  const r = await engine.query<SearchRow>("search_species", { text, limit });
-  return r.rows.map((row) => ({ id: String(row.id), label: row.common ? `${row.name}, ${row.common}` : row.name, row }));
+  const r = await engine.query<SearchRow>("search_species", { text, limit: limit * 3 });
+  return [...r.rows].sort((a, b) => useful(b) - useful(a)).slice(0, limit).map((row) => ({ id: String(row.id), label: label(row), row }));
 }
 
 const source = {

@@ -13,7 +13,7 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Link, type LinkProps } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
-import { useEngine } from "../engine/client";
+import { building, useEngine } from "../engine/client";
 import { Pip } from "./pip/Pip";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
@@ -153,13 +153,19 @@ export function Loader({ title = "Getting the records ready" }: { title?: string
         <Note tone="caution" title="The graph engine failed">{error}</Note>
       ) : (
         <>
-          <ol className="load-steps">
-            {STEPS.map(([, label], i) => (
-              <li key={label} data-state={at > i || stage.stage === "ready" ? "done" : at === i ? "now" : "next"}>{label}</li>
-            ))}
-          </ol>
+          {building(stage.stage) && (
+            <ol className="load-steps">
+              {STEPS.map(([, label], i) => (
+                <li key={label} data-state={at > i || stage.stage === "ready" ? "done" : at === i ? "now" : "next"}>{label}</li>
+              ))}
+            </ol>
+          )}
           <div style={{ width: "100%" }}><ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} /></div>
-          <Text as="p" type="supporting">First visit only. Your browser keeps the graph, so next time this page opens at once. Nothing you do here leaves this tab.</Text>
+          <Text as="p" type="supporting">
+            {building(stage.stage)
+              ? "First visit only. Your browser keeps the graph, so next time it opens in a few seconds. Nothing you do here leaves this tab."
+              : "Starting Relate in this tab and opening the graph your browser keeps. Nothing you do here leaves this tab."}
+          </Text>
           <div className="loader-aside"><Text as="p" type="supporting" color="primary">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place.</Text></div>
         </>
       )}

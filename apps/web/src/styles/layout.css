@@ -133,6 +133,9 @@ details.more[open] { gap: 12px; }
   .app-page-frame { position: absolute; inset: 0 auto auto 0; width: 100%; }
   /* the Astryx frame scrolls on screen; on paper everything runs on */
   .app-page-frame, .app-page-frame * { height: auto !important; max-height: none !important; overflow: visible !important; }
+  /* the dark theme's surfaces would print as black boxes: on paper there is only white */
+  html, body { color-scheme: light !important; }
+  .app-page-frame, .app-page-frame * { background: transparent !important; box-shadow: none !important; }
   .guide, .app-page-frame button, .app-page-frame .row-actions, .screen-only { display: none !important; }
   .print-only { display: block; margin: 8px 0 0; color: #000; }
   .wrap { max-width: none !important; padding: 0 !important; }
@@ -148,6 +151,9 @@ details.more[open] { gap: 12px; }
 .app-main:has(> .app-page-frame) { height: 100%; }
 .app-page-frame { height: 100%; min-height: 0; }
 .compare { width: 112px; }
+@media (max-width: 640px) { .compare { width: 64px; } }
+.sp-name { overflow-wrap: anywhere; }
+.row-trailing { padding-top: 4px; }
 .sp-title.sci { font-style: italic; }
 .guide-text p { margin: 0; }
 .map-frame { position: relative; }

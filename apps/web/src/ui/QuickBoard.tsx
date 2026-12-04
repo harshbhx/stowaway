@@ -15,7 +15,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
-import { useJson } from "../lib/data";
+import { longDate, useJson } from "../lib/data";
 import { useHome } from "../lib/place";
 import { fetchList, rankList, TODAY } from "../lib/lists";
 import { PlacePicker } from "./controls";
@@ -138,9 +138,9 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
                     <div role="status">
                       <Text type="supporting" color="secondary">
                         {live ? (
-                          <>Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>seen_in.cypher</code> answered in {ms.toFixed(0)} ms, no server involved.{quick && (agrees ? <> Matches the forecast sealed on {quick.sealedOn}.</> : <> Differs from the forecast sealed on {quick.sealedOn}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
+                          <>Asked of Relate in this tab: watchlist.cypher and seen_in.cypher answered in {ms.toFixed(0)} ms, no server involved.{quick && (agrees ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}.</> : <> Differs from the forecast sealed on {longDate(quick.sealedOn)}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
                         ) : (
-                          <>This is the forecast we sealed on {quick?.sealedOn}. Your browser is reading the records now ({info ? "asking the graph" : stage.label.toLowerCase()}); the live answer, with where each would come from, replaces it in a moment.</>
+                          <>This is the forecast we sealed on {quick ? longDate(quick.sealedOn) : "3 December 2026"}. Your browser is reading the records now ({info ? "asking the graph" : stage.label.toLowerCase()}); the live answer, with where each would come from, replaces it in a moment.</>
                         )}
                       </Text>
                     </div>

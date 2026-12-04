@@ -97,6 +97,9 @@ class Engine {
 
 export const engine = new Engine();
 
+/** True while Relate builds the graph from the export (a first visit); false while it opens a kept one. */
+export const building = (stage: Stage["stage"]) => stage === "download" || stage === "places" || stage === "species" || stage === "indexes";
+
 let snapshot = { stage: engine.stage, info: engine.info, error: engine.error };
 const getSnapshot = () => {
   if (snapshot.stage !== engine.stage || snapshot.info !== engine.info || snapshot.error !== engine.error) {

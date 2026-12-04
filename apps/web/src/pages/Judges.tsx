@@ -31,8 +31,8 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     n: "functionality", title: "Functionality", weight: "25",
     points: [
       "Live at stowaway.byharsh.cv, no account, no server: the graph is built in your tab and kept in browser storage.",
-      "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV and share links.",
-      "31 pipeline tests, 108 unit tests, 57 browser tests checked with axe in both colour modes, all in CI.",
+      "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV, a printed briefing and share links, built from the Astryx design system end to end and usable on a phone.",
+      "31 pipeline tests, 111 unit tests, 58 browser tests checked with axe in both colour modes and at phone width, all in CI.",
     ],
     links: [["/dashboard", "Open the app"], [`${REPO}/actions`, "CI runs"]],
   },
@@ -49,7 +49,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     n: "docs", title: "Documentation", weight: "15",
     points: [
       "A user guide for non-technical visitors, a glossary shared with the site's tips, an architecture page, the model, the data, every query and the CLI.",
-      "A pre-registration committed before the test ran, a decisions log, a research log and a red-team log.",
+      "A pre-registration committed before the test ran, a decisions log, a research log, a red-team log (nine rounds, the last an end-to-end product audit) and the design system in DESIGN.md.",
       "llms.txt, AGENTS.md and an MCP setup page for agents.",
     ],
     links: [["/docs/", "Docs"], ["/docs/architecture", "Architecture"], [`${REPO}#readme`, "README"]],

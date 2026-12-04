@@ -11,6 +11,7 @@ const make = (d: string) =>
   };
 
 export const ArrowRight = make("M5 12h14m-6-6 6 6-6 6");
+export const ArrowLeft = make("M19 12H5m6-6-6 6 6 6");
 export const Layers = make("M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 18l10 5 10-5");
 export const Sun = make("M12 4V2m0 20v-2m8-8h2M2 12h2m13.7-5.7 1.4-1.4M4.9 19.1l1.4-1.4m0-11.4L4.9 4.9m14.2 14.2-1.4-1.4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z");
 export const Moon = make("M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z");

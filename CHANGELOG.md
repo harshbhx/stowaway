@@ -2,6 +2,10 @@
 
 ## Unreleased (v4)
 
+- **Found by using the site as a newcomer, on a phone and a desktop** (issue 29). Pip's page notes now open by themselves only the first time you see a page, then wait folded as "Explain this page", so on a phone the watch list's species are on the first screen when you come back. Each species' "already in …" line wraps instead of being cut off. "Biggest source" says "None yet" instead of "No routes learned yet" for places where no single place sent species in the last decade, which had contradicted the map. The map and watch-list notes are shorter.
+- **The shortlist prints as a one-page briefing**: a Print button, and print styles that drop the app around it and add the date, the source and who to tell about a sighting. (Issue 29)
+- **Species pages lead with the everyday name**, the scientific name under it, and end with what to do if you think you've seen it (the same card as the overview, now one component). (Issue 29)
+
 - **Ask**: the agent's lookups now sit under a visible "What it looked up in the records"; its limits are written beside the question box; a question it can't read gets a plain reply ("I couldn't find a place or a species…") and a pointer to Claude; every answer has an "Answer looks wrong? Tell us" link that opens a GitHub issue with the question filled in (never a key). (Issue 28)
 - **A second unslop pass**: no negative letter spacing on small text, no trailing periods on headings, the scorecard's two simple rules drawn in one neutral so the route graph is its one accent, and the judges page's weights as quiet text instead of tinted pills. (Issue 28)
 

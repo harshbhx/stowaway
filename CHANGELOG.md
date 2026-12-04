@@ -2,6 +2,8 @@
 
 ## Unreleased (v4)
 
+- **Fixed: leaving during the first visit could break every later visit.** If the page was closed or reloaded while Relate was building the graph, or just after, while the browser was still saving it, the next visit said "The graph could not start: ConstraintAlreadyExists", and so did every visit after that. A graph that isn't finished is now cleared and rebuilt. A browser test leaves at both moments and checks that the next page opens.
+
 - **An end-to-end product audit** (issue 40). Every screen was checked in dark, light and on a phone, along with the main flows: reveal, follow a species, pick a route, ask, and keep a shortlist and print it. Fixes:
   - **Lists on a phone:** a row's action ("Ask why") moves under the row's text, so names no longer run under the bar. Long scientific names wrap.
   - **Printing the shortlist** gives a white page; before, the dark theme printed the list as a black box.

@@ -188,3 +188,19 @@ test("a species page leads with its everyday name and says what to do if you see
   await expect(page.getByRole("heading", { name: /^Think you've seen / })).toBeVisible();
   await expect(page.getByRole("link", { name: "IPPC country pages" }).first()).toHaveAttribute("href", "https://www.ippc.int/en/countries/");
 });
+
+test("leaving while the graph is being built or saved never breaks the next visit", async ({ browser }) => {
+  // Leaving mid-build, or just after the build while the browser is still saving it, used to leave the
+  // constraints behind without the finished marker; every later visit then failed with ConstraintAlreadyExists.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto("/dashboard");
+  await expect(page.getByRole("status").first()).toContainText("Loading species", { timeout: 120_000 });
+  await page.goto("/dashboard");
+  await expect(page.getByRole("status").first()).toContainText("Graph ready", { timeout: 120_000 });
+  await page.goto("/map");
+  await expect(page.getByRole("status").first()).toContainText("Graph ready", { timeout: 120_000 });
+  await expect(page.getByRole("status").first()).not.toContainText("could not start");
+  await expect(page.locator(".route-list li").first()).toBeVisible({ timeout: 60_000 });
+  await context.close();
+});

@@ -55,7 +55,10 @@ async function boot(id: number): Promise<EngineInfo> {
     fromCache = true;
     progress(id, "cached", "Graph found in browser storage", 0.95);
   } else {
-    if (!has.error && has.rows.length) db.reset();
+    // Not a finished graph of this export: start from an empty store. A visit that left mid-build (tab closed,
+    // page reloaded) can leave constraints and part of the records behind without the Meta node, and building
+    // on top of that fails with ConstraintAlreadyExists on every later visit.
+    db.reset();
     progress(id, "download", "Downloading 79,621 first records", 0.03);
     const core = await json<Core>("core.json");
     groups = core.groups;

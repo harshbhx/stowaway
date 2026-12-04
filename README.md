@@ -27,7 +27,7 @@
   <a href="DESIGN.md">Design system</a>
 </p>
 
-![The start page: the question on the left, a dotted globe turned to India on the right with Pip in a cargo crate saying hello, and India's list under it, live from Relate in the browser](docs/media/landing.png)
+![The start page: the question on the left with a place picker, a dotted globe turned to India on the right with Pip in a cargo crate saying hello, and India's list under it, answered by Relate in the browser](docs/media/landing.png)
 
 > **Result: PASS.** In a test written down before it ran, STOWAWAY's watch lists caught **2.4 times (1990) and 2.7 times (2000)** as many real arrivals in their top 100 as the "most widespread species" rule, and about **2 times** as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 of 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses.
 
@@ -41,6 +41,7 @@
 - [How it works](#how-it-works)
 - [What you can do on the site](#what-you-can-do-on-the-site)
 - [Ask the agent](#ask-the-agent)
+- [Design and accessibility](#design-and-accessibility)
 - [How it uses Relate](#how-it-uses-relate)
 - [Results](#results)
 - [A bug we found in Relate](#a-bug-we-found-in-relate)
@@ -108,44 +109,47 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
 
 <img src="brand/pip/pip-crate-idle.svg" width="88" align="right" alt="">
 
-**No science background needed.** Every page of the app opens with a short note from **Pip**, a beetle who crossed the world hidden in cargo: what the page shows and one thing to try. Words that may be new (route, first record, track record) carry a small (i) that explains them, everyday names come before scientific ones, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Close a note and it stays closed; turn Pip off in the sidebar and the words stay. ([DESIGN.md](DESIGN.md#6a-pip-the-guide) has the rules Pip follows.)
+**No science background needed.** The first time you open a page of the app, a short note from **Pip**, a beetle who crossed the world hidden in cargo, says what the page shows and one thing to try; after that it waits, folded, as **Explain this page**. Words that may be new (route, first record, score) carry a small (i) that explains them, everyday names come before scientific ones everywhere (lists, search, the agent's answers, the graph drawing), dates are written out, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Turn Pip off in the sidebar and the words stay. ([DESIGN.md](DESIGN.md#6a-pip-the-guide) has the rules Pip follows.)
 
 | Page | What it does |
 | --- | --- |
-| [Start page](https://stowaway.byharsh.cv) | The question, and your country's answer in the first screen: the globe turned to it and its top species, from the sealed forecast at once, then Relate's live answer. How it works, the track record and plain answers, for anyone |
-| [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the answer in a sentence, the top 10 to watch (each with where it would come from), the species within 800 km, how the method did there last time (in squares), what to do if you see one, a question for the agent, your shortlist |
-| [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded in five named classes, with the ten strongest drawn. Zoom, pan, tap a country for its route in sentences. The stepping-stone places species pass through |
-| [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Press **Reveal** to see what really arrived, next to both simple rules. Switch to **Graph** to see the Relate graph behind the list. Download as CSV or copy a link |
+| [Start page](https://stowaway.byharsh.cv) | The question, and your country's answer on the first screen: the globe turned to it with the routes in, and its top species, from the sealed forecast at once, then Relate's live answer. How it works, the track record and plain answers, for anyone |
+| [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the answer in a sentence, how the method did there last time (in squares), the top 10 to watch with where each would come from and a **Why?** for each, a map of routes, a question for the agent, what to do if you see one |
+| [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded in five named classes, with the ten strongest drawn. Zoom, pan, pick a country or a row for its route in sentences ("2 of 48 plants found in New Caledonia…"). The stepping-stone places species pass through |
+| [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Pick a species for why it is on the list: its routes in numbers, its journey so far, a what-if, and species that spread like it. Press **Reveal** to see what really arrived, next to both simple rules; switch to **Graph** for the Relate graph behind the list; download as CSV or copy a link |
 | [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
-| [Follow a species](https://stowaway.byharsh.cv/species) | Search by scientific or common name and see where one species is likely to turn up next (the weaker view; the page says so) |
-| [Ask](https://stowaway.byharsh.cv/ask) | An agent: ask in plain words, see every query, let it act. [More below](#ask-the-agent) |
-| [Shortlist](https://stowaway.byharsh.cv/shortlist) | The species you saved, by place, as CSV. Kept in your browser |
+| [Follow a species](https://stowaway.byharsh.cv/species) | Search by everyday or scientific name (the species people mean comes first) and see where one species is likely to turn up next (the weaker view; the page says so) |
+| [Ask](https://stowaway.byharsh.cv/ask) | An agent: ask in plain words, see every lookup it made, let it act. [More below](#ask-the-agent) |
+| [Shortlist](https://stowaway.byharsh.cv/shortlist) | The species you saved, by place: a CSV, or a one-page printed briefing with the date, the source and who to tell. Kept in your browser |
 | [For judges](https://stowaway.byharsh.cv/judges) | The criteria one by one, the one-command check, the architecture, the test and every Relate feature in use |
-| [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, the stress tests, where it fails, and the sealed forecasts |
-| [Engine](https://stowaway.byharsh.cv/engine) | The live schema, every query (runnable), and a Cypher console on the graph in your tab |
+| [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, every capsule, the stress tests, where it fails, and the sealed forecasts |
+| [Engine room](https://stowaway.byharsh.cv/engine) | The live schema, the graph behind one list, every query (runnable), and a read-only Cypher console on the graph in your tab |
+| [Docs](https://stowaway.byharsh.cv/docs) | A user guide for newcomers, and the model, architecture, data, results and limits in full |
 
-![The Relate graph behind Spain's insect board: species, the places they are recorded in, and the routes into Spain](docs/media/graph.png)
+It works on a phone: the app's panels become sheets, the links move into a menu, and wide tables and drawings scroll in their own box.
+
+![The Relate graph behind Spain's insect list as of 2000: the top species on the left, the places they were already recorded in, and the routes from those places into Spain, drawn as the pattern the watch-list query matches](docs/media/graph.png)
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/dashboard.png" alt="The overview for India: Pip's note on what the page shows, the answer in a sentence, last time's record as squares, a map of routes and the top ten, each with where it would come from"></td>
-    <td width="50%"><img src="docs/media/map.png" alt="The map of routes into India on real country shapes, shaded in five classes from very weak to very strong, with one route opened and explained in sentences"></td>
+    <td width="50%"><img src="docs/media/dashboard.png" alt="The overview for India: Pip's note, the answer in a sentence, last time's record as squares, three counts, the top ten with where each would come from, and a map of the routes in"></td>
+    <td width="50%"><img src="docs/media/map.png" alt="The map of routes into India on real country shapes, shaded in five classes from very weak to very strong, with the route from New Caledonia opened in the side panel and explained in sentences, one per species group"></td>
   </tr>
   <tr>
     <td>The overview: your place at a glance</td>
-    <td>The map of routes: click a country to see its route</td>
+    <td>The map of routes: pick a country to see its route</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/story.png" alt="How a species reaches the board: the Asian tiger mosquito already sits on five of the insect routes into Spain"></td>
-    <td width="50%"><img src="docs/media/watch-reveal.png" alt="Watch list with Reveal: 4 of the top 20 arrived, against 3 for each simple rule"></td>
+    <td width="50%"><img src="docs/media/story.png" alt="How a species reaches the list, step by step on the judges' page: 267 places keep records of foreign species, drawn as dots on a world map"></td>
+    <td width="50%"><img src="docs/media/watch-reveal.png" alt="Spain's insect list as of 2000, revealed: 4 of the top 20 were first recorded within ten years, against 3 for each simple rule; the Asian tiger mosquito is marked Arrived 2004 and its panel says why it was on the list"></td>
   </tr>
   <tr>
-    <td>How a species reaches the board, step by step</td>
+    <td>How a species reaches the list, step by step</td>
     <td>Reveal: what really arrived, against both simple rules</td>
   </tr>
   <tr>
-    <td><img src="docs/media/today-gbif.png" alt="Germany's list today: species GBIF already holds records of are set aside, and the American grapevine leafhopper tops what is left"></td>
-    <td><img src="docs/media/engine.png" alt="The Engine page: the live schema, the queries and a Cypher console"></td>
+    <td><img src="docs/media/today-gbif.png" alt="Germany's list today: 13 species GBIF already holds records of are set aside, and the American grapevine leafhopper tops what is left, each row marked GBIF: none in Germany"></td>
+    <td><img src="docs/media/engine.png" alt="The engine room: the watch-list query in Cypher with a Run it button, after the graph behind Spain's list"></td>
   </tr>
   <tr>
     <td>Today's list, checked against GBIF</td>
@@ -157,9 +161,9 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
 
 The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened.
 
-![Ask STOWAWAY: why the Asian tiger mosquito tops Spain's list as of 2000. Four numbered steps, each a Relate call with its Cypher one click away, then the answer with the route counts behind it](docs/media/ask.png)
+![Ask STOWAWAY: why the Asian tiger mosquito is on Spain's insect list in 2000. Above the answer, the four lookups it made (find_species, run_cypher, watch_list, route_evidence), each a Relate call with its Cypher one click away; then the answer with the route counts behind it, and how far to trust it](docs/media/ask.png)
 
-**Ask in plain words** on [the Ask page](https://stowaway.byharsh.cv/ask): *What should India watch for next? Why is the red palm weevil on the USA's list? Was the insect list for Spain in 2000 right? If the stink bug turns up in Belgium, how worried should France be?* Each answer lists its steps in order; open one to see the Cypher, its parameters, rows and milliseconds.
+**Ask in plain words** on [the Ask page](https://stowaway.byharsh.cv/ask): *What should India watch for next? Why is the red palm weevil on the USA's list? Was the insect list for Spain in 2000 right? If the stink bug turns up in Belgium, how worried should France be?* Above each answer, under **What it looked up in the records**, is every lookup in order: the tool and a plain title, with what it was asked, the Cypher, its parameters, rows and milliseconds one click away.
 
 **It acts, not just answers.** 13 tools, defined once in [`apps/web/src/agent/registry.ts`](apps/web/src/agent/registry.ts) (reads in `tools.ts`, actions in `actions.ts`):
 
@@ -185,6 +189,25 @@ And for an agent that must not see the future, Relate's own MCP server on a seal
 **Agent-ready site.** [`/llms.txt`](https://stowaway.byharsh.cv/llms.txt) lists the views, their URL parameters (stable: `place`, `year`, `group`, `reveal`, `taxon`, `q`), the MCP setup and the data files; [`/llms-full.txt`](https://stowaway.byharsh.cv/llms-full.txt) has every docs page. [`AGENTS.md`](AGENTS.md) briefs coding agents working on this repository.
 
 Tested three ways: the tools and planner on the real graph ([`agent.test.ts`](apps/web/src/agent/agent.test.ts)), Claude's tool loop in a real browser against a stubbed API ([`ask.spec.ts`](apps/web/e2e/ask.spec.ts)), and the MCP server through a real MCP client ([`mcp.test.ts`](apps/web/src/mcp/mcp.test.ts)).
+
+## Design and accessibility
+
+<img src="docs/media/phone.png" width="200" align="right" alt="The overview for India on a phone: the app's menu button, Pip's note and the answer in a sentence">
+
+**Built from one design system, end to end.** Every screen is made from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system: about 60 of its components, from a status dot to the app's frame. STOWAWAY's own theme ([`apps/web/src/themes/stowaway/`](apps/web/src/themes/stowaway)) maps the brand's tokens, including its headline sizes, onto Astryx's semantic tokens for dark and light.
+
+| Where | Astryx parts |
+| --- | --- |
+| Frames | `AppShell` and `SideNav` for the app, `TopNav` and a `MobileNav` drawer for the site, `Layout` with a side panel that becomes a `BottomSheet` on a phone |
+| Lists and facts | `List` rows (an everyday name, a group `Token`, a `ProgressBar` against number 1, a `StatusDot` for what arrived), `Table` for routes, capsules and the Relate ledger, `MetadataList` for a species' facts and the glossary |
+| The agent | `ChatMessage`, `ChatToolCalls` for the lookups behind each answer, `ChatComposer` |
+| Everything else | `Card`, `ClickableCard`, `Heading`, `Text`, `Banner`, `CollapsibleGroup`, `CodeBlock` (with copy, for hashes and commands), `TextArea` (the Cypher console), `SegmentedControl`, `Typeahead`, `Badge`, `InfoTip`, `EmptyState` |
+
+What Astryx doesn't have is drawn by hand, and nothing else is: the dotted globe, the map of routes, the graph drawing, the track-record squares and Pip.
+
+**Accessible, and checked on every push.** Every page passes axe-core (WCAG 2.2 AA) in a real browser in dark and light mode, on a desktop and a phone. Every colour pair is measured in a unit test, so an edit that breaks contrast fails CI. It works with a keyboard and a screen reader, Pip and the globe keep still under reduced motion, and the shortlist prints black on white. [`DESIGN.md`](DESIGN.md) is the full system: principles, colour roles, type, layout, the parts and what each is for, motion, voice and Pip's rules.
+
+**Audited as a product.** Before submission, every screen was swept in dark mode, in light mode and on a phone, and the main flows were run end to end: reveal, follow a species, pick a route, ask, and keep and print a shortlist. Everything that turned up is fixed and listed in [issue 40](docs/issues/040-product-audit.md) and the [red team's ninth round](docs/REDTEAM.md). The worst find was that leaving during the first visit could stop the graph from ever opening again in that browser. It is fixed, with a test that leaves at the bad moment.
 
 ## How it uses Relate
 
@@ -347,7 +370,7 @@ pytest pipeline/tests
 | [`data/BUILD.json`](data/BUILD.json) | Counts and SHA-256 of every store |
 | [`queries/`](queries) | Every Cypher query, shared by the site, the CLI, the tests and the agent |
 | [`pipeline/`](pipeline) | Download, clean, load, learn, back-test, stress-test and export (Python) |
-| [`apps/web/`](apps/web) | The live site (React, Vite, Relate WASM in a worker) |
+| [`apps/web/`](apps/web) | The live site (React, Vite, Astryx, Relate WASM in a worker) |
 | [`apps/web/src/agent/`](apps/web/src/agent), [`apps/web/src/mcp/`](apps/web/src/mcp) | The agent's tools, the built-in planner, the Claude loop, and the MCP server |
 | [`apps/docs/`](apps/docs) | The docs site (Fumadocs, Next.js) |
 | [`agent/`](agent) | MCP configs (STOWAWAY's server, Relate's on a capsule) and the blind forecasting brief |
@@ -359,15 +382,15 @@ pytest pipeline/tests
 
 | | |
 | --- | --- |
-| Tests | **31** pipeline tests (including `stowaway verify`), **99** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the MCP server through an MCP client, contrast), **34** end-to-end and accessibility tests (every page in a real browser, checked with axe, and Claude's tool loop against a stubbed API), all run in CI |
+| Tests | **31** pipeline tests (including `stowaway verify`), **111** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the MCP server through an MCP client, colour contrast), **58** browser tests (every page in a real browser checked with axe in both colour modes, phone widths, the main flows, Claude's tool loop against a stubbed API, and a visit that leaves mid-build), all run in CI |
 | [`docs/PREREG.md`](docs/PREREG.md) | The test, written down and hashed before it ran. Never edited since |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
-| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Six rounds of attacking our own entry, from the science to the design to Relate itself: 64 findings, each fixed with a check, accepted as a limit, or still open |
+| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Nine rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 90 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 28 decisions, each with what was turned down |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 45 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
-| [`docs/issues/`](docs/issues) | One file per feature; each became an issue and a pull request |
-| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4, "Night watch"), the animated mark and the brand kit |
+| [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request |
+| [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4.2, "Night watch, with Pip", built on Astryx), the animated mark and the brand kit |
 
 ## Statement of tools used
 

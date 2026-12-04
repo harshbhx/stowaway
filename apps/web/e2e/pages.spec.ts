@@ -5,7 +5,7 @@ import { expectAccessible, ready, setMode, watchConsole } from "./helpers";
 
 const PAGES: { name: string; path: string; ready: string }[] = [
   { name: "landing", path: "/", ready: ".stamp" },
-  { name: "overview", path: "/dashboard", ready: ".kpi .kpi-v .good, .kpi-v" },
+  { name: "overview", path: "/dashboard", ready: ".track-card .per100, .track-card .card-body" },
   { name: "map", path: "/map?place=80&year=2000", ready: ".route-list li" },
   { name: "shortlist", path: "/shortlist", ready: "h1" },
   { name: "judges", path: "/judges", ready: ".crit" },

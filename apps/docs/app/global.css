@@ -101,3 +101,8 @@ a[data-card="true"] h3, a[data-card="true"] > p:first-child { font-weight: 600; 
 .dg-edge path { fill: none; stroke: color-mix(in srgb, var(--color-fd-foreground) 35%, transparent); stroke-width: 1.4; }
 .dg-head { fill: color-mix(in srgb, var(--color-fd-foreground) 35%, transparent); }
 .dg-l { font-size: 11px; fill: var(--color-fd-muted-foreground); font-family: var(--font-mono), ui-monospace, monospace; }
+
+/* Pip in the docs */
+.pip-fig { display: flex; gap: 16px; align-items: center; margin: 1.5rem 0; }
+.pip-fig img { flex: none; }
+.pip-fig figcaption { font-size: 0.875rem; line-height: 1.5; color: var(--color-fd-muted-foreground); max-width: 48ch; }

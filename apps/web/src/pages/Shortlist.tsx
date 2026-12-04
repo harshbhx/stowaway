@@ -6,7 +6,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { localShortlist } from "../agent/shortlist";
 import { download, shortlistCsv } from "../lib/csv";
-import { Bookmark, Download } from "../ui/icons";
+import { Download } from "../ui/icons";
+import { Pip } from "../ui/pip/Pip";
 
 export function Shortlist() {
   const items = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
@@ -28,7 +29,7 @@ export function Shortlist() {
       </div>
       {items.length === 0 ? (
         <div className="card empty-state">
-          <span className="empty-icon" aria-hidden="true"><Icon icon={Bookmark} /></span>
+          <Pip mood="curious" size={80} />
           <h2>Nothing saved yet</h2>
           <p className="quiet">Press the bookmark beside a species on your overview or any watch list, or ask the agent: "add the top three for India to my shortlist".</p>
           <div className="row-actions" style={{ justifyContent: "center" }}>

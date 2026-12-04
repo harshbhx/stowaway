@@ -44,7 +44,7 @@ stowaway verify                            # the published result, from committe
 ## Style
 
 - Writing: plain words, sentence case, no hype; say what fails as clearly as what works. Most picks miss, and the site says so.
-- Design: [DESIGN.md](DESIGN.md) (version 4, "Night watch", on Linear's discipline). Colour roles never mix: lavender is the forecast and the action, green means it arrived or passed, yellow is a caution, label colours are categories.
+- Design: [DESIGN.md](DESIGN.md) (version 4.1, "Night watch, with Pip", on Linear's discipline). Pip, the guide, lives in `apps/web/src/ui/pip/` (DESIGN.md section 6a): it never carries a number, a warning or an answer. Words a newcomer may not know go in `apps/web/src/lib/words.ts`, once. Colour roles never mix: lavender is the forecast and the action, green means it arrived or passed, yellow is a caution, label colours are categories.
 - Accessibility: every page passes axe at WCAG 2.2 AA in the e2e suite; keep it that way.
 - Files under ~400 lines; one canonical helper per job (`lib/lists.ts` is the one place a watch list is fetched and ranked).
 - Commits: one logical change each, conventional subjects, authored as the maintainer. No AI co-author trailers.

@@ -6,6 +6,9 @@ import { Link as RouterLink, NavLink, Outlet, useLocation, useNavigate } from "r
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Pip } from "./pip/Pip";
+import { usePipPrefs } from "./pip/prefs";
 import { Icon } from "@astryxdesign/core/Icon";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
@@ -116,6 +119,17 @@ function SiteFooter() {
 }
 
 /* ------------------------------------------------------------------ the app frame */
+/** Pip can be turned off here; the page notes keep their words, and each one closes on its own. */
+function PipSwitch() {
+  const { on, setOn } = usePipPrefs();
+  return (
+    <div className="side-pip">
+      <Pip size={28} />
+      <Switch size="sm" label="Pip, the guide" value={on} onChange={setOn} />
+    </div>
+  );
+}
+
 function EngineStatus() {
   const { info, stage, error } = useEngine();
   if (error) return <div className="engine-card bad" role="status"><b>The graph could not start</b><span>{error}</span></div>;
@@ -171,6 +185,7 @@ export function AppFrame({ children }: { children?: ReactNode }) {
       footer={
         <div className="side-foot">
           <EngineStatus />
+          <PipSwitch />
           <div className="side-links">
             <RouterLink to="/judges"><Icon icon={Shield} size="sm" />For judges</RouterLink>
             <a href="/docs/guide"><Icon icon={Book} size="sm" />User guide</a>

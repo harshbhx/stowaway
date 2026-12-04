@@ -1,0 +1,33 @@
+---
+title: Words we use
+description: Every word on STOWAWAY that a newcomer may not know, in plain language. The same list the site's (i) tips show.
+---
+
+<Pip mood="searching" caption="On the site, a small (i) beside a word opens its meaning. These are the same meanings, all in one place." />
+
+Fourteen words do most of the work on STOWAWAY. Each means exactly one thing everywhere on the site: the site's tips, the start page and this page all read the same table (`apps/web/src/lib/words.ts`), and a test fails if this page drifts from it.
+
+| Word | What it means |
+| --- | --- |
+| Foreign species | A plant, animal, fungus or microbe living outside the area where it is native, almost always because people carried it there. |
+| Invasive | A foreign species that spreads and causes harm. Many foreign species never do, and STOWAWAY can't tell which will. |
+| First record | The year a species was first written down as found in a new place. STOWAWAY learns from 79,621 of them. |
+| Route | A link between two places learned from past records: species found in one were later recorded in the other. It is not a shipping lane, and it doesn't say how they travelled. |
+| Source | A place a route starts from: somewhere that has sent species to your place before. |
+| Moved | Of the species in a source but not yet in your place at the start of a ten-year window, how many were first recorded in your place by its end. |
+| Watch list | The species not yet recorded in your place that the routes point to most strongly, in order. Only the order matters. |
+| Within 800 km | Species already recorded in a place less than 800 km from yours, but not in yours. Being close is one way species spread. |
+| Stepping stone | A place many routes run through. A species that reaches one often reaches the places it sends to next. |
+| Track record | We made lists using only the records up to a past year, then counted how many of those species really were recorded in the next ten years. |
+| Sealed forecast | Today's lists, fixed and fingerprinted (SHA-256) before anyone can see what happens next, so they can be checked against future records. |
+| GBIF | The Global Biodiversity Information Facility, an open database of sightings. STOWAWAY uses it to set aside species already seen in your country. |
+| Graph | Data stored as things (places, species) and the links between them, so questions about routes are quick to answer. |
+| Relate | Neo4j's graph database that runs inside a program, here inside your browser tab. It answers every question on this site. |
+
+## Two words people mix up
+
+**Foreign** and **invasive** are not the same. A foreign species is one living outside its native area; an invasive one is a foreign species that spreads and causes harm. Most foreign species on a watch list will never be invasive. STOWAWAY ranks which are most likely to turn up; it can't tell you which will cause harm. That is for local experts, and your plant-protection office or environment agency.
+
+## Words the scientists use
+
+The [model](/docs/model) and [results](/docs/results) pages use a few more technical terms, such as *capsule* (the graph as it was known at the end of a year, with nothing after it), *precision at 20* (of every 100 species in the top 20 of the lists, how many arrived) and *AUC*. The [user guide](/docs/guide) never needs them.

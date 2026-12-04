@@ -22,11 +22,10 @@ export function WatchCard({
       <button type="button" className={cls} aria-pressed={selected} onClick={onSelect}>
         <span className="brank">{rank ?? "–"}<span className="visually-hidden">{rank ? "" : there ? " already recorded here" : " possibly native"}</span></span>
         <span>
-          <span className="bname sci">{row.name}</span>
-          {row.common && <span className="bcommon">{row.common}</span>}
+          <SpeciesName name={row.name} common={row.common} />
           <span className="bmeta">
             <Chip group={row.group}>{row.fine || GROUP_NAME[row.group]}</Chip>
-            <span>in {row.spread} {row.spread === 1 ? "place" : "places"}</span>
+            <span>already in {row.spread} {row.spread === 1 ? "place" : "places"}</span>
             {row.possiblyNative && <Chip tone="warn">possibly native here</Chip>}
             {there && <Chip tone="warn">GBIF: {seen!.records.toLocaleString()} records in {country}</Chip>}
             {seen && !there && seen.checked && seen.scope && <Chip tone="clear">GBIF: none in {country}</Chip>}
@@ -48,11 +47,23 @@ export function WatchCard({
   );
 }
 
+/** A species as a newcomer reads it: the everyday name first when there is one, the scientific name under it. */
+export function SpeciesName({ name, common }: { name: string; common: string | null }) {
+  return common ? (
+    <>
+      <span className="bname">{common}</span>
+      <span className="bcommon sci">{name}</span>
+    </>
+  ) : (
+    <span className="bname sci">{name}</span>
+  );
+}
+
 /** The column names over a board's rows. Hidden from assistive tech: every row already reads in full. */
-export function BoardCols({ outcome = "What happened" }: { outcome?: string }) {
+export function BoardCols({ outcome = "What happened", odds = "Odds" }: { outcome?: string; odds?: string }) {
   return (
     <div className="board-cols" aria-hidden="true">
-      <span>Rank</span><span>Species</span><span>Riding in from</span><span>Odds</span><span>{outcome}</span>
+      <span>Rank</span><span>Species</span><span>Would come from</span><span>{odds}</span><span>{outcome}</span>
     </div>
   );
 }

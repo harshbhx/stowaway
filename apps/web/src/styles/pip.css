@@ -1,0 +1,125 @@
+/* Pip, the guide (ui/pip), the page notes beside Pip, and plain-word info tips (ui/Term.tsx).
+   Pip's only motion: a blink now and then, and eyes that follow the pointer where asked.
+   Both stop under reduced motion. */
+
+.pip {
+  --lx: 0px;
+  --ly: 0px;
+  --pip-ink: var(--t2);
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+.pip svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pip .pip-pupil {
+  transform: translate(var(--lx), var(--ly));
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pip .pip-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pip-blink 6s infinite;
+}
+@keyframes pip-blink {
+  0%, 96%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.1); }
+}
+.pip .pip-antenna-r,
+.pip .pip-antenna-l {
+  transform-box: view-box;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pip:hover .pip-antenna-r { transform: rotate(4deg); transform-origin: 68px 27px; }
+.pip:hover .pip-antenna-l { transform: rotate(-4deg); transform-origin: 52px 27px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pip .pip-eye { animation: none; }
+  .pip .pip-pupil { transition: none; transform: none; }
+  .pip:hover .pip-antenna-r,
+  .pip:hover .pip-antenna-l { transform: none; }
+}
+
+/* ---------------------------------------------------------------- the page note */
+.guide {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px 48px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--s1);
+}
+.guide .pip { margin-top: -4px; }
+.guide-body { min-width: 0; }
+.guide-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 560;
+  color: var(--t1);
+}
+.guide-text {
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--t2);
+}
+.guide-text p { margin: 0; }
+.guide-text p + p { margin-top: 8px; }
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.guide-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.guide-reopen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--t3);
+  cursor: pointer;
+  transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.guide-reopen:hover { color: var(--t1); }
+.guide-reopen:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 560px) {
+  .guide { padding: 12px 44px 12px 12px; gap: 12px; }
+  .guide .pip { width: 48px !important; height: 48px !important; }
+}
+
+/* ---------------------------------------------------------------- a word with its meaning */
+.term { white-space: nowrap; }
+.term > button,
+.term > span { vertical-align: -2px; margin-left: 2px; }
+
+.loader-aside {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--t2);
+}
+
+/* ---------------------------------------------------------------- the sidebar switch */
+.side-pip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 4px;
+}

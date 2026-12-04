@@ -102,13 +102,16 @@ test("the overview answers for the visitor's place, and the map explains a route
   await expect(page.locator("h1")).toHaveText("India");
   await expect(page.locator(".mini-list li")).toHaveCount(10, { timeout: 10_000 });
   await expect(page.getByText("Live from Relate")).toBeVisible({ timeout: 150_000 });
-  await expect(page.locator(".kpi").filter({ hasText: "Last time, here" })).toContainText(/of \d+/, { timeout: 150_000 });
+  await expect(page.locator(".track-card")).toContainText(/\d+ of its \d+/, { timeout: 150_000 });
+  await expect(page.locator(".summary")).toContainText("most likely to be recorded in India next");
+  // every species on the list says, in words, where it would come from
+  await expect(page.locator(".mini-why").first()).toContainText("Already in ");
   await page.getByRole("link", { name: "Map of routes" }).click();
-  await expect(page.locator("h1")).toHaveText("Routes into India");
+  await expect(page.locator("h1")).toHaveText("Where could new species reach India from?");
   const first = page.locator(".route-list li button").first();
   await first.click({ timeout: 150_000 });
   await expect(page.locator(".picked h2")).toContainText("From ");
-  await expect(page.locator(".picked")).toContainText("moved");
+  await expect(page.locator(".picked")).toContainText(/\d+ of \d+ .* were recorded in India by 2010/);
   await expectAccessible(page);
   expect(problems).toEqual([]);
   await context.close();
@@ -133,4 +136,27 @@ test("a species saved from the overview is on the shortlist", async ({ page }) =
   await page.getByRole("link", { name: "Shortlist" }).click();
   await expect(page.locator(".short-list li")).toHaveCount(1);
   await expectAccessible(page);
+});
+
+test("Pip's notes close and come back, and Pip can be turned off", async ({ page }) => {
+  await page.goto("/dashboard");
+  const note = page.getByRole("complementary", { name: /What you're looking at/ });
+  await expect(note).toBeVisible();
+  await expect(note.locator(".pip")).toHaveCount(1);
+  await page.getByRole("button", { name: "Hide this note" }).click();
+  await expect(note).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("complementary", { name: /What you're looking at/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Explain this page" }).click();
+  await expect(page.getByRole("complementary", { name: /What you're looking at/ })).toBeVisible();
+  // turning Pip off keeps the words and removes the drawing everywhere
+  await page.getByRole("switch", { name: "Pip, the guide" }).click();
+  await expect(page.getByRole("complementary", { name: /What you're looking at/ })).toBeVisible();
+  await expect(page.locator(".app-main .pip")).toHaveCount(0);
+});
+
+test("words a newcomer may not know explain themselves", async ({ page }) => {
+  await page.goto("/map?place=80");
+  await page.getByRole("button", { name: 'What "route" means' }).first().click();
+  await expect(page.getByRole("tooltip")).toContainText("learned from past records");
 });

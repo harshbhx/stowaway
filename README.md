@@ -27,7 +27,7 @@
   <a href="DESIGN.md">Design system</a>
 </p>
 
-![The start page: the question, a dotted globe turned to India with the routes species would ride in on, and India's list under it, live from Relate in the browser](docs/media/landing.png)
+![The start page: the question on the left, a dotted globe turned to India on the right with Pip in a cargo crate saying hello, and India's list under it, live from Relate in the browser](docs/media/landing.png)
 
 > **Result: PASS.** In a test written down before it ran, STOWAWAY's watch lists caught **2.4 times (1990) and 2.7 times (2000)** as many real arrivals in their top 100 as the "most widespread species" rule, and about **2 times** as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 of 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses.
 
@@ -106,11 +106,15 @@ The top pick, a mosquito that carries dengue and chikungunya, was first recorded
 
 Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no account, no key: the graph loads into your tab and nothing you do leaves it.
 
+<img src="brand/pip/pip-crate-idle.svg" width="88" align="right" alt="">
+
+**No science background needed.** Every page of the app opens with a short note from **Pip**, a beetle who crossed the world hidden in cargo: what the page shows and one thing to try. Words that may be new (route, first record, track record) carry a small (i) that explains them, everyday names come before scientific ones, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Close a note and it stays closed; turn Pip off in the sidebar and the words stay. ([DESIGN.md](DESIGN.md#6a-pip-the-guide) has the rules Pip follows.)
+
 | Page | What it does |
 | --- | --- |
 | [Start page](https://stowaway.byharsh.cv) | The question, and your country's answer in the first screen: the globe turned to it and its top species, from the sealed forecast at once, then Relate's live answer. How it works, the track record and plain answers, for anyone |
-| [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the top 10 to watch, the strongest route in, the species within 800 km, how the method did there last time, a question for the agent, your shortlist |
-| [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded by strength. Zoom, pan, click a country for its route. The stepping-stone places species pass through |
+| [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the answer in a sentence, the top 10 to watch (each with where it would come from), the species within 800 km, how the method did there last time (in squares), what to do if you see one, a question for the agent, your shortlist |
+| [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded in five named classes, with the ten strongest drawn. Zoom, pan, tap a country for its route in sentences. The stepping-stone places species pass through |
 | [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Press **Reveal** to see what really arrived, next to both simple rules. Switch to **Graph** to see the Relate graph behind the list. Download as CSV or copy a link |
 | [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
 | [Follow a species](https://stowaway.byharsh.cv/species) | Search by scientific or common name and see where one species is likely to turn up next (the weaker view; the page says so) |
@@ -124,8 +128,8 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/dashboard.png" alt="The overview for India: the top species, the strongest route in, the species within 800 km, how the method did there last time, a map of routes and the top ten"></td>
-    <td width="50%"><img src="docs/media/map.png" alt="The map of routes into India on real country shapes, shaded by route strength, with one route opened"></td>
+    <td width="50%"><img src="docs/media/dashboard.png" alt="The overview for India: Pip's note on what the page shows, the answer in a sentence, last time's record as squares, a map of routes and the top ten, each with where it would come from"></td>
+    <td width="50%"><img src="docs/media/map.png" alt="The map of routes into India on real country shapes, shaded in five classes from very weak to very strong, with one route opened and explained in sentences"></td>
   </tr>
   <tr>
     <td>The overview: your place at a glance</td>

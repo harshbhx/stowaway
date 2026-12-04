@@ -1,6 +1,6 @@
 ---
 title: Design and brand
-description: The design system (version 4, "Night watch"), the user journey, the mark and the brand kit. All of it lives in the repo.
+description: The design system (version 4.1, "Night watch, with Pip"), the user journey, Pip the guide, the mark and the brand kit. All of it lives in the repo.
 ---
 
 STOWAWAY is a tool for people who must choose a few pests to watch for. Version 4 is designed around that: the list is the product, so everything around it is quiet, and the subject lives in one picture, a dotted globe that turns to your country and draws the routes into it.
@@ -33,6 +33,20 @@ The start page answers the headline's question for your own country in the first
   ]}
   edges={[['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e']]}
 />
+
+## Pip, the guide
+
+<Pip mood="happy" crate caption="Pip in the crate, as the start page shows Pip. Six moods: idle, happy, thinking, searching, curious and concerned." />
+
+STOWAWAY is for people who may never have seen a watch list, so every app page opens with a short note from **Pip**, a small beetle that crossed the world hidden in cargo: what the page shows, and one thing to try. Pip's mood follows the page: *thinking* while the agent works, *searching* on loading screens, *curious* on empty pages, *concerned* (calm, never alarmed) on errors.
+
+Three rules keep Pip helpful rather than in the way, taken from what worked and failed for other guide characters (Clippy failed by interrupting; Mailchimp's Freddie and FiveThirtyEight's Fivey Fox work by narrating and stepping aside):
+
+- **Pulled, not pushed.** Every note closes with × and stays closed; **Explain this page** brings it back; **Pip, the guide** in the sidebar turns Pip off everywhere, and the notes keep their words.
+- **Pip never speaks for the data.** Numbers, warnings and answers are always in the page's own text. Pip is decorative to screen readers.
+- **Still when asked.** Pip blinks and follows the pointer, and stops both under reduced motion.
+
+Pip is one SVG drawing ([`apps/web/src/ui/pip/pipSvg.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/ui/pip/pipSvg.ts)), shared by the site, these docs and the brand kit ([`brand/pip/`](https://github.com/harshbhx/stowaway/tree/main/brand/pip)). Words a newcomer may not know live in one table too, shown on the site as (i) tips and here as [Words we use](/docs/words).
 
 ## Loading, everywhere
 

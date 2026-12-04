@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 const pub = fileURLToPath(new URL("../public", import.meta.url));
 mkdirSync(`${pub}/brand`, { recursive: true });
-for (const dir of ["logo", "gif", "social", "favicon"]) cpSync(`${root}/brand/${dir}`, `${pub}/brand/${dir}`, { recursive: true });
+for (const dir of ["logo", "gif", "social", "favicon", "pip"]) cpSync(`${root}/brand/${dir}`, `${pub}/brand/${dir}`, { recursive: true });
 copyFileSync(`${root}/brand/favicon/favicon.ico`, `${pub}/favicon.ico`);
 copyFileSync(`${root}/brand/favicon/favicon.svg`, `${pub}/favicon.svg`);
 copyFileSync(`${root}/brand/favicon/apple-touch-icon.png`, `${pub}/apple-touch-icon.png`);

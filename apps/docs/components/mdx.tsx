@@ -4,6 +4,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import type { MDXComponents } from 'mdx/types';
 import { Yard } from './port';
 import { Diagram } from './diagrams';
+import { Pip } from './pip';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -14,6 +15,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Tabs,
     Yard,
     Diagram,
+    Pip,
     ...components,
   } satisfies MDXComponents;
 }

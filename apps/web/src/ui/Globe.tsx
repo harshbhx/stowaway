@@ -105,14 +105,9 @@ export function Globe({ places, target, routes, label, tilt = 8 }: { places: Pla
         s.view = { lon: s.from.lon + (s.to.lon - s.from.lon) * k, lat: s.from.lat + (s.to.lat - s.from.lat) * k };
       }
       const R = Math.min(w, h) * 0.39, cx = w / 2, cy = h / 2;
-      const dot = col("--globe-dot", "#8a8f98"), arc = col("--globe-arc", "#828fff"), glow = col("--globe-glow", "#5e6ad2");
+      const dot = col("--globe-dot", "#8a8f98"), arc = col("--globe-arc", "#828fff");
 
-      // halo, sphere and rim
-      const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.27);
-      halo.addColorStop(0, `${glow}33`);
-      halo.addColorStop(1, `${glow}00`);
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, w, h);
+      // sphere and rim: depth from a surface step and a hairline, no glow around it
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fillStyle = col("--globe-sphere", "#0f1011");

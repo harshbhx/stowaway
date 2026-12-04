@@ -8,7 +8,7 @@ import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Decrypt } from "../fx/Decrypt";
-import { fmt, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
+import { fmt, longDate, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
 import { A, Check, Hash, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
 import { REPO } from "../ui/Shell";
 import { Stat } from "../ui/Stats";
@@ -237,7 +237,7 @@ function Sealed() {
   return (
     <section aria-labelledby="sealed" style={stack(20)}>
       <SectionHead id="sealed" title={`Sealed forecasts for ${seal.window[0]} to ${seal.window[1]}`}>
-        A back-test looks backwards. On {new Date(seal.sealedOn + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} we committed {seal.lists.toLocaleString()} of Today's lists ({seal.picks.toLocaleString()} picks across {seal.places} places) with their hash, so nobody, including us, can adjust them once the records come in.
+        A back-test looks backwards. On {longDate(seal.sealedOn)} we committed {seal.lists.toLocaleString()} of Today's lists ({seal.picks.toLocaleString()} picks across {seal.places} places) with their hash, so nobody, including us, can adjust them once the records come in.
       </SectionHead>
       <Card><VStack gap={3}>
         <Heading level={3}>SHA-256 of results/forecasts-2023.json</Heading>

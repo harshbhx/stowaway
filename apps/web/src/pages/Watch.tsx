@@ -22,7 +22,7 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult, WatchRow } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
 import { fetchList, rankList, SHOW, type Evidence } from "../lib/lists";
-import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
+import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
 import { useHome } from "../lib/place";
 import { AppPage } from "../ui/app/AppPage";
@@ -251,7 +251,7 @@ export function Watch() {
                 {today && (
                   <Text type="supporting" color="secondary">
                     It can't be checked until its ten years have passed.
-                    {seal && !fine ? <> So its top {SHOW} were <A href="/scorecard#sealed" color="inherit" hasUnderline>sealed on {seal.sealedOn}</A>, to be checked later.</> : null}
+                    {seal && !fine ? <> So its top {SHOW} were <A href="/scorecard#sealed" color="inherit" hasUnderline>sealed on {longDate(seal.sealedOn)}</A>, to be checked later.</> : null}
                   </Text>
                 )}
                 {today && target?.gbif && (

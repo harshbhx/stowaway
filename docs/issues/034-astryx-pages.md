@@ -18,4 +18,4 @@ finding: "Harsh, 4 Dec: the watch list and species page looked hand-made; build 
 - [x] Pip's note sits on an Astryx `Card`
 - [x] Browser tests with axe pass in both colour modes, on a desktop and a phone
 - [x] The overview and the map follow (issue 35)
-- [ ] Ask and the shortlist follow
+- [x] Ask and the shortlist follow (issue 36)

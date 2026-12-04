@@ -267,7 +267,7 @@ export function Species() {
 
 /** The panel for one place on a species' list: the routes into it, and where to go from here. */
 function PlaceDetail({ sel, rank, named, year, group }: { sel: WhereRow | null; rank: number; named: string; year: number; group: string }) {
-  if (!sel) return <EmptyState title="Pick a place" description="The routes into it open here." isCompact />;
+  if (!sel) return <EmptyState title="Pick a place" description="The routes into it open here." isCompact headingLevel={2} />;
   const place = the(sel.name);
   return (
     <VStack gap={4}>

@@ -8,12 +8,14 @@ const GRAPH = { timeout: 150_000 };
 test("the built-in planner answers, shows each Relate query, and passes axe", async ({ page }) => {
   const problems = watchConsole(page);
   await page.goto("/ask");
-  await page.getByRole("button", { name: "Why is the Asian tiger mosquito on Spain's list in 2000?" }).click(GRAPH);
+  await page.getByText("Graph ready").waitFor(GRAPH);
+  await page.getByText("Why is the Asian tiger mosquito on Spain's list in 2000?", { exact: true }).click();
   const answer = page.locator(".ask-answer");
   await expect(answer).toContainText("is number 1", GRAPH);
   await expect(answer).toContainText("Barbados");
-  await expect(page.locator(".ask-step")).toHaveCount(4);
-  await page.locator(".ask-step").nth(2).getByRole("button", { name: /Show the Cypher/ }).click();
+  const lookups = page.locator(".ask-log").getByRole("button", { name: /^Complete / });
+  await expect(lookups).toHaveCount(4);
+  await lookups.nth(2).click();
   await expect(page.getByText("queries/watchlist.cypher").first()).toBeVisible();
   await expectAccessible(page);
   expect(problems).toEqual([]);
@@ -46,7 +48,7 @@ test("Claude's tool calls run on the graph in the tab, and its actions reach the
   await page.getByRole("radio", { name: "Claude, your key" }).click();
   await page.getByLabel("Anthropic API key").fill("sk-ant-test");
   await page.getByLabel("Your question").fill("What were Spain's top insects in 2000? Shortlist the first and give me a CSV.");
-  await page.getByRole("button", { name: "Ask", exact: true }).click(GRAPH);
+  await page.getByRole("button", { name: "Send", exact: true }).click(GRAPH);
   await expect(page.locator(".ask-answer")).toContainText("I added it to your shortlist", GRAPH);
 
   // the tool result went back to the model, with the graph's real answer in it
@@ -55,7 +57,7 @@ test("Claude's tool calls run on the graph in the tab, and its actions reach the
   expect(result.content).toContain("Aedes albopictus");
   expect(bodies[0].tools.map((t) => t.name)).toContain("what_if");
   await expect(page.locator(".ask-note")).toContainText("Looking up Spain's insect list");
-  await expect(page.locator(".ask-step")).toHaveCount(3);
+  await expect(page.locator(".ask-log").getByRole("button", { name: /^Complete / })).toHaveCount(3);
   await expect(page.locator(".ask-short")).toContainText("Aedes albopictus");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save Spain's list as CSV" }).click()]);
   expect(file.suggestedFilename()).toBe("stowaway-spain-2000-insects.csv");
@@ -71,7 +73,7 @@ test("a refused key is explained, not swallowed", async ({ page }) => {
   await page.getByRole("radio", { name: "Claude, your key" }).click();
   await page.getByLabel("Anthropic API key").fill("sk-ant-wrong");
   await page.getByLabel("Your question").fill("What should India watch for?");
-  await page.getByRole("button", { name: "Ask", exact: true }).click(GRAPH);
+  await page.getByRole("button", { name: "Send", exact: true }).click(GRAPH);
   await expect(page.getByText("Anthropic didn't accept that API key.")).toBeVisible(GRAPH);
 });
 
@@ -79,7 +81,7 @@ test("says plainly when it can't read a question, and offers a way to report a w
   await page.goto("/ask?q=%3F");
   const answer = page.locator(".ask-answer");
   await expect(answer).toContainText("I couldn't find a place or a species in that question", GRAPH);
-  await expect(page.locator(".ask-step")).toHaveCount(0);
+  await expect(page.locator(".ask-log")).toHaveCount(0);
   await expect(answer.getByRole("link", { name: "Answer looks wrong? Tell us" })).toHaveAttribute("href", /github\.com\/harshbhx\/stowaway\/issues\/new\?title=Wrong%20answer/);
   // the agent's limits sit next to the question box
   await expect(page.locator(".ask-scope")).toContainText("can be wrong");

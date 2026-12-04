@@ -64,7 +64,7 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
     };
   }, [row, year]);
 
-  if (!row) return <EmptyState title="Pick a species" description="Its routes, its journey and a what-if open here." isCompact />;
+  if (!row) return <EmptyState title="Pick a species" description="Its routes, its journey and a what-if open here." isCompact headingLevel={2} />;
   const placeName = places.find((p) => p.id === place)?.name ?? "this place";
   const inPlace = the(placeName);
   const arcs = [...row.via].sort((a, b) => b.q - a.q).slice(0, 14).map((v) => ({ from: v.placeId, q: v.q }));

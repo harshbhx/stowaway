@@ -104,13 +104,7 @@
 /* the map page */
 
 /* the shortlist */
-.empty-state { justify-items: center; text-align: center; padding: 48px 24px; }
-.empty-state h2 { margin: 0; font-size: 18px; font-weight: 600; }
-.empty-state p { margin: 0; max-width: 44ch; font-size: 14.5px; line-height: 1.6; }
 .empty-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); color: var(--t3); }
-.short-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.short-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-@media (max-width: 640px) { .short-list li { grid-template-columns: minmax(0, 1fr); } }
 
 /* app pages that still use the page head: tighter, no band */
 .app-main .page-head { border-bottom: 0; background: none; }
@@ -242,9 +236,11 @@ details.more[open] { gap: 12px; }
   html, body { background: #fff !important; color: #000 !important; }
   /* only the page itself prints: the shell, the sidebar and the controls stay on screen */
   body * { visibility: hidden; }
-  .app-page, .app-page * { visibility: visible; }
-  .app-page { position: absolute; inset: 0 auto auto 0; width: 100%; }
-  .app-actions, .guide, .guide-reopen, .app-page button, .app-page .row-actions, .app-page .card-link, .screen-only { display: none !important; }
+  .app-page, .app-page *, .app-page-frame, .app-page-frame * { visibility: visible; }
+  .app-page, .app-page-frame { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  /* the Astryx frame scrolls on screen; on paper everything runs on */
+  .app-page-frame, .app-page-frame * { height: auto !important; max-height: none !important; overflow: visible !important; }
+  .app-actions, .guide, .guide-reopen, .app-page button, .app-page-frame button, .app-page .row-actions, .app-page-frame .row-actions, .app-page .card-link, .screen-only { display: none !important; }
   .print-only { display: block; margin: 8px 0 0; color: #000; }
   .app-page, .wrap { max-width: none !important; padding: 0 !important; }
   .card, .panel { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; break-inside: avoid; }

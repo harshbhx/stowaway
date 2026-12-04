@@ -26,6 +26,8 @@ export interface DetailPanel {
   /** On a phone, whether the sheet is open, and how to close it */
   isOpen: boolean;
   onClose: () => void;
+  /** On a phone, show the panel under the content instead of in a sheet (for panels that are a list, not a detail) */
+  inlineOnNarrow?: boolean;
 }
 
 export function AppPage({
@@ -78,7 +80,8 @@ export function AppPage({
         content={
           <LayoutContent padding={0} label="Page content" isScrollable={!isNarrow}>
             {children}
-            {isNarrow && panel && (
+            {isNarrow && panel?.inlineOnNarrow && <div className="panel-inline">{panel.content}</div>}
+            {isNarrow && panel && !panel.inlineOnNarrow && (
               <BottomSheet label={panel.label} isOpen={panel.isOpen} onOpenChange={(open) => !open && panel.onClose()} height="tall" padding={4}>
                 {panel.content}
               </BottomSheet>

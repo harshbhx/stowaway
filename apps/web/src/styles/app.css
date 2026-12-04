@@ -375,12 +375,6 @@ html[data-mode="light"] .fill-size, html[data-mode="light"] .fill-partial { --pa
 .quick-foot p { flex: 1 1 360px; }
 
 /* stepping-stone places (routes page) */
-.hub-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.hub-list li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 150px; gap: 6px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.hub-list .brank { grid-row: span 2; }
-.hub-list .hub-bar { grid-column: 2; height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
-.hub-list .hub-bar i { display: block; height: 100%; background: var(--accent); }
-.hub-list .num { grid-column: 3; grid-row: 1 / span 2; text-align: end; font-size: 13px; color: var(--t3); }
 
 /* ---------------------------------------------------------------- footer */
 .footer { margin-top: 0; border-top: 1px solid var(--line); background: var(--canvas); }

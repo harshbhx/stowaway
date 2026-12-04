@@ -188,8 +188,6 @@ a.tile .go { font-size: 14px; color: var(--accent-2); font-weight: 500; margin-t
 .stat.good .stat-n { color: var(--arrived); }
 
 /* ---------------------------------------------------------------- the list (an arrivals board, quietly) */
-.verdict.pass { color: var(--arrived); background: var(--arrived-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--arrived) 45%, transparent); }
-.verdict.fail { color: var(--sw-danger); background: #eb57571a; box-shadow: inset 0 0 0 1px #eb575766; }
 .board { container: board / inline-size; background: var(--s1); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .chip { display: inline-flex; align-items: center; gap: 6px; }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--paint, var(--t3)); flex: none; }

@@ -1,12 +1,18 @@
 // STOWAWAY's own parts. DESIGN.md lists each one, what it is for and where its pattern comes from.
 import type { CSSProperties, ReactNode } from "react";
+import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { VStack } from "@astryxdesign/core/VStack";
 import { Link, type LinkProps } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { useEngine } from "../engine/client";
 import { Pip } from "./pip/Pip";
-import { GROUP_PAINT } from "./paints";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
 export function A(props: LinkProps) {
@@ -19,12 +25,14 @@ export function PageHead({ title, children, end, controls }: { title: ReactNode;
   return (
     <div className="page-head">
       <div className="wrap">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 32px", alignItems: "center", justifyContent: "space-between" }}>
-          <h1 className="sign page-title">{title}</h1>
-          {end}
-        </div>
-        {children && <p className="lede">{children}</p>}
-        {controls && <div className="controls">{controls}</div>}
+        <VStack gap={4}>
+          <HStack gap={4} vAlign="center" hAlign="between" wrap="wrap">
+            <Heading level={1} type="display-3">{title}</Heading>
+            {end}
+          </HStack>
+          {children && <div className="lede"><Text type="large" color="secondary" weight="normal">{children}</Text></div>}
+          {controls}
+        </VStack>
       </div>
     </div>
   );
@@ -32,10 +40,10 @@ export function PageHead({ title, children, end, controls }: { title: ReactNode;
 
 export function SectionHead({ title, children, id }: { title: ReactNode; children?: ReactNode; id?: string }) {
   return (
-    <div className="section-head">
-      <h2 className="h2" id={id}>{title}</h2>
-      {children && <p className="body">{children}</p>}
-    </div>
+    <VStack gap={2}>
+      <Heading level={2} id={id}>{title}</Heading>
+      {children && <div className="lede"><Text type="body" color="secondary">{children}</Text></div>}
+    </VStack>
   );
 }
 
@@ -44,24 +52,24 @@ export function Note({ tone = "info", title, children }: { tone?: "info" | "caut
   return <Banner status={tone === "caution" ? "warning" : "info"} title={title} description={children} />;
 }
 
-/** A small square of a group's paint, with the group's name. The name carries the meaning; the paint is a aid. */
-export function Chip({ group, children, tone }: { group?: string; children: ReactNode; tone?: "warn" | "clear" }) {
-  const paint = group ? GROUP_PAINT[group] : undefined;
-  return <span className={`chip${tone ? ` ${tone}` : ""}`} style={paint ? ({ "--paint": `var(--sw-paint-${paint})` } as CSSProperties) : undefined}>{children}</span>;
-}
 
 /* ------------------------------------------------------------------ stamp and verdict */
-export function Stamp({ year, by, delay = 0 }: { year: number | null; by?: number; delay?: number }) {
-  if (year == null) return <span className="stamp notyet" style={{ animationDelay: `${delay}ms` }}>{by ? `Not recorded by ${by}` : "Not recorded"}</span>;
-  return <span className="stamp" style={{ animationDelay: `${delay}ms` }}>Arrived {year}</span>;
-}
-
 export function Verdict({ result }: { result: "PASS" | "FAIL" }) {
   return (
-    <span className={`verdict ${result === "PASS" ? "pass" : "fail"}`} role="img" aria-label={`Pre-registered test: ${result}`}>
-      <Icon icon={result === "PASS" ? "check" : "warning"} size="sm" color="inherit" />
-      {result === "PASS" ? "Passed" : "Failed"}
+    <span className={`verdict ${result === "PASS" ? "pass" : "fail"}`}>
+      <Badge variant={result === "PASS" ? "success" : "error"} label={result === "PASS" ? "Passed" : "Failed"} icon={<Icon icon={result === "PASS" ? "check" : "warning"} size="sm" color="inherit" />} />
+      <VisuallyHidden> the pre-registered test</VisuallyHidden>
     </span>
+  );
+}
+
+/** A check that passed or didn't, as Astryx says a status: a dot and the words. */
+export function Check({ ok, children }: { ok: boolean; children: ReactNode }) {
+  return (
+    <HStack gap={1.5} vAlign="center">
+      <StatusDot variant={ok ? "success" : "warning"} label={ok ? "Passed" : "Missed"} />
+      <Text type="supporting" color="secondary">{children}</Text>
+    </HStack>
   );
 }
 

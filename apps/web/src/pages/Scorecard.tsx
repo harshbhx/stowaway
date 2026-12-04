@@ -2,7 +2,9 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Table } from "@astryxdesign/core/Table";
 import { Decrypt } from "../fx/Decrypt";
 import { fmt, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
-import { A, Chip, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
+import { A, Check, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Card } from "@astryxdesign/core/Card";
 import { Stat } from "../ui/Stats";
 import { REPO } from "../ui/Shell";
 
@@ -22,7 +24,7 @@ export function Scorecard() {
         <section aria-label="The registered test" style={stack(20)}>
           <div className="proof">
             {card.verdict.checks.map((c) => (
-              <div key={c.year} className="panel" style={stack(18)}>
+              <Card key={c.year}><div style={stack(18)}>
                 <h2 className="h2 sub">Lists made with records up to {c.year}</h2>
                 <Tally
                   decimals={2}
@@ -32,11 +34,11 @@ export function Scorecard() {
                     { label: "Size rule", value: c.size, series: "size" },
                   ]}
                 />
-                <div className="legend">
-                  <Chip tone={c.passSize ? "clear" : "warn"}>{fmt(c.vsSize, 2)} times the size rule, needed 1.5</Chip>
-                  <Chip tone={c.passNeighbour ? "clear" : "warn"}>{fmt(c.vsNeighbour, 2)} times the neighbour rule, needed 1.25</Chip>
-                </div>
-              </div>
+                <VStack gap={1}>
+                  <Check ok={c.passSize}>{fmt(c.vsSize, 2)} times the size rule, needed 1.5</Check>
+                  <Check ok={c.passNeighbour}>{fmt(c.vsNeighbour, 2)} times the neighbour rule, needed 1.25</Check>
+                </VStack>
+              </div></Card>
             ))}
           </div>
           <p className="body small">Each square is one species per hundred at the top of a watch list that was first recorded in that place within the next ten years. The registered rules are fixed by this hash of PREREG.md:</p>
@@ -64,11 +66,11 @@ export function Scorecard() {
               ]}
             />
           </div>
-          <div className="panel" style={stack(14)}>
+          <Card><div style={stack(14)}>
             <h3 className="h3">Graph hits per 100 picks, capsule by capsule</h3>
             <Tally decimals={2} rows={years.map((y) => ({ label: `${y.year} (${y.role})`, value: y.relate.p100, series: y.role === "test" ? "graph" : y.role === "partial" ? "partial" : "size" }))} />
             <div className="legend"><span className="chip fill-graph">test years</span><span className="chip fill-size">tuning year and partial capsule</span></div>
-          </div>
+          </div></Card>
         </section>
 
         <section aria-labelledby="groups" style={stack(20)}>
@@ -140,7 +142,7 @@ function StressTests() {
         {years.map((y) => {
           const u = r.uncertainty[y];
           return (
-            <div key={y} className="panel" style={stack(14)}>
+            <Card key={y}><div style={stack(14)}>
               <h3 className="h3">{y}: hits per 100, with 95% intervals</h3>
               <Intervals rows={[
                 { label: "Route graph", mean: u.graph.mean, lo: u.graph.ci[0], hi: u.graph.ci[1], series: "graph" },
@@ -150,7 +152,7 @@ function StressTests() {
               <p className="body small num">
                 Graph over size rule: {fmt(u.vsSize.mean, 2)} ({fmt(u.vsSize.ci[0], 2)} to {fmt(u.vsSize.ci[1], 2)}). Graph over neighbour rule: {fmt(u.vsNeighbour.mean, 2)} ({fmt(u.vsNeighbour.ci[0], 2)} to {fmt(u.vsNeighbour.ci[1], 2)}). From 10,000 resamples of the 30 places.
               </p>
-            </div>
+            </div></Card>
           );
         })}
       </div>
@@ -229,13 +231,13 @@ function Sealed() {
       <SectionHead id="sealed" title={`Sealed forecasts for ${seal.window[0]} to ${seal.window[1]}`}>
         A back-test looks backwards. On {new Date(seal.sealedOn + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} we committed {seal.lists.toLocaleString()} of Today's lists ({seal.picks.toLocaleString()} picks across {seal.places} places) with their hash, so nobody, including us, can adjust them once the records come in.
       </SectionHead>
-      <div className="panel lamp" style={stack(12)}>
+      <Card><div style={stack(12)}>
         <h3 className="h3">SHA-256 of results/forecasts-2023.json</h3>
         <div className="seal"><Decrypt text={seal.sha256} /></div>
         <p className="body small">
           Grade it with a later release of FirstRecords: a pick is a hit if the species has a first record in that place dated {seal.window[0]} to {seal.window[1]}. Records take years to be published, so that is a job for the mid-2030s. <A href={`${REPO}/blob/main/results/FORECASTS.md`}>How to check and grade it</A>.
         </p>
-      </div>
+      </div></Card>
     </section>
   );
 }

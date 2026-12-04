@@ -64,15 +64,15 @@ export const stowawayTheme = {
     "--text-supporting-size": "var(--font-size-sm)",
     "--text-supporting-weight": "var(--font-weight-normal)",
     "--text-supporting-leading": "1.5385",
-    "--text-display-1-size": "var(--font-size-5xl)",
-    "--text-display-1-weight": "var(--font-weight-normal)",
-    "--text-display-1-leading": "1.2444",
-    "--text-display-2-size": "var(--font-size-4xl)",
-    "--text-display-2-weight": "var(--font-weight-normal)",
-    "--text-display-2-leading": "1.2973",
-    "--text-display-3-size": "var(--font-size-3xl)",
-    "--text-display-3-weight": "var(--font-weight-normal)",
-    "--text-display-3-leading": "1.4194",
+    "--text-display-1-size": "clamp(36px, 4vw, 56px)",
+    "--text-display-1-weight": "var(--font-weight-semibold)",
+    "--text-display-1-leading": "1.05",
+    "--text-display-2-size": "clamp(28px, 3.2vw, 40px)",
+    "--text-display-2-weight": "var(--font-weight-semibold)",
+    "--text-display-2-leading": "1.12",
+    "--text-display-3-size": "clamp(24px, 2.4vw, 32px)",
+    "--text-display-3-weight": "var(--font-weight-semibold)",
+    "--text-display-3-leading": "1.15",
     "--duration-fast-min": "90ms",
     "--duration-fast": "120ms",
     "--duration-fast-max": "160ms",
@@ -517,6 +517,24 @@ export const stowawayTheme = {
               "base": 16,
               "ratio": 1.1736
             }
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse"
+        },
+        "value": {
+          "tokens": {
+            "--text-display-1-size": "clamp(36px, 4vw, 56px)",
+            "--text-display-1-weight": "var(--font-weight-semibold)",
+            "--text-display-1-leading": "1.05",
+            "--text-display-2-size": "clamp(28px, 3.2vw, 40px)",
+            "--text-display-2-weight": "var(--font-weight-semibold)",
+            "--text-display-2-leading": "1.12",
+            "--text-display-3-size": "clamp(24px, 2.4vw, 32px)",
+            "--text-display-3-weight": "var(--font-weight-semibold)",
+            "--text-display-3-leading": "1.15"
           }
         }
       }

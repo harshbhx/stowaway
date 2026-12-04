@@ -1,9 +1,9 @@
 ---
 title: Design and brand
-description: The design system (version 4.1, "Night watch, with Pip"), the user journey, Pip the guide, the mark and the brand kit. All of it lives in the repo.
+description: The design system (version 4.2, "Night watch, with Pip", built on Astryx), the user journey, Pip the guide, the mark and the brand kit. All of it lives in the repo.
 ---
 
-STOWAWAY is a tool for people who must choose a few pests to watch for. Version 4 is designed around that: the list is the product, so everything around it is quiet, and the subject lives in one picture, a dotted globe that turns to your country and draws the routes into it.
+STOWAWAY is a tool for people who must choose a few pests to watch for. Version 4 is designed around that: the list is the product, so everything around it is quiet, and the subject lives in one picture, a dotted globe that turns to your country and draws the routes into it. Version 4.2 builds every screen from one design system, [Astryx](https://github.com/facebook/astryx), from the smallest part to the frames.
 
 The discipline comes from Linear, read through its published analysis at [getdesign.md](https://getdesign.md/linear.app/design-md): a near-black canvas with a four-step surface ladder, hairline borders instead of shadows, one accent used sparingly, and the product itself as the hero. Vercel's Geist (mono only for code), Raycast (one bright moment per page) and GitHub's dotted globe were read alongside it.
 
@@ -15,8 +15,8 @@ The discipline comes from Linear, read through its published analysis at [getdes
 
 | Frame | Who | Pages | Layout |
 | --- | --- | --- | --- |
-| The site | Anyone arriving | Start page, For judges, Scorecard, Engine room | A clean top bar with the links in the centre and **Open the app** on the right |
-| The app | Someone using it | Overview, Map of routes, Watch list, Follow a species, Ask, Shortlist | A sidebar: your place at the top, the views under it, the graph's status at the bottom |
+| The site | Anyone arriving | Start page, For judges, Scorecard, Engine room | Astryx `TopNav`: the mark, the links in the centre, **Open the app** on the right; on a phone the links open in a `MobileNav` drawer |
+| The app | Someone using it | Overview, Map of routes, Watch list, Follow a species, Ask, Shortlist | Astryx `AppShell` and `SideNav`: your place at the top, the views under it, the graph's status at the bottom. Each page is a `Layout` with a header, scrolling content and a side panel for the chosen item, which slides up as a `BottomSheet` on a phone |
 
 The start page answers the headline's question for your own country in the first screen, then explains how it works in three steps, the track record, what you can do and who it is for, in plain words. The machinery (Relate features, the graph drawing, the test in full) is on [For judges](/judges), so users never have to read past it.
 
@@ -34,6 +34,17 @@ The start page answers the headline's question for your own country in the first
   edges={[['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e']]}
 />
 
+## Built from Astryx, end to end
+
+| Where | Astryx parts |
+| --- | --- |
+| Frames | `AppShell`, `SideNav`, `TopNav`, `MobileNav`, `Layout` with a `LayoutPanel` that becomes a `BottomSheet` |
+| Lists and facts | `List` rows with a group `Token`, a `ProgressBar` against number 1 and a `StatusDot` for what arrived; `Table`; `MetadataList` |
+| The agent | `ChatMessage`, `ChatToolCalls`, `ChatComposer` |
+| Everything else | `Card`, `ClickableCard`, `Heading` (the brand's display sizes are in the theme), `Text`, `Banner`, `CollapsibleGroup`, `CodeBlock`, `TextArea`, `SegmentedControl`, `Typeahead`, `Badge`, `InfoTip` |
+
+Only what no design system has is drawn by hand: the dotted globe, the map of routes, the graph drawing, the track-record squares and Pip.
+
 ## Pip, the guide
 
 <Pip mood="happy" crate caption="Pip in the crate, as the start page shows Pip. Six moods: idle, happy, thinking, searching, curious and concerned." />
@@ -50,7 +61,7 @@ Pip is one SVG drawing ([`apps/web/src/ui/pip/pipSvg.ts`](https://github.com/har
 
 ## Loading, everywhere
 
-The first visit builds the graph in the browser, so every screen has something useful to show before it is ready: the overview and the start page show the sealed forecast for your place at once and replace it with Relate's live answer; the map draws country shapes immediately and adds the routes when they arrive; lists show skeletons, never blank boxes; and the sidebar and the loading card show each step of the build with a progress bar.
+The first visit builds the graph in the browser, so every screen has something useful to show before it is ready: the overview and the start page show the sealed forecast for your place at once and replace it with Relate's live answer; the map draws country shapes immediately and adds the routes when they arrive; lists show skeletons, never blank boxes; and the sidebar and the loading card show each step of the build with a progress bar. Later visits say **Opening the graph** instead, because the browser kept it and it opens in a few seconds; if it kept an unfinished one, it is cleared and built again.
 
 ## Colour
 
@@ -85,4 +96,4 @@ A shipping container with a small bug peeking over its top edge: the thing nobod
 
 ## Accessibility
 
-Astryx supplies focus management, the mobile menu and ARIA for its controls. Our own pieces are real buttons with pressed states; the globe and the map are labelled images whose content is also in the lists beside them. Every page is checked with axe-core in a real browser, in both modes, on every push, and nothing moves under reduced motion.
+Astryx supplies focus management, the mobile menu and ARIA for its controls. Our own pieces are real buttons with pressed states; the globe and the map are labelled images whose content is also in the lists beside them. Every page is checked with axe-core in a real browser, in both modes, on a desktop and at phone width, on every push; at phone width a test also fails if anything is cut off. Nothing moves under reduced motion, and the shortlist prints black on white.

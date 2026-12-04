@@ -24,7 +24,8 @@ Open an [issue](https://github.com/harshbhx/stowaway/issues/new/choose). For a w
 - **Never rebuild the data** (`stowaway build`, `gbif`, `forecasts`) in a pull request. The sealed forecasts are tied to the committed store by hash. A change to the data is its own issue, with the re-seal written down.
 - **Nothing present-day goes into a sealed capsule.** Tests check that capsules carry no GBIF evidence or common names.
 - A new query is a `.cypher` file in `queries/` with a parity case in `pipeline/tests/make_fixtures.py`, so the browser and the store are checked to agree.
-- Design changes follow [DESIGN.md](DESIGN.md); every page must pass axe in dark and light.
+- Design changes follow [DESIGN.md](DESIGN.md): build with Astryx components and the STOWAWAY theme, not hand-written CSS, and every page must pass axe in dark and light, on a desktop and at phone width.
+- If a change alters what a screen looks like, retake the screenshots with `pnpm --filter @stowaway/web screenshots`.
 
 ## Licence
 

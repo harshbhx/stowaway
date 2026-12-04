@@ -25,7 +25,7 @@ STOWAWAY answers one question: **which foreign insects, plants, animals and dise
 
 ## 1. Pick your place
 
-Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). The start page picks the country your browser's language names (for example India for `en-IN`); change it in the box under the headline and press **Show … list**. Your place is remembered in this browser, and every page of the app starts there. You can change it at any time in the **Your place** box at the top of the sidebar.
+Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). The start page picks the country your browser's language names (for example India for `en-IN`); change it in the box under the headline and press **Show … list**. Your place is remembered in this browser, and every page of the app starts there. You can change it at any time in the **Your place** box at the top of the sidebar. On a phone, the sidebar opens from the menu button at the top left.
 
 There are 267 places: countries, and islands or regions that scientists record separately, such as Hawaii, the Canary Islands or Tasmania.
 
@@ -43,7 +43,7 @@ The overview is the home of the app. From the top:
 | **In short** | The answer in a sentence: the species most likely to be recorded next, the places most of the list would come from, and how many more foreign species are already within 800 km. Under it: what the top 10 is made of (plants, insects, others), the biggest source, and the count close by |
 | **Last time, here** | We made your place's list from the records up to 2000, then counted how many of its species were really recorded by 2010. Each square is one species; green ones arrived. **See that list, checked** opens it with every arrival marked |
 | **Where they would come from** | A map of the routes into your place, with lines for the ten strongest (see section 3) |
-| **Top 10 to watch** | Your list. Each species shows its everyday name first when it has one, its scientific name under it, and a line saying which places with routes to you it is already in. **Why?** asks the agent; the bookmark saves it to your shortlist |
+| **Top 10 to watch** | Your list. Each species shows its everyday name first when it has one, its scientific name under it, and a line saying which places with routes to you it is already in. **Why?** asks the agent; the bookmark saves it to your shortlist. **Open the full list** at the top opens the watch list |
 | **Think you've seen one?** | What to do: note where and when, take a photo, leave it where it is, and tell your plant-protection office or environment agency. Every species page has the same card |
 | **Ask about …** | Type a question, or pick a suggested one |
 
@@ -55,11 +55,11 @@ Each row of a watch list shows:
 
 - **Rank**: 1 is the most likely to be recorded next.
 - **The species**: its everyday name when it has one, its scientific name in italics, and its group (insects, plants, fishes, fungi and so on).
-- **Already in … places**: how many places it has already been recorded in as a foreign species.
+- **In … places**: how many places it has already been recorded in as a foreign species.
 - **Would come from**: the places with the strongest routes into yours where this species already is. This is the reason it is on your list.
 - **Compared with No. 1**: how strong those routes are together, as a bar against the species at number 1. It is for comparing species on the same list, not a chance.
 
-Pick a row to open its panel beside the list (under it on a phone):
+Pick a row to open its panel beside the list (on a phone it slides up from the bottom; tap outside it to close it):
 
 - **Why it is on the list**: each place it would come from, with that route's strength in every 100: roughly how many of every 100 species found there, and not yet in your place, were first recorded in your place in the ten years the routes were learned from. Under them is the species' score, the number that sets its rank.
 - **Its journey so far**: the places it reached, a line per year.
@@ -102,7 +102,7 @@ This is how we checked the method. The [scorecard](/scorecard) does it for 30 pl
 
 ## 5. Following one species
 
-**Follow a species** works the other way round: type a scientific or common name (try *tiger mosquito*, *lantana* or *harlequin ladybird*) to see where it already is, shaded on the map, and the places it is most likely to be recorded next. Pick a year in the past and press **Reveal** to see where it really went.
+**Follow a species** works the other way round: type an everyday or scientific name (try *tiger mosquito*, *lantana* or *harlequin ladybird*). The suggestions show the everyday name first, and the species people usually mean comes first: the one recorded in the most places. Pick one to see where it already is, shaded on the map, and the places it is most likely to be recorded next. Pick a year in the past and press **Reveal** to see where it really went.
 
 ## 6. Asking the agent
 
@@ -114,7 +114,7 @@ This is how we checked the method. The [scorecard](/scorecard) does it for 30 pl
 - Which plants could reach Australia?
 - Add the top three for India to my shortlist.
 
-Under each answer, the agent lists every step it took and the query it ran; open a step to see it. There are two ways to answer:
+Above each answer, under **What it looked up in the records**, the agent lists every lookup it made, in order: the tool it used and a plain title (for example `watch_list`, *Rank the watch list*). Open one to see what it was asked, the Cypher it ran, and how many rows came back. Every number in the answer comes from those lookups. There are two ways to answer:
 
 | | Built-in | Claude |
 | --- | --- | --- |
@@ -144,10 +144,12 @@ The full list, the same one the site's (i) tips use, is on [Words we use](/docs/
 
 ## Privacy and accessibility
 
-Everything is computed in your browser tab: there is no account, no analytics and no server that sees your choices. The site works with a keyboard and a screen reader, passes automated WCAG 2.2 AA checks in dark and light mode (switch with the sun or moon button), and respects your system's reduced-motion setting.
+Everything is computed in your browser tab: there is no account, no analytics and no server that sees your choices. The site works with a keyboard and a screen reader, on a desktop and a phone, passes automated WCAG 2.2 AA checks in dark and light mode (switch with the sun or moon button), and respects your system's reduced-motion setting.
 
 ## Something not working?
 
 - **The list says Sealed forecast for a long time**: the graph is still building; the sidebar shows how far. A private window can't keep it between visits, so it builds again each time.
+- **You left while it was building**: nothing breaks. If the graph your browser kept isn't finished, the next visit clears it and builds it again.
+- **Printing**: **Print a briefing** on the Shortlist page prints black on white, with the date and the source, whatever colour mode you use.
 - **A place has no list**: too few first records have been published there to learn routes. Try a neighbour.
 - **Anything else**: [open an issue on GitHub](https://github.com/harshbhx/stowaway/issues).

@@ -25,7 +25,8 @@ A Relate graph of first records of foreign species, a model that learns routes b
 pnpm install
 pnpm dev                                   # site on :5173
 pnpm test                                  # unit tests (vitest): parity, agent, MCP, contrast
-pnpm --filter @stowaway/web e2e            # browser + axe (needs a build: pnpm --filter @stowaway/web build)
+pnpm --filter @stowaway/web e2e            # 58 browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
+pnpm --filter @stowaway/web screenshots    # retake docs/media/*.png from the build
 pnpm build:mcp                             # the MCP server, apps/web/dist-mcp/main.js
 pip install -e "pipeline[dev]" && pytest pipeline/tests
 stowaway verify                            # the published result, from committed files, in ~30 s
@@ -44,7 +45,8 @@ stowaway verify                            # the published result, from committe
 ## Style
 
 - Writing: plain words, sentence case, no hype; say what fails as clearly as what works. Most picks miss, and the site says so.
-- Design: [DESIGN.md](DESIGN.md) (version 4.1, "Night watch, with Pip", on Linear's discipline). Pip, the guide, lives in `apps/web/src/ui/pip/` (DESIGN.md section 6a): it never carries a number, a warning or an answer. Words a newcomer may not know go in `apps/web/src/lib/words.ts`, once. Colour roles never mix: lavender is the forecast and the action, green means it arrived or passed, yellow is a caution, label colours are categories.
+- Design: [DESIGN.md](DESIGN.md) (version 4.2, "Night watch, with Pip", built on Astryx). Build every screen from Astryx components (`pnpm exec astryx component <Name>`, `pnpm exec astryx docs principles`); hand-written CSS is only for what Astryx has no part for (the globe, the map, the graph drawing, the squares, Pip). Headlines are `Heading type="display-1|2|3"` (sizes live in the theme), app pages use `AppPage` and `DetailPanel` (`ui/app/AppPage.tsx`), species rows use `SpeciesList`, site sections use `SiteHead`, hashes use `Hash`. Pip, the guide, lives in `apps/web/src/ui/pip/` (DESIGN.md section 6a): it never carries a number, a warning or an answer. Words a newcomer may not know go in `apps/web/src/lib/words.ts`, once. Colour roles never mix: lavender is the forecast and the action, green means it arrived or passed, yellow is a caution, label colours are categories.
 - Accessibility: every page passes axe at WCAG 2.2 AA in the e2e suite; keep it that way.
-- Files under ~400 lines; one canonical helper per job (`lib/lists.ts` is the one place a watch list is fetched and ranked).
+- Files under ~400 lines; one canonical helper per job (`lib/lists.ts` is the one place a watch list is fetched and ranked; `the()` in `lib/names.ts` puts "the" before a place name in a sentence; `longDate` in `lib/data.ts` writes a date out).
+- The browser graph lives in OPFS. `engine/worker.ts` reuses it only when its Meta node matches the export's SHA-256; anything else is reset and rebuilt, so a half-built store from a visit that left early can't break later visits (an e2e test covers it).
 - Commits: one logical change each, conventional subjects, authored as the maintainer. No AI co-author trailers.

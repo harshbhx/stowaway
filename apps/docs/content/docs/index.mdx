@@ -1,9 +1,15 @@
 ---
 title: Introduction
-description: Which invasive species reaches your country next? A Relate graph of 79,621 first sightings that grades its own warnings.
+description: Which foreign species could turn up in your country next? A Relate graph of 79,621 first records that grades its own warnings.
 ---
 
 STOWAWAY ranks the foreign species most likely to be recorded in a country next, shows the routes that put each one on the list, and checks its own past lists against what really arrived.
+
+<Pip mood="idle" crate caption="Pip, the site's guide, explains every page of the app in plain words. Here is the whole idea in one minute." />
+
+**In one minute.** Plants, insects, fish and fungi cross borders with trade and travel. Each time one is found somewhere new, someone writes down the year: a first record. STOWAWAY reads 79,621 of them and finds routes, places whose species keep turning up in another place a few years later. For your country it lists the species already living at the start of strong routes in, but not yet recorded in yours. Tested on the past, about 6 in every 100 species it named were recorded within ten years, against about 2 for a simple rule. Most names still miss, and the site shows them.
+
+These docs go in three layers. For using it, read the [user guide](/docs/guide) and [Words we use](/docs/words). For how it fits together, see [Architecture](/docs/architecture). For the full method, read [How the model works](/docs/model), [Results](/docs/results) and [Robustness](/docs/robustness).
 
 It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole model is Cypher: Relate learns the routes and ranks the species. The graph is one file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. There is no server.
 
@@ -11,6 +17,7 @@ It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. T
 
 <Cards>
   <Card title="User guide" href="/docs/guide" description="How to use it with no technical background: your place, the overview, the map, Reveal, the agent and the shortlist." />
+  <Card title="Words we use" href="/docs/words" description="Every word a newcomer may not know, in plain language: the same list the site's (i) tips show." />
   <Card title="Architecture" href="/docs/architecture" description="How it fits together, with diagrams: the pipeline, the graph, Relate in your browser, the agent and the MCP server." />
   <Card title="Quickstart" href="/docs/quickstart" description="Three ways to run it: the live site, the CLI on the committed file, or an agent over MCP." />
   <Card title="How the model works" href="/docs/model" description="Routes between places, learned from the ten years before, and the score that combines them." />

@@ -13,3 +13,9 @@ export function Term({ k, children }: { k: WordKey; children?: ReactNode }) {
     </span>
   );
 }
+
+/** Just the (i), for beside a heading: inside a heading its label would be read as part of the title. */
+export function Tip({ k }: { k: WordKey }) {
+  const w = WORDS[k];
+  return <InfoTip size="xsm" label={`What "${w.word}" means`} content={w.text} />;
+}

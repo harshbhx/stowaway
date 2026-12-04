@@ -16,7 +16,7 @@ import { CountryMap } from "../ui/CountryMap";
 import { YearControl } from "../ui/controls";
 import { A, Chip, Note } from "../ui/kit";
 import { Guide } from "../ui/pip/Guide";
-import { Term } from "../ui/Term";
+import { Term, Tip } from "../ui/Term";
 import { QueryStrip } from "../ui/query";
 import { REPO } from "../ui/Shell";
 
@@ -130,7 +130,7 @@ export function MapPage() {
             arcs={allArcs ? best.length : 10}
             onPick={(id) => (id === place ? set("from", null) : set("from", String(id)))}
             wheel="always"
-            label={`Map of the routes into ${name}${best.length ? `. Strongest from ${best.slice(0, 6).map((r) => r.name).join(", ")}` : ""}`}
+            label={`Map of the routes into ${name}${listed.length ? `. ${sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
           />
           {!routes && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
           {!info && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
@@ -140,7 +140,7 @@ export function MapPage() {
             {best.length > 10 && <button type="button" className="linklike small" onClick={() => setAllArcs((v) => !v)}>{allArcs ? "Show the ten strongest lines" : `Draw all ${best.length} routes`}</button>}
           </div>
           <section className="card" aria-labelledby="near-h">
-            <div className="card-head"><h2 id="near-h"><Term k="nearby">Already within 800 km</Term></h2></div>
+            <div className="card-head"><div className="head-tip"><h2 id="near-h">Already within 800 km</h2><Tip k="nearby" /></div></div>
             {!near ? (
               <div className="mini-wait">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={26} index={i} />)}</div>
             ) : near.rows.length === 0 ? (
@@ -233,7 +233,7 @@ export function MapPage() {
       </div>
 
       <section className="card" aria-labelledby="hubs">
-        <div className="card-head"><h2 id="hubs"><Term k="hub">Stepping-stone places</Term>, {learnFrom} to {learnTo}</h2></div>
+        <div className="card-head"><div className="head-tip"><h2 id="hubs">Stepping-stone places, {learnFrom} to {learnTo}</h2><Tip k="hub" /></div></div>
         <p className="card-body">The places the world's new species most often came through on their way somewhere else: species recorded there that then turned up next in a place its routes lead to. A description of the past, not a warning: the early-warning effect held for 2000 but not for 1990 (<A href={`${REPO}/blob/main/results/HUBS.md`}>the check</A>).</p>
         {!hubs ? <Skeleton height={120} /> : (
           <ol className="hub-list">

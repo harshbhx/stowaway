@@ -1,28 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { HStack } from "@astryxdesign/core/HStack";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Section } from "@astryxdesign/core/Section";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
+import { Toolbar } from "@astryxdesign/core/Toolbar";
+import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, WatchRow } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
 import { fetchList, rankList, SHOW, type Evidence } from "../lib/lists";
 import { GROUP_LABEL, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
+import { the } from "../lib/names";
+import { useHome } from "../lib/place";
+import { AppPage } from "../ui/app/AppPage";
+import { SpeciesList } from "../ui/app/SpeciesList";
 import { GroupControl, YearControl } from "../ui/controls";
+import { GraphView } from "../ui/GraphView";
 import { Download, Layers, LinkIcon } from "../ui/icons";
-import { A, Loader, Note, PageHead, Tally } from "../ui/kit";
+import { A, Loader } from "../ui/kit";
 import { Guide } from "../ui/pip/Guide";
 import { QueryStrip } from "../ui/query";
-import { useHome } from "../lib/place";
-import { the } from "../lib/names";
-import { BoardCols, WatchCard } from "../ui/WatchCard";
-import { GraphView } from "../ui/GraphView";
-import { WatchDetail } from "../ui/WatchDetail";
 import { Term } from "../ui/Term";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { WatchDetail } from "../ui/WatchDetail";
 
 type RevealState = { arrived: Map<number, number>; tally: { graph: number; size: number; neighbour: number }; result: QueryResult } | null;
 
@@ -57,11 +68,10 @@ export function Watch() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [sheet, setSheet] = useState(false);
   const [reveal, setReveal] = useState<RevealState>(null);
   const [revealing, setRevealing] = useState(false);
-  const [showNative, setShowNative] = useState(false);
   const [seen, setSeen] = useState<Evidence>(null);
-  const [showThere, setShowThere] = useState(false);
   const [fines, setFines] = useState<{ fine: string; group: string; species: number }[]>([]);
 
   useEffect(() => {
@@ -127,12 +137,10 @@ export function Watch() {
 
   if (!info || !places) {
     const name = places?.find((p) => p.id === place)?.name ?? home.place?.name;
-    const named = name ? the(name) : null;
     return (
-      <>
-        <PageHead title={<>Expected in {named ?? "your place"}</>}>The list appears as soon as Relate has built the graph in this tab.</PageHead>
-        <div className="app-page"><Loader title="Preparing your list" /></div>
-      </>
+      <AppPage title={<>Expected in {name ? the(name) : "your place"}</>} description="The list appears as soon as Relate has built the graph in this tab.">
+        <VStack padding={4}><Loader title="Preparing your list" /></VStack>
+      </AppPage>
     );
   }
 
@@ -159,8 +167,18 @@ export function Watch() {
   }
 
   const elsewhere = sp.get("place") != null && home.id != null && place !== home.id ? home.place : null;
-  const bar = (
-    <div className="console-bar" style={{ gridTemplateColumns: "minmax(300px, 1.3fr) minmax(250px, 1.1fr) minmax(190px, 0.9fr)" }}>
+  const backHref = (() => {
+    const next = new URLSearchParams(sp);
+    for (const k of ["place", "fine", "reveal"]) next.delete(k);
+    return `/watch${next.size ? `?${next}` : ""}`;
+  })();
+  const pick = (id: number) => {
+    setSelected(id);
+    setSheet(true);
+  };
+
+  const controls = (
+    <Grid columns={{ minWidth: 300 }} gap={4}>
       <YearControl value={year} onChange={(y) => set({ year: String(y) }, ["fine"])} />
       <GroupControl value={group} onChange={(g) => set({ group: g ?? "all" })} />
       {fineOptions.length > 1 && (
@@ -175,149 +193,138 @@ export function Watch() {
           width="100%"
         />
       )}
-    </div>
+    </Grid>
   );
 
-  return (
+  const actions = (
     <>
-      <PageHead title={<>Expected in {tn}</>} controls={bar} end={elsewhere ? <Button size="sm" label={`Back to ${the(elsewhere.name)}`} onClick={() => set({ place: null }, [])} /> : undefined}>
-        {what} most likely to be recorded {target ? `in ${tn} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.
-      </PageHead>
-      <div className={view === "graph" ? "wrap deck wide" : "wrap deck"}>
-        <div className="deck-main">
+      {!today && (
+        <Button
+          variant="primary"
+          label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`}
+          icon={<Icon icon={Layers} />}
+          isLoading={revealing}
+          isDisabled={!ranked.length || !!reveal}
+          onClick={() => { void doReveal(); }}
+        />
+      )}
+      <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length} onClick={exportCsv} />
+      <Button label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
+    </>
+  );
+
+  const selRank = sel ? ranked.findIndex((r) => r.id === sel.id) + 1 : 0;
+  return (
+    <AppPage
+      title={<>Expected in {tn}</>}
+      description={<>{what} most likely to be recorded {target ? `in ${tn} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.</>}
+      actions={actions}
+      controls={controls}
+      back={elsewhere ? { label: `Back to ${the(elsewhere.name)}`, href: backHref } : undefined}
+      panel={view === "graph" ? undefined : {
+        label: sel ? `Details for ${sel.common ? `the ${sel.common}` : sel.name}` : "Details",
+        content: <WatchDetail row={sel} rank={selRank} places={places} place={place} year={year} group={group} />,
+        isOpen: sheet && !!sel,
+        onClose: () => setSheet(false),
+      }}
+    >
+      <VStack gap={0}>
+        <VStack gap={3} padding={4}>
           <Guide id="watch" title="How to read a watch list">
-            <p>Each row is a foreign species not yet recorded in {tn}, most likely first. To test a list, pick a past year such as 2000, then press Reveal to see which species really arrived.</p>
+            <Text type="body">Each row is a foreign species not yet recorded in {tn}, most likely first. To test a list, pick a past year such as 2000, then press Reveal to see which species really arrived.</Text>
           </Guide>
           {today && !target?.gbif && (
-            <Note tone="caution" title={`No GBIF check for ${tn}`}>GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here.</Note>
+            <Banner status="warning" title={`No GBIF check for ${tn}`} description="GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here." />
           )}
-          {year === 2010 && <Note tone="caution" title="2010 is a partial capsule">Records after 2010 are thin, so fewer arrivals show up for every method.</Note>}
-          {target && target.records < 200 && <Note tone="caution" title="Thin data for this place">Only {target.records} first records exist for {tn}, so its routes are learned from little.</Note>}
-          {error && <Note tone="caution" title="The query failed">{error}</Note>}
-
-          <section className="board" aria-label="Results">
-            <div className="board-head">
-              <div className="board-title">
-                <h2>{what} expected next</h2>
-                <p className="board-sub">
+          {year === 2010 && <Banner status="warning" title="2010 is a partial capsule" description="Records after 2010 are thin, so fewer arrivals show up for every method." />}
+          {target && target.records < 200 && <Banner status="warning" title="Thin data for this place" description={`Only ${target.records} first records exist for ${tn}, so its routes are learned from little.`} />}
+          {error && <Banner status="error" title="The query failed" description={error} />}
+          <VStack gap={1}>
+            <Heading level={2}>{what} expected next</Heading>
+            <div className="board-notes">
+              <VStack gap={1}>
+                <Text type="supporting" color="secondary">
                   The top {SHOW}, ranked by the routes into {tn} learned from the ten years before {today ? "2011" : year + 1}.{" "}
-                  {reveal ? `Marked with what was recorded by ${year + 10}.` : today ? "" : "Reveal opens the ten years that followed."}
-                </p>
-              </div>
-              <HStack gap={2} wrap="wrap">
-                {!today && (
-                  <Button
-                    variant="primary"
-                    label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`}
-                    icon={<Icon icon={Layers} />}
-                    isLoading={revealing}
-                    isDisabled={!ranked.length || !!reveal}
-                    onClick={() => { void doReveal(); }}
-                  />
+                  {reveal ? `Marked with what was recorded by ${year + 10}.` : today ? "Each bar compares a species with number 1." : "Reveal opens the ten years that followed."}
+                </Text>
+                {today && (
+                  <Text type="supporting" color="secondary">
+                    It can't be checked until its ten years have passed.
+                    {seal && !fine ? <> So its top {SHOW} were <A href="/scorecard#sealed" color="inherit" hasUnderline>sealed on {seal.sealedOn}</A>, to be checked later.</> : null}
+                  </Text>
                 )}
-                <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length} onClick={exportCsv} />
-                <Button label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
-              </HStack>
-            </div>
-            {today && (
-              <ul className="board-notes">
-                <li>
-                  It can't be checked until its ten years have passed.
-                  {seal && !fine ? <> So its top {SHOW} were <A href="/scorecard#sealed" color="inherit" hasUnderline>sealed on {seal.sealedOn}</A>, to be checked later.</> : null}
-                </li>
-                {target?.gbif && (
-                  <li>
+                {today && target?.gbif && (
+                  <Text type="supporting" color="secondary">
                     {there.length ? `${there.length} species` : "Species"} that <Term k="gbif" /> already holds 10 or more records of in {tn} {there.length ? "are set aside; they are under the list" : "would be set aside"}. GBIF counts by country, so territories with the same country code count too.
-                  </li>
+                  </Text>
                 )}
-              </ul>
-            )}
-            {reveal && (
-              <div style={{ padding: "18px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--line)", display: "grid", gap: 14 }}>
-                <p style={{ margin: 0, fontSize: 17 }}>
-                  <b className="figure" style={{ fontSize: 38, marginRight: 8 }}>{reveal.tally.graph}</b> of {SHOW} on this list were first recorded in {tn} within ten years.
-                </p>
-                <Tally
-                  slots={SHOW}
-                  rows={[
-                    { label: "Route graph", value: reveal.tally.graph, series: "graph" },
-                    { label: "Neighbour rule", value: reveal.tally.neighbour, series: "neighbour" },
-                    { label: "Size rule", value: reveal.tally.size, series: "size" },
-                  ]}
-                />
-                <span className="small quiet">One place, one year. The pooled, pre-registered test is on the <A href="/scorecard">scorecard</A>.</span>
-              </div>
-            )}
-            <div className="view-switch">
-              <SegmentedControl label="Show the list as" value={view} onChange={(v) => set({ view: v === "graph" ? "graph" : null }, ["fine", "reveal"])} size="sm">
-                <SegmentedControlItem value="board" label="List" />
-                <SegmentedControlItem value="graph" label="Graph" />
-              </SegmentedControl>
-              <span className="small quiet">{view === "graph" ? "The Relate graph behind the top of this list" : "Ranked, with the routes behind each species. Each bar compares a species with number 1."}</span>
+              </VStack>
             </div>
-            {view === "graph" && rows ? (
-              <div className="graph-pane"><GraphView rows={ranked} target={tn} /></div>
-            ) : loading && !rows ? (
-              <div style={{ padding: 16, display: "grid", gap: 8 }}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</div>
-            ) : ranked.length === 0 ? (
-              <div style={{ padding: 16 }}>
-                <Note title="Nothing on this list">No {fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into {tn} by {yearLabel(year)}.</Note>
-              </div>
-            ) : (
-              <>
-                <BoardCols outcome={reveal ? `Recorded by ${year + 10}?` : ""} />
-                <ol className="cards" aria-busy={loading}>
-                  {ranked.map((r, i) => (
-                    <WatchCard
-                      key={r.id}
-                      row={r}
-                      rank={i + 1}
-                      max={max}
-                      selected={selected === r.id}
-                      onSelect={() => setSelected(r.id)}
-                      revealed={!!reveal}
-                      arrived={reveal?.arrived.get(r.id) ?? null}
-                      stampDelay={i * 90}
-                      windowEnd={year + 10}
-                      seen={seen?.rows.get(r.id)}
-                      country={tn}
-                    />
-                  ))}
-                </ol>
-              </>
-            )}
-          </section>
+          </VStack>
+        </VStack>
 
+        {reveal && (
+          <Section dividers={["top"]} padding={4}>
+            <VStack gap={3}>
+              <Text type="large"><b>{reveal.tally.graph} of {SHOW}</b> on this list were first recorded in {tn} within ten years.</Text>
+              <div className="tally">
+                <MetadataList label={{ width: 132 }}>
+                  {([["Route graph", reveal.tally.graph, "accent"], ["Neighbour rule", reveal.tally.neighbour, "neutral"], ["Size rule", reveal.tally.size, "neutral"]] as const).map(([label, value, variant]) => (
+                    <MetadataListItem key={label} label={label}>
+                      <ProgressBar label={`${label}: ${value} of ${SHOW}`} value={value} max={SHOW} variant={variant} hasValueLabel formatValueLabel={(v, m) => `${v} of ${m}`} />
+                    </MetadataListItem>
+                  ))}
+                </MetadataList>
+              </div>
+              <Text type="supporting" color="secondary">One place, one year. The pooled, pre-registered test is on the <A href="/scorecard">scorecard</A>.</Text>
+            </VStack>
+          </Section>
+        )}
+
+        <Toolbar
+          label="Show the list as"
+          dividers={["top", "bottom"]}
+          startContent={
+            <SegmentedControl label="Show the list as" value={view} onChange={(v) => set({ view: v === "graph" ? "graph" : null }, ["fine", "reveal"])} size="sm">
+              <SegmentedControlItem value="board" label="List" />
+              <SegmentedControlItem value="graph" label="Graph" />
+            </SegmentedControl>
+          }
+          endContent={<Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : `${ranked.length} species`}</Text>}
+        />
+
+        {view === "graph" && rows ? (
+          <div className="graph-pane"><GraphView rows={ranked} target={tn} /></div>
+        ) : loading && !rows ? (
+          <VStack gap={2} padding={4}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</VStack>
+        ) : ranked.length === 0 ? (
+          <EmptyState title="Nothing on this list" description={`No ${fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into ${tn} by ${yearLabel(year)}.`} />
+        ) : (
+          <div className="species-list" aria-busy={loading}>
+            <SpeciesList rows={ranked} max={max} selected={selected} onSelect={pick} outcome={reveal ? { arrived: reveal.arrived, by: year + 10 } : undefined} seen={seen?.rows} country={tn} />
+          </div>
+        )}
+
+        <VStack gap={4} padding={4}>
           {there.length > 0 && (
-            <div style={{ display: "grid", gap: 8 }}>
-              <div><Button variant="ghost" size="sm" label={`${showThere ? "Hide" : "Show"} the ${there.length} set aside`} onClick={() => setShowThere((s) => !s)} /></div>
-              {showThere && (
-                <div className="board">
-                  <ol className="cards">
-                    {there.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} seen={seen?.rows.get(r.id)} country={tn} />)}
-                  </ol>
-                </div>
-              )}
-            </div>
+            <Collapsible defaultIsOpen={false} trigger={<Text type="body" weight="medium">The {there.length} set aside: GBIF already has records in {tn}</Text>}>
+              <div className="species-list set-aside">
+                <SpeciesList rows={there} max={max} selected={selected} onSelect={pick} ranked={false} seen={seen?.rows} country={tn} />
+              </div>
+            </Collapsible>
           )}
           {natives.length > 0 && (
-            <div style={{ display: "grid", gap: 8 }}>
-              <div><Button variant="ghost" size="sm" label={`${showNative ? "Hide" : "Show"} ${natives.length} possibly native here`} onClick={() => setShowNative((s) => !s)} /></div>
-              {showNative && (
-                <div className="board">
-                  <ol className="cards">
-                    {natives.map((r) => <WatchCard key={r.id} row={r} rank={null} max={max} selected={selected === r.id} onSelect={() => setSelected(r.id)} revealed={false} arrived={null} stampDelay={0} />)}
-                  </ol>
-                </div>
-              )}
-            </div>
+            <Collapsible defaultIsOpen={false} trigger={<Text type="body" weight="medium">The {natives.length} possibly native here</Text>}>
+              <div className="species-list set-aside">
+                <SpeciesList rows={natives} max={max} selected={selected} onSelect={pick} ranked={false} />
+              </div>
+            </Collapsible>
           )}
           <QueryStrip result={result} />
           {seen && <QueryStrip result={seen.result} note="GBIF evidence" />}
           {reveal && <QueryStrip result={reveal.result} />}
-        </div>
-        {view !== "graph" && <WatchDetail row={sel} rank={sel ? ranked.findIndex((r) => r.id === sel.id) + 1 : 0} places={places} place={place} year={year} group={group} />}
-      </div>
-    </>
+        </VStack>
+      </VStack>
+    </AppPage>
   );
 }

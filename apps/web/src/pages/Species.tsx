@@ -1,24 +1,35 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { Section } from "@astryxdesign/core/Section";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Text } from "@astryxdesign/core/Text";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
+import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, SearchRow, SpeciesCard, WhereRow } from "../engine/types";
 import { usePlaces } from "../lib/data";
-import { toFulltext } from "../lib/search";
-import { YearControl } from "../ui/controls";
-import { Layers } from "../ui/icons";
-import { A, Chip, Loader, Note, PageHead, Stamp } from "../ui/kit";
-import { in100 } from "../ui/PerHundred";
 import { the } from "../lib/names";
-import { Guide } from "../ui/pip/Guide";
-import { SeenOne } from "../ui/SeenOne";
-import { QueryStrip } from "../ui/query";
+import { toFulltext } from "../lib/search";
+import { AppPage } from "../ui/app/AppPage";
+import { RoutesTable } from "../ui/app/RoutesTable";
+import { Compare, fromLine, GroupToken, Outcome } from "../ui/app/SpeciesList";
+import { YearControl } from "../ui/controls";
 import { CountryMap, type MapMark } from "../ui/CountryMap";
-import { GROUP_NAME } from "../ui/WatchCard";
+import { Layers } from "../ui/icons";
+import { A, Loader } from "../ui/kit";
+import { Guide } from "../ui/pip/Guide";
+import { QueryStrip } from "../ui/query";
+import { SeenOne } from "../ui/SeenOne";
 
 const SHOW = 20;
 const TIGER_MOSQUITO = 6178; // Aedes albopictus: reached 17 new places between 2001 and 2010
@@ -63,6 +74,7 @@ export function Species() {
   const [result, setResult] = useState<QueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [sheet, setSheet] = useState(false);
   const [reveal, setReveal] = useState<{ rows: Arrival[]; result: QueryResult } | null>(null);
   const [revealing, setRevealing] = useState(false);
 
@@ -109,7 +121,12 @@ export function Species() {
   const rankOf = useMemo(() => new Map((rows ?? []).map((r, i) => [r.id, i + 1])), [rows]);
   const missed = (reveal?.rows ?? []).filter((a) => !top.some((r) => r.id === a.id));
 
-  if (!info || !places) return <><PageHead title="Follow one species">Search appears as soon as Relate has built the graph in this tab.</PageHead><div className="app-page"><Loader title="Preparing the species search" /></div></>;
+  if (!info || !places)
+    return (
+      <AppPage title="Follow one species" description="Search appears as soon as Relate has built the graph in this tab.">
+        <VStack padding={4}><Loader title="Preparing the species search" /></VStack>
+      </AppPage>
+    );
 
   const sel = top.find((r) => r.id === selected) ?? null;
   const max = top[0]?.score ?? 1;
@@ -118,9 +135,14 @@ export function Species() {
     ...top.filter((r) => !arrivedAt.has(r.id)).map((r) => ({ id: r.id, kind: "cand" as const, label: `${r.name}: #${rankOf.get(r.id)}` })),
     ...(reveal?.rows ?? []).map((a) => ({ id: a.id, kind: (top.some((r) => r.id === a.id) ? "hit" : "miss") as MapMark["kind"], label: `${a.name}: arrived ${a.arrived}` })),
   ];
+  const named = card ? (card.common ? `the ${card.common}` : card.name) : "this species";
+  const pick = (id: number) => {
+    setSelected(id);
+    setSheet(true);
+  };
 
-  const bar = (
-    <div className="console-bar" style={{ gridTemplateColumns: "minmax(240px, 380px) minmax(300px, 420px) auto" }}>
+  const controls = (
+    <Grid columns={{ minWidth: 300 }} gap={4}>
       <Typeahead<Item>
         label="Species"
         placeholder="Scientific or common name"
@@ -135,137 +157,132 @@ export function Species() {
         width="100%"
       />
       <YearControl value={year} onChange={(y) => set("year", String(y))} />
-      {!today && (
-        <div style={{ alignSelf: "center" }}>
-          <Button variant="primary" label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`} icon={<Icon icon={Layers} />} isLoading={revealing} isDisabled={!top.length || !!reveal} onClick={doReveal} />
-        </div>
-      )}
-    </div>
+    </Grid>
+  );
+  const actions = (
+    <>
+      {!today && <Button variant="primary" label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`} icon={<Icon icon={Layers} />} isLoading={revealing} isDisabled={!top.length || !!reveal} onClick={doReveal} />}
+      {card?.gbifKey && <Button label="GBIF page" href={`https://www.gbif.org/species/${card.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
+    </>
   );
 
   return (
-    <>
-      <PageHead title="Follow one species" controls={bar}>
-        One species, every place: where it is recorded already, and where it is most likely to be recorded next.
-      </PageHead>
-      <div className="wrap deck">
-        <div className="deck-main">
+    <AppPage
+      title={card ? <span className={`sp-title${card.common ? "" : " sci"}`}>{card.common ?? card.name}</span> : "Follow one species"}
+      description={
+        card ? (
+          <>
+            <GroupToken group={card.group} fine={card.fine} />{" "}
+            {card.common && <><i className="sp-latin">{card.name}</i>. </>}
+            {card.spread > 0 ? <>Recorded as a foreign species in {card.spread} {card.spread === 1 ? "place" : "places"} by {today ? "today" : year}, the first in {card.firstSeen}. Where will it be recorded next?</> : <>Not recorded anywhere as a foreign species by {year}. Pick a later year.</>}
+          </>
+        ) : "One species, every place: where it is recorded already, and where it is most likely to be recorded next."
+      }
+      actions={actions}
+      controls={controls}
+      panel={{
+        label: sel ? `Routes into ${the(sel.name)}` : "Details",
+        content: <PlaceDetail sel={sel} rank={sel ? rankOf.get(sel.id) ?? 0 : 0} named={named} year={year} group={card?.group ?? "all"} />,
+        isOpen: sheet && !!sel,
+        onClose: () => setSheet(false),
+      }}
+    >
+      <VStack gap={0}>
+        <VStack gap={4} padding={4}>
           <Guide id="species" mood="searching" title="Look up any species">
-            <p>Type a name, everyday or scientific. The map shows where the species has been recorded and the places its routes point to next; the list says when it first arrived in each place.</p>
+            <Text type="body">Type a name, everyday or scientific. The map shows where the species has been recorded and the places its routes point to next; the list says when it first arrived in each place.</Text>
           </Guide>
-          {error && <Note tone="caution" title="The query failed">{error}</Note>}
-          {!card ? <Skeleton height={96} /> : (
-            <div style={{ display: "grid", gap: 8 }}>
-              <h2 className={`sp-title${card.common ? "" : " sci"}`}>{card.common ?? card.name}</h2>
-              <div className="legend" style={{ fontSize: 15, alignItems: "center" }}>
-                {card.common && <span className="sci sp-latin">{card.name}</span>}
-                <Chip group={card.group}>{card.fine || GROUP_NAME[card.group]}</Chip>
-                {card.gbifKey && <A href={`https://www.gbif.org/species/${card.gbifKey}`}>GBIF page</A>}
-              </div>
-              <p className="body">
-                {card.spread > 0 ? <>Recorded as a foreign species in {card.spread} {card.spread === 1 ? "place" : "places"} by {today ? "today" : year}, first in {card.firstSeen}.</> : <>Not recorded anywhere as a foreign species by {year}. Pick a later year.</>}
-              </p>
-            </div>
-          )}
-          <div className="card map-card">
+          {error && <Banner status="error" title="The query failed" description={error} />}
+          <Card padding={0}>
             <CountryMap
               places={places}
               target={sel?.id ?? null}
               routes={sel ? [...sel.via].sort((a, b) => b.q - a.q).slice(0, 12).map((v) => ({ from: v.placeId, q: v.q })) : []}
               marks={marks}
-              onPick={(id) => top.some((r) => r.id === id) && setSelected(id)}
-              label={card ? `Where ${card.name} is, and where it is likely to be recorded next` : "World map"}
+              onPick={(id) => top.some((r) => r.id === id) && pick(id)}
+              label={card ? `Where ${named} is, and where it is likely to be recorded next` : "World map"}
             />
-          </div>
-          {today && <Note title="Today's list can't be revealed yet">Its ten years haven't happened. It uses routes learned from 2001 to 2010.</Note>}
+          </Card>
+          <VStack gap={1}>
+            <Heading level={2}>Most likely next places</Heading>
+            <Text type="supporting" color="secondary">
+              {today ? "Today's list can't be checked until its ten years have passed. It uses routes learned from 2001 to 2010." : `Ranked with records up to ${year}. Reveal opens the ten years that followed.`}
+            </Text>
+          </VStack>
+        </VStack>
 
-          <section className="board" aria-label="Results">
-            <div className="board-head">
-              <div className="board-title">
-                <h3>Most likely next places</h3>
-              </div>
-            </div>
-            {reveal && card && (
-              <div style={{ padding: "16px clamp(14px, 2vw, 22px)", borderBottom: "1px solid var(--line)", display: "grid", gap: 8 }}>
-                <p style={{ margin: 0, fontSize: 17 }}>
-                  From {year + 1} to {year + 10}, <span className="sci">{card.name}</span> was first recorded in <b className="num">{reveal.rows.length}</b> new {reveal.rows.length === 1 ? "place" : "places"}. <b className="num">{hits}</b> of them {hits === 1 ? "was" : "were"} in the top {SHOW} here.
-                </p>
-                {missed.length > 0 && (
-                  <span className="small quiet">
-                    Not in the top {SHOW}: {missed.map((a) => `${a.name} ${a.arrived}${rankOf.has(a.id) ? ` (ranked ${rankOf.get(a.id)})` : " (no route into it)"}`).join(", ")}.
-                  </span>
-                )}
-              </div>
-            )}
-            {!rows ? (
-              <div style={{ padding: 16, display: "grid", gap: 8 }}>{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</div>
-            ) : top.length === 0 ? (
-              <div style={{ padding: 16 }}><Note title="No candidates">None of the places this species is in has a kept route to a place it hasn't reached.</Note></div>
-            ) : (
-              <ol className="cards">
-                {top.map((r, i) => {
-                  const via = [...r.via].sort((a, b) => b.q - a.q).slice(0, 3);
-                  return (
-                    <li key={r.id}>
-                      <button type="button" className={`brow${reveal && !arrivedAt.has(r.id) ? " miss" : ""}`} aria-pressed={selected === r.id} onClick={() => setSelected(r.id)}>
-                        <span className="brank">{i + 1}</span>
-                        <span>
-                          <span className="bname" style={{ fontWeight: 600, fontSize: 19 }}>{r.name}</span>
-                          <span className="bcommon">{r.subregion}</span>
-                        </span>
-                        <span className="bfrom">
-                          {via.map((v, k) => <span key={v.placeId}>{k > 0 && (k === via.length - 1 ? " and " : ", ")}<b>{v.place}</b> <span className="num">({v.since})</span></span>)}
-                          {r.via.length > 3 && <> and {r.via.length - 3} more</>}
-                        </span>
-                        <span className="bodds">
-                          <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                          <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as number 1</span>
-                        </span>
-                        <span className="bout">{reveal && <Stamp year={arrivedAt.get(r.id) ?? null} by={year + 10} delay={i * 70} />}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </section>
-          <Note tone="caution" title="A weaker view than the watch list">
-            This was not part of the registered test, and it is only a little better than ranking places by how many neighbours already have the species. Routes are pruned for one place's watch list, so arrivals in places with no kept route are missed. <A href="/docs/robustness" color="inherit" hasUnderline>The numbers</A>.
-          </Note>
+        {reveal && card && (
+          <Section dividers={["top"]} padding={4}>
+            <VStack gap={2}>
+              <Text type="large">From {year + 1} to {year + 10}, {named} was first recorded in <b>{reveal.rows.length}</b> new {reveal.rows.length === 1 ? "place" : "places"}. <b>{hits}</b> of them {hits === 1 ? "was" : "were"} in the top {SHOW} here.</Text>
+              {missed.length > 0 && (
+                <Text type="supporting" color="secondary">
+                  Not in the top {SHOW}: {missed.map((a) => `${a.name} ${a.arrived}${rankOf.has(a.id) ? ` (ranked ${rankOf.get(a.id)})` : " (no route into it)"}`).join(", ")}.
+                </Text>
+              )}
+            </VStack>
+          </Section>
+        )}
+
+        <Divider />
+        {!rows ? (
+          <VStack gap={2} padding={4}>{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</VStack>
+        ) : top.length === 0 ? (
+          <EmptyState title="No candidates" description="None of the places this species is in has a kept route to a place it hasn't reached." />
+        ) : (
+          <div className="species-list">
+            <List hasDividers density="spacious">
+              {top.map((r, i) => (
+                <ListItem
+                  key={r.id}
+                  itemKey={r.id}
+                  isSelected={selected === r.id}
+                  onClick={() => pick(r.id)}
+                  align="first-line"
+                  startContent={<Text type="body" color="secondary" hasTabularNumbers>{i + 1}</Text>}
+                  label={r.name}
+                  description={
+                    <VStack gap={1}>
+                      <Text type="supporting" color="secondary">{r.subregion}</Text>
+                      <Text type="supporting">Would come from {fromLine(r)}</Text>
+                    </VStack>
+                  }
+                  endContent={reveal ? <Outcome year={arrivedAt.get(r.id) ?? null} by={year + 10} /> : <Compare score={r.score} max={max} rank={i + 1} />}
+                />
+              ))}
+            </List>
+          </div>
+        )}
+
+        <VStack gap={4} padding={4}>
+          <Banner status="warning" title="A weaker view than the watch list" description={<>This was not part of the registered test, and it is only a little better than ranking places by how many neighbours already have the species. Routes are pruned for one place's watch list, so arrivals in places with no kept route are missed. <A href="/docs/robustness" color="inherit" hasUnderline>The numbers</A>.</>} />
           {card && <SeenOne name={card.common ?? card.name} />}
           <QueryStrip result={result} />
           {reveal && <QueryStrip result={reveal.result} />}
-        </div>
-        <aside aria-label="Selected place">
-          <div className="dossier">
-            {!sel ? <span className="quiet">Pick a place to see the routes into it.</span> : (
-              <>
-                <div style={{ display: "grid", gap: 6 }}>
-                  <span className="small quiet">Number {rankOf.get(sel.id)}, {sel.subregion}</span>
-                  <h3 className="h2" style={{ fontSize: 34 }}>{sel.name}</h3>
-                  <p className="body small">
-                    {card?.common ? `The ${card.common}` : card?.name ? <span className="sci">{card.name}</span> : "This species"} is already in {sel.via.length} {sel.via.length === 1 ? "place" : "places"} with a route into {the(sel.name)}. The number beside each is roughly how many of every 100 species found there, and not yet in {the(sel.name)}, were first recorded in {the(sel.name)} in the ten years its routes were learned from.
-                  </p>
-                </div>
-                <dl className="kv">
-                  <dt className="head">Route from</dt><dd className="head">In every 100</dd>
-                  {[...sel.via].sort((a, b) => b.q - a.q).slice(0, 8).map((v) => (
-                    <Fragment key={v.placeId}>
-                      <dt>{v.place} <span className="small quiet">since {v.since}</span></dt>
-                      <dd>{in100(v.q)}</dd>
-                    </Fragment>
-                  ))}
-                </dl>
-                <HStack gap={2} wrap="wrap">
-                  <Button size="sm" label={`${the(sel.name)}'s watch list`} href={`/watch?place=${sel.id}&year=${year}&group=${card?.group ?? "all"}`} />
-                  <Button size="sm" variant="ghost" label="Routes into it" href={`/routes?place=${sel.id}&year=${year}`} />
-                </HStack>
-              </>
-            )}
-          </div>
-        </aside>
-      </div>
-    </>
+        </VStack>
+      </VStack>
+    </AppPage>
   );
 }
 
+/** The panel for one place on a species' list: the routes into it, and where to go from here. */
+function PlaceDetail({ sel, rank, named, year, group }: { sel: WhereRow | null; rank: number; named: string; year: number; group: string }) {
+  if (!sel) return <EmptyState title="Pick a place" description="The routes into it open here." isCompact />;
+  const place = the(sel.name);
+  return (
+    <VStack gap={4}>
+      <VStack gap={1}>
+        <Text type="supporting" color="secondary">Number {rank}, {sel.subregion}</Text>
+        <Heading level={2}>{sel.name}</Heading>
+      </VStack>
+      <Text type="body">
+        {named.charAt(0).toUpperCase() + named.slice(1)} is already in {sel.via.length} {sel.via.length === 1 ? "place" : "places"} with a route into {place}. The number beside each is roughly how many of every 100 species found there, and not yet in {place}, were first recorded in {place} in the ten years its routes were learned from.
+      </Text>
+      <RoutesTable via={sel.via} limit={8} />
+      <HStack gap={2} wrap="wrap">
+        <Button size="sm" label={`${place.charAt(0).toUpperCase() + place.slice(1)}'s watch list`} href={`/watch?place=${sel.id}&year=${year}&group=${group}`} />
+        <Button size="sm" variant="ghost" label="Routes into it" href={`/routes?place=${sel.id}&year=${year}`} />
+      </HStack>
+    </VStack>
+  );
+}

@@ -1,16 +1,25 @@
-// The panel beside a watch list: one species, why the routes put it there, where it has been, and what
-// would change if it turned up somewhere new. Everyday name first; route strengths as "in every 100".
-import { Fragment, useEffect, useState } from "react";
+// The panel beside a watch list, from Astryx parts: one species, why the routes put it there (a table of
+// routes, strengths in every 100), its journey a line per year, a what-if, and species that spread like it.
+// Everyday name first. On a phone the same content opens in a bottom sheet (ui/app/AppPage.tsx).
+import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { engine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { PlaceRow } from "../lib/data";
 import { the } from "../lib/names";
+import { RoutesTable } from "./app/RoutesTable";
+import { GroupToken } from "./app/SpeciesList";
 import { CountryMap } from "./CountryMap";
-import { in100 } from "./PerHundred";
 import { ShortlistButton } from "./ShortlistButton";
 import { Tip } from "./Term";
 
@@ -55,11 +64,10 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
     };
   }, [row, year]);
 
-  if (!row) return <aside><div className="dossier"><span className="quiet">Pick a species to see the routes behind it.</span></div></aside>;
+  if (!row) return <EmptyState title="Pick a species" description="Its routes, its journey and a what-if open here." isCompact />;
   const placeName = places.find((p) => p.id === place)?.name ?? "this place";
   const inPlace = the(placeName);
-  const via = [...row.via].sort((a, b) => b.q - a.q);
-  const arcs = via.slice(0, 14).map((v) => ({ from: v.placeId, q: v.q }));
+  const arcs = [...row.via].sort((a, b) => b.q - a.q).slice(0, 14).map((v) => ({ from: v.placeId, q: v.q }));
   const before = path?.filter((p) => p.year <= year) ?? [];
   const after = path?.filter((p) => p.year > year) ?? [];
   const years = journeyByYear(before);
@@ -68,6 +76,7 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
   const rest = years.slice(shown).reduce((n, y) => n + y.places.length, 0);
   const candidates = places.filter((p) => p.id !== place && !before.some((b) => b.id === p.id));
   const learned = year === 2023 ? [2001, 2010] : [year - 9, year];
+  const name = row.common ?? row.name;
 
   async function runWhatIf(at: string) {
     setWhatAt(at);
@@ -79,69 +88,65 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
   }
 
   return (
-    <aside aria-label={`Details for ${row.common ?? row.name}`}>
-      <div className="dossier">
-        <div style={{ display: "grid", gap: 6 }}>
-          <span className="small quiet">{rank > 0 ? `Number ${rank} on the list` : "Set aside"}</span>
-          {row.common ? (
-            <>
-              <h2 className="bname" style={{ margin: 0 }}>{row.common}</h2>
-              <span className="sci dossier-latin">{row.name}</span>
-            </>
-          ) : (
-            <h2 className="bname sci" style={{ margin: 0 }}>{row.name}</h2>
-          )}
-          <span className="small quiet">Recorded in {row.spread} {row.spread === 1 ? "place" : "places"} by {year === 2023 ? "today" : year}, the first in {row.firstSeen}.</span>
-          <HStack gap={2} wrap="wrap" paddingBlockStart={1}>
-            <ShortlistButton row={row} place={place} placeName={placeName} year={year} />
-            <Button size="sm" label="Where it could go next" href={`/species?taxon=${row.id}&year=${year}`} />
-            <Button size="sm" variant="ghost" label="Ask why" href={`/ask?q=${encodeURIComponent(`Why is ${row.common ? `the ${row.common}` : row.name} on ${inPlace}'s list${year === 2023 ? "" : ` in ${year}`}?`)}`} />
-            {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
-          </HStack>
-        </div>
-        <div className="card map-card"><CountryMap places={places} target={place} routes={arcs} label={`Map of the places ${row.common ?? row.name} would ride in from`} /></div>
-        <div>
-          <h3>Why it is on the list</h3>
-          <p className="body small" style={{ marginBottom: 12 }}>
+    <VStack gap={6}>
+      <VStack gap={3}>
+        <VStack gap={1}>
+          <Text type="supporting" color="secondary">{rank > 0 ? `Number ${rank} on the list` : "Set aside"}</Text>
+          <Heading level={2}>{row.common ?? <i>{row.name}</i>}</Heading>
+          {row.common && <Text type="body" color="secondary"><i>{row.name}</i></Text>}
+        </VStack>
+        <MetadataList>
+          <MetadataListItem label="Group"><GroupToken group={row.group} fine={row.fine} /></MetadataListItem>
+          <MetadataListItem label="Recorded in">{row.spread} {row.spread === 1 ? "place" : "places"} by {year === 2023 ? "today" : year}</MetadataListItem>
+          <MetadataListItem label="First record">{row.firstSeen}</MetadataListItem>
+        </MetadataList>
+        <HStack gap={2} wrap="wrap">
+          <ShortlistButton row={row} place={place} placeName={placeName} year={year} />
+          <Button size="sm" label="Where it could go next" href={`/species?taxon=${row.id}&year=${year}`} />
+          <Button size="sm" variant="ghost" label="Ask why" href={`/ask?q=${encodeURIComponent(`Why is ${row.common ? `the ${row.common}` : row.name} on ${inPlace}'s list${year === 2023 ? "" : ` in ${year}`}?`)}`} />
+          {row.gbifKey && <Button size="sm" variant="ghost" label="Open in GBIF" href={`https://www.gbif.org/species/${row.gbifKey}`} target="_blank" rel="noopener noreferrer" />}
+        </HStack>
+      </VStack>
+
+      <Card padding={0}>
+        <CountryMap places={places} target={place} routes={arcs} label={`Map of the places ${name} would ride in from`} />
+      </Card>
+
+      <Collapsible trigger={<Heading level={4} accessibilityLevel={3}>Why it is on the list</Heading>}>
+        <VStack gap={3}>
+          <Text type="body">
             It is already in {row.via.length} {row.via.length === 1 ? "place" : "places"} with a route into {inPlace}. For each, the number is roughly how many of every 100 species found there (and not yet in {inPlace}) were first recorded in {inPlace} from {learned[0]} to {learned[1]}.
-          </p>
-          <dl className="kv">
-            <dt className="head">Route from</dt><dd className="head">In every 100</dd>
-            {via.slice(0, 6).map((v) => (
-              <Fragment key={v.placeId}>
-                <dt>{v.place} <span className="small quiet">since {v.since}</span></dt>
-                <dd>{in100(v.q)}</dd>
-              </Fragment>
-            ))}
-          </dl>
-          <p className="small quiet" style={{ margin: "12px 0 0" }}>
+          </Text>
+          <RoutesTable via={row.via} />
+          <Text type="supporting" color="secondary">
             Each route is a separate chance; together they give its score, {row.score.toFixed(3)} <Tip k="score" />
-          </p>
-        </div>
-        <div>
-          <h3>Its journey so far</h3>
-          {!path ? <Skeleton height={40} /> : (
-            <>
-              <ol className="journey">
-                {years.slice(0, shown).map((y) => (
-                  <li key={y.year}><span className="num">{y.year}</span><span>{list(y.places)}</span></li>
-                ))}
-              </ol>
-              {(rest > 0 || after.length > 0) && (
-                <p className="small quiet" style={{ margin: "8px 0 0" }}>
-                  {rest > 0 && <>Then {rest} more {rest === 1 ? "place" : "places"}. </>}
-                  {after.length > 0 && <>{after.length} later {after.length === 1 ? "record stays" : "records stay"} hidden until Reveal.</>}
-                </p>
-              )}
-            </>
-          )}
-        </div>
-        <div>
-          <h3>What if it turns up somewhere new?</h3>
+          </Text>
+        </VStack>
+      </Collapsible>
+
+      <Collapsible trigger={<Heading level={4} accessibilityLevel={3}>Its journey so far</Heading>}>
+        {!path ? <Skeleton height={40} /> : (
+          <VStack gap={2}>
+            <MetadataList label={{ width: 56 }}>
+              {years.slice(0, shown).map((y) => (
+                <MetadataListItem key={y.year} label={String(y.year)}>{list(y.places)}</MetadataListItem>
+              ))}
+            </MetadataList>
+            {(rest > 0 || after.length > 0) && (
+              <Text type="supporting" color="secondary">
+                {rest > 0 && <>Then {rest} more {rest === 1 ? "place" : "places"}. </>}
+                {after.length > 0 && <>{after.length} later {after.length === 1 ? "record stays" : "records stay"} hidden until Reveal.</>}
+              </Text>
+            )}
+          </VStack>
+        )}
+      </Collapsible>
+
+      <Collapsible trigger={<Heading level={4} accessibilityLevel={3}>What if it turns up somewhere new?</Heading>}>
+        <VStack gap={2}>
           <Selector
             label="Suppose it is found in"
-            isLabelHidden
-            placeholder="Suppose it is found in…"
+            placeholder="Pick a place"
             options={candidates.map((p) => ({ value: String(p.id), label: p.name }))}
             value={whatAt ?? undefined}
             onChange={(v) => v && runWhatIf(v)}
@@ -149,29 +154,29 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
             width="100%"
           />
           {what && (
-            <p className="body small" style={{ marginTop: 10 }}>
-              <b style={{ color: "var(--color-text-primary)" }}>It would rank {what.rank ? `number ${what.rank}` : "outside the top 200"}</b>{rank > 0 ? ` (now number ${rank})` : ""}{group ? ` among ${group}` : ""}.{" "}
-              The sighting was written, scored and removed inside one Relate statement ({what.ms.toFixed(0)} ms), so the graph is unchanged.
-            </p>
+            <Text type="body">
+              <b>It would rank {what.rank ? `number ${what.rank}` : "outside the top 200"}</b>{rank > 0 ? ` (now number ${rank})` : ""}{group ? ` among ${group}` : ""}. The sighting was written, scored and removed inside one Relate statement ({what.ms.toFixed(0)} ms), so the graph is unchanged.
+            </Text>
           )}
-        </div>
-        <div>
-          <h3>Spreads like this one</h3>
+        </VStack>
+      </Collapsible>
+
+      <Collapsible trigger={<Heading level={4} accessibilityLevel={3}>Spreads like this one</Heading>} defaultIsOpen={false}>
+        <VStack gap={2}>
           {year !== 2023 ? (
-            <p className="body small">Shown for Today only: spread patterns use every record up to 2023, which would give away what happened after {year}.</p>
-          ) : !similar ? <Skeleton height={60} /> : similar.length === 0 ? <p className="body small">No close matches.</p> : (
-            <dl className="kv">
+            <Text type="body">Shown for Today only: spread patterns use every record up to 2023, which would give away what happened after {year}.</Text>
+          ) : !similar ? <Skeleton height={60} /> : similar.length === 0 ? <Text type="body">No close matches.</Text> : (
+            <MetadataList>
               {similar.slice(0, 5).map((s) => (
-                <Fragment key={s.id}>
-                  <dt><span className="sci">{s.name}</span>{s.goneWhereThisHasNot.length > 0 && <span className="small quiet"> has reached {list(s.goneWhereThisHasNot.slice(0, 2))}</span>}</dt>
-                  <dd>{s.similarity.toFixed(2)}</dd>
-                </Fragment>
+                <MetadataListItem key={s.id} label={s.similarity.toFixed(2)}>
+                  <i>{s.name}</i>{s.goneWhereThisHasNot.length > 0 && <Text type="supporting" color="secondary"> has reached {list(s.goneWhereThisHasNot.slice(0, 2))}</Text>}
+                </MetadataListItem>
               ))}
-            </dl>
+            </MetadataList>
           )}
-          <p className="body small" style={{ marginTop: 8 }}>Species whose spread across the world's 12 regions looks most like this one's, found by a vector search in Relate. 1.00 would be the same pattern.</p>
-        </div>
-      </div>
-    </aside>
+          <Text type="supporting" color="secondary">Species whose spread across the world's 12 regions looks most like this one's, found by a vector search in Relate. 1.00 would be the same pattern.</Text>
+        </VStack>
+      </Collapsible>
+    </VStack>
   );
 }

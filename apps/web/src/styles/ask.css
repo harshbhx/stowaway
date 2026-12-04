@@ -73,3 +73,7 @@
 /* Pip beside a pending or failed answer: the words carry the state, Pip keeps them company */
 .ask-wait { display: flex; gap: 12px; align-items: center; margin: 0; }
 .ask-wait > :last-child { flex: 1; min-width: 0; }
+
+/* the agent's lookups get a visible name, and its limits sit next to the box you type in */
+.ask-log-h { margin: 0 0 8px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--t3); }
+.ask-scope { margin: 4px 0 0; max-width: 68ch; }

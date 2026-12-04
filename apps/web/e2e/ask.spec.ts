@@ -74,3 +74,13 @@ test("a refused key is explained, not swallowed", async ({ page }) => {
   await page.getByRole("button", { name: "Ask", exact: true }).click(GRAPH);
   await expect(page.getByText("Anthropic didn't accept that API key.")).toBeVisible(GRAPH);
 });
+
+test("says plainly when it can't read a question, and offers a way to report a wrong answer", async ({ page }) => {
+  await page.goto("/ask?q=%3F");
+  const answer = page.locator(".ask-answer");
+  await expect(answer).toContainText("I couldn't find a place or a species in that question", GRAPH);
+  await expect(page.locator(".ask-step")).toHaveCount(0);
+  await expect(answer.getByRole("link", { name: "Answer looks wrong? Tell us" })).toHaveAttribute("href", /github\.com\/harshbhx\/stowaway\/issues\/new\?title=Wrong%20answer/);
+  // the agent's limits sit next to the question box
+  await expect(page.locator(".ask-scope")).toContainText("can be wrong");
+});

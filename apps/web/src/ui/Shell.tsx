@@ -126,7 +126,7 @@ function PipSwitch() {
   return (
     <div className="side-pip">
       <Pip size={28} />
-      <Switch size="sm" label="Pip, the guide" value={on} onChange={setOn} />
+      <Switch size="sm" label="Pip, the guide" labelPosition="start" labelSpacing="spread" width="100%" value={on} onChange={setOn} />
     </div>
   );
 }

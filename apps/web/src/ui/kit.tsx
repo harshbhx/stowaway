@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
@@ -45,6 +46,15 @@ export function SectionHead({ title, children, id }: { title: ReactNode; childre
       {children && <div className="lede"><Text type="body" color="secondary">{children}</Text></div>}
     </VStack>
   );
+}
+
+/** The head of a section on the site (start page, judges): a display heading and one or two sentences beside it
+ *  when there is room (`split`), under it otherwise. */
+export function SiteHead({ id, title, children, split = false }: { id: string; title: ReactNode; children?: ReactNode; split?: boolean }) {
+  const head = <Heading level={2} type="display-2" id={id}>{title}</Heading>;
+  const lede = children && <div className="lede"><Text type="large" color="secondary" weight="normal">{children}</Text></div>;
+  if (!lede) return head;
+  return split ? <Grid columns={{ minWidth: 340, max: 2 }} gap={6} align="start">{head}{lede}</Grid> : <VStack gap={3}>{head}{lede}</VStack>;
 }
 
 /** A caveat or an explanation. `caution` is for things that change how far to trust a number. */
@@ -132,7 +142,7 @@ export function Loader({ title = "Getting the records ready" }: { title?: string
   return (
     <div className="loader-card" role="status" aria-live="polite">
       <Pip mood={error ? "concerned" : "searching"} size={88} />
-      <h2 className="h3">{error ? "Relate could not start" : title}</h2>
+      <Heading level={2}>{error ? "Relate could not start" : title}</Heading>
       {error ? (
         <Note tone="caution" title="The graph engine failed">{error}</Note>
       ) : (
@@ -143,8 +153,8 @@ export function Loader({ title = "Getting the records ready" }: { title?: string
             ))}
           </ol>
           <div style={{ width: "100%" }}><ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} /></div>
-          <p className="small quiet" style={{ margin: 0 }}>First visit only. Your browser keeps the graph, so next time this page opens at once. Nothing you do here leaves this tab.</p>
-          <p className="small loader-aside">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place.</p>
+          <Text as="p" type="supporting">First visit only. Your browser keeps the graph, so next time this page opens at once. Nothing you do here leaves this tab.</Text>
+          <div className="loader-aside"><Text as="p" type="supporting" color="primary">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place.</Text></div>
         </>
       )}
     </div>

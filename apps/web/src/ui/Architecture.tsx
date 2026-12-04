@@ -1,6 +1,9 @@
 // How STOWAWAY fits together, as one diagram: the data and the pipeline on the left (Python, Relate's Python
 // binding), the one graph file in the middle, and everything that reads it on the right: the site (Relate
 // WebAssembly in a worker), the agent, and the MCP server. The same Cypher files drive all of them.
+import { Code } from "@astryxdesign/core/Code";
+import { Text } from "@astryxdesign/core/Text";
+
 const BOX = { w: 196, h: 64 };
 
 function Box({ x, y, title, sub, tone = "plain" }: { x: number; y: number; title: string; sub: string; tone?: "plain" | "core" | "out" }) {
@@ -61,7 +64,7 @@ export function Architecture() {
         <Arrow d="M648 294 C 760 294, 760 404, 878 404" />
         <Arrow d="M982 116 L982 140" />
       </svg>
-      <figcaption className="small quiet">Every arrow is code in the repository. The site, the agent, the MCP server, the pipeline and the tests read the same Cypher files, and a test checks that the browser graph answers exactly like <code>data/stowaway.rl</code>.</figcaption>
+      <figcaption><Text type="supporting">Every arrow is code in the repository. The site, the agent, the MCP server, the pipeline and the tests read the same Cypher files, and a test checks that the browser graph answers exactly like <Code>data/stowaway.rl</Code>.</Text></figcaption>
     </figure>
   );
 }

@@ -2,6 +2,7 @@
 // percentages or error bars for people who don't work with numbers (Franconeri et al., 2021), so the
 // track record is shown this way wherever a newcomer meets it. The sentence beside it carries the number.
 import type { CSSProperties } from "react";
+import { Text } from "@astryxdesign/core/Text";
 
 export function PerHundred({ value, tone = "arrived", label, caption }: { value: number; tone?: "arrived" | "quiet"; label: string; caption?: string }) {
   const filled = Math.round(value);
@@ -13,7 +14,7 @@ export function PerHundred({ value, tone = "arrived", label, caption }: { value:
       <figcaption>
         <b>{label}</b>
         <span className="num">about {fmt(value)} in 100</span>
-        {caption && <span className="small quiet">{caption}</span>}
+        {caption && <Text type="supporting">{caption}</Text>}
       </figcaption>
     </figure>
   );

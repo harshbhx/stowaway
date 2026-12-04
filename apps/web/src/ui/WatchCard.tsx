@@ -3,8 +3,8 @@ import { Chip, Stamp } from "./kit";
 
 export const GROUP_NAME: Record<string, string> = { insects: "Insect", plants: "Plant", other: "Other" };
 
-/** One line on an arrivals board: its rank, the species, the places it would ride in from, its odds and
-    (after Reveal) what happened. */
+/** One line on an arrivals board: its rank, the species, the places it would ride in from, how it compares
+    with number 1 and (after Reveal) what happened. */
 export function WatchCard({
   row, rank, max, selected, onSelect, revealed, arrived, stampDelay, windowEnd, seen, country,
 }: {
@@ -39,7 +39,7 @@ export function WatchCard({
         </span>
         <span className="bodds">
           <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (row.score / max) * 100)}%` }} /></span>
-          <span className="num">score {row.score.toFixed(3)}</span>
+          <span className="visually-hidden">{Math.round((row.score / max) * 100)}% as likely as number 1</span>
         </span>
         <span className="bout">{revealed ? <Stamp year={arrived} by={windowEnd} delay={stampDelay} /> : null}</span>
       </button>
@@ -60,7 +60,7 @@ export function SpeciesName({ name, common }: { name: string; common: string | n
 }
 
 /** The column names over a board's rows. Hidden from assistive tech: every row already reads in full. */
-export function BoardCols({ outcome = "What happened", odds = "Odds" }: { outcome?: string; odds?: string }) {
+export function BoardCols({ outcome = "What happened", odds = "Compared with No. 1" }: { outcome?: string; odds?: string }) {
   return (
     <div className="board-cols" aria-hidden="true">
       <span>Rank</span><span>Species</span><span>Would come from</span><span>{odds}</span><span>{outcome}</span>

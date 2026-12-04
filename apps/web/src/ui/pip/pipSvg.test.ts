@@ -55,6 +55,6 @@ describe("the docs glossary", () => {
     const { readFileSync } = await import("node:fs");
     const page = readFileSync(new URL("../../../../docs/content/docs/words.mdx", import.meta.url), "utf8");
     for (const k of WORD_KEYS) expect(page, k).toContain(WORDS[k].text);
-    expect(page).toContain(`${WORD_KEYS.length === 14 ? "Fourteen" : WORD_KEYS.length} words`);
+    expect(page).toContain(`${WORD_KEYS.length === 15 ? "Fifteen" : WORD_KEYS.length} words`);
   });
 });

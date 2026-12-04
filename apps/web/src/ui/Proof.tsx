@@ -70,7 +70,7 @@ export function HeroBoard() {
                     <span className="bfrom">{top.map((v, k) => <span key={v.placeId}>{k > 0 && (k === top.length - 1 ? " and " : ", ")}<b>{v.place}</b></span>)}</span>
                     <span className="bodds">
                       <span className="scorebar" aria-hidden="true"><i style={{ width: `${Math.max(4, (r.score / max) * 100)}%` }} /></span>
-                      <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as the first</span>
+                      <span className="visually-hidden">{Math.round((r.score / max) * 100)}% as likely as number 1</span>
                     </span>
                     <span className="bout">{arrived && <Stamp year={arrived.get(r.id) ?? null} by={2010} delay={i * 140} />}</span>
                   </div>

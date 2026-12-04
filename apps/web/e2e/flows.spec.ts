@@ -45,8 +45,9 @@ test("today's list is checked against GBIF and sets present species aside", asyn
   await page.goto("/watch?place=67&year=2023&group=all");
   await ready(page);
   await expect(page.locator("h1")).toContainText("Germany");
-  await expect(page.getByText("Checked against GBIF")).toBeVisible();
-  await expect(page.getByRole("button", { name: /already recorded in Germany, per GBIF/ })).toBeVisible();
+  await expect(page.locator(".board-notes")).toContainText(/species that GBIF already holds 10 or more records of in Germany are set aside/);
+  await page.getByRole("button", { name: /^Show the \d+ set aside$/ }).click();
+  await expect(page.locator(".aside-row").first()).toContainText(/GBIF: [\d,]+ records in Germany/);
   await expect(page.locator("ol.cards li").first()).toContainText(/GBIF: none in Germany/);
 });
 

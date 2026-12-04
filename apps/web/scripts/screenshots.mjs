@@ -26,12 +26,12 @@ try {
   };
 
   await open("/", ".hero-pip");
-  await page.waitForSelector(".live-tag.on, .quick-foot", { timeout: 240_000 });
+  await page.waitForSelector(".live-state.on, .live-tag.on, .quick-foot", { timeout: 240_000 });
   await page.waitForTimeout(3000);
   await shot("landing");
 
   await open("/dashboard", ".mini-list li");
-  await page.waitForSelector(".live-tag.on", { timeout: 240_000 });
+  await page.waitForSelector(".live-state.on", { timeout: 240_000 });
   await page.waitForSelector(".track-card .per100", { timeout: 240_000 });
   await page.waitForTimeout(2500);
   await shot("dashboard");

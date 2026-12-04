@@ -3,16 +3,33 @@
 // in squares; every species on the list shows where it would come from, in words, not a score.
 // Then the map, what to do if you see one, a question for the agent and the shortlist.
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
+import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
+import { Token } from "@astryxdesign/core/Token";
+import { VStack } from "@astryxdesign/core/VStack";
 import { localShortlist } from "../agent/shortlist";
 import { engine } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
 import { the } from "../lib/names";
 import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
+import { AppPage } from "../ui/app/AppPage";
 import { CountryMap } from "../ui/CountryMap";
 import { Download, LinkIcon } from "../ui/icons";
 import { Squares } from "../ui/PerHundred";
@@ -69,7 +86,7 @@ function useDetails(place: number | null, ready: boolean) {
 function fromWhere(r: WatchRow): string | null {
   if (!r.via?.length) return null;
   const by = [...r.via].sort((a, b) => b.q - a.q);
-  const names = by.slice(0, 2).map((v) => v.place);
+  const names = by.slice(0, 2).map((v) => the(v.place));
   const more = by.length - names.length;
   return more > 0 ? `Already in ${names.join(", ")} and ${more} more place${more > 1 ? "s" : ""} with routes here` : `Already in ${names.join(" and ")}, with ${names.length > 1 ? "routes" : "a route"} here`;
 }
@@ -134,142 +151,188 @@ export function Dashboard() {
   };
   const suggestions = [`What should ${name} watch for next?`, top ? `Why is ${top.common ? `the ${top.common}` : top.name} on ${name}'s list?` : null, `Which plants could reach ${name}?`].filter(Boolean) as string[];
 
+  const stat = (label: ReactNode, value: ReactNode, note: ReactNode) => (
+    <Card>
+      <VStack gap={2}>
+        <Text type="supporting" color="secondary">{label}</Text>
+        <Text type="large" weight="semibold">{value}</Text>
+        <Text type="supporting" color="secondary">{note}</Text>
+      </VStack>
+    </Card>
+  );
+
   return (
-    <div className="app-page">
-      <div className="app-head">
-        <div className="app-head-text">
-          <h1 className="app-title">{target ? target.name : <Skeleton height={34} width={220} />}</h1>
-          <p className="quiet">What could turn up in {name} next, and where it would come from. Built from every first record up to 2023.</p>
-        </div>
-        <div className="app-actions">
-          <Button size="sm" label="Copy link" icon={<Icon icon={LinkIcon} size="sm" />} onClick={() => void share()} isDisabled={id == null} />
-          <Button size="sm" label="CSV" tooltip={live ? "Download this list as a CSV file" : "Ready when the graph is"} icon={<Icon icon={Download} size="sm" />} onClick={csv} isDisabled={!live} />
-          <Button size="sm" variant="primary" label="Open the full list" href={`/watch?place=${id}&year=${TODAY}&group=all`} />
-        </div>
-      </div>
+    <AppPage
+      title={target ? target.name : <Skeleton height={34} width={220} />}
+      description={<>What could turn up in {name} next, and where it would come from. Built from every first record up to 2023.</>}
+      actions={
+        <>
+          <Button label="Copy link" icon={<Icon icon={LinkIcon} size="sm" />} onClick={() => void share()} isDisabled={id == null} />
+          <Button label="CSV" tooltip={live ? "Download this list as a CSV file" : "Ready when the graph is"} icon={<Icon icon={Download} size="sm" />} onClick={csv} isDisabled={!live} />
+          <Button variant="primary" label="Open the full list" href={`/watch?place=${id}&year=${TODAY}&group=all`} />
+        </>
+      }
+    >
+      <VStack gap={6} padding={4}>
+        {!info && (
+          <Banner status="info" title={`Getting the records ready in your browser: ${Math.round(stage.pct * 100)}%`} description={`Until then the list shows the forecast we sealed on ${q.quick?.sealedOn ?? "3 December"}; the map and the details fill in after. This happens on your first visit only.`} />
+        )}
 
-      {!info && (
-        <div className="first-visit" role="status">
-          <span className="spinner" aria-hidden="true" />
-          <span><b>Getting the records ready in your browser: {Math.round(stage.pct * 100)}%.</b> Until then the list shows the forecast we sealed on {q.quick?.sealedOn ?? "3 December"}; the map and the details fill in after. This happens on your first visit only.</span>
-        </div>
-      )}
+        <Guide
+          id="dashboard"
+          title={`What you're looking at: ${name}'s overview`}
+          action={<><Button size="sm" label="Open the map" href="/map" /><Button size="sm" variant="ghost" label="How to read a list" href="/docs/guide" /></>}
+        >
+          <Text type="body">The list shows the foreign species most likely to be recorded in {name} next, most likely first. None of them is recorded here yet. The map shows where they would come from: the darker a country, the more species have moved from there to {name} before.</Text>
+        </Guide>
 
-      <Guide
-        id="dashboard"
-        title={`What you're looking at: ${name}'s overview`}
-        action={<><Button size="sm" label="Open the map" href="/map" /><Button size="sm" variant="ghost" label="How to read a list" href="/docs/guide" /></>}
-      >
-        <p>The list shows the foreign species most likely to be recorded in {name} next, most likely first. None of them is recorded here yet. The map shows where they would come from: the darker a country, the more species have moved from there to {name} before.</p>
-      </Guide>
+        <Grid columns={{ minWidth: 340, max: 2, repeat: "fit" }} gap={4}>
+          <Card>
+          <VStack gap={2}>
+            <Heading level={4} accessibilityLevel={2}>In short</Heading>
+            {top && d.routes && live ? (
+              <div className="summary">
+                <Text type="large" weight="normal">
+                  The species most likely to be recorded in {name} next is <b><Named r={top} /></b>{top.common && <> (<i>{top.name}</i>)</>}, {(top.fine || GROUP_NAME[top.group]).toLowerCase()}.{" "}
+                  {fromNames.length > 0 ? <>Most of the list would come by <Term k="route">routes</Term> from <b>{fromNames.join(", ").replace(/, ([^,]*)$/, " and $1")}</b>.</> : <>Too few records have been published for {name} to learn strong routes into it.</>}{" "}
+                  {d.near != null && d.near > 0 && <><b>{d.near.toLocaleString()}</b> more foreign species are already recorded within 800 km.</>}
+                </Text>
+              </div>
+            ) : (
+              <VStack gap={2}><Skeleton height={18} width="92%" /><Skeleton height={18} width="80%" index={1} /><Skeleton height={18} width="56%" index={2} /></VStack>
+            )}
+          </VStack>
+          </Card>
 
-      <div className="dash-top">
-        <section className="card summary-card" aria-labelledby="sum-h">
-          <h2 id="sum-h" className="card-kicker">In short</h2>
-          {top && d.routes && live ? (
-            <p className="summary">
-              The species most likely to be recorded in {name} next is <b><Named r={top} /></b>{top.common && <> (<i>{top.name}</i>)</>}, {(top.fine || GROUP_NAME[top.group]).toLowerCase()}.{" "}
-              {fromNames.length > 0 ? <>Most of the list would come by <Term k="route">routes</Term> from <b>{fromNames.join(", ").replace(/, ([^,]*)$/, " and $1")}</b>.</> : <>Too few records have been published for {name} to learn strong routes into it.</>}{" "}
-              {d.near != null && d.near > 0 && <><b>{d.near.toLocaleString()}</b> more foreign species are already recorded within 800 km.</>}
-            </p>
-          ) : (
-            <div className="summary-wait"><Skeleton height={18} width="92%" /><Skeleton height={18} width="80%" index={1} /><Skeleton height={18} width="56%" index={2} /></div>
-          )}
-          <dl className="facts">
-            <div><dt>In the top {shown?.length || 10}</dt><dd>{shown?.length ? mix(shown) : <Skeleton height={16} width={120} />}</dd></div>
-            <div><dt>Biggest <Term k="source">source</Term></dt><dd>{!d.routes ? <Skeleton height={16} width={120} /> : source && source.moved > 0 ? <>{source.name} <span className="quiet">{source.moved} species moved here, 2001 to 2010</span></> : <>None yet <span className="quiet">no single place sent species here in 2001 to 2010</span></>}</dd></div>
-            <div><dt><Term k="nearby">Within 800 km</Term></dt><dd>{d.near == null ? <Skeleton height={16} width={80} /> : <>{d.near.toLocaleString()} <span className="quiet">species close by, not yet here</span></>}</dd></div>
-          </dl>
-        </section>
-        <section className="card track-card" aria-labelledby="track-h">
-          <div className="head-tip"><h2 id="track-h" className="card-kicker">Last time, here</h2><Tip k="backtest" /></div>
-          {d.track == null ? (
-            <div className="summary-wait"><Skeleton height={64} width={168} /><Skeleton height={16} width="80%" index={1} /></div>
-          ) : d.track === "none" ? (
-            <p className="card-body">Too few records here in 2000 to make a list then, so there is nothing to check yet.</p>
-          ) : (
-            <>
-              <Squares filled={d.track.hits} of={d.track.of} label={`${d.track.hits} of ${d.track.of} species on ${name}'s list from 2000 were recorded by 2010`} />
-              <p className="card-body">We made {name}'s list from the records up to 2000. <b>{d.track.hits} of its {d.track.of}</b> species were recorded here by 2010 (green). {d.track.hits <= 2 ? "Lists for places with few records miss more often." : "Most names still miss; the list says where to look first."}</p>
-              <Button size="sm" label="See that list, checked" href={`/watch?place=${id}&year=2000&group=all&reveal=1`} />
-            </>
-          )}
-        </section>
-      </div>
-
-      <div className="dash-cols">
-        <div className="dash-col">
-        <section className="card map-card" aria-labelledby="map-h">
-          <div className="card-head">
-            <h2 id="map-h">Where they would come from</h2>
-            <RouterLink className="card-link" to="/map">Open the map</RouterLink>
+          <div className="track-card">
+            <Card>
+              <VStack gap={2}>
+                <HStack gap={1} vAlign="center"><Text type="supporting" color="secondary">Last time, here</Text><Tip k="backtest" /></HStack>
+                {d.track == null ? (
+                  <VStack gap={2}><Skeleton height={24} width={100} /><Skeleton height={16} width="80%" index={1} /></VStack>
+                ) : d.track === "none" ? (
+                  <Text type="body">Too few records here in 2000 to make a list then, so there is nothing to check yet.</Text>
+                ) : (
+                  <>
+                    <Text type="large" weight="semibold">{d.track.hits} of {d.track.of}</Text>
+                    <Squares filled={d.track.hits} of={d.track.of} label={`${d.track.hits} of ${d.track.of} species on ${name}'s list from 2000 were recorded by 2010`} />
+                    <Text type="supporting" color="secondary">We made {name}'s list from the records up to 2000. {d.track.hits} of its {d.track.of} species were recorded here by 2010 (green). {d.track.hits <= 2 ? "Lists for places with few records miss more often." : "Most names still miss."}</Text>
+                    <div><Button size="sm" label="See that list, checked" href={`/watch?place=${id}&year=2000&group=all&reveal=1`} /></div>
+                  </>
+                )}
+              </VStack>
+            </Card>
           </div>
-          <CountryMap
-            places={places}
-            target={id}
-            routes={best.map((r) => ({ from: r.id, q: r.q }))}
-            arcs={10}
-            onPick={(p) => nav(`/map?from=${p}`)}
-            label={target ? `Map of the routes into ${name}${fromNames.length ? `. Most of the list would come from ${fromNames.join(", ")}` : ""}. The list of species beside it says the same in words.` : "World map"}
-          />
-        </section>
-        <section className="card" aria-labelledby="ask-h">
-          <div className="card-head"><h2 id="ask-h">Ask about {name}</h2></div>
-          <form className="quick-ask" onSubmit={(e) => { e.preventDefault(); if (ask.trim()) nav(`/ask?q=${encodeURIComponent(ask.trim())}`); }}>
-            <label className="visually-hidden" htmlFor="dash-ask">Your question</label>
-            <input id="dash-ask" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={`Ask anything about ${name}`} autoComplete="off" />
-            <Button type="submit" variant="primary" size="sm" label="Ask" isDisabled={!ask.trim()} />
-          </form>
-          <ul className="chips">
-            {suggestions.map((s) => <li key={s}><RouterLink to={`/ask?q=${encodeURIComponent(s)}`}>{s}</RouterLink></li>)}
-          </ul>
-        </section>
+        </Grid>
+
+        <Grid columns={{ minWidth: 240, max: 3, repeat: "fit" }} gap={4}>
+          {stat(<>In the top {shown?.length || 10}</>, shown?.length ? `${shown.length} species` : <Skeleton height={24} width={100} />, shown?.length ? mix(shown) : "")}
+          {stat(<>Biggest <Term k="source">source</Term></>, !d.routes ? <Skeleton height={24} width={120} /> : source && source.moved > 0 ? source.name : "None yet", !d.routes ? "" : source && source.moved > 0 ? `${source.moved} species moved here, 2001 to 2010` : "No single place sent species here in 2001 to 2010")}
+          {stat(<Term k="nearby">Within 800 km</Term>, d.near == null ? <Skeleton height={24} width={80} /> : d.near.toLocaleString("en"), "species close by, not yet here")}
+        </Grid>
+
+        <Grid columns={{ minWidth: 380, max: 2, repeat: "fit" }} gap={4}>
+          <Card padding={0}>
+            <VStack gap={0}>
+              <HStack hAlign="between" vAlign="center" padding={4}>
+                <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Top {shown?.length || SHOW / 2} to watch</Heading><Tip k="watchlist" /></HStack>
+                <span className={live ? "live-state on" : "live-state"}>
+                  <HStack gap={1.5} vAlign="center">
+                    <StatusDot variant={live ? "success" : "neutral"} label={live ? "Live" : "Sealed"} />
+                    <Text type="supporting" color="secondary">{live ? "Live from Relate" : "Sealed forecast"}</Text>
+                  </HStack>
+                </span>
+              </HStack>
+              <Divider />
+              {!shown ? (
+                <VStack gap={2} padding={4}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={44} index={i} />)}</VStack>
+              ) : shown.length === 0 ? (
+                <EmptyState title="Too few records here" description={`Too few first records have been published for ${name} to learn routes into it. That means fewer records, not less risk. Try a neighbour in the sidebar.`} icon={<Pip mood="curious" size={64} />} />
+              ) : (
+                <div className="mini-list">
+                  <List hasDividers>
+                    {shown.map((r, i) => (
+                      <ListItem
+                        key={r.id}
+                        itemKey={r.id}
+                        align="first-line"
+                        startContent={<Text type="body" color="secondary" hasTabularNumbers>{i + 1}</Text>}
+                        label={<Named r={r} />}
+                        description={
+                          <VStack gap={0.5}>
+                            <Text type="supporting" color="secondary">{r.common && <i>{r.name}</i>}{r.common ? ", " : ""}{(r.fine || GROUP_NAME[r.group]).toLowerCase()}</Text>
+                            {fromWhere(r) && <span className="mini-why"><Text type="supporting">{fromWhere(r)}</Text></span>}
+                          </VStack>
+                        }
+                        endContent={
+                          <HStack gap={1} vAlign="center">
+                            <Button size="sm" variant="ghost" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(`Why is ${r.common ? `the ${r.common}` : r.name} on ${name}'s list?`)}`}>Why?</Button>
+                            {id != null && <ShortlistButton compact row={r} place={id} placeName={target?.name ?? String(id)} year={TODAY} />}
+                          </HStack>
+                        }
+                      />
+                    ))}
+                  </List>
+                </div>
+              )}
+            </VStack>
+          </Card>
+
+          <VStack gap={4}>
+            <Card padding={0}>
+              <VStack gap={0}>
+                <HStack hAlign="between" vAlign="center" padding={4}>
+                  <Heading level={4} accessibilityLevel={2}>Where they would come from</Heading>
+                  <Link href="/map">Open the map</Link>
+                </HStack>
+                <CountryMap
+                  places={places}
+                  target={id}
+                  routes={best.map((r) => ({ from: r.id, q: r.q }))}
+                  arcs={10}
+                  onPick={(p) => nav(`/map?from=${p}`)}
+                  label={target ? `Map of the routes into ${name}${fromNames.length ? `. Most of the list would come from ${fromNames.join(", ")}` : ""}. The list of species beside it says the same in words.` : "World map"}
+                />
+              </VStack>
+            </Card>
+
+            <Card>
+              <VStack gap={3}>
+                <Heading level={4} accessibilityLevel={2}>Ask about {name}</Heading>
+                <form onSubmit={(e) => { e.preventDefault(); if (ask.trim()) nav(`/ask?q=${encodeURIComponent(ask.trim())}`); }}>
+                  <HStack gap={2} vAlign="end">
+                    <StackItem size="fill">
+                      <TextInput label="Your question" isLabelHidden value={ask} onChange={setAsk} placeholder={`Ask anything about ${name}`} width="100%" />
+                    </StackItem>
+                    <Button type="submit" variant="primary" label="Ask" isDisabled={!ask.trim()} />
+                  </HStack>
+                </form>
+                <HStack gap={2} wrap="wrap">
+                  {suggestions.map((s) => <Token key={s} label={s} href={`/ask?q=${encodeURIComponent(s)}`} />)}
+                </HStack>
+              </VStack>
+            </Card>
+
+            <Card>
+              <VStack gap={3}>
+                <HStack hAlign="between" vAlign="center">
+                  <Heading level={4} accessibilityLevel={2}>Your shortlist</Heading>
+                  <Link href="/shortlist">{short.length ? `All ${short.length}` : "Open"}</Link>
+                </HStack>
+                {mine.length === 0 ? (
+                  <Text type="body" color="secondary">Nothing saved for {name} yet. Press the bookmark beside a species to keep it here.</Text>
+                ) : (
+                  <List density="compact">
+                    {mine.slice(0, 4).map((s) => <ListItem key={s.species_id} label={s.common ?? <i>{s.name}</i>} description={s.common ? <i>{s.name}</i> : undefined} />)}
+                  </List>
+                )}
+              </VStack>
+            </Card>
+          </VStack>
+        </Grid>
+
         <SeenOne />
-        </div>
-        <div className="dash-col">
-        <section className="card list-card" aria-labelledby="list-h">
-          <div className="card-head">
-            <div className="head-tip"><h2 id="list-h">Top {shown?.length || SHOW / 2} to watch</h2><Tip k="watchlist" /></div>
-            <span className={live ? "live-tag on" : "live-tag"}>{live ? "Live from Relate" : "Sealed forecast"}</span>
-          </div>
-          {!shown ? (
-            <div className="mini-wait">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={44} index={i} />)}</div>
-          ) : shown.length === 0 ? (
-            <div className="empty-pip"><Pip mood="curious" size={64} /><p>Too few first records have been published for {name} to learn routes into it. That means fewer records, not less risk. Try a neighbour in the sidebar.</p></div>
-          ) : (
-            <ol className="mini-list">
-              {shown.map((r, i) => (
-                <li key={r.id}>
-                  <span className="mini-rank">{i + 1}</span>
-                  <span className="mini-name">
-                    <span className={r.common ? "common" : "sci"}>{r.common ?? r.name}</span>
-                    <span className="mini-sub">{r.common && <i>{r.name}</i>}{r.common ? ", " : ""}{(r.fine || GROUP_NAME[r.group]).toLowerCase()}</span>
-                    {fromWhere(r) && <span className="mini-why">{fromWhere(r)}</span>}
-                  </span>
-                  <span className="mini-act">
-                    <Button size="sm" variant="ghost" label={`Ask why ${r.common ?? r.name} is on the list`} href={`/ask?q=${encodeURIComponent(`Why is ${r.common ? `the ${r.common}` : r.name} on ${name}'s list?`)}`}>Why?</Button>
-                    {id != null && <ShortlistButton compact row={r} place={id} placeName={target?.name ?? String(id)} year={TODAY} />}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-        <section className="card" aria-labelledby="short-h">
-          <div className="card-head">
-            <h2 id="short-h">Your shortlist</h2>
-            <RouterLink className="card-link" to="/shortlist">{short.length ? `All ${short.length}` : "Open"}</RouterLink>
-          </div>
-          {mine.length === 0 ? (
-            <p className="card-body">Nothing saved for {name} yet. Press the bookmark beside a species to keep it here.</p>
-          ) : (
-            <ul className="short-mini">
-              {mine.slice(0, 4).map((s) => <li key={s.species_id}>{s.common ? <>{s.common} <span className="quiet sci">{s.name}</span></> : <span className="sci">{s.name}</span>}</li>)}
-            </ul>
-          )}
-        </section>
-        </div>
-      </div>
-    </div>
+      </VStack>
+    </AppPage>
   );
 }

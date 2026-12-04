@@ -110,9 +110,9 @@ test("the overview answers for the visitor's place, and the map explains a route
   await expect(page.locator(".mini-why").first()).toContainText("Already in ");
   await page.getByRole("link", { name: "Map of routes" }).click();
   await expect(page.locator("h1")).toHaveText("Where could new species reach India from?");
-  const first = page.locator(".route-list li button").first();
+  const first = page.locator(".route-list li").first();
   await first.click({ timeout: 150_000 });
-  await expect(page.locator(".picked h2")).toContainText("From ");
+  await expect(page.locator(".picked").getByRole("heading").first()).toContainText("From ");
   await expect(page.locator(".picked")).toContainText(/\d+ of \d+ .* were recorded in India by 2010/);
   await expectAccessible(page);
   expect(problems).toEqual([]);

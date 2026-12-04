@@ -198,13 +198,13 @@ Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented co
 | --- | --- | --- |
 | Country map | `ui/CountryMap.tsx` | Natural Earth country shapes (world-atlas, 110m) on an Equal Earth projection. Places with a route into the chosen place are shaded in five classes by rank, named "very weak" to "very strong" in the legend and the tooltips; lines for the strongest routes (ten on the overview and the map page, all on request); dots for islands and regions without a shape. Zoom, pan, tooltips, click to pick. Used on the overview, the map, the watch list and species |
 | Globe | `ui/Globe.tsx` | Canvas. 4,884 land dots on a near-equal-area grid, an orthographic view turned to the chosen place, arcs along great circles lifted towards the middle, one slow light per route. Drag to turn it. Colours from CSS variables |
-| The list | `ui/WatchCard.tsx`, `.board` | Rank, species (everyday name first, scientific name in italics under it), group dot, the places it would come from, a 4 px bar against the first species (the score in numbers on watch lists only), and the outcome |
+| The list | `ui/app/SpeciesList.tsx` | Astryx `List` rows: rank, species (everyday name first, scientific name in italics under it), a group `Token`, the places it would come from, a `ProgressBar` against number 1, and the outcome. Used on the watch list, species page, start page and overview |
 | Pip | `ui/pip/` | The guide (section 6a) |
-| Page note | `Guide` in `ui/pip/Guide.tsx` | Pip, a title, two sentences and at most two actions; closes with ×, remembered per page; "Explain this page" brings it back |
+| Page note | `Guide` in `ui/pip/Guide.tsx` | On a muted Astryx `Card`: Pip, a title, two sentences and at most two actions; closes with ×, remembered per page; "Explain this page" brings it back |
 | A word's meaning | `Term` in `ui/Term.tsx` | The word with an Astryx info tip from `lib/words.ts`; used where a page first says the word |
 | Squares | `ui/PerHundred.tsx` | The track record as a frequency: a 10 by 10 grid, hits in green ("about 6 in 100"), or one square per species on a place's list |
-| Outcome mark | `Stamp` in `ui/kit.tsx` | A green pill, "Arrived 2004", or quiet text, "Not recorded by 2010" |
-| Verdict | `Verdict` in `ui/kit.tsx` | A green "Passed" pill with a check |
+| Outcome | `Outcome` in `ui/app/SpeciesList.tsx` | An Astryx `StatusDot` and the words: "Arrived 2004" (green) or "Not recorded by 2010" (neutral) |
+| Verdict and checks | `Verdict`, `Check` in `ui/kit.tsx` | An Astryx success `Badge`, "Passed"; each rule as a `StatusDot` and its sentence |
 | Stats | `ui/Stats.tsx` | A number and what it counts, in hairline tiles |
 | Tally | `Tally` in `ui/kit.tsx` | One 14 px square per hit, empty squares up to the list's length |
 | Sidebar and status | `ui/Shell.tsx` | The app frame; the status card shows each step of the first build with a progress bar, then "Graph ready" |

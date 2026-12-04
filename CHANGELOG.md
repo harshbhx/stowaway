@@ -2,6 +2,9 @@
 
 ## Unreleased (v4)
 
+- **Ask**: the agent's lookups now sit under a visible "What it looked up in the records"; its limits are written beside the question box; a question it can't read gets a plain reply ("I couldn't find a place or a species…") and a pointer to Claude; every answer has an "Answer looks wrong? Tell us" link that opens a GitHub issue with the question filled in (never a key). (Issue 28)
+- **A second unslop pass**: no negative letter spacing on small text, no trailing periods on headings, the scorecard's two simple rules drawn in one neutral so the route graph is its one accent, and the judges page's weights as quiet text instead of tinted pills. (Issue 28)
+
 - **Meet Pip**, a drawn beetle who crossed the world in cargo and now guides newcomers: a note from Pip opens every app page (what it shows, one thing to try), and Pip sits with the loading card, the agent's pending answers, empty pages and the not-found page. Six moods; blinks, and looks at the pointer; still under reduced motion. Close any note and it stays closed; turn Pip off in the sidebar and the notes keep their words. Static SVGs in `brand/pip/`. (Issue 27)
 - **Plain words everywhere**: one list of 14 words (route, first record, track record, …) behind small (i) tips on the pages, a "Words we use" section on the start page and a glossary in the docs. Everyday names now come before scientific ones; each species on the overview says where it would come from, in a sentence, instead of a score. (Issue 27)
 - **The overview** answers in a sentence first ("In short"), and shows last time's record as squares, one per species, green if it arrived. A new card says what to do if you think you've seen one. (Issue 27)

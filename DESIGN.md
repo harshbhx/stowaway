@@ -184,6 +184,10 @@ Two frames, for two audiences.
 
 ## 6. Components
 
+### App pages are Astryx pages
+
+From version 4.2 the app's pages follow Astryx's own rules (`astryx docs principles`, `astryx docs layout`): components for everything they cover, a frame first, rows for data. `ui/app/AppPage.tsx` is the frame: Astryx `Layout` with a `LayoutHeader` (title, one line, actions, controls), a `LayoutContent` that scrolls, and a 420 px `LayoutPanel` for the selected item, which becomes a `BottomSheet` under 1100 px. Lists are `List` and `ListItem` (`ui/app/SpeciesList.tsx`), details are `MetadataList`, routes are a `Table` (`ui/app/RoutesTable.tsx`), sections fold with `Collapsible`, warnings are `Banner`, groups are `Token`, outcomes are `StatusDot` with words, and the bar against number 1 is `ProgressBar`. Pip's notes sit on a muted `Card`. Custom CSS is left for what Astryx has no part for: the map, the globe, Pip and the scorecard's squares.
+
 ### From Astryx, themed
 
 Buttons (primary is the lavender fill; secondary a surface-2 fill), segmented controls, selectors with search, typeahead, text area, switch, tables, banners, toasts, skeletons, code blocks, the app shell and its top nav. The top bar is sticky, translucent with a 16 px blur, a hairline under it, and the open page as a surface-2 pill.

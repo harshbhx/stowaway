@@ -2,6 +2,13 @@
 
 ## Unreleased (v4)
 
+- **The watch list and the species page, rebuilt on Astryx** (issue 34). Both pages now use Astryx's own frame and parts instead of hand-made styles:
+  - a page header with the title, one line, the actions and the controls, which stays put while the list scrolls;
+  - the list as Astryx list rows, each with a group token, a bar against number 1, or a status dot and words once revealed;
+  - a detail panel beside the list, with the routes as a table and the journey as a list of years, in folding sections;
+  - on a phone, the panel opens as a bottom sheet when you tap a row;
+  - the shell's content area is now a raised surface, set apart from the sidebar.
+
 - **Place names read as English, and route strengths read the same everywhere** (issue 33):
   - Sentences now say "the United Kingdom", "the Netherlands" and "the Canary Islands" (39 of the 267 places take "the"); titles and lists keep the bare name.
   - The species page and the map give route strengths "in every 100", like the watch list.

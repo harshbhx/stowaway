@@ -76,9 +76,9 @@ test("the watch list draws as the Relate graph behind it", async ({ page }) => {
   await page.goto("/watch?place=80&year=2000&group=insects&view=graph");
   await page.waitForSelector(".gv-taxon", { timeout: 150_000 });
   await expect(page.locator(".gv-pattern")).toContainText("(:Taxon)-[:RECORDED_IN]->(:Region)-[:ROUTE]->");
-  await expect(page.locator(".gv-taxon").first()).toHaveAccessibleName(/Aedes albopictus #1/);
+  await expect(page.locator(".gv-taxon").first()).toHaveAccessibleName(/Asian tiger mosquito #1/);
   await page.locator(".gv-taxon").first().click();
-  await expect(page.locator(".gv-cap")).toContainText("Aedes albopictus scores");
+  await expect(page.locator(".gv-cap")).toContainText("Asian tiger mosquito scores");
   await expectAccessible(page);
 });
 

@@ -24,7 +24,7 @@ description: How the site runs Relate in your tab, and how we know it matches th
 
 ### Keep it
 
-The worker opens `opfs://stowaway-<hash>` so the graph survives a reload. If browser storage isn't available (a private window, or another tab already holds it), it falls back to memory and says so in the engine chip.
+The worker opens `opfs://stowaway-<hash>` so the graph survives a reload: a later visit opens it in a few seconds instead of building it again. It reuses the store only if its `Meta` node carries this export's SHA-256. Anything else, including a store left half-built by a visit that closed mid-build, is reset and rebuilt, so an interrupted first visit can't break the next one (a browser test leaves at that moment). If browser storage isn't available (a private window, or another tab already holds it), it falls back to memory and says so on the engine page.
 
 </Step>
 <Step>

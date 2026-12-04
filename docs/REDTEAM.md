@@ -139,8 +139,27 @@ Harsh: make the agent take actions, make the site agent-ready (llms.txt, MCP ser
 | C18 | High | Not live (C7, C12, C13) | Deployed to [stowaway.byharsh.cv](https://stowaway.byharsh.cv) with `wrangler deploy`. The full browser suite with axe ran against the live site: 34 of 34 pass | fixed |
 | A19 | High | On Windows, git's CRLF checkout changed `docs/PREREG.md` and `results/forecasts-2023.json`: `stowaway verify` failed 2 of 16 checks, and a Windows build put a wrong seal hash in `graph/quick.json` | `.gitattributes`: text files check out with LF everywhere, `data/` stays byte for byte (#27). Check: on Windows, `stowaway verify` holds 16 of 16 and a build changes no file | fixed |
 | C19 | Med | A first visit from a country with many records is slow: for the United States the live answer replaces the sealed list after about 40 s in headless Chrome and about 90 s in Chrome on an i5 laptop, because the landing page's queries wait in one worker queue | The sealed list is on screen at once, and the live answer matches it when it arrives | open |
-| C20 | Low | Pushes to `main` don't deploy: the deploy workflow has no Cloudflare secrets yet | Deploy from a machine with `wrangler` until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set | needs Harsh |
+| C20 | Low | Pushes to `main` don't deploy: the deploy workflow has no Cloudflare secrets yet | Secrets added on 4 December, but the token secret is rejected ("Invalid format for Authorization header"); it must be pasted again as the bare token. Until then every merge is deployed from the build session with `wrangler deploy` | needs Harsh |
 | A5 | High | Still no blinded agent run, no film | The run needs the Relate CLI on the machine and fresh sessions that have never seen the answers | needs Harsh |
+
+## Round 9 (4 to 5 December 2026: an end-to-end product audit)
+
+Every screen swept in dark mode, light mode and at phone width, from one browser session each. Then the main flows were run as a visitor would: reveal a past list, follow a species, pick a route on the map, ask the built-in agent, save species and print the shortlist, and leave a page while the graph builds.
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| P1 | Critical | Leaving during the first visit (tab closed or page reloaded mid-build, or just after while the browser was still saving) left constraints in browser storage without the Meta node that marks a finished graph. The next visit tried to build on top: "The graph could not start: ConstraintAlreadyExists", on every visit after that, until the visitor cleared site data | The worker resets the store whenever it doesn't hold a finished graph of this export (D45). A browser test leaves at both moments; it fails without the fix | fixed |
+| P2 | High | On a phone, the start page's list rows kept "Ask why" beside the name, squeezing the text to a few words a line and running long scientific names under the bar | Below 640 px a row's action moves under its text; names wrap | fixed |
+| P3 | High | The printed shortlist was a black box: the dark theme's surfaces printed, with black text on them | In print the frame's backgrounds and shadows go and the page uses the light colour scheme | fixed |
+| P4 | Med | Repeat visits said "First visit only: Relate is building 79,621 records", and the loader promised the graph "opens at once"; in fact it opens from storage in 3 to 5 seconds | The sidebar, the loader and the overview's banner say "Opening the graph" on a repeat visit; build steps show only while building; "a few seconds" here and in the docs | fixed |
+| P5 | Med | The sidebar's node count differed between visits (24,932 to 26,588), because routes and evidence load as pages need them | The sidebar gives the records count (79,621); the engine room says its counts are from when the graph opened | fixed |
+| P6 | Med | On a phone, the scorecard's tables broke headers mid-word ("Capsul e") and the graph drawings shrank too small to read | The tables keep a minimum width and scroll sideways; the drawings keep a readable size and scroll in their own box | fixed |
+| P7 | Med | Searching "lantana" offered hybrids first ("Lantana camara L x Lantana montevidensis…"); the species people mean was seventh | Results are weighed by how far each species has spread, and labelled everyday name first | fixed |
+| P8 | Med | Ask's lookup rows cut the tool names to a few letters ("run_cyph…", "watch_li…") | Each row shows the tool and a plain title; the arguments move into the row's detail | fixed |
+| P9 | Low | The revealed summary said each rule three times ("Route graph", "Route graph: 4 of 20", "4 of 20") | The bar's own label is hidden from view and kept for screen readers | fixed |
+| P10 | Low | Sealed dates were shown as "2026-12-03" | Written out: "3 December 2026" | fixed |
+| P11 | Low | The map's panel said "From Canary Islands"; the cards under the map stretched to the taller one | `the()` names; the cards align to the top | fixed |
+| P12 | Low | The graph drawing named species by scientific name only, unlike every list | Everyday name first, scientific in italics when there is none | fixed |
 
 ## What "worth winning" means here
 
@@ -151,7 +170,7 @@ Checked against the judging criteria on the hackathon page, and against the two 
 | Uses Relate in a real way | The model is Cypher: route learning, ranking, what-if, vector, full-text and point queries, sealed capsules, WebAssembly with OPFS, MCP |
 | Useful | A named user, a ranked and explained list, CSV out, present-day cross-check, a species view |
 | Proven | Registered test passed; 75 other settings pass; placebo fails as it should; limits found and published |
-| Runs for a judge | One click on the live site; one CLI command on the committed file; 26 browser tests with axe on every page |
+| Runs for a judge | One click on the live site, on a desktop or a phone; one CLI command on the committed file; 58 browser tests, with axe on every page in both colour modes |
 | Honest | Every caveat is where the number is; a weaker view is labelled weaker |
-| Looks like itself | A container terminal, not a dashboard: its own scene, type, charts and an animated mark that tells the product in six seconds |
+| Looks like itself | One design system end to end (Astryx), quiet around the list, with one picture of its own (the dotted globe), a guide for newcomers (Pip) and an animated mark that tells the product in six seconds |
 

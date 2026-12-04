@@ -14,7 +14,9 @@ This file is the reference for the site, the docs, the brand folder and the film
 | --- | --- | --- |
 | Brand tokens: colour, label colours, type, radius, motion | [`brand/tokens.json`](brand/tokens.json) | [`brand/tools/build_brand.py`](brand/tools/build_brand.py) |
 | Astryx theme: brand tokens mapped to Astryx's semantic tokens, light and dark | [`apps/web/src/themes/stowaway/stowawayTheme.ts`](apps/web/src/themes/stowaway/stowawayTheme.ts) | `pnpm --filter @stowaway/web theme` rebuilds it |
-| Layout, the list, the globe, outcome marks, charts | [`apps/web/src/styles/app.css`](apps/web/src/styles/app.css), [`apps/web/src/ui/`](apps/web/src/ui) | this file, sections 5 and 6 |
+| Headline sizes (display-1 to display-3) | the same theme file, `DISPLAY` | this file, section 4 |
+| Screens and their parts | [`apps/web/src/ui/`](apps/web/src/ui) (frames in `ui/app/`), built from Astryx components (`pnpm exec astryx component <Name>`) | this file, sections 5 and 6 |
+| What Astryx has no part for: the globe, the map, the graph drawing, the squares, Pip | [`apps/web/src/styles/app.css`](apps/web/src/styles/app.css), [`layout.css`](apps/web/src/styles/layout.css), [`pip.css`](apps/web/src/styles/pip.css) | this file, section 6 |
 | Land dots for the globe | [`apps/web/public/graph/land.json`](apps/web/public/graph/land.json) | [`apps/web/scripts/land-dots.py`](apps/web/scripts/land-dots.py), from Natural Earth |
 
 Change a brand value, run the brand script and `pnpm theme`, and every surface picks it up: logos, GIFs, the social card, the site and the docs.
@@ -214,11 +216,14 @@ The site's pages follow the same rule as the app's: tiles are `Card` (or `Clicka
 | Stats | `ui/Stats.tsx` | A number and what it counts, each on an Astryx `Card`, in a `Grid` |
 | Tally | `Tally` in `ui/kit.tsx` | One 14 px square per hit, empty squares up to the list's length |
 | Sidebar and status | `ui/Shell.tsx` | The app frame on Astryx `SideNav`: `SideNavHeading`, the place picker, `SideNavItem`s (the shortlist's count is a `Badge`), and a muted `Card` with the graph's status: a progress bar during the first build, then a green `StatusDot` and "Graph ready" |
-| Loading card | `Loader` in `ui/kit.tsx` | Pip searching, the steps of the first build ticked off as they finish, and one plain line to read while you wait |
+| Loading card | `Loader` in `ui/kit.tsx` | Pip searching, an Astryx `ProgressBar`, the steps of the build ticked off as they finish (first visit only; a repeat visit says "Opening the graph"), and one plain line to read while you wait |
 | Architecture | `ui/Architecture.tsx` | The system diagram on the judges' page |
-| Dossier | `.dossier` | The panel beside a list: the chosen species, its routes and its map |
+| Graph drawing | `ui/GraphView.tsx`, `ui/SchemaView.tsx`, `ui/LiveGraph.tsx` | The Relate graph behind a list, drawn as the pattern the query matches (species, places, target), and the live schema; on a phone they keep a readable size and scroll in their own box |
+| Hash | `Hash` in `ui/kit.tsx` | A published SHA-256 as an Astryx `CodeBlock`, wrapped, with a copy button |
+| Section head | `SiteHead` in `ui/kit.tsx` | A site section's display heading and its lede, side by side when there is room |
+| Detail panel | `ui/WatchDetail.tsx` in `DetailPanel` (`ui/app/AppPage.tsx`) | The panel beside a list: the chosen species as a `MetadataList`, its routes as a `Table`, its journey and a what-if in `Collapsible`s, and its map; a `BottomSheet` on a phone |
 | Status pill | `fx/Island.tsx` | Names each Relate query as it finishes, with rows and milliseconds |
-| Ask | `pages/Ask.tsx`, `styles/ask.css` | The question as an accent bubble, the run log as numbered steps, the answer on a card with an accent rule |
+| Ask | `pages/Ask.tsx` | Astryx Chat parts: the question as a `ChatMessage` bubble, every lookup in `ChatToolCalls` (the tool, a plain title, and the Cypher one click away), the answer on a `Card`, and a `ChatComposer`. `styles/ask.css` holds only the answer's Markdown |
 
 ## 6a. Pip, the guide
 
@@ -257,11 +262,11 @@ With reduced motion everything is still: the globe jumps to the place and draws 
 
 ## 9. Voice and copy
 
-Plain words, sentence case, no hype, no exclamation marks. Say what fails as clearly as what works: most picks miss, and the site says so. Buttons say what happens ("Open the watch list", "Reveal 2001 to 2010"). Name things by what a visitor understands: a list, a route, a place, not nodes and edges, except on the engine page. "Foreign" for a species living outside its native area; "invasive" only for one that spreads and causes harm, which STOWAWAY can't predict. Every word a newcomer may not know is in `lib/words.ts`, which the (i) tips, the start page and the docs glossary all read. A place name inside a sentence goes through `the()` in `lib/names.ts` ("species reach the United Kingdom"); titles, lists and menus show the bare name.
+Plain words, sentence case, no hype, no exclamation marks. Dates are written out ("3 December 2026", `longDate` in `lib/data.ts`), and a species is named by its everyday name first wherever it appears: lists, search, the agent's answers and the graph drawing. Say what fails as clearly as what works: most picks miss, and the site says so. Buttons say what happens ("Open the watch list", "Reveal 2001 to 2010"). Name things by what a visitor understands: a list, a route, a place, not nodes and edges, except on the engine page. "Foreign" for a species living outside its native area; "invasive" only for one that spreads and causes harm, which STOWAWAY can't predict. Every word a newcomer may not know is in `lib/words.ts`, which the (i) tips, the start page and the docs glossary all read. A place name inside a sentence goes through `the()` in `lib/names.ts` ("species reach the United Kingdom"); titles, lists and menus show the bare name.
 
 ## 10. Accessibility
 
-Every page passes axe at WCAG 2.2 AA in both modes in the end-to-end suite. Focus is a 2 px accent outline. The globe is an image with a label naming the place and its routes; everything it shows is also in the list under it. Colour never carries meaning alone: every dot sits beside its name, every outcome is written out.
+Every page passes axe at WCAG 2.2 AA in both modes in the end-to-end suite, on a desktop and at phone width, where a test also fails if anything is cut off or scrolls the page sideways (wide tables and drawings scroll inside their own box). Focus is a 2 px accent outline. The shortlist prints black on white. The globe is an image with a label naming the place and its routes; everything it shows is also in the list under it. Colour never carries meaning alone: every dot sits beside its name, every outcome is written out.
 
 ## 11. Surfaces
 

@@ -96,9 +96,9 @@ export function GraphView({ rows, target, max = 7, regionsMax = 12 }: { rows: Wa
           {taxa.map((t, i) => (
             <g key={`t${t.id}`} className={`gv-node gv-taxon${taxonLit(t.id) ? " lit" : ""}`} transform={`translate(${X.taxon} ${ty(i)})`}
               tabIndex={0} role="button" aria-pressed={!!(pinned && pinned.kind === "taxon" && pinned.id === t.id)}
-              aria-label={`${t.name} #${i + 1}, score ${t.score.toFixed(3)}: recorded in ${t.via.length} places with a route into ${target}`} {...act({ kind: "taxon", id: t.id })}>
+              aria-label={`${t.common ?? t.name} #${i + 1}, score ${t.score.toFixed(3)}: recorded in ${t.via.length} places with a route into ${target}`} {...act({ kind: "taxon", id: t.id })}>
               <circle r={9} style={{ fill: `var(--sw-paint-${GROUP_PAINT[t.group] ?? "grey"})` }} />
-              <text x={-20} y={-2} textAnchor="end" className="gv-name">{t.name}</text>
+              <text x={-20} y={-2} textAnchor="end" className={t.common ? "gv-name" : "gv-name sci"}>{t.common ?? t.name}</text>
               <text x={-20} y={15} textAnchor="end" className="gv-sub">#{i + 1}, score {t.score.toFixed(3)}</text>
             </g>
           ))}
@@ -119,7 +119,7 @@ export function GraphView({ rows, target, max = 7, regionsMax = 12 }: { rows: Wa
       <figcaption className="gv-cap">
         {focusedTaxon ? (
           <>
-            <b className="sci">{focusedTaxon.name}</b> scores {focusedTaxon.score.toFixed(3)} = 1 − the product of (1 − q) over the {focusedTaxon.via.length} routes it already sits on, with older records counting less.
+            {focusedTaxon.common ? <b>{focusedTaxon.common}</b> : <b className="sci">{focusedTaxon.name}</b>} scores {focusedTaxon.score.toFixed(3)} = 1 − the product of (1 − q) over the {focusedTaxon.via.length} routes it already sits on, with older records counting less.
           </>
         ) : (
           <>Point at a species or a place to follow its paths; click to keep it lit. Line thickness is the route's strength, <i>q</i>, learned by Relate from the ten years before.</>

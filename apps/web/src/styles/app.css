@@ -301,7 +301,8 @@ html[data-mode="light"] .fill-size, html[data-mode="light"] .fill-partial { --pa
 .gv[data-focus="on"] .gv-node:not(.lit) { opacity: 0.3; }
 .gv-node:focus-visible circle, .gv-node:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
 .gv-taxon circle { stroke: var(--s1); stroke-width: 2; }
-.gv-name { font-style: italic; font-weight: 500; font-size: 16px; fill: var(--t1); paint-order: stroke; stroke: var(--s1); stroke-width: 5px; stroke-linejoin: round; }
+.gv-name.sci { font-style: italic; }
+.gv-name { font-weight: 500; font-size: 16px; fill: var(--t1); paint-order: stroke; stroke: var(--s1); stroke-width: 5px; stroke-linejoin: round; }
 .gv-sub { font-size: 12px; fill: var(--t3); font-variant-numeric: tabular-nums; }
 .gv-region rect { fill: var(--s2); stroke: var(--line-2); stroke-width: 1.4; }
 .gv-region.lit rect { stroke: var(--t2); }

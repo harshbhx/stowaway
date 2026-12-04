@@ -2,6 +2,14 @@
 
 ## Unreleased (v4)
 
+- **The README, docs and screenshots, brought up to date** (issue 41):
+  - Every screenshot in the README and docs was retaken from the current build.
+  - The README has a new "Design and accessibility" section, and its pages table, test counts and records reflect the product as it is.
+  - The user guide covers the phone menu, the agent's lookups, search and printing; the design page and the browser-build page are updated to match.
+  - The decisions log has D42 to D45, and the red team has its ninth round: the product audit, with 12 findings, all fixed.
+  - AGENTS.md and CONTRIBUTING.md say to build with Astryx and to retake the screenshots when a screen changes.
+- **The graph drawing names species by their everyday name**, like every list (scientific name in italics when there is none).
+
 - **Fixed: leaving during the first visit could break every later visit.** If the page was closed or reloaded while Relate was building the graph, or just after, while the browser was still saving it, the next visit said "The graph could not start: ConstraintAlreadyExists", and so did every visit after that. A graph that isn't finished is now cleared and rebuilt. A browser test leaves at both moments and checks that the next page opens.
 
 - **An end-to-end product audit** (issue 40). Every screen was checked in dark, light and on a phone, along with the main flows: reveal, follow a species, pick a route, ask, and keep a shortlist and print it. Fixes:

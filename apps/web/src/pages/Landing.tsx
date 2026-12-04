@@ -3,19 +3,26 @@
 // in four plain steps (Pip shows each), how often it was right before (counted in 100s, not percent),
 // what you can do with it, the words it uses, who it's for, and plain answers.
 // The machinery (Relate features, the graph, the full test) is on the judges' page, not here.
-import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Card } from "@astryxdesign/core/Card";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { useScorecard } from "../lib/data";
 import { useHome } from "../lib/place";
 import { WORDS, type WordKey } from "../lib/words";
 import { PlacePicker } from "../ui/controls";
 import { Globe } from "../ui/Globe";
 import { Bookmark, Chat, Check, Close, Download, ListIcon, MapIcon } from "../ui/icons";
-import { Verdict } from "../ui/kit";
+import { A, SiteHead, Verdict } from "../ui/kit";
 import { PerHundred, fmt } from "../ui/PerHundred";
 import { Pip } from "../ui/pip/Pip";
 import type { PipMood } from "../ui/pip/pipSvg";
@@ -36,6 +43,8 @@ const WHO: [string, string][] = [
   ["Port and border inspectors", "Know which species ride in from which trading partners, and which are already close by."],
   ["Farmers, gardeners, teachers and the curious", "Look up a species, see where it has spread, and where it could go next. No science background needed."],
 ];
+
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 const GLOSSARY: WordKey[] = ["foreign", "invasive", "record", "route", "watchlist", "backtest"];
 
@@ -70,7 +79,6 @@ export function Landing() {
     ["Is anything I do sent anywhere?", "No. The whole graph is built and searched inside your browser tab, and your shortlist stays in this browser. If you choose to let Claude answer on the Ask page, your question and your own key go to Anthropic, nowhere else."],
     ["Does it cost anything?", "No. There is no account and no server. It is open source."],
   ];
-  const [open, setOpen] = useState<string | null>(FAQ[0][0]);
   const hello = pipOn && !isClosed("hello");
 
   return (
@@ -84,13 +92,13 @@ export function Landing() {
                 {card.verdict.result === "PASS" ? "Checked against what really arrived" : "Read how it was graded"}
               </RouterLink>
             )}
-            <h1 className="sign" id="hero-title">Which foreign species could turn up in your country next?</h1>
-            <p className="lede">Plants, insects, fish, fungi and more cross borders with trade and travel. STOWAWAY learns their routes from 79,621 records and lists the ones most likely to be found in your country next, with where each would come from.</p>
+            <Heading level={1} type="display-1" id="hero-title">Which foreign species could turn up in your country next?</Heading>
+            <div className="lede"><Text type="large" color="secondary" weight="normal">Plants, insects, fish, fungi and more cross borders with trade and travel. STOWAWAY learns their routes from 79,621 records and lists the ones most likely to be found in your country next, with where each would come from.</Text></div>
             <form className="hero-pick" onSubmit={(e) => { e.preventDefault(); nav("/dashboard"); }}>
               <div className="hero-pick-field">{places && id != null && <PlacePicker places={places} value={id} onChange={setHome} label="Your country or island" />}</div>
               <Button type="submit" variant="primary" size="lg" label={name ? `Show ${name}'s list` : "Show my list"} />
             </form>
-            <p className="small quiet hero-note">Free. No account. It all runs in this browser tab.</p>
+            <Text type="supporting">Free. No account. It all runs in this browser tab.</Text>
           </div>
           <div className="lhero-stage">
             <div className="lhero-globe">
@@ -120,110 +128,117 @@ export function Landing() {
 
       <div className="wrap page">
         <section className="section" aria-labelledby="how-h" id="how">
-          <div className="section-head">
-            <h2 className="h2" id="how-h">How it works, in plain words</h2>
-            <p className="body">Four ideas. You can check each one on the site.</p>
-          </div>
+          <SiteHead id="how-h" title="How it works, in plain words">Four ideas. You can check each one on the site.</SiteHead>
           <ol className="plain-steps">
             {steps.map((s, i) => (
               <li key={s.title}>
-                <span className="plain-pip" aria-hidden="true"><Pip mood={s.mood} crate={s.crate} size={96} /></span>
-                <span className="step-n">Step {i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
+                <Card height="100%">
+                  <VStack gap={2}>
+                    <span className="plain-pip" aria-hidden="true"><Pip mood={s.mood} crate={s.crate} size={96} /></span>
+                    <Text type="supporting">Step {i + 1}</Text>
+                    <Heading level={3}>{s.title}</Heading>
+                    <Text color="secondary">{s.body}</Text>
+                  </VStack>
+                </Card>
               </li>
             ))}
           </ol>
         </section>
 
         <section className="section" aria-labelledby="proof-h" id="proof">
-          <div className="split-head">
-            <h2 className="h2" id="proof-h">How often it was right before</h2>
-            <p className="body">We wrote the test down first, then cut the records at the end of 2000, made lists for {y00 ? y00.places.length : 30} places with nothing after the cut, and counted what was recorded in the next ten years. Each square below is one species named on a list; green ones were recorded.</p>
-          </div>
+          <SiteHead split id="proof-h" title="How often it was right before">We wrote the test down first, then cut the records at the end of 2000, made lists for {y00 ? y00.places.length : 30} places with nothing after the cut, and counted what was recorded in the next ten years. Each square below is one species named on a list; green ones were recorded.</SiteHead>
           <div className="proof-grid">
-            <div className="proof-panel">
-              {y00 ? (
-                <div className="per100-row">
-                  <PerHundred value={y00.relate.p20} label="Following the routes" caption="STOWAWAY's lists" />
-                  <PerHundred value={y00.methods.size.p20} tone="quiet" label="A simple rule" caption="the species found in the most places" />
-                  <PerHundred value={y00.chance_per_100} tone="quiet" label="Picking at random" caption="any species not yet there" />
-                </div>
-              ) : (
-                <p className="body">Loading the scorecard</p>
-              )}
-              {card && <div><Verdict result={card.verdict.result} /></div>}
-              <p className="small quiet" style={{ margin: 0 }}>Most names still miss, and we show the misses. <RouterLink to="/scorecard">The full scorecard</RouterLink> has every number and the stress tests.</p>
-            </div>
+            <Card>
+              <VStack gap={5}>
+                {y00 ? (
+                  <div className="per100-row">
+                    <PerHundred value={y00.relate.p20} label="Following the routes" caption="STOWAWAY's lists" />
+                    <PerHundred value={y00.methods.size.p20} tone="quiet" label="A simple rule" caption="the species found in the most places" />
+                    <PerHundred value={y00.chance_per_100} tone="quiet" label="Picking at random" caption="any species not yet there" />
+                  </div>
+                ) : (
+                  <Text color="secondary">Loading the scorecard</Text>
+                )}
+                {card && <div><Verdict result={card.verdict.result} /></div>}
+                <Text type="supporting">Most names still miss, and we show the misses. <A href="/scorecard">The full scorecard</A> has every number and the stress tests.</Text>
+              </VStack>
+            </Card>
             <HeroBoard />
           </div>
         </section>
 
         <section className="section" aria-labelledby="do-h">
-          <div className="section-head">
-            <h2 className="h2" id="do-h">From a question to a plan</h2>
-            <p className="body">Pick your place once; every page starts there.</p>
-          </div>
-          <div className="tiles four">
+          <SiteHead id="do-h" title="From a question to a plan">Pick your place once; every page starts there.</SiteHead>
+          <Grid columns={{ minWidth: 240 }} gap={4}>
             {JOURNEY.map((j) => (
-              <RouterLink key={j.title} className="tile" to={j.href}>
-                <span className="tile-icon" aria-hidden="true"><Icon icon={j.icon} size="sm" /></span>
-                <h3>{j.title}</h3>
-                <p>{j.body}</p>
-                <span className="go">{j.cta}</span>
-              </RouterLink>
+              <ClickableCard key={j.title} label={`${j.title}: ${j.cta}`} href={j.href} height="100%">
+                <VStack gap={3}>
+                  <span className="tile-icon" aria-hidden="true"><Icon icon={j.icon} size="sm" /></span>
+                  <Heading level={3}>{j.title}</Heading>
+                  <Text color="secondary">{j.body}</Text>
+                  <Text color="accent" weight="medium">{j.cta}</Text>
+                </VStack>
+              </ClickableCard>
             ))}
-          </div>
+          </Grid>
         </section>
 
         <section className="section" aria-labelledby="words-h">
-          <div className="split-head">
-            <h2 className="h2" id="words-h">Words we use</h2>
-            <p className="body">Six words do most of the work on this site. The app explains each one again where it first appears.</p>
-          </div>
-          <dl className="words">
-            {GLOSSARY.map((k) => (
-              <div key={k}>
-                <dt>{WORDS[k].word}</dt>
-                <dd>{WORDS[k].text}</dd>
-              </div>
-            ))}
-          </dl>
+          <SiteHead split id="words-h" title="Words we use">Six words do most of the work on this site. The app explains each one again where it first appears.</SiteHead>
+          <Card>
+            <MetadataList columns="multi" label={{ position: "top" }}>
+              {GLOSSARY.map((k) => (
+                <MetadataListItem key={k} label={cap(WORDS[k].word)}>
+                  <Text color="secondary">{WORDS[k].text}</Text>
+                </MetadataListItem>
+              ))}
+            </MetadataList>
+          </Card>
         </section>
 
         <section className="section" aria-labelledby="who-h">
-          <div className="split-head">
-            <h2 className="h2" id="who-h">Who it's for</h2>
-            <p className="body">People who can't watch for everything and need a short list they can explain. No account, and nothing leaves your browser.</p>
-          </div>
-          <div className="tiles">
-            {WHO.map(([t, b]) => <div key={t} className="tile"><h3>{t}</h3><p>{b}</p></div>)}
-          </div>
+          <SiteHead split id="who-h" title="Who it's for">People who can't watch for everything and need a short list they can explain. No account, and nothing leaves your browser.</SiteHead>
+          <Grid columns={{ minWidth: 260, max: 3 }} gap={4}>
+            {WHO.map(([t, b]) => (
+              <Card key={t} height="100%">
+                <VStack gap={2}>
+                  <Heading level={3}>{t}</Heading>
+                  <Text color="secondary">{b}</Text>
+                </VStack>
+              </Card>
+            ))}
+          </Grid>
         </section>
 
         <section className="section faq" aria-labelledby="faq-h">
-          <div className="section-head"><h2 className="h2" id="faq-h">Questions</h2></div>
+          <SiteHead id="faq-h" title="Questions" />
           <div className="faq-list">
-            {FAQ.map(([qq, a]) => (
-              <Collapsible key={qq} trigger={<span className="faq-q">{qq}</span>} isOpen={open === qq} onOpenChange={(o) => setOpen(o ? qq : null)}>
-                <p className="faq-a">{a}</p>
-              </Collapsible>
-            ))}
+            <CollapsibleGroup hasDividers density="spacious" defaultValue={FAQ[0][0]}>
+              {FAQ.map(([qq, a]) => (
+                <Collapsible key={qq} value={qq} trigger={<Text type="large" weight="medium">{qq}</Text>}>
+                  <div className="faq-a"><Text color="secondary">{a}</Text></div>
+                </Collapsible>
+              ))}
+            </CollapsibleGroup>
           </div>
         </section>
 
-        <section className="cta-band" aria-labelledby="close">
-          <div className="cta-copy">
-            <Pip mood="happy" size={72} />
-            <div style={{ display: "grid", gap: 8 }}>
-              <h2 className="h2" id="close">See what could reach {name ?? "your country"} next</h2>
-              <p className="body">Takes a few seconds. Nothing to sign up for.</p>
-            </div>
-          </div>
-          <div className="hero-cta">
-            <Button variant="primary" size="lg" label="Open your overview" href="/dashboard" />
-            <Button size="lg" label="Download today's list" icon={<Icon icon={Download} size="sm" />} href={`/watch?place=${id ?? ""}&year=2023&group=all`} />
-          </div>
+        <section aria-labelledby="close">
+          <Card padding={8}>
+            <VStack gap={6}>
+              <HStack gap={5} vAlign="center">
+                <Pip mood="happy" size={72} />
+                <VStack gap={2}>
+                  <Heading level={2} type="display-2" id="close">See what could reach {name ?? "your country"} next</Heading>
+                  <Text color="secondary">Takes a few seconds. Nothing to sign up for.</Text>
+                </VStack>
+              </HStack>
+              <HStack gap={2} wrap="wrap">
+                <Button variant="primary" size="lg" label="Open your overview" href="/dashboard" />
+                <Button size="lg" label="Download today's list" icon={<Icon icon={Download} size="sm" />} href={`/watch?place=${id ?? ""}&year=2023&group=all`} />
+              </HStack>
+            </VStack>
+          </Card>
         </section>
       </div>
     </>

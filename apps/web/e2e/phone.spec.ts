@@ -45,7 +45,7 @@ for (const [path, content] of PAGES) {
 test("the site menu opens and leads to the judges' page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "For judges" }).click();
+  await page.getByRole("navigation", { name: "Site menu" }).getByRole("link", { name: "For judges" }).click();
   await expect(page).toHaveURL(/\/judges/);
   await page.waitForSelector(".crit");
   await expectAccessible(page);

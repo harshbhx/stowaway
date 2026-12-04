@@ -3,6 +3,7 @@
 // Every number comes from Relate in this tab: the mosquito's journey (species_path), the routes into Spain
 // (routes_into), the routes it already sits on (watchlist) and what happened next (reveal).
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Heading } from "@astryxdesign/core/Heading";
 import { engine, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import { project, useMap, usePlaces } from "../lib/data";
@@ -100,7 +101,7 @@ export function Story() {
 
   return (
     <section className="story" aria-labelledby="story-title" data-step={step}>
-      <h2 className="h2 story-title" id="story-title">How a species reaches the list</h2>
+      <Heading level={2} type="display-2" id="story-title">How a species reaches the list</Heading>
       <div className="story-grid">
         <div className="story-steps">
           {steps.map((s, i) => (

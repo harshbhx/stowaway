@@ -1,10 +1,16 @@
 // For judges: everything needed to judge STOWAWAY in ten minutes, in the order of the hackathon's criteria.
 // The app itself stays free of this; visitors who want the machinery come here.
-import { Link as RouterLink } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { useScorecard } from "../lib/data";
 import { Architecture } from "../ui/Architecture";
-import { A, Verdict } from "../ui/kit";
+import { A, SiteHead, Verdict } from "../ui/kit";
 import { LiveGraph } from "../ui/LiveGraph";
 import { Graded, HeroBoard, RelateLedger } from "../ui/Proof";
 import { REPO } from "../ui/Shell";
@@ -26,7 +32,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     points: [
       "Live at stowaway.byharsh.cv, no account, no server: the graph is built in your tab and kept in browser storage.",
       "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV and share links.",
-      "31 pipeline tests, 108 unit tests, 55 browser tests checked with axe in both colour modes, all in CI.",
+      "31 pipeline tests, 108 unit tests, 57 browser tests checked with axe in both colour modes, all in CI.",
     ],
     links: [["/dashboard", "Open the app"], [`${REPO}/actions`, "CI runs"]],
   },
@@ -59,6 +65,13 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
   },
 ];
 
+const FIRST: [string, string, ("agents" | "verdict")?][] = [
+  ["LLM features", "Ask STOWAWAY works with no key (a built-in planner). To let Claude drive, paste your own Anthropic key on the Ask page; the default model is Claude Sonnet 5.5 (Haiku 5.5 and Opus 5.5 can be chosen). The key goes only to api.anthropic.com."],
+  ["Where to look first", "The overview for your country, then a watch list from 2000 with Reveal pressed: the green marks are species that really arrived in the ten years after the list was made."],
+  ["Agents", "The same 13 tools run as an MCP server for Claude Code, Claude Desktop or Cursor, and the site publishes llms.txt.", "agents"],
+  ["Honesty", "The test was registered before it ran. It passed; most picks still miss, and the site shows the misses.", "verdict"],
+];
+
 export function Judges() {
   const card = useScorecard();
   const y90 = card?.years["1990"];
@@ -67,66 +80,71 @@ export function Judges() {
     <>
       <div className="page-head center">
         <div className="wrap">
-          <h1 className="sign page-title">For judges</h1>
-          <p className="lede">STOWAWAY in ten minutes: what it does with Relate, how to check the result yourself, and where every part lives. The app keeps this out of the way of its users; it is all here.</p>
-          <div className="hero-cta" style={{ justifyContent: "center" }}>
-            <Button variant="primary" label="Open the app" href="/dashboard" />
-            <Button label="Read the scorecard" href="/scorecard" />
-            <Button variant="ghost" label="Source on GitHub" href={REPO} />
-          </div>
+          <VStack gap={5} hAlign="center">
+            <Heading level={1} type="display-1">For judges</Heading>
+            <div className="lede"><Text type="large" color="secondary" weight="normal">STOWAWAY in ten minutes: what it does with Relate, how to check the result yourself, and where every part lives. The app keeps this out of the way of its users; it is all here.</Text></div>
+            <HStack gap={2} wrap="wrap" hAlign="center">
+              <Button variant="primary" label="Open the app" href="/dashboard" />
+              <Button label="Read the scorecard" href="/scorecard" />
+              <Button variant="ghost" label="Source on GitHub" href={REPO} />
+            </HStack>
+          </VStack>
         </div>
       </div>
 
       <div className="wrap page">
         <section className="section" aria-labelledby="check">
-          <div className="split-head">
-            <h2 className="h2" id="check">Check the result in 30 seconds</h2>
-            <p className="body">One command re-runs the registered test in Relate from the committed files and checks every published hash: the stores, the sealed capsules, the pre-registration and the sealed forecast. Python 3.10 or later, nothing to download.</p>
-          </div>
-          <pre className="cmd" tabIndex={0} aria-label="Commands to check the result"><code>{`git clone ${REPO} && cd stowaway\npip install -e pipeline && stowaway verify`}</code></pre>
-          <div className="tiles four">
-            <div className="tile"><h3>LLM features</h3><p>Ask STOWAWAY works with no key (a built-in planner). To let Claude drive, paste your own Anthropic key on the Ask page; the default model is Claude Sonnet 5.5 (Haiku 5.5 and Opus 5.5 can be chosen). The key goes only to api.anthropic.com.</p></div>
-            <div className="tile"><h3>Where to look first</h3><p>The overview for your country, then a watch list from 2000 with Reveal pressed: the green marks are species that really arrived in the ten years after the list was made.</p></div>
-            <div className="tile"><h3>Agents</h3><p>The same 13 tools run as an MCP server for Claude Code, Claude Desktop or Cursor, and the site publishes llms.txt.</p><A href="/docs/agents">Set it up</A></div>
-            <div className="tile"><h3>Honesty</h3><p>The test was registered before it ran. It passed; most picks still miss, and the site shows the misses.</p>{card && <Verdict result={card.verdict.result} />}</div>
-          </div>
+          <SiteHead split id="check" title="Check the result in 30 seconds">One command re-runs the registered test in Relate from the committed files and checks every published hash: the stores, the sealed capsules, the pre-registration and the sealed forecast. Python 3.10 or later, nothing to download.</SiteHead>
+          <CodeBlock language="bash" title="Terminal" width="100%" code={`git clone ${REPO} && cd stowaway\npip install -e pipeline && stowaway verify`} />
+          <Grid columns={{ minWidth: 240 }} gap={4}>
+            {FIRST.map(([title, body, extra]) => (
+              <Card key={title} height="100%">
+                <VStack gap={2}>
+                  <Heading level={3}>{title}</Heading>
+                  <Text color="secondary">{body}</Text>
+                  {extra === "agents" && <A href="/docs/agents">Set it up</A>}
+                  {extra === "verdict" && card && <div><Verdict result={card.verdict.result} /></div>}
+                </VStack>
+              </Card>
+            ))}
+          </Grid>
         </section>
 
         <section className="section" aria-labelledby="criteria">
-          <div className="split-head">
-            <h2 className="h2" id="criteria">The judging criteria, one by one</h2>
-            <p className="body">The hackathon weighs five things. Here is what STOWAWAY offers for each, with a link to see it.</p>
-          </div>
-          <div className="criteria">
+          <SiteHead split id="criteria" title="The judging criteria, one by one">The hackathon weighs five things. Here is what STOWAWAY offers for each, with a link to see it.</SiteHead>
+          <Grid columns={{ minWidth: 320 }} gap={4}>
             {CRITERIA.map((c) => (
-              <article key={c.n} className="crit" aria-labelledby={`c-${c.n}`}>
-                <header><h3 id={`c-${c.n}`}>{c.title}</h3><span className="weight">{c.weight}%</span></header>
-                <ul>{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                <div className="crit-links">{c.links.map(([href, label]) => <A key={href} href={href}>{label}</A>)}</div>
-              </article>
+              <Card key={c.n} height="100%">
+                <article className="crit" aria-labelledby={`c-${c.n}`}>
+                  <VStack gap={3}>
+                    <HStack gap={3} hAlign="between" vAlign="center">
+                      <Heading level={3} id={`c-${c.n}`}>{c.title}</Heading>
+                      <Text type="supporting" hasTabularNumbers>{c.weight}% of the score</Text>
+                    </HStack>
+                    <ul className="crit-points">{c.points.map((p) => <li key={p}><Text color="secondary">{p}</Text></li>)}</ul>
+                    <HStack gap={4} wrap="wrap">{c.links.map(([href, label]) => <A key={href} href={href}>{label}</A>)}</HStack>
+                  </VStack>
+                </article>
+              </Card>
             ))}
-          </div>
+          </Grid>
         </section>
 
         <section className="section" aria-labelledby="arch">
-          <div className="split-head">
-            <h2 className="h2" id="arch">How it fits together</h2>
-            <p className="body">Python builds and grades the graph once; the same Relate store and the same Cypher files then serve the site, the agent and the MCP server. <A href="/docs/architecture">The architecture page</A> walks through each part.</p>
-          </div>
-          <div className="card"><Architecture /></div>
+          <SiteHead split id="arch" title="How it fits together">Python builds and grades the graph once; the same Relate store and the same Cypher files then serve the site, the agent and the MCP server. <A href="/docs/architecture">The architecture page</A> walks through each part.</SiteHead>
+          <Card><Architecture /></Card>
         </section>
 
         <section className="section" aria-labelledby="proof">
-          <div className="split-head">
-            <h2 className="h2" id="proof">The registered test</h2>
-            <p className="body">Lists made with records up to 1990 and 2000, graded on the ten years that followed, against two simple rules: the species already in the most places, and the species already in your neighbours.</p>
-          </div>
+          <SiteHead split id="proof" title="The registered test">Lists made with records up to 1990 and 2000, graded on the ten years that followed, against two simple rules: the species already in the most places, and the species already in your neighbours.</SiteHead>
           <div className="proof-grid">
-            <div className="proof-panel">
-              {y00 && <Graded y={y00} />}
-              {y90 && <Graded y={y90} />}
-              <RouterLink className="card-link" to="/scorecard">The full scorecard, with 75 stress tests</RouterLink>
-            </div>
+            <Card>
+              <VStack gap={6}>
+                {y00 && <Graded y={y00} />}
+                {y90 && <Graded y={y90} />}
+                <A href="/scorecard">The full scorecard, with 75 stress tests</A>
+              </VStack>
+            </Card>
             <HeroBoard />
           </div>
         </section>
@@ -134,18 +152,12 @@ export function Judges() {
         <Story />
 
         <section className="section" aria-labelledby="graph">
-          <div className="split-head">
-            <h2 className="h2" id="graph">The graph behind one list</h2>
-            <p className="body">Spain's insect list as it was scored with records up to 2000: species, the places they were already recorded in, and the routes from those places into Spain. The exact pattern the watch-list query matches, drawn from the rows it returned in this tab.</p>
-          </div>
-          <div className="board graph-pane"><LiveGraph place={80} placeName="Spain" year={2000} group="insects" /></div>
+          <SiteHead split id="graph" title="The graph behind one list">Spain's insect list as it was scored with records up to 2000: species, the places they were already recorded in, and the routes from those places into Spain. The exact pattern the watch-list query matches, drawn from the rows it returned in this tab.</SiteHead>
+          <Card><LiveGraph place={80} placeName="Spain" year={2000} group="insects" /></Card>
         </section>
 
         <section className="section" aria-labelledby="relate">
-          <div className="split-head">
-            <h2 className="h2" id="relate">Every Relate feature it uses</h2>
-            <p className="body">Relate is Neo4j's embedded graph database. STOWAWAY uses it for the whole job, from learning the routes to every answer on this site.</p>
-          </div>
+          <SiteHead split id="relate" title="Every Relate feature it uses">Relate is Neo4j's embedded graph database. STOWAWAY uses it for the whole job, from learning the routes to every answer on this site.</SiteHead>
           <RelateLedger />
         </section>
       </div>

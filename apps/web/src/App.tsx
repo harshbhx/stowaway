@@ -1,7 +1,11 @@
 import { lazy, Suspense, type JSX } from "react";
 import { BrowserRouter, Route, Routes as Switch } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { AppTheme } from "./ui/theme";
 import { AppFrame, SiteShell } from "./ui/Shell";
 import { Pip } from "./ui/pip/Pip";
@@ -32,14 +36,16 @@ function PageFallback() {
 
 function NotFound() {
   return (
-    <section className="wrap" style={{ display: "grid", justifyItems: "start", gap: 20, paddingBlock: "clamp(72px, 12vw, 160px)" }}>
-      <Pip mood="curious" size={112} follow />
-      <h1 className="sign page-title">Nothing stowed away here</h1>
-      <p className="lede">This page isn't on any route. The species you're looking for might be on your watch list.</p>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <Button variant="primary" label="Open your place" href="/dashboard" />
-        <Button label="Go to the start" href="/" />
-      </div>
+    <section className="wrap not-found">
+      <VStack gap={5} hAlign="start">
+        <Pip mood="curious" size={112} follow />
+        <Heading level={1} type="display-1">Nothing stowed away here</Heading>
+        <div className="lede"><Text type="large" color="secondary" weight="normal">This page isn't on any route. The species you're looking for might be on your watch list.</Text></div>
+        <HStack gap={2} wrap="wrap">
+          <Button variant="primary" label="Open your place" href="/dashboard" />
+          <Button label="Go to the start" href="/" />
+        </HStack>
+      </VStack>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 // A GraphView that asks Relate for its own rows: the top of one place's watch list, as a graph.
 import { useEffect, useState } from "react";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Text } from "@astryxdesign/core/Text";
 import { engine, useEngine } from "../engine/client";
 import type { QueryResult, WatchRow } from "../engine/types";
 import { GraphView } from "./GraphView";
@@ -27,6 +28,6 @@ export function LiveGraph({ place, placeName, year, group, onResult }: { place: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [info, place, year, group]);
   if (!rows) return <Skeleton height={420} />;
-  if (!rows.length) return <p className="body">No species have a route into {placeName} for this year and group.</p>;
+  if (!rows.length) return <Text as="p" color="secondary">No species have a route into {placeName} for this year and group.</Text>;
   return <GraphView rows={rows} target={placeName} />;
 }

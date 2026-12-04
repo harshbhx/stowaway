@@ -2,6 +2,16 @@
 
 ## Unreleased (v4)
 
+- **The whole site on Astryx** (issue 38):
+  - The site's header is Astryx's top nav, with an Astryx drawer for the links on phones.
+  - The footer is Astryx text and links, and the app sidebar's status is an Astryx card with a status dot.
+  - Every tile on the start page and the judges' page is an Astryx card; the four journey tiles are whole-card links.
+  - The questions are Astryx's accordion. The words we use are a metadata list, and the judges' command is a code block with a copy button.
+  - The Relate ledger is an Astryx table, and the engine room's numbers are cards.
+  - Headline sizes live in the Astryx theme, so every headline is an Astryx heading.
+  - About 230 lines of hand-made CSS are deleted.
+- **The header's blur works again.** The CSS build had kept only the `-webkit-` form of `backdrop-filter`, so Chrome and Firefox showed the page through the bar unblurred.
+
 - **The start page's lists and the site pages, on Astryx** (issue 37):
   - The start page's two lists use the same Astryx list rows as the app, in Astryx cards. The fake browser bar above the first one is gone.
   - Page and section heads on the scorecard and the engine room are Astryx headings, and their panels are Astryx cards.

@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { Code } from "@astryxdesign/core/Code";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { StackItem } from "@astryxdesign/core/Stack";
+import { Table, proportional, type TableColumn } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
@@ -101,7 +103,7 @@ export const LEDGER: [string, string, string][] = [
 export function Graded({ y }: { y: Scorecard["years"][string] }) {
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <h3 className="h3">Made with records up to {y.year}, graded on {y.window[0]} to {y.window[1]}</h3>
+      <Heading level={3}>Made with records up to {y.year}, graded on {y.window[0]} to {y.window[1]}</Heading>
       <Tally
         decimals={2}
         rows={[
@@ -115,15 +117,14 @@ export function Graded({ y }: { y: Scorecard["years"][string] }) {
   );
 }
 
+type LedgerRow = { feature: string; use: string; where: string };
+const LEDGER_COLUMNS: TableColumn<LedgerRow>[] = [
+  { key: "feature", header: "Relate feature", width: proportional(1), renderCell: (r) => <Text weight="medium">{r.feature}</Text> },
+  { key: "use", header: "What STOWAWAY does with it", width: proportional(2.4), renderCell: (r) => <Text color="secondary">{r.use}</Text> },
+  { key: "where", header: "Where", width: proportional(1.2), renderCell: (r) => <Code>{r.where}</Code> },
+];
+
 export function RelateLedger() {
-  return (
-    <table className="ledger">
-      <thead><tr><th scope="col">Relate feature</th><th scope="col">What STOWAWAY does with it</th><th scope="col">Where</th></tr></thead>
-      <tbody>
-        {LEDGER.map(([feature, use, where]) => (
-          <tr key={feature}><td>{feature}</td><td>{use}</td><td><code>{where}</code></td></tr>
-        ))}
-      </tbody>
-    </table>
-  );
+  const rows = LEDGER.map(([feature, use, where]) => ({ feature, use, where }));
+  return <Table<LedgerRow> data={rows} columns={LEDGER_COLUMNS} idKey="feature" />;
 }

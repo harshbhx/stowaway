@@ -10,6 +10,21 @@ import {neutralTheme} from '@astryxdesign/theme-neutral';
 import {brand} from './brand.generated';
 
 const c = brand.color;
+
+// Display type: the brand's headline scale, so <Heading type="display-n"> is the only way a headline is set.
+// 1 is the start page's question and a site page's name, 2 a section of the site, 3 an app page's name.
+// Fluid sizes, so phones need no second scale (the neutral theme's touch-screen type scale is overridden below).
+const DISPLAY = {
+  '--text-display-1-size': 'clamp(36px, 4vw, 56px)',
+  '--text-display-1-weight': 'var(--font-weight-semibold)',
+  '--text-display-1-leading': '1.05',
+  '--text-display-2-size': 'clamp(28px, 3.2vw, 40px)',
+  '--text-display-2-weight': 'var(--font-weight-semibold)',
+  '--text-display-2-leading': '1.12',
+  '--text-display-3-size': 'clamp(24px, 2.4vw, 32px)',
+  '--text-display-3-weight': 'var(--font-weight-semibold)',
+  '--text-display-3-leading': '1.15',
+};
 const sans = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export const stowawayTheme = defineTheme({
@@ -89,9 +104,15 @@ export const stowawayTheme = defineTheme({
     '--color-border-blue': [c.accent, c.accentHover],
     '--color-background-blue': ['#5E6AD214', '#5E6AD224'],
 
+    ...DISPLAY,
+
     '--color-error': [c.danger, c.danger],
     '--color-error-muted': ['#EB57571A', '#EB575726'],
     '--color-text-red': ['#B42323', '#FF8A8A'],
+  },
+
+  adaptations: {
+    rules: [{when: {pointer: 'coarse'}, value: {tokens: DISPLAY}}],
   },
 
   components: {

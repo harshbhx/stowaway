@@ -37,12 +37,17 @@ try {
   await shot("dashboard");
 
   await open("/map", ".route-list li");
-  await page.locator(".route-list li button").first().click();
+  await page.locator(".route-list li").first().click();
   await page.waitForTimeout(1800);
   await shot("map");
 
   await open("/judges", ".crit");
   await shot("judges");
+  await page.locator("#story-title").evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.mouse.wheel(0, -72);
+  await page.getByText("Loading the graph into this tab").waitFor({ state: "detached", timeout: 240_000 });
+  await page.waitForTimeout(1800);
+  await shot("story");
 
   await open("/watch?place=80&year=2000&group=insects", ".species-list li");
   await shot("watch");
@@ -51,8 +56,21 @@ try {
   await page.waitForTimeout(2600);
   await shot("watch-reveal");
 
+  await open("/watch?place=80&year=2000&group=insects&view=graph", ".gv svg");
+  await page.waitForTimeout(1500);
+  await shot("graph");
+
   await open("/watch?place=67&year=2023&group=all", ".species-list li");
   await shot("today-gbif");
+
+  await open("/ask", "text=Graph ready");
+  await page.getByRole("textbox", { name: "Your question" }).fill("Why is the Asian tiger mosquito on Spain's insect list in 2000?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.waitForSelector(".ask-answer", { timeout: 120_000 });
+  await page.waitForTimeout(1500);
+  await page.locator(".ask-log").first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(600);
+  await shot("ask");
 
   await open("/species?taxon=6178&year=2000", ".species-list li");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
@@ -72,15 +90,21 @@ try {
   await page.locator("h2#queries").scrollIntoViewIfNeeded();
   await shot("engine");
 
+  await page.goto(base + "/docs/guide", { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+  await shot("docs");
+
   // light mode and a phone
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
   await open("/watch?place=80&year=2000&group=insects", ".species-list li");
+  await page.getByRole("button", { name: "Switch to light mode" }).first().click();
+  await page.waitForTimeout(800);
   await shot("watch-light");
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true });
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, locale: "en-IN" });
   const p2 = await phone.newPage();
   await p2.goto(base + "/dashboard", { waitUntil: "networkidle" });
   await p2.waitForSelector(".mini-list li", { timeout: 240_000 });
-  await p2.waitForTimeout(1200);
+  await p2.waitForSelector(".live-state.on", { timeout: 240_000 });
+  await p2.waitForTimeout(1500);
   await p2.screenshot({ path: `${out}phone.png` });
   console.log("screenshots written to docs/media/");
 } finally {

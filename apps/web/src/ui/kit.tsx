@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -55,6 +56,11 @@ export function SiteHead({ id, title, children, split = false }: { id: string; t
   const lede = children && <div className="lede"><Text type="large" color="secondary" weight="normal">{children}</Text></div>;
   if (!lede) return head;
   return split ? <Grid columns={{ minWidth: 340, max: 2 }} gap={6} align="start">{head}{lede}</Grid> : <VStack gap={3}>{head}{lede}</VStack>;
+}
+
+/** A published hash: an Astryx code block, wrapped, with a copy button, so anyone can check it. */
+export function Hash({ title, value }: { title: string; value: string }) {
+  return <CodeBlock code={value} title={title} isWrapped size="sm" width="100%" />;
 }
 
 /** A caveat or an explanation. `caution` is for things that change how far to trust a number. */

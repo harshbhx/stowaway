@@ -2,6 +2,12 @@
 
 ## Unreleased (v4)
 
+- **The engine room and the scorecard on Astryx** (issue 39):
+  - Published hashes (the store, PREREG.md) are Astryx code blocks with a copy button.
+  - The console is an Astryx text area, and the graph's controls sit in an Astryx grid.
+  - The scorecard's panels and columns are Astryx grids and cards.
+  - The watch list's graph view sits in a card, and stat cards keep their own height beside a note.
+
 - **The whole site on Astryx** (issue 38):
   - The site's header is Astryx's top nav, with an Astryx drawer for the links on phones.
   - The footer is Astryx text and links, and the app sidebar's status is an Astryx card with a status dot.

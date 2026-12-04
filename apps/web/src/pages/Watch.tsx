@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -294,7 +295,7 @@ export function Watch() {
         />
 
         {view === "graph" && rows ? (
-          <div className="graph-pane"><GraphView rows={ranked} target={tn} /></div>
+          <Card padding={4}><GraphView rows={ranked} target={tn} /></Card>
         ) : loading && !rows ? (
           <VStack gap={2} padding={4}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</VStack>
         ) : ranked.length === 0 ? (

@@ -20,7 +20,7 @@ export interface StatProps {
 
 export function Stat({ label, to, decimals, suffix, value, good, i = 0 }: StatProps & { i?: number }) {
   return (
-    <Card height="100%">
+    <Card>
       <VStack gap={1}>
         <span className={good ? "stat-n good" : "stat-n"}>{to != null ? <CountUp to={to} decimals={decimals} suffix={suffix} delay={0.15 + i * 0.08} /> : value}</span>
         <Text type="supporting">{label}</Text>

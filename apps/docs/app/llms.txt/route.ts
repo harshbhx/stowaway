@@ -18,6 +18,7 @@ Data: FirstRecords v4.0 (Seebens & Renard Truong 2026, doi:10.5281/zenodo.187598
 - [Overview](${SITE}/dashboard): the visitor's place at a glance: top species, strongest route in, species within 800 km, how the method did there last time. The place is picked once and kept in the browser.
 - [Ask the agent](${SITE}/ask): questions in plain words; \`?q=\` asks one on arrival. Built-in planner (no key) or Claude with the visitor's own Anthropic key.
 - [Watch list](${SITE}/watch?place=118&year=2023&group=all): \`place\` (Region id, see /graph/places.json), \`year\` (1980, 1990, 2000, 2010, or 2023 for today), \`group\` (all, insects, plants, other), \`reveal=1\` (past years: mark what arrived), \`view=graph\`.
+- Shared list: ${SITE}/s/<place id> opens today's list of all species for that place; its link preview names the top three (a static page with that place's card).
 - [One species](${SITE}/species?taxon=6178&year=2023): \`taxon\` (Taxon id), \`year\`.
 - [Map of routes](${SITE}/map?place=80&year=2000): \`place\`, \`year\`, \`group\`, \`from\` (a source place id: shows its route). \`/routes\` is the same page.
 - [Shortlist](${SITE}/shortlist): the species the visitor saved, by place, as CSV or a printed one-page briefing.

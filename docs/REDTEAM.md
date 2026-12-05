@@ -170,7 +170,7 @@ Checked against the judging criteria on the hackathon page, and against the two 
 | Uses Relate in a real way | The model is Cypher: route learning, ranking, what-if, vector, full-text and point queries, sealed capsules, WebAssembly with OPFS, MCP |
 | Useful | A named user, a ranked and explained list, CSV out, present-day cross-check, a species view |
 | Proven | Registered test passed; 75 other settings pass; placebo fails as it should; limits found and published |
-| Runs for a judge | One click on the live site, on a desktop or a phone; one CLI command on the committed file; 58 browser tests, with axe on every page in both colour modes |
+| Runs for a judge | One click on the live site, on a desktop or a phone; one CLI command on the committed file; 60 browser tests, with axe on every page in both colour modes |
 | Honest | Every caveat is where the number is; a weaker view is labelled weaker |
 | Looks like itself | One design system end to end (Astryx), quiet around the list, with one picture of its own (the dotted globe), a guide for newcomers (Pip) and an animated mark that tells the product in six seconds |
 

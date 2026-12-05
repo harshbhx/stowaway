@@ -116,7 +116,7 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
 | [Start page](https://stowaway.byharsh.cv) | The question, and your country's answer on the first screen: the globe turned to it with the routes in, and its top species, from the sealed forecast at once, then Relate's live answer. How it works, the track record and plain answers, for anyone |
 | [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the answer in a sentence, how the method did there last time (in squares), the top 10 to watch with where each would come from and a **Why?** for each, a map of routes, a question for the agent, what to do if you see one |
 | [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded in five named classes, with the ten strongest drawn. Zoom, pan, pick a country or a row for its route in sentences ("2 of 48 plants found in New Caledonia…"). The stepping-stone places species pass through |
-| [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Pick a species for why it is on the list: its routes in numbers, its journey so far, a what-if, and species that spread like it. Press **Reveal** to see what really arrived, next to both simple rules; switch to **Graph** for the Relate graph behind the list; download as CSV or copy a link |
+| [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Pick a species for why it is on the list: its routes in numbers, its journey so far, a what-if, and species that spread like it. Press **Reveal** to see what really arrived, next to both simple rules; switch to **Graph** for the Relate graph behind the list; download as CSV or copy a link (a link to today's list previews that place's own top three wherever it is shared) |
 | [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
 | [Follow a species](https://stowaway.byharsh.cv/species) | Search by everyday or scientific name (the species people mean comes first) and see where one species is likely to turn up next (the weaker view; the page says so) |
 | [Ask](https://stowaway.byharsh.cv/ask) | An agent: ask in plain words, see every lookup it made, let it act. [More below](#ask-the-agent) |
@@ -376,18 +376,19 @@ pytest pipeline/tests
 | [`agent/`](agent) | MCP configs (STOWAWAY's server, Relate's on a capsule) and the blind forecasting brief |
 | [`results/`](results) | The back-test, the stress tests, the exploratory checks and the sealed forecasts |
 | [`brand/`](brand) | The animated mark, wordmark, social card, fonts and the script that builds them |
+| [`apps/web/public/og/`](apps/web/public/og) | One share card per place, drawn from the sealed forecast (`pnpm --filter @stowaway/web cards`); the static `/s/<place>` pages that show them are written at build time |
 | [`docs/`](docs) | Requirements, pre-registration, decisions, research log, red team, issues, upstream notes |
 
 ## How it was built and checked
 
 | | |
 | --- | --- |
-| Tests | **31** pipeline tests (including `stowaway verify`), **111** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the MCP server through an MCP client, colour contrast), **58** browser tests (every page in a real browser checked with axe in both colour modes, phone widths, the main flows, Claude's tool loop against a stubbed API, and a visit that leaves mid-build), all run in CI |
+| Tests | **31** pipeline tests (including `stowaway verify`), **116** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the MCP server through an MCP client, colour contrast, the share pages against the sealed forecast), **60** browser tests (every page in a real browser checked with axe in both colour modes, phone widths, the main flows, Claude's tool loop against a stubbed API, a visit that leaves mid-build, and shared links), all run in CI |
 | [`docs/PREREG.md`](docs/PREREG.md) | The test, written down and hashed before it ran. Never edited since |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | Nine rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 90 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 45 decisions, each with what was turned down |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 46 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4.2, "Night watch, with Pip", built on Astryx), the animated mark and the brand kit |

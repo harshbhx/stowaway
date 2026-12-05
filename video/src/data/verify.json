@@ -1,0 +1,27 @@
+{
+ "when": "5 December 2026",
+ "seconds": 28.6,
+ "lines": [
+  "Files",
+  "  ok    pre-registration unchanged: docs/PREREG.md 51413d7602249e6d\u2026",
+  "  ok    data/capsules/1980.rl is the built store: 2cefc58d50cf88df\u2026",
+  "  ok    data/capsules/1990.rl is the built store: 0b6afcba8b3c5c3e\u2026",
+  "  ok    data/capsules/2000.rl is the built store: ebaace17ac54bddc\u2026",
+  "  ok    data/capsules/2010.rl is the built store: 9c355602f110eae3\u2026",
+  "  ok    data/stowaway.rl is the built store: 1e552f53967e12a0\u2026",
+  "  ok    sealed forecasts unchanged: results/forecasts-2023.json 33a574379721a069\u2026",
+  "Capsules",
+  "  ok    1980 capsule is sealed: latest record 1980",
+  "  ok    1990 capsule is sealed: latest record 1990",
+  "  ok    2000 capsule is sealed: latest record 2000",
+  "  ok    2010 capsule is sealed: latest record 2010",
+  "The registered test, in Relate",
+  "  ok    1990: graph hits per 100: 8.17 recomputed, 8.17 published, over 30 places in 11.4 s",
+  "  ok    1990: beats both rules by the registered margins: 2.36x the size rule (needs 1.5x), 2.08x the neighbour rule (needs 1.25x)",
+  "  ok    2000: graph hits per 100: 5.53 recomputed, 5.53 published, over 30 places in 11.0 s",
+  "  ok    2000: beats both rules by the registered margins: 2.68x the size rule (needs 1.5x), 1.95x the neighbour rule (needs 1.25x)",
+  "  ok    verdict: PASS, as published",
+  "",
+  "16 of 16 checks hold. Result: PASS, reproduced."
+ ]
+}

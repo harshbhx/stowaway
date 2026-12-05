@@ -1,0 +1,31 @@
+{
+  "name": "stowaway-film",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The STOWAWAY demo film, built in React with Remotion from the live site's own footage. Not part of the pnpm workspace: it has its own install.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "assets": "bash scripts/assets.sh",
+    "footage": "node scripts/footage.mjs",
+    "voice": "python3 scripts/voice.py",
+    "score": "python3 scripts/score.py",
+    "numbers": "python3 scripts/voice.py --only title,graph,reveal,built && node scripts/build.mjs --only title,graph,reveal,built",
+    "studio": "remotion studio",
+    "still": "node scripts/stills.mjs",
+    "scene": "node scripts/build.mjs --only",
+    "draft": "node scripts/build.mjs --scale=0.5",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.7.2"
+  }
+}

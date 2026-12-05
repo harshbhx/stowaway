@@ -17,6 +17,7 @@ A Relate graph of first records of foreign species, a model that learns routes b
 | `apps/web/` | The site (React, Vite, Astryx). `src/engine/` runs Relate in a worker; `src/agent/` is the agent; `src/mcp/` the MCP server |
 | `apps/docs/` | The docs (Fumadocs, Next.js), merged into the site at `/docs` |
 | `brand/` | The mark, fonts and tokens; `brand/tools/build_brand.py` generates them |
+| `video/` | The demo film (Remotion, its own install): footage filmed from the built site, numbers from one file, one render per scene |
 | `docs/` | PRD, pre-registration, decisions, research log, red team, one file per feature in `issues/` |
 
 ## Commands
@@ -28,6 +29,7 @@ pnpm test                                  # unit tests (vitest): parity, agent,
 pnpm --filter @stowaway/web e2e            # 60 browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
 pnpm --filter @stowaway/web screenshots    # retake docs/media/*.png from the build
 pnpm --filter @stowaway/web cards          # redraw the share cards (public/og/) after the sealed forecast or the brand changes
+(cd video && npm install && npm run build)  # the demo film; video/README.md says how to change one scene
 pnpm build:mcp                             # the MCP server, apps/web/dist-mcp/main.js
 pip install -e "pipeline[dev]" && pytest pipeline/tests
 stowaway verify                            # the published result, from committed files, in ~30 s

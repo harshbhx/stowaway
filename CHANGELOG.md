@@ -2,6 +2,7 @@
 
 ## Unreleased (v4)
 
+- **A demo film, 1:55, made in code from the real site** (issue 42). Every browser window in it is a recording of the built site taken frame by frame; the numbers come from one file and agree in the voice, the captions and the pictures; the Claude scene shows the provider, the model and where the key goes. `video/` makes it, one scene at a time.
 - **A shared list's link previews its own list** (issue 43). The overview's **Copy link** (and the watch list's, for today's list) copies `stowaway.byharsh.cv/s/<place>`, whose preview card names that place's top three; it opens the list itself. The 267 cards are drawn from the sealed forecast, and the pages are static files written at build time.
 - **The README, docs and screenshots, brought up to date** (issue 41):
   - Every screenshot in the README and docs was retaken from the current build.

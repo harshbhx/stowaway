@@ -1,0 +1,10 @@
+{
+  "//": "Where each scene plays its clip of the real site: from a narration line's start (line, or the scene's start when null) plus offset, skipping the clip's first trim seconds, at rate. src/kit.tsx (placement) and scripts/score.py read this, so the pictures and the click sounds agree.",
+  "hook": { "clip": "reveal", "line": 1, "offset": 0, "trim": 2.2, "rate": 0.5 },
+  "graph": { "clip": "graphview", "line": 2, "offset": -0.8, "trim": 0.2, "rate": 1 },
+  "overview": { "clip": "overview", "line": null, "offset": 0.1, "trim": 0.25, "rate": 0.62 },
+  "reveal": { "clip": "reveal", "line": null, "offset": 0, "trim": 0, "rate": 1 },
+  "ask": { "clip": "ask", "line": null, "offset": 0.1, "trim": 0, "rate": 0.66 },
+  "claude": { "clip": "claude", "line": null, "offset": 0, "trim": 0.6, "rate": 1 },
+  "try": { "clip": "landing", "line": null, "offset": 0, "trim": 0.5, "rate": 1 }
+}

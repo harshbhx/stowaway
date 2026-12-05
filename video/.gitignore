@@ -1,0 +1,10 @@
+node_modules/
+out/
+public/vo/
+public/clips/
+public/mix.wav
+public/grain/
+public/fonts/
+public/img/
+src/data/places.json
+src/data/land.json

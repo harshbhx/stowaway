@@ -377,6 +377,7 @@ pytest pipeline/tests
 | [`results/`](results) | The back-test, the stress tests, the exploratory checks and the sealed forecasts |
 | [`brand/`](brand) | The animated mark, wordmark, social card, fonts and the script that builds them |
 | [`apps/web/public/og/`](apps/web/public/og) | One share card per place, drawn from the sealed forecast (`pnpm --filter @stowaway/web cards`); the static `/s/<place>` pages that show them are written at build time |
+| [`video/`](video) | The demo film, made in code from recordings of the real site ([how](video/README.md)) |
 | [`docs/`](docs) | Requirements, pre-registration, decisions, research log, red team, issues, upstream notes |
 
 ## How it was built and checked
@@ -388,7 +389,7 @@ pytest pipeline/tests
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | Nine rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 90 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 46 decisions, each with what was turned down |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 47 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4.2, "Night watch, with Pip", built on Astryx), the animated mark and the brand kit |

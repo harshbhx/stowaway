@@ -1,0 +1,52 @@
+{
+  "voice": { "engine": "kokoro", "speaker": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "scenes": [
+    { "id": "hook", "min": 6.5, "into": "cut", "vo": [
+      "In 2004, the Asian tiger mosquito was first recorded in Spain.",
+      "A list built only from records up to 2000 ranks it number 1."
+    ] },
+    { "id": "title", "min": 6, "into": "cut", "vo": [
+      "This is STOWAWAY.",
+      "It names the foreign species most likely to reach your country next, and shows why."
+    ] },
+    { "id": "problem", "min": 6, "into": "cut", "vo": [
+      "Invasive species cost the world more than {cost} billion dollars in 2019.",
+      "Inspectors can only watch for a few, out of tens of thousands."
+    ] },
+    { "id": "graph", "min": 9, "into": "dip", "vo": [
+      "STOWAWAY puts {records} dated first records into a Relate graph.",
+      "Routes between places are learned in Cypher, from what spread in the decade before.",
+      "A species ranks high when it already sits in places with strong routes into yours."
+    ] },
+    { "id": "overview", "min": 9, "into": "cut", "vo": [
+      "Pick your country, and the graph loads into your browser tab. No server.",
+      "You get the answer in a sentence, the routes on a map, and the top 10."
+    ] },
+    { "id": "reveal", "min": 10, "into": "cut", "vo": [
+      "Then it grades itself, in a test written down before it ran.",
+      "Lists made from records up to 2000 caught {ratio2000} times as many real arrivals as the most widespread species.",
+      "Most picks still miss, and the site shows them."
+    ] },
+    { "id": "ask", "min": 8, "into": "dip", "vo": [
+      "Ask it in plain words. An agent with {tools} tools answers from the graph.",
+      "Every lookup it makes opens to its Cypher."
+    ] },
+    { "id": "claude", "min": 6, "into": "cut", "vo": [
+      "Add your own Anthropic key, and Claude Sonnet 5.5 drives the same tools.",
+      "The key goes from your browser straight to Anthropic."
+    ] },
+    { "id": "relate", "min": 7, "into": "dip", "vo": [
+      "Underneath, Relate does the work: sealed one-file capsules, three kinds of index, and a what-if in one transaction.",
+      "We even found a hang in Relate, and sent the fix upstream."
+    ] },
+    { "id": "built", "min": 5, "into": "cut", "vo": [
+      "{tests} tests run in CI, and one command re-runs the back-test in about {verify} seconds."
+    ] },
+    { "id": "try", "min": 6, "into": "cut", "vo": [
+      "Try it now at stowaway.byharsh.cv. No install, no account."
+    ] },
+    { "id": "close", "min": 6.5, "into": "cut", "vo": [
+      "STOWAWAY. Know what's coming on the next ship."
+    ] }
+  ]
+}

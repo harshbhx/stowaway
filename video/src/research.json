@@ -1,0 +1,55 @@
+{
+  "asOf": "5 December 2026",
+  "records": 79621,
+  "places": 267,
+  "routes": 160200,
+  "tools": 13,
+  "tests": {
+    "pipeline": 31,
+    "unit": 116,
+    "browser": 60
+  },
+  "verifySeconds": 30,
+  "backtest": {
+    "registered": "docs/PREREG.md, hashed before the test ran",
+    "rows": [
+      {
+        "asOf": 1990,
+        "graph": 8.17,
+        "size": 3.47,
+        "neighbour": 3.93
+      },
+      {
+        "asOf": 2000,
+        "graph": 5.53,
+        "size": 2.07,
+        "neighbour": 2.83
+      }
+    ]
+  },
+  "spain": {
+    "year": 2000,
+    "group": "insects",
+    "top": 20,
+    "arrived": 4,
+    "rule": 3,
+    "first": "Asian tiger mosquito",
+    "firstSci": "Aedes albopictus",
+    "arrivedIn": 2004
+  },
+  "cost": {
+    "usdBillions": 423,
+    "year": 2019,
+    "source": "IPBES 2023, Invasive Alien Species Assessment"
+  },
+  "aliens": {
+    "count": 37000,
+    "source": "IPBES 2023"
+  },
+  "relateIssue": 1227,
+  "decisions": 45,
+  "redteam": {
+    "rounds": 9,
+    "findings": 90
+  }
+}

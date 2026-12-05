@@ -2,6 +2,7 @@
 
 ## Unreleased (v4)
 
+- **A shared list's link previews its own list** (issue 43). The overview's **Copy link** (and the watch list's, for today's list) copies `stowaway.byharsh.cv/s/<place>`, whose preview card names that place's top three; it opens the list itself. The 267 cards are drawn from the sealed forecast, and the pages are static files written at build time.
 - **The README, docs and screenshots, brought up to date** (issue 41):
   - Every screenshot in the README and docs was retaken from the current build.
   - The README has a new "Design and accessibility" section, and its pages table, test counts and records reflect the product as it is.

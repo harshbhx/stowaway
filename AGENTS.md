@@ -25,8 +25,9 @@ A Relate graph of first records of foreign species, a model that learns routes b
 pnpm install
 pnpm dev                                   # site on :5173
 pnpm test                                  # unit tests (vitest): parity, agent, MCP, contrast
-pnpm --filter @stowaway/web e2e            # 58 browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
+pnpm --filter @stowaway/web e2e            # 60 browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
 pnpm --filter @stowaway/web screenshots    # retake docs/media/*.png from the build
+pnpm --filter @stowaway/web cards          # redraw the share cards (public/og/) after the sealed forecast or the brand changes
 pnpm build:mcp                             # the MCP server, apps/web/dist-mcp/main.js
 pip install -e "pipeline[dev]" && pytest pipeline/tests
 stowaway verify                            # the published result, from committed files, in ~30 s
@@ -49,4 +50,5 @@ stowaway verify                            # the published result, from committe
 - Accessibility: every page passes axe at WCAG 2.2 AA in the e2e suite; keep it that way.
 - Files under ~400 lines; one canonical helper per job (`lib/lists.ts` is the one place a watch list is fetched and ranked; `the()` in `lib/names.ts` puts "the" before a place name in a sentence; `longDate` in `lib/data.ts` writes a date out).
 - The browser graph lives in OPFS. `engine/worker.ts` reuses it only when its Meta node matches the export's SHA-256; anything else is reset and rebuilt, so a half-built store from a visit that left early can't break later visits (an e2e test covers it).
+- The site has no server, and the Ask page says so. A shared list's link preview is a static page per place (`/s/<id>`, written by `scripts/share-pages.mjs` from `public/og/index.json`; `lib/share-page.ts`), not a Worker that rewrites pages.
 - Commits: one logical change each, conventional subjects, authored as the maintainer. No AI co-author trailers.

@@ -32,7 +32,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     points: [
       "Live at stowaway.byharsh.cv, no account, no server: the graph is built in your tab and kept in browser storage.",
       "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV, a printed briefing and share links, built from the Astryx design system end to end and usable on a phone.",
-      "31 pipeline tests, 111 unit tests, 58 browser tests checked with axe in both colour modes and at phone width, all in CI.",
+      "31 pipeline tests, 116 unit tests, 60 browser tests checked with axe in both colour modes and at phone width, all in CI.",
     ],
     links: [["/dashboard", "Open the app"], [`${REPO}/actions`, "CI runs"]],
   },

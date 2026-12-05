@@ -30,6 +30,7 @@ import { download, watchListCsv } from "../lib/csv";
 import { longDate } from "../lib/data";
 import { the } from "../lib/names";
 import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
+import { sharePath } from "../lib/share-page";
 import { AppPage } from "../ui/app/AppPage";
 import { CountryMap } from "../ui/CountryMap";
 import { Download, LinkIcon } from "../ui/icons";
@@ -138,7 +139,9 @@ export function Dashboard() {
   const mine = short.filter((s) => s.place_id === id);
 
   const share = async () => {
-    const url = `${location.origin}/watch?place=${id}&year=${TODAY}&group=all`;
+    if (id == null) return;
+    // a link whose preview shows this place's own list, and which opens it (lib/share-page.ts)
+    const url = `${location.origin}${sharePath(id)}`;
     try {
       await navigator.clipboard.writeText(url);
       toast({ body: `Link copied. It opens ${name}'s list.` });

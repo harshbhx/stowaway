@@ -22,6 +22,7 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult, WatchRow } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
 import { fetchList, rankList, SHOW, type Evidence } from "../lib/lists";
+import { sharePath } from "../lib/share-page";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
 import { useHome } from "../lib/place";
@@ -159,8 +160,11 @@ export function Watch() {
   async function copyLink() {
     const url = new URL(window.location.href);
     if (reveal) url.searchParams.set("reveal", "1");
+    // today's list of all species has a link whose preview shows this place's own list (lib/share-page.ts)
+    const own = today && !group && !fine && !reveal && view === "board";
+    const link = own ? `${url.origin}${sharePath(place)}` : url.toString();
     try {
-      await navigator.clipboard.writeText(url.toString());
+      await navigator.clipboard.writeText(link);
       showToast({ body: reveal ? "Link copied. It opens this list already revealed." : "Link copied." });
     } catch {
       showToast({ body: "Couldn't copy. The address bar has the link.", type: "error" });

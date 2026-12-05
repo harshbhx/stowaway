@@ -1,5 +1,5 @@
 import { lazy, Suspense, type JSX } from "react";
-import { BrowserRouter, Route, Routes as Switch } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes as Switch, useParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -10,6 +10,8 @@ import { AppTheme } from "./ui/theme";
 import { AppFrame, SiteShell } from "./ui/Shell";
 import { Pip } from "./ui/pip/Pip";
 import { HomePlaceProvider } from "./lib/place";
+import { TODAY } from "./lib/lists";
+import { listPath } from "./lib/share-page";
 import { Landing } from "./pages/Landing";
 
 // The start page ships in the first bundle; every other page loads when it is first opened.
@@ -50,6 +52,13 @@ function NotFound() {
   );
 }
 
+/** A shared link, /s/<id>. The deployed site serves a static page there (for link previews) that sends
+ *  visitors on; this route does the same when the app itself is asked for it (dev, or a stale cache). */
+function SharedList() {
+  const { id = "" } = useParams();
+  return <Navigate to={/^\d+$/.test(id) ? listPath(id, TODAY) : "/watch"} replace />;
+}
+
 const lazyPage = (el: JSX.Element) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
 
 export function App() {
@@ -70,6 +79,7 @@ export function App() {
               <Route path="/map" element={lazyPage(<MapPage />)} />
               <Route path="/routes" element={lazyPage(<MapPage />)} />
               <Route path="/watch" element={lazyPage(<Watch />)} />
+              <Route path="/s/:id" element={<SharedList />} />
               <Route path="/species" element={lazyPage(<Species />)} />
               <Route path="/ask" element={lazyPage(<Ask />)} />
               <Route path="/shortlist" element={lazyPage(<Shortlist />)} />

@@ -161,6 +161,13 @@ Every screen swept in dark mode, light mode and at phone width, from one browser
 | P11 | Low | The map's panel said "From Canary Islands"; the cards under the map stretched to the taller one | `the()` names; the cards align to the top | fixed |
 | P12 | Low | The graph drawing named species by scientific name only, unlike every list | Everyday name first, scientific in italics when there is none | fixed |
 
+## Round 10 (6 to 7 December 2026: what is left before submitting)
+
+| ID | Sev. | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| C21 | Low | The deploy still fails (C20) | The job now trims anything pasted around the token, checks both secrets' shape and names the usual mix-ups (the Global API Key, an ID). The token secret passes that check and Cloudflare still refuses it ("Invalid format for Authorization header", 6111), so it holds a clean value that isn't a working API token. It must be replaced with an API token (Workers Scripts: Edit). Manual deploys from the build session work | needs Harsh |
+| A20 | High | No film (A5) | The submitted film (1:59) is made: recordings of the real site with marks drawn on them, template scenes labelled as illustrations, several voices (D48). The blinded agent run in A5 is still to do | fixed |
+
 ## What "worth winning" means here
 
 Checked against the judging criteria on the hackathon page, and against the two strongest entries we have seen.

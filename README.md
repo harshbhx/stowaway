@@ -377,7 +377,7 @@ pytest pipeline/tests
 | [`results/`](results) | The back-test, the stress tests, the exploratory checks and the sealed forecasts |
 | [`brand/`](brand) | The animated mark, wordmark, social card, fonts and the script that builds them |
 | [`apps/web/public/og/`](apps/web/public/og) | One share card per place, drawn from the sealed forecast (`pnpm --filter @stowaway/web cards`); the static `/s/<place>` pages that show them are written at build time |
-| [`video/`](video) | The demo film, made in code from recordings of the real site ([how](video/README.md)) |
+| [`video/`](video) | The first demo film, made in code from recordings of the real site ([how](video/README.md)). The submitted film (D48) is made outside this repo |
 | [`docs/`](docs) | Requirements, pre-registration, decisions, research log, red team, issues, upstream notes |
 
 ## How it was built and checked

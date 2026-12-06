@@ -40,6 +40,17 @@ jobs:
           token=$(printf '%s' "$RAW_TOKEN" | tr -d '[:space:]"'"'" | sed -E 's/^[Bb]earer//')
           account=$(printf '%s' "$RAW_ACCOUNT" | tr -d '[:space:]"'"'")
           echo "::add-mask::$token"
+          # Cloudflare answers "Invalid format" for the wrong kind of value too; name the two usual mix-ups
+          if printf '%s' "$token" | grep -Eq '^[0-9a-f]{37}$'; then
+            echo "The CLOUDFLARE_API_TOKEN secret looks like the Global API Key. Create an API token (Workers Scripts: Edit) and paste that instead." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::CLOUDFLARE_API_TOKEN looks like the Global API Key, not an API token"
+            exit 1
+          fi
+          if printf '%s' "$token" | grep -Eq '^[0-9a-f]{32}$'; then
+            echo "The CLOUDFLARE_API_TOKEN secret looks like an ID (a token's ID or the account ID), not the token's secret value." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::CLOUDFLARE_API_TOKEN looks like an ID, not the token itself"
+            exit 1
+          fi
           if ! printf '%s' "$token" | grep -Eq '^[A-Za-z0-9_-]{20,}$'; then
             echo "The CLOUDFLARE_API_TOKEN secret doesn't look like a Cloudflare API token. Paste the token itself, with nothing around it." >> "$GITHUB_STEP_SUMMARY"
             echo "::error::CLOUDFLARE_API_TOKEN doesn't look like a Cloudflare API token; paste the bare token again"

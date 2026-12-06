@@ -165,7 +165,7 @@ Every screen swept in dark mode, light mode and at phone width, from one browser
 
 | ID | Sev. | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
-| C21 | Low | The deploy still fails (C20) | The job now trims anything pasted around the token, checks both secrets' shape and names the usual mix-ups (the Global API Key, an ID). The token secret passes that check and Cloudflare still refuses it ("Invalid format for Authorization header", 6111), so it holds a clean value that isn't a working API token. It must be replaced with an API token (Workers Scripts: Edit). Manual deploys from the build session work | needs Harsh |
+| C21 | Low | The deploy still fails (C20) | The job now trims anything pasted around the token, checks both secrets' shape and names the usual mix-ups (the Global API Key, an ID). That check found the cause: the token secret holds a 32-character ID (a token's ID or the account ID), not the token, which is why Cloudflare answered "Invalid format for Authorization header" (6111). It must be replaced with the token itself, the long value Cloudflare shows once when the token is made (Workers Scripts: Edit). Manual deploys from the build session work | needs Harsh |
 | A20 | High | No film (A5) | The submitted film (1:59) is made: recordings of the real site with marks drawn on them, template scenes labelled as illustrations, several voices (D48). The blinded agent run in A5 is still to do | fixed |
 
 ## What "worth winning" means here

@@ -89,11 +89,34 @@ function AskSelection() {
   );
 }
 
+/** On a phone, Pip steps aside while the visitor scrolls down to read, and comes back when they scroll up. */
+function useTucked(): boolean {
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 720px)");
+    const last = new WeakMap<object, number>();
+    const onScroll = (e: Event) => {
+      if (!narrow.matches) return;
+      const el = e.target instanceof Element ? e.target : document.scrollingElement;
+      if (!el || el.closest?.(".explain")) return;
+      const top = el.scrollTop;
+      const dy = top - (last.get(el) ?? top);
+      last.set(el, top);
+      if (dy > 6 && top > 80) setTucked(true);
+      else if (dy < -6 || top <= 80) setTucked(false);
+    };
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
+  return tucked;
+}
+
 export function Companion() {
   const { pathname } = useLocation();
   const { on } = usePipPrefs();
   const { line, mood, open, busy } = usePip();
   const [shown, setShown] = useState(false);
+  const tucked = useTucked();
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // a page says what it is for once per visit, a moment after it opens; a tip follows if the visitor lingers
@@ -121,7 +144,7 @@ export function Companion() {
   const where = pathname === "/ask" || pathname.startsWith("/ask/") ? " on-ask" : "";
   return (
     <>
-      <div className={`pip-companion${where}${open ? " is-open" : ""}`}>
+      <div className={`pip-companion${where}${open ? " is-open" : ""}${tucked && !line && !busy ? " is-tucked" : ""}`}>
         {on && line && (
           <div className={shown ? "pip-say is-shown" : "pip-say"} aria-hidden="true">
             {line.text}

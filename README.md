@@ -167,7 +167,7 @@ It works on a phone: the app's panels become sheets, the links move into a menu,
 
 The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened.
 
-![Ask STOWAWAY: why the Asian tiger mosquito is on Spain's insect list in 2000. Above the answer, the four lookups it made (find_species, run_cypher, watch_list, route_evidence), each a Relate call with its Cypher one click away; then the answer with the route counts behind it, and how far to trust it](docs/media/ask.png)
+![Ask STOWAWAY: why the Asian tiger mosquito is on Spain's insect list in 2000. Above the answer, the trace of the four lookups it made (find_species, run_cypher, watch_list, route_evidence), each a Relate call that opens onto its Cypher; then the answer with the route counts behind it, and the question box with who answers](docs/media/ask.png)
 
 **Ask in plain words** on [the Ask page](https://stowaway.byharsh.cv/ask): *What should India watch for next? Why is the red palm weevil on the USA's list? Was the insect list for Spain in 2000 right? If the stink bug turns up in Belgium, how worried should France be?* Above each answer, under **What it looked up in the records**, a summary line ("Looked it up in 4 steps, 2.9 s", with a clock that ticks while it works) opens onto every lookup in order: the tool and a plain title, with what it was asked, the Cypher, its parameters, rows and milliseconds one click away. Each answer has **Copy**, **Ask again** and **Answer looks wrong? Tell us**; you can also ask by voice, and suggested next questions follow the answer.
 
@@ -195,6 +195,8 @@ Under each answer, **Kept in the graph** draws its trail as read back with Cyphe
 - **Claude, with your own key.** Switch on **Use my own Anthropic key** in the Ask page's side panel and paste your key: it then goes from your browser straight to `api.anthropic.com`, not through the site, and Opus 5.5 can be chosen too.
 
 **Ask Pip, on every page.** Pip, the beetle in the corner of every app page, opens **Ask Pip**, a side drawer that explains what something means. Select any word on a page and an **Ask Pip** button appears beside it. A word STOWAWAY uses is explained at once from its word list ([`lib/words.ts`](apps/web/src/lib/words.ts), the same list as [the glossary](https://stowaway.byharsh.cv/docs/words)), with no model. Anything else goes to Claude (the site's key or your own), which can look things up with the same tools; every lookup is shown and kept in the trail. The drawer suggests questions that fit the page you are on.
+
+![Ask Pip open beside the map of routes: Pip answers "What is a route?" from the word list at once, with no model, and suggests other questions the map leans on](docs/media/ask-pip.png)
 
 **From your own agent, over MCP.** The same 13 tools, plus two prompts (`watch_briefing`, `check_past_list`) and two resources, as a stdio MCP server:
 

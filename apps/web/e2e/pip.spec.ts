@@ -14,8 +14,9 @@ for (const mode of ["dark", "light"] as const) {
     await page.getByRole("button", { name: "Ask Pip what something means" }).click();
     const drawer = page.getByRole("dialog", { name: "Ask Pip" });
     await expect(drawer).toBeVisible();
-    await drawer.getByRole("button", { name: "What is a route?" }).click();
-    await expect(drawer).toContainText("A link between two places learned from past records");
+    // the suggestions fit the page: a watch list leans on its scores
+    await drawer.getByRole("button", { name: "What does the score mean?" }).click();
+    await expect(drawer).toContainText("The number the routes give each species on a list");
     await expect(drawer.getByRole("link", { name: "All of them" })).toHaveAttribute("href", "/docs/words");
     // typed in the box, a word's other spellings find it too
     await drawer.getByRole("textbox", { name: "Ask Pip what something means" }).fill("what's a stepping stone?");

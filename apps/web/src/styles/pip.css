@@ -131,12 +131,15 @@
   transition: opacity 200ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pip-say.is-shown { opacity: 1; transform: none; }
 .pip-companion.is-open .pip-say { display: none; }
+.pip-companion .pip-launch { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease, box-shadow 180ms ease; }
+.pip-companion.is-tucked .pip-launch { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
 /* on Ask the question box is at the bottom: Pip sits above it, and on a phone the page's own Pip is enough */
 @media (max-width: 1100px) { .pip-companion.on-ask { bottom: calc(176px + env(safe-area-inset-bottom)); } }
 @media (max-width: 720px) {
   .pip-companion.on-ask { display: none; }
-  .pip-launch { width: 56px; height: 56px; }
-  .pip-launch .pip { scale: 0.86; }
+  .pip-companion { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+  .pip-launch { width: 48px; height: 48px; }
+  .pip-launch .pip { scale: 0.74; }
   .pip-say { max-width: min(240px, calc(100vw - 32px)); font-size: 13.5px; padding: 9px 12px; }
 }
 
@@ -154,6 +157,6 @@
   background: linear-gradient(to top, var(--color-background-surface, var(--s1)) 78%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .pip-launch, .pip-say { transition: none; }
+  .pip-companion .pip-launch, .pip-launch, .pip-say { transition: none; }
   .pip-select, .pip-launch.is-busy::after { animation: none; }
 }

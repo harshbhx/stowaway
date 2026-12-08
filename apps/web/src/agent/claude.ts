@@ -1,6 +1,7 @@
-// Claude as the agent, with the person's own Anthropic API key. The browser calls the Messages API
-// directly (no STOWAWAY server exists); every tool Claude asks for runs on the Relate graph in this tab,
-// and only the tool's compact result goes back to the model.
+// Claude as the agent. With the person's own Anthropic API key the browser calls the Messages API directly;
+// with the site's key it calls /api/claude, the site's one server route, which adds the key (worker/claude.ts).
+// Either way every tool Claude asks for runs on the Relate graph in this tab, and only the tool's compact
+// result goes back to the model.
 import { runTool, type Emit } from "./steps";
 import { TOOLS } from "./registry";
 import { forModel, type ToolContext } from "./tools";
@@ -12,6 +13,7 @@ export const MODELS = [
 ] as const;
 
 export const API_URL = "https://api.anthropic.com/v1/messages";
+export const SITE_URL = "/api/claude";
 const MAX_TURNS = 12;
 
 export const SYSTEM = `You are STOWAWAY, an agent that helps plant-protection officers, port inspectors, farm advisers and researchers decide which invasive (foreign) species to watch for. You answer from a Relate graph database through your tools, and only from it.
@@ -40,11 +42,64 @@ export interface Message {
   content: string | Block[];
 }
 
-export class ClaudeError extends Error {}
+export class ClaudeError extends Error {
+  /** the site's key can't be used (not set up, or refused): stop offering it for this visit */
+  readonly siteDown: boolean;
+  constructor(message: string, siteDown = false) {
+    super(message);
+    this.siteDown = siteDown;
+  }
+}
 
-const tools = TOOLS.map(({ name, description, input_schema }) => ({ name, description, input_schema }));
+/** The tools as Claude sees them. The site's server route sends exactly these (worker/agent-spec.json). */
+export const toolSpecs = TOOLS.map(({ name, description, input_schema }) => ({ name, description, input_schema }));
 
-async function call(key: string, model: string, messages: Message[], signal?: AbortSignal): Promise<{ content: Block[]; stop_reason: string }> {
+/** Whose key pays: the person's own, typed into the page, or the site's, added by its server route. */
+export type Auth = { kind: "own"; key: string } | { kind: "site" };
+
+/** Whether the site's key is set up, and for which models. Anything but a clear yes is a no. */
+export async function siteClaude(): Promise<{ available: boolean; models: string[] }> {
+  try {
+    const res = await fetch(SITE_URL, { headers: { accept: "application/json" } });
+    if (!res.ok || !res.headers.get("content-type")?.includes("json")) return { available: false, models: [] };
+    const r = (await res.json()) as { available?: unknown; models?: unknown };
+    const models = Array.isArray(r.models) ? r.models.filter((m): m is string => typeof m === "string") : [];
+    return { available: r.available === true && models.length > 0, models };
+  } catch {
+    return { available: false, models: [] };
+  }
+}
+
+async function siteCall(model: string, messages: Message[], signal?: AbortSignal): Promise<{ content: Block[]; stop_reason: string }> {
+  let res: Response;
+  try {
+    // only the conversation: the route adds the site's own prompt, tools and key
+    res = await fetch(SITE_URL, { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ model, messages }) });
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    throw new ClaudeError("Couldn't reach the site. Check your connection and try again.");
+  }
+  if (!res.ok) {
+    let type = "";
+    try {
+      type = ((await res.json()) as { error?: { type?: string } }).error?.type ?? "";
+    } catch {
+      // no JSON body
+    }
+    throw new ClaudeError(
+      res.status === 429 ? "Lots of questions for Claude right now. Wait a minute and ask again, or use your own key or the built-in planner."
+      : res.status === 413 ? "This conversation has grown too long for the site's key. Press Start over and ask again."
+      : res.status === 503 ? "Claude isn't set up on this site at the moment. Use your own Anthropic key, or the built-in planner."
+      : type === "site_key" ? "Anthropic refused the site's key. Use your own key, or the built-in planner, and tell us so we can fix it."
+      : `Claude couldn't answer through the site (${res.status}). Try again, or use the built-in planner.`,
+      res.status === 503 || type === "site_key",
+    );
+  }
+  return (await res.json()) as { content: Block[]; stop_reason: string };
+}
+
+async function call(auth: Auth, model: string, messages: Message[], signal?: AbortSignal): Promise<{ content: Block[]; stop_reason: string }> {
+  if (auth.kind === "site") return siteCall(model, messages, signal);
   let res: Response;
   try {
     res = await fetch(API_URL, {
@@ -52,12 +107,12 @@ async function call(key: string, model: string, messages: Message[], signal?: Ab
       signal,
       headers: {
         "content-type": "application/json",
-        "x-api-key": key,
+        "x-api-key": auth.key,
         "anthropic-version": "2023-06-01",
         // the key is the person's own, typed into this page, and goes only to Anthropic
         "anthropic-dangerous-direct-browser-access": "true",
       },
-      body: JSON.stringify({ model, max_tokens: 2048, system: SYSTEM, tools, messages }),
+      body: JSON.stringify({ model, max_tokens: 2048, system: SYSTEM, tools: toolSpecs, messages }),
     });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
@@ -84,7 +139,7 @@ async function call(key: string, model: string, messages: Message[], signal?: Ab
 
 /** One question, answered by Claude with the tools. Returns the conversation so far, for follow-ups. */
 export async function runClaude(o: {
-  key: string;
+  auth: Auth;
   model: string;
   history: Message[];
   question: string;
@@ -94,7 +149,7 @@ export async function runClaude(o: {
 }): Promise<Message[]> {
   const messages: Message[] = [...o.history, { role: "user", content: o.question }];
   for (let turn = 0; turn < MAX_TURNS; turn++) {
-    const r = await call(o.key, o.model, messages, o.signal);
+    const r = await call(o.auth, o.model, messages, o.signal);
     messages.push({ role: "assistant", content: r.content });
     const uses = r.content.filter((b): b is Extract<Block, { type: "tool_use" }> => b.type === "tool_use");
     const text = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n\n").trim();

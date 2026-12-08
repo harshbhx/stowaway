@@ -93,3 +93,67 @@
 
 /* a heading with its (i) beside it, outside the heading so the title reads cleanly */
 
+
+/* ---------------------------------------------------------------- Pip, alive (the companion, the agent's face) */
+.pip-alive svg { animation: pip-bob 3.8s ease-in-out infinite; transform-origin: 50% 92%; }
+.pip-alive.pip-busy svg { animation-duration: 1.3s; }
+@keyframes pip-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3.5%) rotate(-1.5deg); } }
+.pip-alive .pip-antenna-r { animation: pip-twitch 7s ease-in-out infinite; transform-origin: 68px 27px; }
+.pip-alive .pip-antenna-l { animation: pip-twitch 7s ease-in-out 0.25s infinite; transform-origin: 52px 27px; }
+@keyframes pip-twitch { 0%, 86%, 100% { transform: rotate(0deg); } 90% { transform: rotate(9deg); } 94% { transform: rotate(-5deg); } 97% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pip-alive svg, .pip-alive .pip-antenna-r, .pip-alive .pip-antenna-l { animation: none; }
+}
+
+/* ---------------------------------------------------------------- the companion in the corner (ui/pip/Companion.tsx) */
+.pip-companion { position: fixed; z-index: 40; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.pip-companion > * { pointer-events: auto; }
+.pip-launch { display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--color-background-surface, var(--s1)); color: inherit;
+  box-shadow: inset 0 0 0 1px var(--line), 0 10px 28px rgb(0 0 0 / 0.28);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease; }
+.pip-launch:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--line-2, var(--line)), 0 14px 32px rgb(0 0 0 / 0.32); }
+.pip-launch:active { transform: translateY(0) scale(0.97); }
+.pip-launch:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+/* while the agent works, a ring turns round Pip */
+.pip-launch { position: relative; }
+.pip-launch.is-busy::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 62%, var(--accent-2) 88%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: pip-spin 1.1s linear infinite; }
+@keyframes pip-spin { to { transform: rotate(1turn); } }
+.pip-say { pointer-events: none !important; max-width: min(280px, calc(100vw - 32px)); padding: 10px 13px; border-radius: 14px 14px 4px 14px;
+  background: var(--color-background-surface, var(--s1)); color: var(--t1); font-size: 14px; line-height: 1.45;
+  box-shadow: inset 0 0 0 1px var(--line), 0 10px 28px rgb(0 0 0 / 0.24);
+  opacity: 0; transform: translateY(6px) scale(0.98); transform-origin: 100% 100%;
+  transition: opacity 200ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pip-say.is-shown { opacity: 1; transform: none; }
+.pip-companion.is-open .pip-say { display: none; }
+/* on Ask the question box is at the bottom: Pip sits above it, and on a phone the page's own Pip is enough */
+@media (max-width: 1100px) { .pip-companion.on-ask { bottom: calc(176px + env(safe-area-inset-bottom)); } }
+@media (max-width: 720px) {
+  .pip-companion.on-ask { display: none; }
+  .pip-launch { width: 56px; height: 56px; }
+  .pip-launch .pip { scale: 0.86; }
+  .pip-say { max-width: min(240px, calc(100vw - 32px)); font-size: 13.5px; padding: 9px 12px; }
+}
+
+/* the button beside words the visitor selected */
+.pip-select { position: fixed; z-index: 41; transform: translate(-50%, -100%); animation: pip-pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pip-select.is-below { transform: translate(-50%, 0); }
+@keyframes pip-pop { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+
+/* the Ask Pip drawer: header on top, the chat scrolls, the question box stays at the bottom */
+.explain { display: flex; flex-direction: column; min-height: 100%; }
+.explain-head { position: sticky; top: 0; z-index: 2; padding: 16px 16px 12px; background: var(--color-background-surface, var(--s1)); box-shadow: 0 1px 0 var(--line); }
+.explain-body { flex: 1; padding: 16px; }
+.explain-body .ask-md { font-size: 15px; }
+.explain-compose { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 6px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-background-surface, var(--s1)) 78%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-launch, .pip-say { transition: none; }
+  .pip-select, .pip-launch.is-busy::after { animation: none; }
+}

@@ -28,6 +28,7 @@ import { A } from "./kit";
 import { BrandMark, Mark } from "./Mark";
 import { PlacePicker } from "./controls";
 import { Book, Bookmark, Chat, Github, Home, ListIcon, MapIcon, Moon, Search, Shield, Sun, Trail } from "./icons";
+import { Companion } from "./pip/Companion";
 import { useMode } from "./theme";
 
 export const REPO = "https://github.com/harshbhx/stowaway";
@@ -80,6 +81,7 @@ export function SiteShell() {
       )}
       <main id="content" tabIndex={-1}><Outlet /></main>
       <SiteFooter />
+      <Companion />
     </div>
   );
 }
@@ -220,6 +222,7 @@ export function AppFrame({ children }: { children?: ReactNode }) {
   return (
     <AppShell sideNav={nav} height="fill" contentPadding={0}>
       <div id="content" className="app-main" tabIndex={-1}>{children ?? <Outlet />}</div>
+      <Companion />
     </AppShell>
   );
 }

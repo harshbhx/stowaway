@@ -1,12 +1,24 @@
 {
-  // Static deploy on Cloudflare Workers: the site and the docs from one folder.
+  // The site and the docs as static files on Cloudflare Workers, from one folder, plus one server route,
+  // /api/claude, which lets a visitor ask Claude with the site's key (apps/web/worker/claude.ts).
   // pnpm build && npx wrangler deploy
+  // The key is a Worker secret, set once and kept across deploys: npx wrangler secret put ANTHROPIC_API_KEY
   "name": "stowaway",
   "compatibility_date": "2026-11-01",
+  "main": "./apps/web/worker/index.ts",
   "assets": {
     "directory": "./apps/web/dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // every file is served without running the Worker; only /api/* runs it
+    "run_worker_first": ["/api/*"]
   },
+  // model calls per minute: for each visitor (by IP), and for the whole site
+  "ratelimits": [
+    { "name": "ASK_VISITOR", "namespace_id": "4401", "simple": { "limit": 20, "period": 60 } },
+    { "name": "ASK_SITE", "namespace_id": "4402", "simple": { "limit": 240, "period": 60 } }
+  ],
+  "observability": { "enabled": false },
   "routes": [{ "pattern": "stowaway.byharsh.cv", "custom_domain": true }]
 }

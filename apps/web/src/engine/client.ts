@@ -53,8 +53,12 @@ class Engine {
     return () => this.listeners.delete(l);
   };
 
+  private starting: Promise<EngineInfo> | null = null;
+
+  /** Open the graph. Called again while it opens, or once it is open, it returns the same promise; after a
+   *  failure the next call tries again. */
   start(): Promise<EngineInfo> {
-    return this.call<EngineInfo>({ type: "init" }).then(
+    this.starting ??= this.call<EngineInfo>({ type: "init" }).then(
       (info) => {
         this.info = info;
         this.emit();
@@ -62,10 +66,12 @@ class Engine {
       },
       (err: Error) => {
         this.error = err.message;
+        this.starting = null;
         this.emit();
         throw err;
       },
     );
+    return this.starting;
   }
 
   routes(asOf: number) {

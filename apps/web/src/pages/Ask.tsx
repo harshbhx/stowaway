@@ -24,6 +24,8 @@ import { Markdown } from "../agent/Markdown";
 import { runPlanner } from "../agent/planner";
 import { localShortlist } from "../agent/shortlist";
 import type { AgentEvent, Step } from "../agent/steps";
+import { sessionId, TrailRecorder } from "../agent/trail";
+import { AnswerTrail, TrailSummary } from "../ui/Trail";
 import type { Offer, ToolContext } from "../agent/tools";
 import { download, shortlistCsv } from "../lib/csv";
 import { usePlaces } from "../lib/data";
@@ -58,6 +60,8 @@ interface Turn {
   answer: string | null;
   error: string | null;
   ms: number | null;
+  /** where the answer is kept in the graph's trail, once it is */
+  kept?: { session: string; turn: number };
 }
 
 const KEY_STORE = "stowaway.anthropic-key";
@@ -147,6 +151,7 @@ function TurnView({ turn }: { turn: Turn }) {
                 </Card>
               </div>
             )}
+            {turn.kept && <AnswerTrail session={turn.kept.session} turn={turn.kept.turn} question={turn.question} />}
           </VStack>
         </ChatMessage>
       </VStack>
@@ -198,6 +203,8 @@ export function Ask() {
   const [busy, setBusy] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const asked = useRef(false);
+  // one session of the trail per conversation: "Start over" begins a new one
+  const recorder = useRef<TrailRecorder | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -220,13 +227,18 @@ export function Ask() {
     setTurns((ts) => [...ts, { id, question: q, mode: how, model: how === "claude" ? model : undefined, steps: [], notes: [], offers: [], answer: null, error: null, ms: null }]);
     setQuestion("");
     setBusy(true);
-    const emit = (e: AgentEvent) =>
+    const trail = (recorder.current ??= new TrailRecorder(engine.trail, sessionId(), "site"));
+    const turnNo = trail.begin(q, how, how === "claude" ? model : null);
+    const emit = (e: AgentEvent) => {
       update(id, (t) =>
         e.type === "step" ? { ...t, steps: t.steps.some((s) => s.id === e.step.id) ? t.steps.map((s) => (s.id === e.step.id ? e.step : s)) : [...t.steps, e.step] }
         : e.type === "note" ? { ...t, notes: [...t.notes, e.text] }
         : { ...t, answer: e.text, ms: performance.now() - t0 },
       );
-    const ctx: ToolContext = { host: engine, shortlist: localShortlist, baseUrl: "", offer: (o) => update(id, (t) => ({ ...t, offers: [...t.offers, o] })) };
+      // the answer is kept with a link to each lookup it was written from; then it can be read back
+      if (e.type === "answer") void trail.answer(e.text, performance.now() - t0).then((ok) => ok && update(id, (t) => ({ ...t, kept: { session: trail.session, turn: turnNo } })));
+    };
+    const ctx: ToolContext = { host: engine, shortlist: localShortlist, baseUrl: "", offer: (o) => update(id, (t) => ({ ...t, offers: [...t.offers, o] })), trail };
     try {
       if (how === "claude") {
         abort.current = new AbortController();
@@ -286,6 +298,8 @@ export function Ask() {
       <Divider />
       <Shortlist />
       <Divider />
+      <TrailSummary />
+      <Divider />
       <VStack gap={2}>
         <Heading level={4} accessibilityLevel={2}>Use it from your own agent</Heading>
         <Text type="supporting" color="secondary">The same tools run as an MCP server for Claude Desktop, Claude Code, Cursor or any MCP client. <A href="/docs/agents">Set it up</A>, or read <A href="/llms.txt">llms.txt</A>.</Text>
@@ -334,7 +348,7 @@ export function Ask() {
             placeholder="Which insects could reach Kenya? Why is the red palm weevil on the USA's list?"
             input={<ChatComposerInput label="Your question" value={question} onChange={setQuestion} onSubmit={(v) => void ask(v)} isDisabled={!info || !places || busy || (mode === "claude" && !keyOk)} placeholder="Which insects could reach Kenya? Why is the red palm weevil on the USA's list?" />}
             headerContext={<Text type="supporting" color="secondary">{mode === "claude" ? MODELS.find((m) => m.id === model)?.label : "Built-in planner"}</Text>}
-            footerActions={turns.length > 0 && !busy ? <Button size="sm" variant="ghost" label="Start over" onClick={() => { setTurns([]); setHistory([]); }} /> : undefined}
+            footerActions={turns.length > 0 && !busy ? <Button size="sm" variant="ghost" label="Start over" onClick={() => { setTurns([]); setHistory([]); recorder.current = null; }} /> : undefined}
           />
           <div role="status"><Text type="supporting" color="secondary">{hint}</Text></div>
           <div className="ask-scope"><Text type="supporting" color="secondary">Answers come only from STOWAWAY's records and can be wrong. Check the lookups listed with each answer; for harm or control of a species, ask your plant-protection office.</Text></div>

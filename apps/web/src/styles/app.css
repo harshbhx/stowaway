@@ -312,6 +312,13 @@ html[data-mode="light"] .fill-size, html[data-mode="light"] .fill-partial { --pa
 .gv-elabel { font-size: 11.5px; font-family: var(--mono); fill: var(--t2); paint-order: stroke; stroke: var(--s1); stroke-width: 4px; }
 .gv-cap { font-size: 14px; line-height: 1.6; color: var(--t3); min-height: 44px; max-width: 80ch; }
 .gv-cap b { color: var(--t1); font-weight: 500; }
+/* The agent's trail (ui/TrailGraph.tsx): the same drawing's parts, with a lookup drawn as a numbered square. */
+.tg-call rect { fill: var(--s2); stroke: var(--accent); stroke-width: 1.6; }
+.tg-call.refused rect { stroke: var(--caution); stroke-dasharray: 3 2; }
+.tg-seq { font-size: 12px; font-weight: 600; fill: var(--t1); font-variant-numeric: tabular-nums; pointer-events: none; }
+.tg-title { font-size: 15px; }
+.tg-call .gv-sub { paint-order: stroke; stroke: var(--s1); stroke-width: 4px; stroke-linejoin: round; }
+.gv-place.sci { font-style: italic; }
 @media (max-width: 720px) { .gv-name { font-size: 22px; } .gv-place { font-size: 20px; } .gv-sub, .gv-elabel { font-size: 17px; } .gv-tname { font-size: 22px; } }
 
 /* ---------------------------------------------------------------- the schema */

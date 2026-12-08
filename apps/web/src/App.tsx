@@ -22,6 +22,7 @@ const Watch = page(() => import("./pages/Watch"), "Watch");
 const Species = page(() => import("./pages/Species"), "Species");
 const Ask = page(() => import("./pages/Ask"), "Ask");
 const Shortlist = page(() => import("./pages/Shortlist"), "Shortlist");
+const Trail = page(() => import("./pages/Trail"), "Trail");
 const Judges = page(() => import("./pages/Judges"), "Judges");
 const Scorecard = page(() => import("./pages/Scorecard"), "Scorecard");
 const Engine = page(() => import("./pages/Engine"), "Engine");
@@ -83,6 +84,7 @@ export function App() {
               <Route path="/species" element={lazyPage(<Species />)} />
               <Route path="/ask" element={lazyPage(<Ask />)} />
               <Route path="/shortlist" element={lazyPage(<Shortlist />)} />
+              <Route path="/trail" element={lazyPage(<Trail />)} />
             </Route>
           </Switch>
         </HomePlaceProvider>

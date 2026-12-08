@@ -15,7 +15,7 @@ import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { LiveGraph } from "../ui/LiveGraph";
 import { SchemaView } from "../ui/SchemaView";
 import { Play } from "../ui/icons";
-import { Hash, Loader, Note, PageHead, SectionHead } from "../ui/kit";
+import { A, Hash, Loader, Note, PageHead, SectionHead } from "../ui/kit";
 import { Stats } from "../ui/Stats";
 import { Cypher, QueryStrip, ResultTable } from "../ui/query";
 
@@ -146,7 +146,7 @@ export function Engine() {
 
         <section aria-labelledby="console" style={{ display: "grid", gap: 12 }}>
           <SectionHead id="console" title="Console">
-            Ask the graph anything, in Cypher. Read queries only: writes are refused so the graph stays as published. Labels: Taxon, Region, Subregion, Capsule, Meta. Relationships: RECORDED_IN {"{year}"}, ROUTE {"{asOf, group, q}"}, IN.
+            Ask the graph anything, in Cypher. Read queries only: writes are refused so the graph stays as published. Labels: Taxon, Region, Subregion, Capsule, Meta. Relationships: RECORDED_IN {"{year}"}, ROUTE {"{asOf, group, q}"}, IN. The <A href="/trail">agent's trail</A> is kept beside them: Session, ToolCall and Answer, with HAS_CALL, TOUCHED, ANSWERED and BASED_ON.
           </SectionHead>
           <div className="console-field">
             <TextArea label="Cypher query" isLabelHidden rows={6} hasSpellCheck={false} value={text} onChange={(v) => setText(v)} />

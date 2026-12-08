@@ -10,6 +10,7 @@ const PAGES: [string, string][] = [
   ["/watch?place=80&year=2000&group=insects", ".species-list li"],
   ["/watch", ".species-list li"],
   ["/ask", ".ask-scope"],
+  ["/trail", "text=Nothing kept yet"],
   ["/scorecard", ".verdict"],
   ["/species", ".sp-title"],
   ["/judges", ".crit"],

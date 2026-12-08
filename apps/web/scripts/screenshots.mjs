@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 
 const out = fileURLToPath(new URL("../../../docs/media/", import.meta.url));
 const base = "http://127.0.0.1:4174";
-const server = spawn("pnpm", ["exec", "vite", "preview", "--port", "4174", "--strictPort", "--host", "127.0.0.1", "--bypass-lock"], { stdio: "ignore" });
+// vite through node itself, not pnpm: spawning "pnpm" fails on Windows, where it is a .cmd file
+const vite = fileURLToPath(new URL("../node_modules/vite/bin/vite.js", import.meta.url));
+const server = spawn(process.execPath, [vite, "preview", "--port", "4174", "--strictPort", "--host", "127.0.0.1", "--bypass-lock"], { stdio: "ignore" });
 // wait for the server to answer (it can take several seconds on a busy machine)
 for (let i = 0; i < 60; i++) {
   if (await fetch(base).then((r) => r.ok, () => false)) break;
@@ -71,6 +73,16 @@ try {
   await page.locator(".ask-log").first().evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.waitForTimeout(600);
   await shot("ask");
+
+  // the same answer's trail, read back from the graph, with one lookup pointed at
+  const kept = page.locator(".ask-trail");
+  await kept.waitFor({ timeout: 120_000 });
+  await kept.getByRole("button").first().click();
+  await page.waitForTimeout(2200);
+  await kept.getByRole("button", { name: /^Lookup 3,/ }).hover();
+  await page.waitForTimeout(600);
+  await kept.screenshot({ path: `${out}trail.png` });
+  await page.mouse.move(0, 0);
 
   await open("/species?taxon=6178&year=2000", ".species-list li");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();

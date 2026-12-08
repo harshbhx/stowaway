@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="https://stowaway.byharsh.cv"><b>Live site</b></a> ·
+  <a href="https://youtu.be/NsQCyk3WTo4">Demo film (1:59)</a> ·
   <a href="https://stowaway.byharsh.cv/docs">Docs</a> ·
   <a href="results/RESULTS.md">Results</a> ·
   <a href="results/ROBUSTNESS.md">Stress tests</a> ·

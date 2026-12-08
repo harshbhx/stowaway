@@ -3,19 +3,24 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { nodeHost } from "../engine/nodeHost";
+import { nodeHost, type NodeHost } from "../engine/nodeHost";
 import { memoryShortlist } from "../agent/shortlist";
+import { TrailRecorder } from "../agent/trail";
 import { TOOLS } from "../agent/registry";
 import { createServer } from "./server";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 let client: Client;
+let host: NodeHost;
+let trail: TrailRecorder;
 const shortlist = memoryShortlist();
 
 beforeAll(async () => {
-  const host = nodeHost({ graphDir: `${root}apps/web/public/graph/`, wasmPath: `${root}apps/web/node_modules/@relate/relate-wasm/relate_bg.wasm` });
+  host = nodeHost({ graphDir: `${root}apps/web/public/graph/`, wasmPath: `${root}apps/web/node_modules/@relate/relate-wasm/relate_bg.wasm` });
+  trail = new TrailRecorder(host.trail, "mcp-test", "mcp");
+  trail.begin("calls from an MCP client", "mcp");
   const [a, b] = InMemoryTransport.createLinkedPair();
-  await createServer({ host, shortlist }).connect(a);
+  await createServer({ host, shortlist, trail }).connect(a);
   client = new Client({ name: "test", version: "1.0.0" });
   await client.connect(b);
 }, 120_000);
@@ -53,6 +58,15 @@ describe("STOWAWAY MCP server", () => {
   it("reports a refused call as a tool error", async () => {
     const r = await client.callTool({ name: "run_cypher", arguments: { query: "MATCH (n) DELETE n" } });
     expect(r.isError).toBe(true);
+  });
+
+  it("keeps every call in the graph's trail, where run_cypher can read it", async () => {
+    await trail.settled();
+    const tools = (await host.trailRead<{ tool: string; calls: number; refused: number }>("by_tool")).rows;
+    expect(tools.find((t) => t.tool === "watch_list")?.calls).toBe(1);
+    expect(tools.find((t) => t.tool === "run_cypher")?.refused).toBe(1);
+    const r = await client.callTool({ name: "run_cypher", arguments: { query: "MATCH (s:Session {origin: 'mcp'})-[:HAS_CALL]->(c:ToolCall)-[:TOUCHED]->(t:Taxon) RETURN DISTINCT t.name AS name" } });
+    expect((r.structuredContent as { rows: { name: string }[] }).rows.map((x) => x.name)).toContain("Aedes albopictus");
   });
 
   it("serves its guide and prompts", async () => {

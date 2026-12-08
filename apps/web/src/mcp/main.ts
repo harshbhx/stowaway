@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { nodeHost } from "../engine/nodeHost";
 import { memoryShortlist } from "../agent/shortlist";
+import { TrailRecorder } from "../agent/trail";
 import type { ShortlistItem } from "../agent/tools";
 import { createServer, VERSION } from "./server";
 
@@ -57,7 +58,10 @@ const shortlist = memoryShortlist(readShortlist(), (items) => {
 });
 
 const host = nodeHost({ graphDir, wasmPath: createRequire(import.meta.url).resolve("@relate/relate-wasm/relate_bg.wasm"), onProgress: log });
-await createServer({ host, shortlist }, log).connect(new StdioServerTransport());
+// every call is kept in this process's graph as the agent's trail, which run_cypher can read back
+const trail = new TrailRecorder(host.trail, `mcp-${new Date().toISOString()}`, "mcp", (e) => log(`trail: ${e.message}`));
+trail.begin("calls from an MCP client", "mcp");
+await createServer({ host, shortlist, trail }, log).connect(new StdioServerTransport());
 // connect first, so the client sees the server at once; then build the graph before the first call needs it
 const t0 = performance.now();
 await host.ready();

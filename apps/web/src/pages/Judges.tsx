@@ -22,7 +22,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     points: [
       "The whole job runs in Relate: routes are learned and species ranked by Cypher inside Relate, from Python, the browser (WebAssembly) and Node.",
       "One file, data/stowaway.rl, plus sealed capsules for 1980 to 2010 that hold nothing after their year.",
-      "Full-text, vector and point indexes; a what-if inside one transaction; Relate's own MCP server on a capsule.",
+      "Full-text, vector and point indexes; a what-if inside one transaction; every agent lookup kept as a ToolCall node (the cookbook's provenance recipe); Relate's own MCP server on a capsule.",
       "A bug found in Relate (a forked process hangs opening a store), with a tested fix filed upstream.",
     ],
     links: [["/engine", "Engine room"], ["/docs/relate", "How it uses Relate"], ["https://github.com/relatedb/relate/issues/1227", "Upstream issue 1227"]],
@@ -32,7 +32,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     points: [
       "Live at stowaway.byharsh.cv, no account, no server: the graph is built in your tab and kept in browser storage.",
       "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV, a printed briefing and share links, built from the Astryx design system end to end and usable on a phone.",
-      "31 pipeline tests, 116 unit tests, 60 browser tests checked with axe in both colour modes and at phone width, all in CI.",
+      "31 pipeline tests, 126 unit tests, 64 browser tests checked with axe in both colour modes and at phone width, all in CI.",
     ],
     links: [["/dashboard", "Open the app"], [`${REPO}/actions`, "CI runs"]],
   },

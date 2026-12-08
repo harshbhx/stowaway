@@ -1,3 +1,5 @@
+import type { TrailOp, TrailRead } from "./trail";
+
 export type QueryName =
   | "watchlist"
   | "reveal"
@@ -56,7 +58,9 @@ export type ToWorker =
   | { id: number; type: "genome" }
   | { id: number; type: "seen"; place?: number }
   | { id: number; type: "query"; name: QueryName; params: Params }
-  | { id: number; type: "cypher"; text: string; params: Params };
+  | { id: number; type: "cypher"; text: string; params: Params }
+  | { id: number; type: "trail"; op: TrailOp }
+  | { id: number; type: "trail_read"; name: TrailRead; params: Params };
 
 export type FromWorker =
   | { id: number; type: "progress"; stage: Stage }

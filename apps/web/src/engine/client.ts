@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { TrailOp, TrailRead } from "./trail";
 import type { EngineInfo, FromWorker, Params, QueryName, QueryResult, Stage, ToWorker } from "./types";
 
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
@@ -93,6 +94,25 @@ class Engine {
     this.emit();
     return r;
   }
+
+  /** Bumped whenever the agent's trail changes, so views of it can read it again. */
+  trailVersion = 0;
+
+  /** Keep a lookup or an answer in the agent's trail, or clear the trail (engine/trail.ts). */
+  trail = async (op: TrailOp): Promise<Record<string, unknown>> => {
+    const r = await this.call<Record<string, unknown>>({ type: "trail", op });
+    this.trailVersion++;
+    this.emit();
+    return r;
+  };
+
+  /** Read the trail with one of queries/trail/*.cypher. */
+  async trailRead<R = Record<string, unknown>>(name: TrailRead, params: Params = {}): Promise<QueryResult<R>> {
+    const r = await this.call<QueryResult<R>>({ type: "trail_read", name, params });
+    this.last = r as QueryResult;
+    this.emit();
+    return r;
+  }
 }
 
 export const engine = new Engine();
@@ -115,6 +135,26 @@ export function useEngine() {
     if (!engine.info && !engine.error) engine.start().catch(() => {});
   }, []);
   return s;
+}
+
+/** Read the agent's trail with one of its queries, again whenever the trail changes. */
+export function useTrail<R = Record<string, unknown>>(name: TrailRead | null, params: Params = {}, deps: unknown[] = []) {
+  const { info } = useEngine();
+  const version = useSyncExternalStore(engine.subscribe, () => engine.trailVersion);
+  const [state, setState] = useState<{ result: QueryResult<R> | null; error: string | null }>({ result: null, error: null });
+  useEffect(() => {
+    if (!info || !name) return;
+    let live = true;
+    engine
+      .trailRead<R>(name, params)
+      .then((result) => live && setState({ result, error: null }))
+      .catch((e: Error) => live && setState({ result: null, error: e.message }));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [info, name, version, ...deps]);
+  return state;
 }
 
 /** Run a named query whenever its inputs change. */

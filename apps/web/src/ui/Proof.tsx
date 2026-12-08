@@ -97,6 +97,7 @@ export const LEDGER: [string, string, string][] = [
   ["Point index", "What is already within 800 km of your border.", "near_border.cypher"],
   ["Transactions", "The what-if writes a sighting, re-scores and removes it inside one statement.", "whatif.cypher"],
   ["Agent tools", "Ask STOWAWAY: an agent answers in plain words by calling 13 tools on the graph in this tab, and shows every query. It can act too: a what-if, a shortlist, a CSV.", "src/agent/registry.ts"],
+  ["Tool-call provenance", "Every lookup the agent makes is kept as a ToolCall node, linked to the places and species it touched and to the answer written from it, under a NODE KEY. It stays in browser storage, and you can read it back on the agent's trail.", "queries/trail/*.cypher"],
   ["MCP servers", "The same tools for Claude Code, Claude Desktop or Cursor; and Relate's own read-only MCP server on a sealed capsule, for an agent that can't see the future.", "agent/*.mcp.json"],
 ];
 

@@ -233,9 +233,10 @@ export function loadSeen(exec: Exec, file: SeenFile, places?: number[]): number 
   return rows.length;
 }
 
+/** The graph's own size: the agent's trail (engine/trail.ts) is kept beside it and not counted. */
 export function stats(exec: Exec): { nodes: number; relationships: number } {
-  const n = must(exec, "MATCH (n) RETURN count(n) AS n").rows[0] as { n: number };
-  const r = must(exec, "MATCH ()-[r]->() RETURN count(r) AS n").rows[0] as { n: number };
+  const n = must(exec, "MATCH (n) WHERE NOT (n:Session OR n:ToolCall OR n:Answer) RETURN count(n) AS n").rows[0] as { n: number };
+  const r = must(exec, "MATCH ()-[r]->() WHERE NOT type(r) IN ['HAS_CALL', 'TOUCHED', 'ANSWERED', 'BASED_ON'] RETURN count(r) AS n").rows[0] as { n: number };
   return { nodes: n.n, relationships: r.n };
 }
 

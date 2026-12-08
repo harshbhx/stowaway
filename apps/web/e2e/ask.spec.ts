@@ -27,6 +27,29 @@ test("a link can carry a question", async ({ page }) => {
   await expect(page.locator(".ask-answer").getByRole("link", { name: "Open this list with its stamps" })).toHaveAttribute("href", /reveal=1/);
 });
 
+test("each answer is kept in the graph's trail, read back after a reload, and can be cleared", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("/ask?q=Was%20the%20insect%20list%20for%20Spain%20in%202000%20right%3F");
+  await expect(page.locator(".ask-answer")).toContainText("recorded in 2004", GRAPH);
+  const kept = page.locator(".ask-trail");
+  await expect(kept).toContainText(/Kept in the graph: this answer is based on 2 lookups, which touched \d+ places and 20 species\./, GRAPH);
+  await kept.getByRole("button").first().click();
+  await expect(kept.locator(".tg svg")).toBeVisible();
+  await expect(kept.getByRole("button", { name: /^Lookup 2, Check what really arrived/ })).toBeVisible();
+  await expect(kept.getByText("queries/trail/answer_graph.cypher")).toBeVisible();
+
+  // a new page opens the same graph from browser storage, and the trail with it
+  await page.goto("/trail");
+  await expect(page.getByRole("heading", { name: "Was the insect list for Spain in 2000 right?" })).toBeVisible(GRAPH);
+  await expect(page.locator(".app-main")).toContainText("from 2 lookups: watch_list, what_arrived");
+  await expect(page.getByText("queries/trail/by_tool.cypher")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Clear the trail" }).click();
+  await page.getByRole("button", { name: "Press again to clear it" }).click();
+  await expect(page.getByRole("heading", { name: "Nothing kept yet" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test("Claude's tool calls run on the graph in the tab, and its actions reach the page", async ({ page }) => {
   const problems = watchConsole(page);
   const bodies: { messages: { role: string; content: unknown }[]; tools: { name: string }[] }[] = [];

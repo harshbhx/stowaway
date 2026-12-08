@@ -27,7 +27,7 @@ import { useHome } from "../lib/place";
 import { A } from "./kit";
 import { BrandMark, Mark } from "./Mark";
 import { PlacePicker } from "./controls";
-import { Book, Bookmark, Chat, Github, Home, ListIcon, MapIcon, Moon, Search, Shield, Sun } from "./icons";
+import { Book, Bookmark, Chat, Github, Home, ListIcon, MapIcon, Moon, Search, Shield, Sun, Trail } from "./icons";
 import { useMode } from "./theme";
 
 export const REPO = "https://github.com/harshbhx/stowaway";
@@ -85,7 +85,7 @@ export function SiteShell() {
 }
 
 const FOOTER: [string, [string, string][]][] = [
-  ["Use it", [["/dashboard", "Your place"], ["/map", "Map of routes"], ["/watch", "Watch list"], ["/species", "Follow a species"], ["/ask", "Ask the agent"]]],
+  ["Use it", [["/dashboard", "Your place"], ["/map", "Map of routes"], ["/watch", "Watch list"], ["/species", "Follow a species"], ["/ask", "Ask the agent"], ["/trail", "The agent's trail"]]],
   ["Understand it", [["/docs/guide", "User guide"], ["/docs/model", "How the model works"], ["/docs/architecture", "Architecture"], ["/docs/limits", "Limits"], ["/docs/agents", "Agents and MCP"]]],
   ["Check it", [["/judges", "For judges"], ["/scorecard", "Scorecard"], ["/engine", "Engine room"], [REPO, "Source on GitHub"], [`${REPO}/blob/main/docs/PREREG.md`, "Pre-registration"]]],
 ];
@@ -213,6 +213,7 @@ export function AppFrame({ children }: { children?: ReactNode }) {
       <SideNavSection title="Explore">
         {APP_NAV.slice(3).map((n) => <SideNavItem key={n.href} label={n.label} href={n.href} icon={<Icon icon={n.icon} size="sm" />} isSelected={on(n.href, n.match)} />)}
         <SideNavItem label="Shortlist" href="/shortlist" icon={<Icon icon={Bookmark} size="sm" />} isSelected={on("/shortlist")} endContent={short.length ? <Badge label={short.length} /> : undefined} />
+        <SideNavItem label="Agent's trail" href="/trail" icon={<Icon icon={Trail} size="sm" />} isSelected={on("/trail")} />
       </SideNavSection>
     </SideNav>
   );

@@ -7,7 +7,15 @@ import { join } from "node:path";
 import { initSync, RelateDb } from "@relate/relate-wasm";
 import type { AgentHost } from "../agent/tools";
 import { QUERIES, isReadOnly, loadCore, loadRoutes, loadSeen, routesLoaded, seenLoaded, seenLoadedFor, type Core, type Exec, type RoutesFile, type SeenFile } from "./graph";
+import { readTrail, trailWriter, type TrailOp, type TrailRead } from "./trail";
 import type { Params, QueryName, QueryResult } from "./types";
+
+export type NodeHost = AgentHost & {
+  ready(): Promise<void>;
+  /** keep a lookup or an answer in the agent's trail (engine/trail.ts), in this process's graph */
+  trail(op: TrailOp): Promise<Record<string, unknown>>;
+  trailRead<R = Record<string, unknown>>(name: TrailRead, params?: Params): Promise<QueryResult<R>>;
+};
 
 export interface NodeHostOptions {
   /** the folder holding core.json, routes-*.json and seen.json (apps/web/public/graph) */
@@ -17,8 +25,9 @@ export interface NodeHostOptions {
   onProgress?: (label: string) => void;
 }
 
-export function nodeHost(o: NodeHostOptions): AgentHost & { ready(): Promise<void> } {
+export function nodeHost(o: NodeHostOptions): NodeHost {
   let exec: Exec | null = null;
+  let write: ((op: TrailOp) => Record<string, unknown>) | null = null;
   let groups: string[] = [];
   let seenFile: SeenFile | null = null;
   const read = <T,>(name: string): T => JSON.parse(readFileSync(join(o.graphDir, name), "utf8")) as T;
@@ -68,6 +77,13 @@ export function nodeHost(o: NodeHostOptions): AgentHost & { ready(): Promise<voi
     async cypher<R = Record<string, unknown>>(text: string, params: Params = {}) {
       if (!isReadOnly(text)) throw new Error("Only read queries are allowed.");
       return run<R>("cypher", text, params);
+    },
+    async trail(op: TrailOp) {
+      write ??= trailWriter(boot());
+      return write(op);
+    },
+    async trailRead<R = Record<string, unknown>>(name: TrailRead, params: Params = {}) {
+      return readTrail<R>(boot(), name, params);
     },
   };
 }

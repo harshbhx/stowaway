@@ -15,6 +15,7 @@ const PAGES: { name: string; path: string; ready: string }[] = [
   { name: "scorecard", path: "/scorecard", ready: ".verdict" },
   { name: "engine", path: "/engine", ready: "h2#queries" },
   { name: "ask", path: "/ask", ready: "text=Graph ready" },
+  { name: "trail (empty)", path: "/trail", ready: "text=Nothing kept yet" },
   { name: "not found", path: "/no-such-page", ready: "h1" },
 ];
 

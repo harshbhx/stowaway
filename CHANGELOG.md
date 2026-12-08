@@ -2,6 +2,14 @@
 
 ## Unreleased (v4)
 
+- **The agent's trail: every lookup kept in the graph** (D49). Each tool call the agent makes, built-in or Claude, is now a `ToolCall` node in the Relate graph in your tab. It is linked to the places and species it touched and to the answer written from it, following Relate's tool-call provenance recipe.
+  - Under each answer, **Kept in the graph** draws that answer's lookups and what they touched, read back with Cypher. Point at a lookup or a place to follow the edges.
+  - A new page, **[The agent's trail](https://stowaway.byharsh.cv/trail)**, lists every answer, how often each tool ran, acted or was refused, and what was looked at most, each with its query.
+  - A refused call is kept as `rolled_back` with its reason. `(session, seq)` is a `NODE KEY`, and each call's time is a typed relationship property.
+  - The trail stays between visits. Claude can read it with `run_cypher` but can't change it, and only you can clear it. The MCP server keeps one too.
+  - The graph's record counts leave the trail out.
+- **A human opening** at the top of the README: the Asian tiger mosquito, found in Spain in 2004, is first on Spain's insect list made from the records up to 2000.
+
 - **A demo film, 1:55, made in code from the real site** (issue 42). Every browser window in it is a recording of the built site taken frame by frame; the numbers come from one file and agree in the voice, the captions and the pictures; the Claude scene shows the provider, the model and where the key goes. `video/` makes it, one scene at a time.
 - **A shared list's link previews its own list** (issue 43). The overview's **Copy link** (and the watch list's, for today's list) copies `stowaway.byharsh.cv/s/<place>`, whose preview card names that place's top three; it opens the list itself. The 267 cards are drawn from the sealed forecast, and the pages are static files written at build time.
 - **The README, docs and screenshots, brought up to date** (issue 41):

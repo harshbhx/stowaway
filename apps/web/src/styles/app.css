@@ -126,7 +126,8 @@ code, kbd, pre { font-family: var(--mono); }
 .badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--arrived); box-shadow: 0 0 0 3px var(--arrived-soft); }
 
-.globe { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.globe { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; opacity: 0; transition: opacity 700ms ease; }
+.globe[data-ready] { opacity: 1; }
 .globe:active { cursor: grabbing; }
 
 /* ---------------------------------------------------------------- the product frame (landing) */

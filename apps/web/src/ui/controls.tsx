@@ -1,4 +1,5 @@
 // The three questions every page asks: where, as of when, and which species.
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useMemo } from "react";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -41,5 +42,15 @@ export function GroupControl({ value, onChange }: { value: string | null; onChan
         {GROUPS.map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
       </SegmentedControl>
     </VStack>
+  );
+}
+
+/** A place picker's outline while the places load: the same label and height, so nothing moves when it arrives. */
+export function PickerWait({ label }: { label: string }) {
+  return (
+    <div className="picker-wait" aria-hidden="true">
+      <span className="picker-wait-label">{label}</span>
+      <Skeleton height={32} />
+    </div>
   );
 }

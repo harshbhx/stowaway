@@ -234,6 +234,7 @@ export function Globe({ places, target, routes, label, tilt = 8 }: { places: Pla
     <canvas
       ref={canvas}
       className="globe"
+      data-ready={land ? "true" : undefined}
       role="img"
       aria-label={label}
       onPointerDown={onDown}

@@ -124,6 +124,11 @@
   mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
   animation: pip-spin 1.1s linear infinite; }
 @keyframes pip-spin { to { transform: rotate(1turn); } }
+/* while the graph opens for the first time, a ring fills round Pip with it */
+.pip-launch.is-opening::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--accent-2) calc(var(--p, 0) * 1turn), color-mix(in srgb, var(--accent) 20%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); }
 .pip-say { pointer-events: none !important; max-width: min(280px, calc(100vw - 32px)); padding: 10px 13px; border-radius: 14px 14px 4px 14px;
   background: var(--color-background-surface, var(--s1)); color: var(--t1); font-size: 14px; line-height: 1.45;
   box-shadow: inset 0 0 0 1px var(--line), 0 10px 28px rgb(0 0 0 / 0.24);

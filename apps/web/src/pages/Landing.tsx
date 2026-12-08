@@ -19,10 +19,11 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useScorecard } from "../lib/data";
 import { useHome } from "../lib/place";
 import { WORDS, type WordKey } from "../lib/words";
-import { PlacePicker } from "../ui/controls";
+import { PickerWait, PlacePicker } from "../ui/controls";
 import { Globe } from "../ui/Globe";
 import { Bookmark, Chat, Check, Close, Download, ListIcon, MapIcon } from "../ui/icons";
 import { A, SiteHead, Verdict } from "../ui/kit";
+import { useReveal } from "../fx/reveal";
 import { PerHundred, fmt } from "../ui/PerHundred";
 import { Pip } from "../ui/pip/Pip";
 import type { PipMood } from "../ui/pip/pipSvg";
@@ -55,6 +56,7 @@ export function Landing() {
   const nav = useNavigate();
   const { on: pipOn, isClosed, setClosed } = usePipPrefs();
   const name = q.target ? the(q.target.name) : undefined;
+  useReveal(".lpage > section");
   const y00 = card?.years["2000"];
   const bestRoute = q.routes[0] ? places?.find((p) => p.id === q.routes[0].from)?.name : undefined;
 
@@ -86,16 +88,18 @@ export function Landing() {
       <section className="lhero" aria-labelledby="hero-title">
         <div className="wrap lhero-grid">
           <div className="lhero-copy">
-            {card && (
+            {card ? (
               <RouterLink className="hero-proof" to="/#proof">
                 <Icon icon={Check} size="sm" color="inherit" />
                 {card.verdict.result === "PASS" ? "Checked against what really arrived" : "Read how it was graded"}
               </RouterLink>
+            ) : (
+              <span className="hero-proof is-wait" aria-hidden="true" />
             )}
             <Heading level={1} type="display-1" id="hero-title">Which foreign species could turn up in your country next?</Heading>
             <div className="lede"><Text type="large" color="secondary" weight="normal">Plants, insects, fish, fungi and more cross borders with trade and travel. STOWAWAY learns their routes from 79,621 records and lists the ones most likely to be found in your country next, with where each would come from.</Text></div>
             <form className="hero-pick" onSubmit={(e) => { e.preventDefault(); nav("/dashboard"); }}>
-              <div className="hero-pick-field">{places && id != null && <PlacePicker places={places} value={id} onChange={setHome} label="Your country or island" />}</div>
+              <div className="hero-pick-field">{places && id != null ? <PlacePicker places={places} value={id} onChange={setHome} label="Your country or island" /> : <PickerWait label="Your country or island" />}</div>
               <Button type="submit" variant="primary" size="lg" label={name ? `Show ${name}'s list` : "Show my list"} />
             </form>
             <Text type="supporting">Free. No account. It all runs in this browser tab.</Text>
@@ -126,7 +130,7 @@ export function Landing() {
         </div>
       </section>
 
-      <div className="wrap page">
+      <div className="wrap page lpage">
         <section className="section" aria-labelledby="how-h" id="how">
           <SiteHead id="how-h" title="How it works, in plain words">Four ideas. You can check each one on the site.</SiteHead>
           <ol className="plain-steps">
@@ -223,7 +227,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section aria-labelledby="close">
+        <section aria-labelledby="close" className="lclose">
           <Card padding={8}>
             <VStack gap={6}>
               <HStack gap={5} vAlign="center">

@@ -12,9 +12,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Link, type LinkProps } from "@astryxdesign/core/Link";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
-import { building, useEngine } from "../engine/client";
+import { useEngine } from "../engine/client";
 import { Pip } from "./pip/Pip";
+import { Bar, isFirstVisit, useTween } from "./app/Progress";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
 export function A(props: LinkProps) {
@@ -135,40 +135,54 @@ export function Intervals({ rows }: { rows: { label: string; mean: number; lo: n
 
 /* ------------------------------------------------------------------ loader */
 const STEPS: [string[], string][] = [
-  [["manifest", "open"], "Opening browser storage"],
-  [["download"], "Downloading 79,621 first records"],
-  [["places", "species"], "Building the graph in Relate"],
-  [["indexes", "routes"], "Indexing names, spreads and places"],
+  [["manifest", "open"], "Download Relate, the graph engine"],
+  [["download"], "Download 79,621 first records"],
+  [["places", "species"], "Build the graph in your browser"],
+  [["indexes", "routes"], "Index names, routes and places"],
 ];
 
-/** The first visit: Relate builds the graph in this tab. Shows each step, so the wait reads as progress. */
+/** The first visit: Relate builds the graph in this tab. Each step ticks off as it finishes and the bar glides,
+ *  so the wait reads as progress. A reopen from browser storage shows just the bar. */
 export function Loader({ title = "Getting the records ready" }: { title?: string }) {
   const { stage, error } = useEngine();
+  const first = isFirstVisit(stage);
   const at = STEPS.findIndex(([s]) => s.includes(stage.stage));
+  const pct = Math.round(stage.pct * 100);
   return (
     <div className="loader-card" role="status" aria-live="polite">
-      <Pip mood={error ? "concerned" : "searching"} size={88} />
-      <Heading level={2}>{error ? "Relate could not start" : title}</Heading>
+      <div className="loader-pip"><Pip mood={error ? "concerned" : "searching"} size={72} /></div>
+      <VStack gap={1} hAlign="center">
+        <Heading level={2}>{error ? "Relate could not start" : title}</Heading>
+        {!error && <Text type="supporting">{first ? "First visit only. Next time it opens in a few seconds." : "Opening the graph your browser keeps."}</Text>}
+      </VStack>
       {error ? (
         <Note tone="caution" title="The graph engine failed">{error}</Note>
       ) : (
         <>
-          {building(stage.stage) && (
+          {first && (
             <ol className="load-steps">
-              {STEPS.map(([, label], i) => (
-                <li key={label} data-state={at > i || stage.stage === "ready" ? "done" : at === i ? "now" : "next"}>{label}</li>
-              ))}
+              {STEPS.map(([, label], i) => {
+                const state = at > i || stage.stage === "ready" ? "done" : at === i ? "now" : "next";
+                return (
+                  <li key={label} data-state={state}>
+                    <span>{label}</span>
+                    {state === "now" && <span className="load-now" aria-hidden="true">{stage.label.match(/\(([^)]+)\)$/)?.[1] ?? ""}</span>}
+                  </li>
+                );
+              })}
             </ol>
           )}
-          <div style={{ width: "100%" }}><ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} /></div>
-          <Text as="p" type="supporting">
-            {building(stage.stage)
-              ? "First visit only. Your browser keeps the graph, so next time it opens in a few seconds. Nothing you do here leaves this tab."
-              : "Starting Relate in this tab and opening the graph your browser keeps. Nothing you do here leaves this tab."}
-          </Text>
-          <div className="loader-aside"><Text as="p" type="supporting" color="primary">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place.</Text></div>
+          <div className="loader-bar">
+            <Bar value={stage.stage === "manifest" && stage.pct < 0.01 ? null : pct} label={stage.label} />
+            <span className="loader-pct" aria-hidden="true"><Tweened n={pct} />%</span>
+          </div>
+          <div className="loader-aside"><Text as="p" type="supporting">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place. Nothing you do here leaves this tab.</Text></div>
         </>
       )}
     </div>
   );
+}
+
+function Tweened({ n }: { n: number }) {
+  return <>{Math.round(useTween(n))}</>;
 }

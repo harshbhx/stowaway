@@ -1,6 +1,8 @@
 # STOWAWAY design system
 
-Version 4.2, "Night watch, with Pip", built on Astryx (4 December 2026). Every screen is made from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system, from the smallest part (a status dot, a badge) to the frames (the app shell, the site's top nav). The discipline comes from Linear.
+Version 5, "Night watch, lit", built on Astryx (8 December 2026). Every screen is made from [Astryx](https://github.com/facebook/astryx), Meta's open-source design system, from the smallest part (a status dot, a badge) to the frames (the app shell, the site's top nav). The discipline comes from Linear.
+
+Version 5 keeps every rule of version 4 and gives the quiet some depth, because a visitor called it too plain: every card had the same weight and the overview's answer was a paragraph. Each page now has one soft light, in the accent at 8 to 14% and never behind text it would weaken: in an app page's header, behind the overview's answer, behind the globe and on the closing card. Cards catch the light on their top edge (a 3% sheen and a 4.5% hairline in dark mode, a soft shadow in light mode). Figures are set large, at 30 px in tabular numbers, and count up. An app page names its section above its title, and its content fades in when it opens; the overview's sections rise in a short stagger, and the start page's sections rise in as they scroll into view. The first visit is designed as a whole (section 7a). Still one accent, still hairlines between surfaces, and still no decoration that doesn't point at something; the light is where the answer is. Every motion stops with reduced motion.
 
 Version 4.2 replaces the hand-made parts with Astryx ones on every screen: the app pages, the start page, the judges' page, the scorecard, the engine room, the site's header and footer, and the sidebar. The brand's headline sizes moved into the Astryx theme, so a headline is always an Astryx `Heading`. Sections 5 and 6 say which part does what.
 
@@ -30,7 +32,7 @@ Change a brand value, run the brand script and `pnpm theme`, and every surface p
 5. **Say what the data cannot.** A caveat goes where the number is, in a yellow banner, not in a footnote.
 6. **Relate is visible.** Every answer has a query strip under it, and the pill in the top bar names each query as it finishes.
 7. **One colour, one meaning.** Lavender is the forecast and the action, green is an outcome, yellow is a caution. Section 3 has the full table.
-8. **Quiet by default.** Hairlines, not shadows. Medium and semibold, never black weights. Motion only where something changed.
+8. **Quiet by default, lit where it matters.** Hairlines, not shadows (light mode's cards excepted). Medium and semibold, never black weights. One soft light per page, where the answer is. Motion only where something changed or arrived.
 9. **Use the system for controls.** If Astryx has a control for it, use that control, themed.
 10. **Plain words first.** Every app page opens with what it shows, in two sentences. A word a newcomer may not know has its meaning one tap away, from one table (`lib/words.ts`). Everyday names come before scientific ones. Numbers a newcomer meets are counted ("1 of 20", "about 6 in 100"), never a ratio or a bare score.
 
@@ -250,7 +252,24 @@ Pip is a small beetle that crossed the world hidden in cargo, the way many speci
 | Pip blinks, and looks at the pointer | Hero, page notes, not found, the companion | Section 6a |
 | Pip breathes and looks around | The companion, on every app page | Section 6a |
 
+| A page arrives | App pages | Content fades in over 360 ms; the overview's sections rise 8 px in a 60 ms stagger |
+| Sections arrive | Start page | Each section below the fold rises 24 px over 700 ms as it scrolls into view |
+| Figures and bars | Overview, lists | Figures count up once; the group bar and each row's bar grow from the left, staggered 35 ms down the list |
+
 With reduced motion everything is still: the globe jumps to the place and draws its routes at once, and nothing loops.
+
+## 7a. The first visit
+
+The first visit downloads Relate (7.3 MB) and the first records (2.7 MB) and builds the graph in the tab, which takes a few seconds on a fast connection and longer on a phone. It is designed as one sequence in which nothing jumps.
+
+| Moment | What the visitor sees |
+| --- | --- |
+| Before the script arrives | `index.html` draws the page's own frame: the sidebar and a page outline in the app, the header and the question in its exact place and type on the start page (phone and light mode too). Placeholders share one slow light sweep |
+| The first page is ready | The boot frame fades out over 360 ms (`lib/boot.ts`), revealing the same layout, now live |
+| A page's code loads later | The page's outline, shown only after 160 ms so a quick load never flashes it |
+| The graph opens | The sidebar card (stage, gliding bar, percentage, then "Graph ready" and how long it took), a 2 px line along the top of the page, and a ring round Pip. The bar counts the downloads' real bytes for its first 45%, then the build. A reopen from browser storage shows nothing at all |
+| A page that needs the graph | The first-visit card: Pip, the four steps ticking off with the megabytes or species so far, the bar, and a sentence to read while waiting |
+| Data arrives | Placeholders keep the exact size of what replaces them; the answer fades in; the globe fades in once its land has loaded |
 
 ## 8. Data display rules
 

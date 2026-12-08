@@ -2,10 +2,26 @@ import { defineConfig } from "vitest/config";
 import type { Connect, Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { statSync } from "node:fs";
+import { createRequire } from "node:module";
 import type { ServerResponse } from "node:http";
 import { handleClaude } from "./worker/claude";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
+
+/** The two big downloads of a first visit, in bytes as the page reads them (decoded). The servers compress
+ *  them, so the response cannot say how big they are; the worker counts against these to show real progress. */
+const bytes = (path: string) => {
+  try {
+    return statSync(path).size;
+  } catch {
+    return 0;
+  }
+};
+const SIZES = {
+  __WASM_BYTES__: bytes(createRequire(import.meta.url).resolve("@relate/relate-wasm/relate_bg.wasm")),
+  __CORE_BYTES__: bytes(fileURLToPath(new URL("public/graph/core.json", import.meta.url))),
+};
 
 /** /api/claude in local development, from the same code as the live site's Worker (worker/claude.ts). The key is
  *  the ANTHROPIC_API_KEY environment variable: it stays in this Node process and never reaches the browser.
@@ -44,6 +60,7 @@ function siteClaude(): Plugin {
 // The MCP server is built from the same sources with `vite build --ssr`; it needs none of the site's files.
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), siteClaude()],
+  define: SIZES,
   worker: { format: "es" },
   server: { fs: { allow: [root] } },
   resolve: { alias: { "@queries": `${root}/queries` } },

@@ -2,6 +2,20 @@
 
 ## Unreleased (v4)
 
+- **A first visit that opens smoothly** (D53).
+  - The first paint, before the app's script arrives, is drawn in the page's own layout: the sidebar and page outline in the app, and on the start page the question in its exact place and type. When the app is ready it fades in over it, so nothing jumps.
+  - Relate (7.3 MB) and the first records (2.7 MB) now download at the same time, and the progress counts their real bytes ("4.1 of 10.0 MB"). The bar moves from the first second, and a first visit finishes sooner.
+  - The graph's opening is told in three places that never move the page: the sidebar card (stage, a gliding bar and percentage, then "Graph ready, built in 9.2 s"), a hairline along the top of the page, and a ring round Pip that fills as it builds. The overview's banner is gone.
+  - The first-visit card on the watch list, species and trail pages ticks off its steps with the megabytes or species so far. On a phone Pip keeps quiet until it is done, so its bubble never covers the progress.
+  - Pages hold their places while their data loads: the place picker, the start page's "Checked against" line and its button keep their size, and the globe fades in once its land has loaded.
+- **The design, lit** (DESIGN.md version 5).
+  - Each app page has a soft light in its header, and names its section above the title.
+  - Cards catch the light on their top edge.
+  - The overview leads with the answer, set large: the species most likely next, its group, where the list would come from and what is close by, with "Why?" and "Follow it". The figures are large and count up, with a bar of what the list is made of.
+  - Lists rank in tabular figures, with the top three in the accent, and their bars grow in down the list.
+  - The start page has a light behind the globe, a band behind the track record, sections that rise in as you scroll, and a lit closing card.
+  - Every motion stops with reduced motion.
+
 - **Claude with nothing to set up: the site's own key** (D51). The site has one server route, `/api/claude`, a Cloudflare Worker that lets Claude answer on the site's Anthropic key, so visitors need no key of their own.
   - The route adds the site's own system prompt and 13 tools (`apps/web/worker/agent-spec.json`, generated from the agent's source and checked by a test), so the key can't be used for anything else.
   - Same-origin only, two models (Claude Sonnet 5.5 by default, or Haiku 5.5), at most 60 messages and 400 KB per request, 20 requests a minute per visitor and 240 for the whole site, and no logging.

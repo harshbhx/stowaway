@@ -1,0 +1,32 @@
+name: Codespace
+
+# Builds the dev container that "Open in GitHub Codespaces" uses, runs its setup, and checks the
+# result inside it: the published result verifies and the site's tests pass. Runs when the container,
+# or what it installs, changes.
+on:
+  pull_request:
+    paths: [".devcontainer/**", ".github/workflows/devcontainer.yml", "package.json", "pnpm-lock.yaml", "pipeline/pyproject.toml"]
+  push:
+    branches: [main]
+    paths: [".devcontainer/**", ".github/workflows/devcontainer.yml", "package.json", "pnpm-lock.yaml", "pipeline/pyproject.toml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codespace:
+    name: The Codespace builds, verifies and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the dev container and run the checks inside it
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            set -e
+            stowaway verify
+            relate --version
+            pnpm --filter @stowaway/web typecheck
+            pnpm --filter @stowaway/web test

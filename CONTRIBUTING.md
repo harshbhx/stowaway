@@ -9,7 +9,7 @@ Open an [issue](https://github.com/harshbhx/stowaway/issues/new/choose). For a w
 ## Change something
 
 1. Open an issue first for anything bigger than a typo, so we can agree on the approach.
-2. Work on a branch named after the issue, for example `feat/023-hub-view`.
+2. Work on a branch named after the issue, for example `feat/023-hub-view`. A [Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) comes with everything below installed.
 3. Run the checks before you push:
    ```sh
    pip install -e "pipeline[dev]" && pytest -q pipeline/tests

@@ -15,6 +15,7 @@
   <a href="docs/PREREG.md"><img src="https://img.shields.io/badge/test-pre--registered-2E7D5B" alt="Pre-registered test"></a>
   <a href="https://doi.org/10.5281/zenodo.18759840"><img src="https://img.shields.io/badge/data-CC%20BY%204.0-1F5FAE" alt="Data: CC BY 4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-555" alt="Code: MIT"></a>
+  <a href="https://codespaces.new/harshbhx/stowaway?quickstart=1"><img src="https://img.shields.io/badge/open%20in-Codespaces-24292f?logo=github" alt="Open in GitHub Codespaces"></a>
 </p>
 
 <p align="center">
@@ -36,7 +37,7 @@
 
 **Built for the Relate by Neo4j Hackathon** (December 2026) by [Harsh Bhanushali](https://github.com/harshbhx). The whole thing runs on [Relate](https://github.com/relatedb/relate): the routes are learned in Cypher, the lists are ranked in Cypher, and the live site runs the same graph in your browser tab. **[Ask STOWAWAY](#ask-the-agent)**, an agent with 13 tools on that graph, answers in plain words and shows every query it ran; the same tools run as an **MCP server** for your own agent. While building it we also found, traced and fixed [a bug in Relate itself](#a-bug-we-found-in-relate).
 
-**Check it in one command** (Python 3.10+, no download, about 30 seconds): `pip install -e pipeline && stowaway verify` re-runs the registered test in Relate from the committed files and checks every published hash. [Details](#setup-and-run).
+**Check it in one command** (Python 3.10+, no download, about 30 seconds): `pip install -e pipeline && stowaway verify` re-runs the registered test in Relate from the committed files and checks every published hash. Or [open it in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1), where everything is already installed. [Details](#setup-and-run).
 
 ## Contents
 
@@ -325,6 +326,10 @@ Building the sealed forecasts in parallel, every worker process hung forever at 
 
 **Fastest:** open the [live site](https://stowaway.byharsh.cv).
 
+**Nothing to install:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/harshbhx/stowaway?quickstart=1)
+
+The Codespace installs what CI installs: the pipeline with Relate 1.5.0, the Relate CLI, pnpm and the site's packages. When it is ready, everything below works in its terminal: `stowaway verify`, the `relate` queries, `pnpm test`, and `pnpm dev`, which opens the site on a forwarded port. The same container is built and checked in CI ([`.devcontainer/`](.devcontainer), [`devcontainer.yml`](.github/workflows/devcontainer.yml)), and it works in any editor that opens dev containers.
+
 **Verify the result in one command** (Python 3.10+; no download, no rebuild, about 30 seconds):
 
 ```sh
@@ -415,6 +420,7 @@ relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, 
 | [`apps/web/public/og/`](apps/web/public/og) | One share card per place, drawn from the sealed forecast (`pnpm --filter @stowaway/web cards`); the static `/s/<place>` pages that show them are written at build time |
 | [`video/`](video) | The first demo film, made in code from recordings of the real site ([how](video/README.md)). The submitted film (D48) is made outside this repo |
 | [`docs/`](docs) | Requirements, pre-registration, decisions, research log, red team, issues, upstream notes |
+| [`.devcontainer/`](.devcontainer) | The GitHub Codespaces container: Python, the Relate CLI, Node and pnpm, set up as CI sets them up |
 
 ## How it was built and checked
 

@@ -7,6 +7,9 @@ const TAKES_THE = new Set([
   "Philippines", "Seychelles",
 ]);
 
+/** "1 place", "3 places", "1,204 rows": a count and its noun. */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+
 /** "the United Kingdom", "the Canary Islands", "the Czech Republic"; "India" and "Christmas Island" stay as they are. */
 export function the(name: string): string {
   const takes =

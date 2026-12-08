@@ -2,7 +2,7 @@
 // a year and a group, picks a fixed plan of tools, and writes the answer from the rows those tools return.
 // It is narrower than a model, and the page says so, but every number in its answer comes from the graph.
 import { TODAY } from "../lib/lists";
-import { the } from "../lib/names";
+import { plural, the } from "../lib/names";
 import { CAPSULES } from "./tools";
 import { runTool, type Emit } from "./steps";
 import type { ToolContext } from "./tools";
@@ -112,7 +112,6 @@ type Evidence = { learning_decade: [number, number]; routes: Route[] };
 const GROUP_WORD: Record<string, string> = { insects: "insects", plants: "plants", other: "species other than insects and plants", all: "species" };
 /** The everyday name first when there is one, the scientific name after it: "Asian tiger mosquito (*Aedes albopictus*)". */
 const label = (s: { name: string; common: string | null }) => (s.common ? `${s.common} (*${s.name}*)` : `*${s.name}*`);
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
 const names = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const when = (year: number) => (year === TODAY ? "today" : `with records up to ${year}`);
 

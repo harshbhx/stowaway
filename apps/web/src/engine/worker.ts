@@ -3,6 +3,7 @@
 import init, { RelateDb } from "@relate/relate-wasm";
 import wasmUrl from "@relate/relate-wasm/relate_bg.wasm?url";
 import { QUERIES, loadCore, loadRoutes, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, seenLoadedFor, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
+import { readTrail, trailWriter, type TrailOp } from "./trail";
 import type { EngineInfo, FromWorker, Stage, ToWorker } from "./types";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -20,6 +21,8 @@ let genomeLoad: Promise<void> | null = null;
 // Evidence loads run one after another, so the same place is never loaded twice.
 let seenChain: Promise<unknown> = Promise.resolve();
 let seenFile: Promise<SeenFile> | null = null;
+// The agent's trail is written only here, by fixed statements from queries/trail/; the console stays read-only.
+let writeTrail: ((op: TrailOp) => Record<string, unknown>) | null = null;
 
 const post = (m: FromWorker) => self.postMessage(m);
 const progress = (id: number, stage: Stage["stage"], label: string, pct: number) =>
@@ -149,6 +152,11 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
     } else if (m.type === "cypher") {
       if (!isReadOnly(m.text)) throw new Error("The console runs read queries only. Writes are refused so the graph stays as published.");
       post({ id: m.id, type: "ok", result: run("console", m.text, m.params) });
+    } else if (m.type === "trail") {
+      writeTrail ??= trailWriter(exec);
+      post({ id: m.id, type: "ok", result: writeTrail(m.op) });
+    } else if (m.type === "trail_read") {
+      post({ id: m.id, type: "ok", result: readTrail(exec, m.name, m.params) });
     }
   } catch (err) {
     post({ id: m.id, type: "error", error: err instanceof Error ? err.message : String(err) });

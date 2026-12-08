@@ -32,10 +32,12 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
     if (!tool) throw new ToolError(`there is no tool called ${name}`);
     const r = await tool.run(input, ctx);
     emit({ type: "step", step: { ...step, status: "done", queries: r.queries } });
+    ctx.trail?.call({ name, title: step.title, kind: step.kind, input, ok: true, queries: r.queries, output: r.output });
     return r;
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     emit({ type: "step", step: { ...step, status: "error", error: message } });
+    ctx.trail?.call({ name, title: step.title, kind: step.kind, input, ok: false, queries: [], error: message });
     throw e;
   }
 }

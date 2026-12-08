@@ -4,6 +4,7 @@
 import { isReadOnly } from "../engine/graph";
 import type { Params, QueryName, QueryResult, WatchRow } from "../engine/types";
 import { fetchList, rankList, TODAY, type ListHost } from "../lib/lists";
+import type { TrailRecorder } from "./trail";
 
 export interface AgentHost extends ListHost {
   cypher<R = Record<string, unknown>>(text: string, params?: Params): Promise<QueryResult<R>>;
@@ -51,6 +52,8 @@ export interface ToolContext {
   /** where links point: "" on the site itself, the site's address elsewhere */
   baseUrl: string;
   offer?: (o: Offer) => void;
+  /** where each call is kept in the graph's trail (agent/trail.ts); none in the unit tests of single tools */
+  trail?: TrailRecorder;
 }
 
 export interface ToolDef {
@@ -303,7 +306,7 @@ export const READ_TOOLS: ToolDef[] = [
     kind: "read",
     title: "Run a read-only query",
     description:
-      "Run any read-only Cypher query on the graph (no CREATE, MERGE, SET, DELETE or REMOVE). Schema: (:Taxon {id, name, common, group, taxaGroup})-[:RECORDED_IN {year}]->(:Region {id, name, subregion, continent, iso2, location}); (:Region)-[:ROUTE {asOf, group, q, moved, eligible}]->(:Region) for the as_of values whose routes are loaded; (:Taxon)-[:SEEN_IN {records}]->(:Region) is GBIF's present-day evidence. Returns at most 50 rows.",
+      "Run any read-only Cypher query on the graph (no CREATE, MERGE, SET, DELETE or REMOVE). Schema: (:Taxon {id, name, common, group, taxaGroup})-[:RECORDED_IN {year}]->(:Region {id, name, subregion, continent, iso2, location}); (:Region)-[:ROUTE {asOf, group, q, moved, eligible}]->(:Region) for the as_of values whose routes are loaded; (:Taxon)-[:SEEN_IN {records}]->(:Region) is GBIF's present-day evidence. The agent's own trail is kept in the same graph: (:Session {id})-[:HAS_CALL {ts}]->(:ToolCall {seq, turn, name, ask, status, rows})-[:TOUCHED]->(:Region | :Taxon) for every earlier lookup, and (:Session)-[:ANSWERED {ts}]->(:Answer {turn, ask, text})-[:BASED_ON]->(:ToolCall) for every earlier answer; ts is epoch milliseconds. Returns at most 50 rows.",
     input_schema: { type: "object", properties: { query: { type: "string" }, params: { type: "object" } }, required: ["query"] },
     async run(input, { host }) {
       const text = String(input.query ?? "");

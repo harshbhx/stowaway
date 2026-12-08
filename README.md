@@ -110,11 +110,11 @@ The top pick, a mosquito that carries dengue and chikungunya, was first recorded
 
 ## What you can do on the site
 
-Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no account, no key: the graph loads into your tab and nothing you do leaves it.
+Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no account, no key: the graph loads into your tab and nothing you do leaves it, unless you ask Claude (then your question goes to Anthropic).
 
 <img src="brand/pip/pip-crate-idle.svg" width="88" align="right" alt="">
 
-**No science background needed.** The first time you open a page of the app, a short note from **Pip**, a beetle who crossed the world hidden in cargo, says what the page shows and one thing to try; after that it waits, folded, as **Explain this page**. Words that may be new (route, first record, score) carry a small (i) that explains them, everyday names come before scientific ones everywhere (lists, search, the agent's answers, the graph drawing), dates are written out, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Turn Pip off in the sidebar and the words stay. ([DESIGN.md](DESIGN.md#6a-pip-the-guide) has the rules Pip follows.)
+**No science background needed.** The first time you open a page of the app, a short note from **Pip**, a beetle who crossed the world hidden in cargo, says what the page shows and one thing to try; after that it waits, folded, as **Explain this page**. Words that may be new (route, first record, score) carry a small (i) that explains them, everyday names come before scientific ones everywhere (lists, search, the agent's answers, the graph drawing), dates are written out, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Pip also sits in the corner of every app page: select any word and press **Ask Pip** to have it explained. Turn Pip off in the sidebar and the words stay. ([DESIGN.md](DESIGN.md#6a-pip-the-guide) has the rules Pip follows.)
 
 | Page | What it does |
 | --- | --- |
@@ -167,9 +167,9 @@ It works on a phone: the app's panels become sheets, the links move into a menu,
 
 The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened.
 
-![Ask STOWAWAY: why the Asian tiger mosquito is on Spain's insect list in 2000. Above the answer, the four lookups it made (find_species, run_cypher, watch_list, route_evidence), each a Relate call with its Cypher one click away; then the answer with the route counts behind it, and how far to trust it](docs/media/ask.png)
+![Ask STOWAWAY: why the Asian tiger mosquito is on Spain's insect list in 2000. Above the answer, the trace of the four lookups it made (find_species, run_cypher, watch_list, route_evidence), each a Relate call that opens onto its Cypher; then the answer with the route counts behind it, and the question box with who answers](docs/media/ask.png)
 
-**Ask in plain words** on [the Ask page](https://stowaway.byharsh.cv/ask): *What should India watch for next? Why is the red palm weevil on the USA's list? Was the insect list for Spain in 2000 right? If the stink bug turns up in Belgium, how worried should France be?* Above each answer, under **What it looked up in the records**, is every lookup in order: the tool and a plain title, with what it was asked, the Cypher, its parameters, rows and milliseconds one click away.
+**Ask in plain words** on [the Ask page](https://stowaway.byharsh.cv/ask): *What should India watch for next? Why is the red palm weevil on the USA's list? Was the insect list for Spain in 2000 right? If the stink bug turns up in Belgium, how worried should France be?* Above each answer, under **What it looked up in the records**, a summary line ("Looked it up in 4 steps, 2.9 s", with a clock that ticks while it works) opens onto every lookup in order: the tool and a plain title, with what it was asked, the Cypher, its parameters, rows and milliseconds one click away. Each answer has **Copy**, **Ask again** and **Answer looks wrong? Tell us**; you can also ask by voice, and suggested next questions follow the answer.
 
 **Every lookup is kept in the graph.** Each tool call is written into the Relate graph in your tab as a `ToolCall` node, linked to the places and species it read and to the answer written from it. This follows Relate's [tool-call provenance recipe](https://relatedb.ai/cookbook/tool-call-provenance/):
 
@@ -191,7 +191,12 @@ Under each answer, **Kept in the graph** draws its trail as read back with Cyphe
 **Two answerers, the same tools:**
 
 - **Built-in, no key.** A fixed plan reads the question for a place, a species, a year and a group, calls the tools and writes the answer from their rows. Nothing to set up; no model is involved.
-- **Claude, with your key.** Provider: **Anthropic**. Model: **Claude Sonnet 5.5** (`claude-sonnet-5-5`) by default, or Haiku 5.5 or Opus 5.5. Paste your API key into the **Anthropic API key** box in the Ask page's side panel. It goes from your browser straight to `api.anthropic.com`; STOWAWAY has no server. Claude chooses the tools; they run on the graph in your tab. Without a key, every feature except this one works.
+- **Claude, on the site's key.** Provider: **Anthropic**. Model: **Claude Sonnet 5.5** (`claude-sonnet-5-5`) by default, or Haiku 5.5. Nothing to set up: pick it under **Who answers** in the question box (it is the default when the site's key is set up). The site's one server route, `/api/claude`, adds the site's key and passes the conversation to Anthropic with the site's own system prompt and tools, so the key can't be used for anything else. Only your question and the compact results of the tools Claude calls go to Anthropic; the graph and every tool still run in your tab, and the route keeps no record. If the site's key is missing or refused, the Ask page says so and the built-in planner answers from then on.
+- **Claude, with your own key.** Switch on **Use my own Anthropic key** in the Ask page's side panel and paste your key: it then goes from your browser straight to `api.anthropic.com`, not through the site, and Opus 5.5 can be chosen too.
+
+**Ask Pip, on every page.** Pip, the beetle in the corner of every app page, opens **Ask Pip**, a side drawer that explains what something means. Select any word on a page and an **Ask Pip** button appears beside it. A word STOWAWAY uses is explained at once from its word list ([`lib/words.ts`](apps/web/src/lib/words.ts), the same list as [the glossary](https://stowaway.byharsh.cv/docs/words)), with no model. Anything else goes to Claude (the site's key or your own), which can look things up with the same tools; every lookup is shown and kept in the trail. The drawer suggests questions that fit the page you are on.
+
+![Ask Pip open beside the map of routes: Pip answers "What is a route?" from the word list at once, with no model, and suggests other questions the map leans on](docs/media/ask-pip.png)
 
 **From your own agent, over MCP.** The same 13 tools, plus two prompts (`watch_briefing`, `check_past_list`) and two resources, as a stdio MCP server:
 
@@ -205,7 +210,7 @@ And for an agent that must not see the future, Relate's own MCP server on a seal
 
 **Agent-ready site.** [`/llms.txt`](https://stowaway.byharsh.cv/llms.txt) lists the views, their URL parameters (stable: `place`, `year`, `group`, `reveal`, `taxon`, `q`), the MCP setup and the data files; [`/llms-full.txt`](https://stowaway.byharsh.cv/llms-full.txt) has every docs page. [`AGENTS.md`](AGENTS.md) briefs coding agents working on this repository.
 
-Tested three ways: the tools, planner and trail on the real graph ([`agent.test.ts`](apps/web/src/agent/agent.test.ts), [`trail.test.ts`](apps/web/src/agent/trail.test.ts)), Claude's tool loop in a real browser against a stubbed API ([`ask.spec.ts`](apps/web/e2e/ask.spec.ts)), and the MCP server through a real MCP client ([`mcp.test.ts`](apps/web/src/mcp/mcp.test.ts)).
+Tested three ways: the tools, planner and trail on the real graph ([`agent.test.ts`](apps/web/src/agent/agent.test.ts), [`trail.test.ts`](apps/web/src/agent/trail.test.ts)), Claude's tool loop in a real browser against a stubbed API ([`ask.spec.ts`](apps/web/e2e/ask.spec.ts)), and the MCP server through a real MCP client ([`mcp.test.ts`](apps/web/src/mcp/mcp.test.ts)). The site's route is tested against a stubbed Anthropic API ([`site-claude.test.ts`](apps/web/src/agent/site-claude.test.ts)), and [`spec.test.ts`](apps/web/src/agent/spec.test.ts) keeps the prompt and tools it sends identical to the agent's source.
 
 ## Design and accessibility
 
@@ -217,7 +222,7 @@ Tested three ways: the tools, planner and trail on the real graph ([`agent.test.
 | --- | --- |
 | Frames | `AppShell` and `SideNav` for the app, `TopNav` and a `MobileNav` drawer for the site, `Layout` with a side panel that becomes a `BottomSheet` on a phone |
 | Lists and facts | `List` rows (an everyday name, a group `Token`, a `ProgressBar` against number 1, a `StatusDot` for what arrived), `Table` for routes, capsules and the Relate ledger, `MetadataList` for a species' facts and the glossary |
-| The agent | `ChatMessage`, `ChatToolCalls` for the lookups behind each answer, `ChatComposer` |
+| The agent | `ChatMessage` and `ChatMessageList`, `Collapsible` for the trace of lookups behind each answer, `ChatComposer` with a `Selector` for who answers and a dictation button, `Drawer` for Ask Pip |
 | Everything else | `Card`, `ClickableCard`, `Heading`, `Text`, `Banner`, `CollapsibleGroup`, `CodeBlock` (with copy, for hashes and commands), `TextArea` (the Cypher console), `SegmentedControl`, `Typeahead`, `Badge`, `InfoTip`, `EmptyState` |
 
 What Astryx doesn't have is drawn by hand, and nothing else is: the dotted globe, the map of routes, the graph drawing, the track-record squares and Pip.
@@ -374,6 +379,8 @@ pnpm build        # site + docs in apps/web/dist
 pnpm --filter @stowaway/web e2e   # every page in a real browser, with axe
 ```
 
+`pnpm dev` also serves `/api/claude`, from the same code as the live site, with `ANTHROPIC_API_KEY` from your environment if it is set; `STOWAWAY_SITE_KEY=0` turns it off. `vite preview`, which the browser tests use, only uses a key with `STOWAWAY_SITE_KEY=1`, so the tests never spend a real key.
+
 **Rebuild everything from the source data** (Python 3.10+, the Relate CLI on your PATH):
 
 ```sh
@@ -412,6 +419,7 @@ relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, 
 | [`queries/`](queries) | Every Cypher query, shared by the site, the CLI, the tests and the agent |
 | [`pipeline/`](pipeline) | Download, clean, load, learn, back-test, stress-test and export (Python) |
 | [`apps/web/`](apps/web) | The live site (React, Vite, Astryx, Relate WASM in a worker) |
+| [`apps/web/worker/`](apps/web/worker), [`wrangler.jsonc`](wrangler.jsonc) | The site's one server route, `/api/claude`: Claude on the site's key, with the site's own prompt and tools (`agent-spec.json`, generated from the agent's source) |
 | [`apps/web/src/agent/`](apps/web/src/agent), [`apps/web/src/mcp/`](apps/web/src/mcp) | The agent's tools, the built-in planner, the Claude loop, and the MCP server |
 | [`apps/docs/`](apps/docs) | The docs site (Fumadocs, Next.js) |
 | [`agent/`](agent) | MCP configs (STOWAWAY's server, Relate's on a capsule) and the blind forecasting brief |
@@ -431,7 +439,7 @@ relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, 
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | Ten rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 93 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 50 decisions, each with what was turned down |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 52 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4.2, "Night watch, with Pip", built on Astryx), the animated mark and the brand kit |
@@ -440,10 +448,10 @@ relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, 
 
 - **Relate 1.5.0** (Neo4j): the CLI, `relate-db` for Python, `@relate/relate-wasm` in the browser, and its MCP server. The features used are listed [above](#how-it-uses-relate).
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
-- **AI in the product (optional):** the Ask page can use Anthropic's Claude (Messages API with tool use; Sonnet 5.5 by default) with the visitor's own API key. The built-in planner and every other feature use no model.
+- **AI in the product (optional):** the Ask page and Ask Pip can use Anthropic's Claude (Messages API with tool use; Sonnet 5.5 by default on the Ask page), on the site's own key through one Worker route, or with the visitor's own API key. The built-in planner, the word list and every other feature use no model.
 - **Third-party software:** the MCP TypeScript SDK, pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Inter and Geist Mono (SIL OFL); design references read through getdesign.md (Linear, Vercel, Raycast).
 - **The demo film:** Remotion, from recordings of the live site; scenes built from bought getdesign.md HyperFrames video templates, filled with STOWAWAY's own tools, numbers and results and labelled as illustrations; voices from Sarvam's Bulbul v4; music written in code ([D48](docs/DECISIONS.md)).
-- **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product makes no model calls unless a visitor brings their own Anthropic key to the Ask page.
+- **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product calls Claude only when a visitor asks Claude on the Ask page or in Ask Pip.
 
 ## Cite, licence and credits
 

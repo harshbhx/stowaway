@@ -10,3 +10,45 @@
 .ask-md em { font-style: italic; }
 .ask-md .ask-h { font-size: 16px; font-weight: 600; color: var(--t1); margin: 4px 0 0; }
 .ask-link { color: var(--accent-2); font-weight: 500; text-underline-offset: 3px; }
+
+/* Shapes from shadcn's AI Elements (Trace, Chain of Thought, Tool, Suggestion, Prompt Input), drawn on Astryx
+   parts: only the line work and the spacing are here. */
+.trace-lines { list-style: none; margin: 8px 0 0 8px; padding: 2px 0 2px 14px; border-left: 1px solid var(--line); display: grid; gap: 8px; }
+.trace-line { min-width: 0; }
+.trace-icon { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; flex: none; color: var(--t2); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.trace-icon.is-done, .trace-icon.is-summary { color: var(--arrived); }
+.trace-icon.is-action { color: var(--accent-2); }
+.trace-icon.is-error { color: var(--caution); }
+.trace-tool { font-family: var(--sw-font-mono, ui-monospace, monospace); font-size: 0.92em; font-weight: 500; }
+.trace-err { color: var(--caution); }
+.trace-summary { min-width: 0; }
+.ask-note { max-width: 72ch; }
+
+/* a line being worked on: a sheen moves across it (the text's own colour is untouched) */
+.shimmer { display: inline-block; -webkit-mask-image: linear-gradient(100deg, #000 35%, rgba(0, 0, 0, 0.45) 50%, #000 65%); mask-image: linear-gradient(100deg, #000 35%, rgba(0, 0, 0, 0.45) 50%, #000 65%); -webkit-mask-size: 300% 100%; mask-size: 300% 100%; animation: shimmer 1.8s linear infinite; }
+@keyframes shimmer { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: -200% 0; mask-position: -200% 0; } }
+
+.ask-empty { display: grid; gap: 24px; padding: 12px 0 4px; text-align: center; }
+.ask-empty .astryx-grid, .ask-empty [role="grid"] { text-align: start; }
+.ask-actions { margin-inline-start: -8px; }
+.ask-next { padding-inline-start: 46px; }
+
+/* the question box stays in reach while the conversation scrolls */
+.ask-compose { position: sticky; bottom: 0; z-index: 3; padding: 16px 0 calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--canvas) 20px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; -webkit-mask-image: none; mask-image: none; }
+}
+@media (max-width: 720px) {
+  .ask-next { padding-inline-start: 0; }
+}
+
+/* an answer arrives a block at a time, the way a reply is written (once, when it appears) */
+.ask-answer .ask-md > * { animation: answer-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ask-answer .ask-md > :nth-child(2) { animation-delay: 70ms; }
+.ask-answer .ask-md > :nth-child(3) { animation-delay: 140ms; }
+.ask-answer .ask-md > :nth-child(4) { animation-delay: 210ms; }
+.ask-answer .ask-md > :nth-child(n + 5) { animation-delay: 280ms; }
+@keyframes answer-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ask-answer .ask-md > * { animation: none; } }
+.trace-clock { margin-inline-start: auto; padding-inline-end: 4px; }

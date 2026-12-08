@@ -35,7 +35,8 @@ STOWAWAY is one Relate graph used in four places: the Python pipeline that build
 | Queries | Cypher | [`queries/`](https://github.com/harshbhx/stowaway/tree/main/queries) | Every query, used unchanged by the pipeline, the site, the agent, the MCP server and the tests |
 | Stores | Relate single-file | [`data/`](https://github.com/harshbhx/stowaway/tree/main/data) | `stowaway.rl` and five capsules, with SHA-256 in `BUILD.json` |
 | Website | TypeScript, React, Vite, Astryx | [`apps/web/`](https://github.com/harshbhx/stowaway/tree/main/apps/web) | Rebuilds the graph in a worker with `@relate/relate-wasm`, and every page asks it |
-| Agent | TypeScript | [`apps/web/src/agent/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/agent) | One table of 13 tools; a built-in planner, or Claude with the visitor's key |
+| Agent | TypeScript | [`apps/web/src/agent/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/agent) | One table of 13 tools; a built-in planner, or Claude on the site's key or the visitor's own |
+| Server route | TypeScript, Cloudflare Workers | [`apps/web/worker/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/worker) | The site's one route, `/api/claude`: adds the site's Anthropic key, prompt and tools to a visitor's question for Claude. Every other path is a static file |
 | MCP server | TypeScript, MCP SDK | [`apps/web/src/mcp/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/mcp) | The same tools over stdio for Claude Code, Claude Desktop and Cursor |
 | Docs | Next.js, Fumadocs | [`apps/docs/`](https://github.com/harshbhx/stowaway/tree/main/apps/docs) | This site, merged under `/docs` |
 
@@ -122,11 +123,11 @@ The map is drawn from Natural Earth country shapes (`public/graph/countries.json
 <Diagram
   width={1000}
   height={300}
-  label="The agent. A question goes to the built-in planner, or to Claude when the visitor gives a key. Both call the same table of 13 tools. Read tools run Cypher on the graph; action tools change the shortlist, export CSV, open a view or run a what-if in one transaction. Every step is shown with its queries."
+  label="The agent. A question goes to the built-in planner, or to Claude, on the site's key or the visitor's own. Both call the same table of 13 tools. Read tools run Cypher on the graph; action tools change the shortlist, export CSV, open a view or run a what-if in one transaction. Every step is shown with its queries."
   nodes={[
     { id: 'q', x: 20, y: 120, title: 'Your question', sub: 'plain words' },
     { id: 'pl', x: 290, y: 40, title: 'Built-in planner', sub: 'no key, no model' },
-    { id: 'cl', x: 290, y: 200, title: 'Claude', sub: "your key, Sonnet 5.5 default" },
+    { id: 'cl', x: 290, y: 200, title: 'Claude', sub: "site's key or yours" },
     { id: 'tt', x: 560, y: 120, title: 'Tool table', sub: '7 read, 6 action', tone: 'core' },
     { id: 'g', x: 800, y: 40, title: 'Relate graph', sub: 'the worker in your tab', tone: 'core' },
     { id: 'a', x: 800, y: 200, title: 'Answer and steps', sub: 'each query shown', tone: 'out' },
@@ -136,7 +137,8 @@ The map is drawn from Natural Earth country shapes (`public/graph/countries.json
 
 - **One table of tools** ([`registry.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/agent/registry.ts)): the planner, Claude on the site and the MCP server all use it, so they can't drift apart. Read tools only read; `run_cypher` refuses anything but reads.
 - **The planner** recognises a place, a species, a year and a group in your question and calls the tools in a fixed order. It handles the common questions without a key.
-- **Claude** gets the tools as tool definitions and chooses them, up to 12 turns. Your key goes straight from your browser to `api.anthropic.com` and is kept only for the tab if you ask.
+- **Claude** gets the tools as tool definitions and chooses them, up to 12 turns (Sonnet 5.5 by default). On the site's key, each turn goes through the site's one server route, `/api/claude` (a Cloudflare Worker, `apps/web/worker/`), which adds the key, the site's own system prompt and tool definitions, and keeps no record; the tools still run in your tab. With your own key, it goes straight from your browser to `api.anthropic.com` and is kept only for the tab if you ask. The route's limits are on [Agents and MCP](/docs/agents#the-sites-key).
+- **Ask Pip**, the drawer Pip opens on every app page, explains a word from the site's word list with no model, and sends anything else to Claude with the same tools.
 - **Numbers come from tool results.** Neither the planner nor the system prompt states a number the graph didn't return.
 
 The tools are listed on [Agents and MCP](/docs/agents).

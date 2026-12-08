@@ -40,7 +40,7 @@ The start page answers the headline's question for your own country in the first
 | --- | --- |
 | Frames | `AppShell`, `SideNav`, `TopNav`, `MobileNav`, `Layout` with a `LayoutPanel` that becomes a `BottomSheet` |
 | Lists and facts | `List` rows with a group `Token`, a `ProgressBar` against number 1 and a `StatusDot` for what arrived; `Table`; `MetadataList` |
-| The agent | `ChatMessage`, `ChatToolCalls`, `ChatComposer` |
+| The agent | `ChatMessage`, `ChatMessageList`, `Collapsible` for the trace of lookups, `ChatComposer` with a `Selector` for who answers, `Drawer` for Ask Pip |
 | Everything else | `Card`, `ClickableCard`, `Heading` (the brand's display sizes are in the theme), `Text`, `Banner`, `CollapsibleGroup`, `CodeBlock`, `TextArea`, `SegmentedControl`, `Typeahead`, `Badge`, `InfoTip` |
 
 Only what no design system has is drawn by hand: the dotted globe, the map of routes, the graph drawing, the track-record squares and Pip.
@@ -54,8 +54,10 @@ STOWAWAY is for people who may never have seen a watch list, so every app page o
 Three rules keep Pip helpful rather than in the way, taken from what worked and failed for other guide characters (Clippy failed by interrupting; Mailchimp's Freddie and FiveThirtyEight's Fivey Fox work by narrating and stepping aside):
 
 - **Pulled, not pushed.** Every note closes with × and stays closed; **Explain this page** brings it back; **Pip, the guide** in the sidebar turns Pip off everywhere, and the notes keep their words.
-- **Pip never speaks for the data.** Numbers, warnings and answers are always in the page's own text. Pip is decorative to screen readers.
+- **Pip never speaks for the data.** Numbers, warnings and answers are always in the page's own text. Pip is decorative to screen readers, and so is its speech bubble.
 - **Still when asked.** Pip blinks and follows the pointer, and stops both under reduced motion.
+
+Pip is also a companion in the corner of every app page. It says what a page is for the first time it opens in a visit (with one tip if you linger), echoes your question and names each lookup while the agent works, and opens **Ask Pip**, a drawer that explains any word you select. On a desktop the drawer leaves the page usable, so you can keep selecting words; on a phone it fills the screen.
 
 Pip is one SVG drawing ([`apps/web/src/ui/pip/pipSvg.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/ui/pip/pipSvg.ts)), shared by the site, these docs and the brand kit ([`brand/pip/`](https://github.com/harshbhx/stowaway/tree/main/brand/pip)). Words a newcomer may not know live in one table too, shown on the site as (i) tips and here as [Words we use](/docs/words).
 

@@ -21,6 +21,10 @@ export async function setMode(page: Page, mode: "dark" | "light") {
 
 /** WCAG 2.0, 2.1 and 2.2 at levels A and AA, plus axe's best practices. Zero violations allowed. */
 export async function expectAccessible(page: Page) {
+  // let entrance animations (an answer fading in) finish, so contrast is measured on what stays on screen
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))),
+  );
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
   const summary = r.violations.map((v) => `${v.id} (${v.impact}): ${v.help}\n    ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join("\n    ")}`);
   expect(summary, summary.join("\n")).toEqual([]);

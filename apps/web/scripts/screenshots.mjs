@@ -18,7 +18,17 @@ for (let i = 0; i < 60; i++) {
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
 try {
+  // Pip greets once per page per visit; the shots are of the pages, so it stays quiet (it gets its own shot)
+  const quiet = () => {
+    try {
+      const pages = ["/dashboard", "/map", "/watch", "/species", "/ask", "/shortlist", "/trail", "/scorecard", "/engine", "/judges"];
+      sessionStorage.setItem("stowaway.pip.said", JSON.stringify(pages.flatMap((p) => [`hello:${p}`, `tip:${p}`])));
+    } catch {
+      /* storage blocked */
+    }
+  };
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: "en-IN" });
+  await ctx.addInitScript(quiet);
   const page = await ctx.newPage();
   const shot = (name, opts = {}) => page.screenshot({ path: `${out}${name}.png`, ...opts });
   const open = async (path, ready) => {
@@ -84,6 +94,15 @@ try {
   await kept.screenshot({ path: `${out}trail.png` });
   await page.mouse.move(0, 0);
 
+  // Ask Pip: the side drawer, explaining a word the map leans on
+  await open("/map", "text=Graph ready");
+  await page.waitForTimeout(2500);
+  await page.getByRole("button", { name: "Ask Pip what something means" }).click();
+  await page.getByRole("button", { name: "What is a route?" }).click();
+  await page.waitForTimeout(1200);
+  await shot("ask-pip");
+  await page.keyboard.press("Escape");
+
   await open("/species?taxon=6178&year=2000", ".species-list li");
   await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
   await page.waitForTimeout(2600);
@@ -112,6 +131,7 @@ try {
   await page.waitForTimeout(800);
   await shot("watch-light");
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, locale: "en-IN" });
+  await phone.addInitScript(quiet);
   const p2 = await phone.newPage();
   await p2.goto(base + "/dashboard", { waitUntil: "networkidle" });
   await p2.waitForSelector(".mini-list li", { timeout: 240_000 });

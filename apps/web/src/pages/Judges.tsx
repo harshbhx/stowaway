@@ -49,7 +49,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
     n: "docs", title: "Documentation", weight: "15",
     points: [
       "A user guide for non-technical visitors, a glossary shared with the site's tips, an architecture page, the model, the data, every query and the CLI.",
-      "A pre-registration committed before the test ran, a decisions log, a research log, a red-team log (nine rounds, the last an end-to-end product audit) and the design system in DESIGN.md.",
+      "A pre-registration committed before the test ran, a decisions log, a research log, a red-team log of every round of attacks on our own entry (one of them an end-to-end product audit) and the design system in DESIGN.md.",
       "llms.txt, AGENTS.md and an MCP setup page for agents.",
     ],
     links: [["/docs/", "Docs"], ["/docs/architecture", "Architecture"], [`${REPO}#readme`, "README"]],

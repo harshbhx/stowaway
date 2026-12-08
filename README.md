@@ -30,6 +30,8 @@
 
 ![The start page: the question on the left with a place picker, a dotted globe turned to India on the right with Pip in a cargo crate saying hello, and India's list under it, answered by Relate in the browser](docs/media/landing.png)
 
+**In 2004 the Asian tiger mosquito, which can carry dengue, was found in Spain for the first time. Give STOWAWAY only the records up to 2000, and it puts that mosquito first on Spain's insect watch list.**
+
 > **Result: PASS.** In a test written down before it ran, STOWAWAY's watch lists caught **2.4 times (1990) and 2.7 times (2000)** as many real arrivals in their top 100 as the "most widespread species" rule, and about **2 times** as many as the "already in your neighbours" rule. Then we tried to break it: it passes at 75 of 75 other settings, and routes pointed from random places fall to the level of the simple rules. Most picks still miss, and the site shows the misses.
 
 **Built for the Relate by Neo4j Hackathon** (December 2026) by [Harsh Bhanushali](https://github.com/harshbhx). The whole thing runs on [Relate](https://github.com/relatedb/relate): the routes are learned in Cypher, the lists are ranked in Cypher, and the live site runs the same graph in your browser tab. **[Ask STOWAWAY](#ask-the-agent)**, an agent with 13 tools on that graph, answers in plain words and shows every query it ran; the same tools run as an **MCP server** for your own agent. While building it we also found, traced and fixed [a bug in Relate itself](#a-bug-we-found-in-relate).
@@ -122,6 +124,7 @@ Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Nothing to install, no 
 | [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
 | [Follow a species](https://stowaway.byharsh.cv/species) | Search by everyday or scientific name (the species people mean comes first) and see where one species is likely to turn up next (the weaker view; the page says so) |
 | [Ask](https://stowaway.byharsh.cv/ask) | An agent: ask in plain words, see every lookup it made, let it act. [More below](#ask-the-agent) |
+| [Agent's trail](https://stowaway.byharsh.cv/trail) | Every lookup the agent made in your browser and every answer, kept in the graph and read back with Cypher: each answer drawn with the lookups behind it and the places and species they touched, how often each tool ran, acted or was refused, and what was looked at most. Kept between visits; only you can clear it |
 | [Shortlist](https://stowaway.byharsh.cv/shortlist) | The species you saved, by place: a CSV, or a one-page printed briefing with the date, the source and who to tell. Kept in your browser |
 | [For judges](https://stowaway.byharsh.cv/judges) | The criteria one by one, the one-command check, the architecture, the test and every Relate feature in use |
 | [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, every capsule, the stress tests, where it fails, and the sealed forecasts |
@@ -167,6 +170,17 @@ The hackathon's theme is agents that understand how data connects. STOWAWAY's ag
 
 **Ask in plain words** on [the Ask page](https://stowaway.byharsh.cv/ask): *What should India watch for next? Why is the red palm weevil on the USA's list? Was the insect list for Spain in 2000 right? If the stink bug turns up in Belgium, how worried should France be?* Above each answer, under **What it looked up in the records**, is every lookup in order: the tool and a plain title, with what it was asked, the Cypher, its parameters, rows and milliseconds one click away.
 
+**Every lookup is kept in the graph.** Each tool call is written into the Relate graph in your tab as a `ToolCall` node, linked to the places and species it read and to the answer written from it. This follows Relate's [tool-call provenance recipe](https://relatedb.ai/cookbook/tool-call-provenance/):
+
+```
+(:Session)-[:HAS_CALL {ts}]->(:ToolCall {seq, name, ask, status, rows})-[:TOUCHED]->(:Region | :Taxon)
+(:Session)-[:ANSWERED {ts}]->(:Answer {turn, ask, text})-[:BASED_ON]->(:ToolCall)
+```
+
+![An answer's trail, read back from the graph under the answer on the Ask page: the answer on the left, the four numbered lookups it was based on, and the places and species they touched. Pointing at lookup 3, Rank the watch list, lights the places and species it touched, from Spain to the Asian tiger mosquito](docs/media/trail.png)
+
+Under each answer, **Kept in the graph** draws its trail as read back with Cypher. [The agent's trail](https://stowaway.byharsh.cv/trail) lists every answer, how often each tool ran, acted or was refused, and the places and species looked at most. A refused call is kept as `rolled_back` with its reason, and touches nothing. `(session, seq)` is a `NODE KEY` and each call's time a typed relationship property, so a call can't be stored twice or without its time. The trail stays in browser storage between visits. Claude can read it with `run_cypher` (to answer "what did you look up earlier?") but can't change it, and only you can clear it. The MCP server keeps one too, for as long as it runs. The queries are in [`queries/trail/`](queries/trail).
+
 **It acts, not just answers.** 13 tools, defined once in [`apps/web/src/agent/registry.ts`](apps/web/src/agent/registry.ts) (reads in `tools.ts`, actions in `actions.ts`):
 
 | Reads the graph | Acts |
@@ -190,7 +204,7 @@ And for an agent that must not see the future, Relate's own MCP server on a seal
 
 **Agent-ready site.** [`/llms.txt`](https://stowaway.byharsh.cv/llms.txt) lists the views, their URL parameters (stable: `place`, `year`, `group`, `reveal`, `taxon`, `q`), the MCP setup and the data files; [`/llms-full.txt`](https://stowaway.byharsh.cv/llms-full.txt) has every docs page. [`AGENTS.md`](AGENTS.md) briefs coding agents working on this repository.
 
-Tested three ways: the tools and planner on the real graph ([`agent.test.ts`](apps/web/src/agent/agent.test.ts)), Claude's tool loop in a real browser against a stubbed API ([`ask.spec.ts`](apps/web/e2e/ask.spec.ts)), and the MCP server through a real MCP client ([`mcp.test.ts`](apps/web/src/mcp/mcp.test.ts)).
+Tested three ways: the tools, planner and trail on the real graph ([`agent.test.ts`](apps/web/src/agent/agent.test.ts), [`trail.test.ts`](apps/web/src/agent/trail.test.ts)), Claude's tool loop in a real browser against a stubbed API ([`ask.spec.ts`](apps/web/e2e/ask.spec.ts)), and the MCP server through a real MCP client ([`mcp.test.ts`](apps/web/src/mcp/mcp.test.ts)).
 
 ## Design and accessibility
 
@@ -260,6 +274,7 @@ flowchart LR
 | A write, re-score and delete inside one statement (one transaction) | [`whatif.cypher`](queries/whatif.cypher) |
 | WebAssembly in a dedicated worker, kept in browser storage (OPFS) | [`apps/web/src/engine/`](apps/web/src/engine) |
 | An agent whose 13 tools are Relate queries, including a write-and-undo what-if | [`apps/web/src/agent/`](apps/web/src/agent) |
+| Tool-call provenance (the cookbook's recipe): every lookup a `ToolCall` node with `TOUCHED` edges, every answer `BASED_ON` its calls, a `NODE KEY` and typed relationship-property constraints, kept in browser storage | [`queries/trail/`](queries/trail), [`/trail`](https://stowaway.byharsh.cv/trail) |
 | MCP: STOWAWAY's own server, and Relate's read-only on a capsule, writable on a shared forecast ledger | [`apps/web/src/mcp/`](apps/web/src/mcp), [`agent/`](agent) |
 | Agent skill, HTTP and Bolt servers | [docs: CLI recipes](https://stowaway.byharsh.cv/docs/cli) |
 
@@ -405,12 +420,12 @@ relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, 
 
 | | |
 | --- | --- |
-| Tests | **31** pipeline tests (including `stowaway verify`), **116** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the MCP server through an MCP client, colour contrast, the share pages against the sealed forecast), **60** browser tests (every page in a real browser checked with axe in both colour modes, phone widths, the main flows, Claude's tool loop against a stubbed API, a visit that leaves mid-build, and shared links), all run in CI |
+| Tests | **31** pipeline tests (including `stowaway verify`), **126** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the agent's trail and its constraints, the MCP server through an MCP client, colour contrast, the share pages against the sealed forecast), **64** browser tests (every page in a real browser checked with axe in both colour modes, phone widths, the main flows, Claude's tool loop against a stubbed API, the trail read back after a reload, a visit that leaves mid-build, and shared links), all run in CI |
 | [`docs/PREREG.md`](docs/PREREG.md) | The test, written down and hashed before it ran. Never edited since |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
-| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Ten rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 92 findings, each fixed with a check, accepted as a limit, or still open |
+| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Ten rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 93 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 48 decisions, each with what was turned down |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 49 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4.2, "Night watch, with Pip", built on Astryx), the animated mark and the brand kit |

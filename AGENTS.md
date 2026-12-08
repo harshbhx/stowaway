@@ -26,7 +26,7 @@ A Relate graph of first records of foreign species, a model that learns routes b
 pnpm install
 pnpm dev                                   # site on :5173
 pnpm test                                  # unit tests (vitest): parity, agent, MCP, contrast
-pnpm --filter @stowaway/web e2e            # 60 browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
+pnpm --filter @stowaway/web e2e            # 64 browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
 pnpm --filter @stowaway/web screenshots    # retake docs/media/*.png from the build
 pnpm --filter @stowaway/web cards          # redraw the share cards (public/og/) after the sealed forecast or the brand changes
 (cd video && npm install && npm run build)  # the demo film; video/README.md says how to change one scene

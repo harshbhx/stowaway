@@ -41,6 +41,33 @@ Two answerers share the same tools:
 
 The tools are defined once (`apps/web/src/agent/registry.ts`: reads in `tools.ts`, actions in `actions.ts`), and used by the built-in planner, by Claude on the site and by the MCP server. Tests run them on the real graph (`src/agent/agent.test.ts`), drive Claude's tool loop against a stubbed API in a real browser (`e2e/ask.spec.ts`), and call the MCP server with a real MCP client (`src/mcp/mcp.test.ts`).
 
+### The trail: every lookup kept in the graph
+
+Each tool call, from either answerer, is written into the Relate graph in the tab as it happens, next to the records. The pattern is Relate's [tool-call provenance recipe](https://relatedb.ai/cookbook/tool-call-provenance/):
+
+```cypher
+(:Session {id, startedAt, origin})-[:HAS_CALL {ts}]->(:ToolCall {session, seq, turn, name, title, ask, by, model, status, rows, ms, queries, input, error})
+(:ToolCall)-[:TOUCHED]->(:Region | :Taxon)
+(:Session)-[:ANSWERED {ts}]->(:Answer {session, turn, ask, text, by, model, ms})-[:BASED_ON]->(:ToolCall)
+```
+
+| Rule | How |
+| --- | --- |
+| A call is stored once, with its time | `(session, seq)` is a `NODE KEY`; `HAS_CALL.ts` must exist and be an `INTEGER` (relationship-property constraints) |
+| A refused call is kept, and touched nothing | `status` is `read`, `committed` (an action ran) or `rolled_back` (the tool refused), with the reason in `error` and no `TOUCHED` edges |
+| What a call touched is the graph's own nodes | `TOUCHED` points at the `Region` and `Taxon` nodes the call was asked about or answered with, found by id |
+| The agent can read it but not change it | It is written only by the fixed statements in `queries/trail/`; `run_cypher` stays read-only, so Claude can answer "what did you look up earlier?" but can't edit or delete a call |
+| It stays between visits, and only you clear it | It lives in browser storage with the graph; the trail page clears it in two steps; counts of the records leave it out |
+
+Under each answer on the Ask page, **Kept in the graph** draws that answer's trail as `queries/trail/answer_graph.cypher` reads it back: the answer, its lookups in order, and the places and species they touched. Point at a lookup to see what it touched, or at a place to see which lookups reached it. [The agent's trail](/trail) lists every answer, then answers the recipe's audit question per tool (calls, rows read, acted, refused: `by_tool.cypher`) and the places and species looked at most (`most_touched.cypher`).
+
+The MCP server keeps a trail in its own graph too, one session per run, with `origin: 'mcp'`. An MCP client can read it with `run_cypher`:
+
+```cypher
+MATCH (s:Session {origin: 'mcp'})-[:HAS_CALL]->(c:ToolCall)-[:TOUCHED]->(t:Taxon)
+RETURN c.seq, c.name, c.status, t.name ORDER BY c.seq
+```
+
 ## The STOWAWAY MCP server
 
 Build it once, from the repository root:

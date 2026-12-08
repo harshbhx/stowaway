@@ -166,6 +166,7 @@ Every screen swept in dark mode, light mode and at phone width, from one browser
 | ID | Sev. | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
 | C21 | Low | The deploy still fails (C20) | The job now trims anything pasted around the token, checks both secrets' shape and names the usual mix-ups (the Global API Key, an ID). That check found the cause: the token secret holds a 32-character ID (a token's ID or the account ID), not the token, which is why Cloudflare answered "Invalid format for Authorization header" (6111). It must be replaced with the token itself, the long value Cloudflare shows once when the token is made (Workers Scripts: Edit). Manual deploys from the build session work | needs Harsh |
+| A21 | Med | The agent's lookups are shown on screen but not stored: nothing in the graph says which calls an answer came from, and a rival entry keeps that trail (Relate's tool-call provenance recipe) | Every call is now a `ToolCall` node with `TOUCHED` edges to the places and species it read, and every answer is `BASED_ON` its calls, under a `NODE KEY` and typed relationship-property constraints (D49). Kept in browser storage between visits, drawn under each answer and on `/trail`; `trail.test.ts` checks the planner's trail, a refused call kept as `rolled_back`, the constraint and that `run_cypher` can read it but not delete it; `ask.spec.ts` reads it back after a reload and clears it | fixed |
 | A20 | High | No film (A5) | The submitted film (1:59) is made: recordings of the real site with marks drawn on them, template scenes labelled as illustrations, several voices (D48). The blinded agent run in A5 is still to do | fixed |
 
 ## What "worth winning" means here
@@ -177,7 +178,7 @@ Checked against the judging criteria on the hackathon page, and against the two 
 | Uses Relate in a real way | The model is Cypher: route learning, ranking, what-if, vector, full-text and point queries, sealed capsules, WebAssembly with OPFS, MCP |
 | Useful | A named user, a ranked and explained list, CSV out, present-day cross-check, a species view |
 | Proven | Registered test passed; 75 other settings pass; placebo fails as it should; limits found and published |
-| Runs for a judge | One click on the live site, on a desktop or a phone; one CLI command on the committed file; 60 browser tests, with axe on every page in both colour modes |
+| Runs for a judge | One click on the live site, on a desktop or a phone; one CLI command on the committed file; 64 browser tests, with axe on every page in both colour modes |
 | Honest | Every caveat is where the number is; a weaker view is labelled weaker |
 | Looks like itself | One design system end to end (Astryx), quiet around the list, with one picture of its own (the dotted globe), a guide for newcomers (Pip) and an animated mark that tells the product in six seconds |
 

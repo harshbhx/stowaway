@@ -328,7 +328,7 @@ Building the sealed forecasts in parallel, every worker process hung forever at 
 
 **Nothing to install:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/harshbhx/stowaway?quickstart=1)
 
-The Codespace installs what CI installs: the pipeline with Relate 1.5.0, the Relate CLI, pnpm and the site's packages. When it is ready, everything below works in its terminal: `stowaway verify`, the `relate` queries, `pnpm test`, and `pnpm dev`, which opens the site on a forwarded port. The same container is built and checked in CI ([`.devcontainer/`](.devcontainer), [`devcontainer.yml`](.github/workflows/devcontainer.yml)), and it works in any editor that opens dev containers.
+The Codespace installs what CI installs: the pipeline with Relate 1.5.0, the latest Relate CLI, pnpm and the site's packages. When it is ready, everything below works in its terminal: `stowaway verify`, the `relate` queries, `pnpm test`, and `pnpm dev`, which opens the site on a forwarded port. The same container is built and checked in CI ([`.devcontainer/`](.devcontainer), [`devcontainer.yml`](.github/workflows/devcontainer.yml)), and it works in any editor that opens dev containers.
 
 **Verify the result in one command** (Python 3.10+; no download, no rebuild, about 30 seconds):
 
@@ -431,7 +431,7 @@ relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, 
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | Ten rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 93 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 49 decisions, each with what was turned down |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 50 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4.2, "Night watch, with Pip", built on Astryx), the animated mark and the brand kit |

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs once when the dev container is created. Installs what CI installs, in the same versions:
-# the pipeline (Python), the Relate CLI 1.5.0, pnpm (from package.json's packageManager) and the site.
+# the pipeline (Python, with the Relate 1.5.0 bindings it pins), the latest Relate CLI, pnpm (from package.json's packageManager) and the site.
 # Nothing here downloads or rebuilds the data: the committed store and capsules are used as they are.
 set -euo pipefail
 

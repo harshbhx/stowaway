@@ -2,6 +2,7 @@
 
 ## Unreleased (v4)
 
+- **Open it in GitHub Codespaces** (D50). A badge in the README opens the repository with everything installed: the pipeline with Relate 1.5.0, the Relate CLI, pnpm and the site's packages. `stowaway verify`, `relate` queries, `pnpm test` and `pnpm dev` (on a forwarded port) work at once. CI builds the same container and runs `stowaway verify` and the unit tests inside it.
 - **The agent's trail: every lookup kept in the graph** (D49). Each tool call the agent makes, built-in or Claude, is now a `ToolCall` node in the Relate graph in your tab. It is linked to the places and species it touched and to the answer written from it, following Relate's tool-call provenance recipe.
   - Under each answer, **Kept in the graph** draws that answer's lookups and what they touched, read back with Cypher. Point at a lookup or a place to follow the edges.
   - A new page, **[The agent's trail](https://stowaway.byharsh.cv/trail)**, lists every answer, how often each tool ran, acted or was refused, and what was looked at most, each with its query.

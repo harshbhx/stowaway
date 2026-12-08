@@ -46,6 +46,7 @@
 - [Results](#results)
 - [A bug we found in Relate](#a-bug-we-found-in-relate)
 - [Setup and run](#setup-and-run)
+- [Where the data lives](#where-the-data-lives)
 - [What's in this repository](#whats-in-this-repository)
 - [How it was built and checked](#how-it-was-built-and-checked)
 - [Statement of tools used](#statement-of-tools-used)
@@ -241,6 +242,7 @@ flowchart LR
 | `-[:RECORDED_IN {year}]->` 79,621 | a species first recorded in a place |
 | `-[:ROUTE {asOf, group, q, moved, eligible}]->` 160,200 | the 40 strongest routes into each place, per group and capsule, learned in Relate |
 | `-[:SEEN_IN {records}]->` 109,031 | GBIF already holds occurrence records of this species in this country (full store only) |
+| `-[:IN]->` 279 | a place in its world region, and a region in its continent |
 
 **Relate features doing real work:**
 
@@ -360,6 +362,24 @@ stowaway robustness     # the stress tests
 pytest pipeline/tests
 ```
 
+## Where the data lives
+
+The persistent store is one file in this repository, committed as built, so you can open it without building anything:
+
+| Path | What it holds |
+| --- | --- |
+| [`data/stowaway.rl`](data) | The Relate store, a single file (7.6 MB): 26,596 nodes and 349,131 relationships, every first record to 2023, the learned routes for 1980, 1990, 2000, 2010 and today, and the GBIF evidence |
+| [`data/capsules/1980.rl`, `1990.rl`, `2000.rl`, `2010.rl`](data/capsules) | Four sealed single-file stores, each holding records up to its year and nothing after it; open them with `--read-only` |
+| [`data/BUILD.json`](data/BUILD.json) | The node and relationship counts and the SHA-256 of every store, which `stowaway verify` checks |
+| [`apps/web/public/graph/`](apps/web/public/graph) | The export the website loads; your browser rebuilds the same graph from it in Relate's WebAssembly build and keeps it in the tab's private storage (OPFS) for the next visit |
+
+Look at the graph with the Relate CLI from a fresh clone:
+
+```sh
+relate -d data/stowaway.rl --read-only "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY nodes DESC"
+relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, count(*) AS n ORDER BY n DESC"
+```
+
 ## What's in this repository
 
 | Path | What |
@@ -387,9 +407,9 @@ pytest pipeline/tests
 | Tests | **31** pipeline tests (including `stowaway verify`), **116** unit tests (browser-graph parity, the agent's tools and planner on the real graph, the MCP server through an MCP client, colour contrast, the share pages against the sealed forecast), **60** browser tests (every page in a real browser checked with axe in both colour modes, phone widths, the main flows, Claude's tool loop against a stubbed API, a visit that leaves mid-build, and shared links), all run in CI |
 | [`docs/PREREG.md`](docs/PREREG.md) | The test, written down and hashed before it ran. Never edited since |
 | [`docs/PRD.md`](docs/PRD.md) | The problem, users, requirements and their status |
-| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Nine rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 90 findings, each fixed with a check, accepted as a limit, or still open |
+| [`docs/REDTEAM.md`](docs/REDTEAM.md) | Ten rounds of attacking our own entry, from the science to the design to Relate itself to an end-to-end product audit: 92 findings, each fixed with a check, accepted as a limit, or still open |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources and 22 experiments, including the ideas that failed |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 47 decisions, each with what was turned down |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 48 decisions, each with what was turned down |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
 | [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request |
 | [`DESIGN.md`](DESIGN.md), [`brand/`](brand) | The design system (version 4.2, "Night watch, with Pip", built on Astryx), the animated mark and the brand kit |
@@ -400,6 +420,7 @@ pytest pipeline/tests
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: Natural Earth (public domain).
 - **AI in the product (optional):** the Ask page can use Anthropic's Claude (Messages API with tool use; Sonnet 5.5 by default) with the visitor's own API key. The built-in planner and every other feature use no model.
 - **Third-party software:** the MCP TypeScript SDK, pandas, numpy, React, React Router, Vite, Vitest, Playwright, axe-core, Astryx (Meta's open-source design system), StyleX, Motion, Fumadocs, Next.js, Tailwind CSS, fontTools; motion patterns rewritten from React Bits and beUI (see [DESIGN.md](DESIGN.md), section 6); fonts Inter and Geist Mono (SIL OFL); design references read through getdesign.md (Linear, Vercel, Raycast).
+- **The demo film:** Remotion, from recordings of the live site; scenes built from bought getdesign.md HyperFrames video templates, filled with STOWAWAY's own tools, numbers and results and labelled as illustrations; voices from Sarvam's Bulbul v4; music written in code ([D48](docs/DECISIONS.md)).
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product makes no model calls unless a visitor brings their own Anthropic key to the Ask page.
 
 ## Cite, licence and credits

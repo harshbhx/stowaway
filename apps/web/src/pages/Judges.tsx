@@ -30,7 +30,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
   {
     n: "functionality", title: "Functionality", weight: "25",
     points: [
-      "Live at stowaway.byharsh.cv, no account, no server: the graph is built in your tab and kept in browser storage.",
+      "Live at stowaway.byharsh.cv, no account, no key: the graph is built in your tab and kept in browser storage. The one server route lets Claude answer on the site's key.",
       "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV, a printed briefing and share links, built from the Astryx design system end to end and usable on a phone.",
       "31 pipeline tests, 126 unit tests, 64 browser tests checked with axe in both colour modes and at phone width, all in CI.",
     ],
@@ -66,7 +66,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
 ];
 
 const FIRST: [string, string, ("agents" | "verdict")?][] = [
-  ["LLM features", "Ask STOWAWAY works with no key (a built-in planner). To let Claude drive, paste your own Anthropic key on the Ask page; the default model is Claude Sonnet 5.5 (Haiku 5.5 and Opus 5.5 can be chosen). The key goes only to api.anthropic.com."],
+  ["LLM features", "Claude answers on the Ask page with nothing to set up: it runs on the site's key, through one server route that sends only the site's own prompt and tools. The default model is Claude Sonnet 5.5 (Haiku 5.5 can be chosen; Opus 5.5 with your own key, which goes only to api.anthropic.com). Ask Pip explains any word on any page of the app. The built-in planner needs no model at all."],
   ["Where to look first", "The overview for your country, then a watch list from 2000 with Reveal pressed: the green marks are species that really arrived in the ten years after the list was made."],
   ["Agents", "The same 13 tools run as an MCP server for Claude Code, Claude Desktop or Cursor, and the site publishes llms.txt.", "agents"],
   ["Honesty", "The test was registered before it ran. It passed; most picks still miss, and the site shows the misses.", "verdict"],

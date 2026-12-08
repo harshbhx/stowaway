@@ -54,7 +54,7 @@ The landing page starts the worker immediately, so the graph is usually ready by
 
 ## Nothing leaves the tab
 
-The site makes no request to any server but its own static files: the fonts are served from the site, there is no analytics script, and every query runs in the worker. End-to-end tests open each page in a real browser and fail on any console error ([`apps/web/e2e/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/e2e)).
+The site makes no request to any server but its own: the fonts are served from the site, there is no analytics script, and every query runs in the worker. The one exception is Claude: when a visitor asks Claude, on the Ask page or in Ask Pip, the question and the compact results of its tools go to Anthropic through the site's one server route, `/api/claude`, which keeps no record (or straight to `api.anthropic.com` with the visitor's own key). See [Agents and MCP](/docs/agents#the-sites-key). End-to-end tests open each page in a real browser and fail on any console error ([`apps/web/e2e/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/e2e)).
 
 ## Tested in a real browser
 

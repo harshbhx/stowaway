@@ -76,8 +76,8 @@ export function Landing() {
     ["Will every species on my list cause harm?", "No. A foreign species is not always harmful, and STOWAWAY can't tell which ones will be. It tells you which are most likely to turn up; local experts decide which matter."],
     ["How do you know it works?", "We wrote the test down before running it: cut the records at the end of 1990 and of 2000, make lists with nothing after the cut, and count what really arrived in the next ten years. The lists found about twice as many arrivals as two simple rules. The scorecard shows every number, and the misses."],
     ["Where does the data come from?", "First records from FirstRecords v4.0 (Seebens and colleagues, on Zenodo, CC BY 4.0), and present-day records and common names from GBIF."],
-    ["Is anything I do sent anywhere?", "No. The whole graph is built and searched inside your browser tab, and your shortlist stays in this browser. If you choose to let Claude answer on the Ask page, your question and your own key go to Anthropic, nowhere else."],
-    ["Does it cost anything?", "No. There is no account and no server. It is open source."],
+    ["Is anything I do sent anywhere?", "Only what you ask Claude. The whole graph is built and searched inside your browser tab, and your shortlist stays in this browser. When you ask Claude, on the Ask page or with Ask Pip, your question and the short results of its lookups go to Anthropic through the site, which keeps no record of them. With your own key, they go straight from your browser to Anthropic."],
+    ["Does it cost anything?", "No. There is no account, and asking Claude is free: the site pays for it. It is open source."],
   ];
   const hello = pipOn && !isClosed("hello");
 
@@ -197,7 +197,7 @@ export function Landing() {
         </section>
 
         <section className="section" aria-labelledby="who-h">
-          <SiteHead split id="who-h" title="Who it's for">People who can't watch for everything and need a short list they can explain. No account, and nothing leaves your browser.</SiteHead>
+          <SiteHead split id="who-h" title="Who it's for">People who can't watch for everything and need a short list they can explain. No account, and the records stay in your browser.</SiteHead>
           <Grid columns={{ minWidth: 260, max: 3 }} gap={4}>
             {WHO.map(([t, b]) => (
               <Card key={t} height="100%">

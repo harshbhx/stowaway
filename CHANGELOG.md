@@ -2,6 +2,21 @@
 
 ## Unreleased (v4)
 
+- **Claude with nothing to set up: the site's own key** (D51). The site has one server route, `/api/claude`, a Cloudflare Worker that lets Claude answer on the site's Anthropic key, so visitors need no key of their own.
+  - The route adds the site's own system prompt and 13 tools (`apps/web/worker/agent-spec.json`, generated from the agent's source and checked by a test), so the key can't be used for anything else.
+  - Same-origin only, two models (Claude Sonnet 5.5 by default, or Haiku 5.5), at most 60 messages and 400 KB per request, 20 requests a minute per visitor and 240 for the whole site, and no logging.
+  - The key is a Worker secret; it is not in the repo, in GitHub secrets or in the browser bundle. `pnpm dev` serves the same route with `ANTHROPIC_API_KEY` from your environment.
+  - Only your question and the compact results of the tools Claude calls go to Anthropic; the graph and every tool still run in your tab.
+  - **Use my own Anthropic key**, in the Ask page's side panel, still sends your key straight from your browser to `api.anthropic.com`, and adds Opus 5.5.
+- **Falls back to the built-in planner.** If the site's key is missing or refused, the Ask page says so and the built-in planner answers from then on.
+- **The Ask page, redesigned** (D52). It follows shadcn's AI Elements (conversation, message, chain of thought, tool, suggestion, prompt input with a model selector), built from Astryx's chat parts.
+  - **Who answers**, in the question box, picks the built-in planner or a Claude model; Claude is the default when the site's key is set up.
+  - Each answer has a trace: "Looked it up in 4 steps, 2.9 s" (with a clock that ticks while it works), opening onto one line per lookup, each opening onto what it was asked and the Cypher it ran.
+  - Answers have **Copy**, **Ask again** and **Answer looks wrong? Tell us**. You can ask by voice, and suggested next questions follow each answer.
+- **Pip, a companion on every app page, and Ask Pip** (D52). Pip sits in the bottom-right corner, breathes and looks around (still under reduced motion), says what each page is for the first time it opens in a visit, and names each lookup while the agent works.
+  - **Ask Pip** opens a side drawer (full screen on phones) that explains what something means, with suggested questions for the page. Select any word on a page and an **Ask Pip** button appears beside it.
+  - Words STOWAWAY uses are explained at once from its word list, with no model; anything else goes to Claude, which can look things up, with every lookup shown and kept in the trail. Without Claude, Pip says so and points to the Ask page and the word list.
+  - Pip's speech bubble is hidden from screen readers, because everything it says is in the page's own text. Turning Pip off leaves a plain **Explain** button.
 - **Open it in GitHub Codespaces** (D50). A badge in the README opens the repository with everything installed: the pipeline with Relate 1.5.0, the Relate CLI, pnpm and the site's packages. `stowaway verify`, `relate` queries, `pnpm test` and `pnpm dev` (on a forwarded port) work at once. CI builds the same container and runs `stowaway verify` and the unit tests inside it.
 - **The agent's trail: every lookup kept in the graph** (D49). Each tool call the agent makes, built-in or Claude, is now a `ToolCall` node in the Relate graph in your tab. It is linked to the places and species it touched and to the answer written from it, following Relate's tool-call provenance recipe.
   - Under each answer, **Kept in the graph** draws that answer's lookups and what they touched, read back with Cypher. Point at a lookup or a place to follow the edges.

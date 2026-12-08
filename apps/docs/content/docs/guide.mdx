@@ -3,11 +3,13 @@ title: User guide
 description: How to use STOWAWAY, step by step, with no technical background. What each screen shows, how to read a list and the map, and what the numbers mean.
 ---
 
-STOWAWAY answers one question: **which foreign insects, plants, animals and diseases are most likely to be found in your country next?** It gives you a short list, shows where each species would come from, and tells you how often its lists were right in the past. You don't need an account, and nothing you do leaves your browser.
+STOWAWAY answers one question: **which foreign insects, plants, animals and diseases are most likely to be found in your country next?** It gives you a short list, shows where each species would come from, and tells you how often its lists were right in the past. You don't need an account, and nothing you do leaves your browser unless you ask Claude a question.
 
 <Pip mood="idle" crate caption="Pip, the guide. Beetles like Pip cross the world hidden in cargo, the way many species on a watch list did." />
 
 **Meet Pip.** The first time you open a page of the app, a short note from Pip says what the page shows and one thing to try. After that the note waits, folded, as **Explain this page**, so the page itself comes first; close a note with its × and it stays closed. Words that may be new, like *route* or *first record*, have a small (i) beside them that explains them. If you'd rather not see Pip, turn **Pip, the guide** off in the sidebar: the notes keep their words, only the drawing goes. Pip never gives you a number or a warning; the page does that in plain text.
+
+**Ask Pip what something means.** Pip also sits in the bottom-right corner of every page of the app. Select any word on a page and press the **Ask Pip** button that appears beside it, or press Pip in the corner and type a question (Pip suggests a few that fit the page). Words the site uses are explained at once; anything else is answered by Claude, which shows every lookup it made. On a phone, Ask Pip fills the screen; close it to go back. With Pip turned off, an **Explain** button in the corner does the same.
 
 <Diagram
   width={1000}
@@ -114,13 +116,17 @@ This is how we checked the method. The [scorecard](/scorecard) does it for 30 pl
 - Which plants could reach Australia?
 - Add the top three for India to my shortlist.
 
-Above each answer, under **What it looked up in the records**, the agent lists every lookup it made, in order: the tool it used and a plain title (for example `watch_list`, *Rank the watch list*). Open one to see what it was asked, the Cypher it ran, and how many rows came back. Every number in the answer comes from those lookups. There are two ways to answer:
+Above each answer, under **What it looked up in the records**, a line such as *Looked it up in 4 steps, 2.9 s* sums up what the agent did (its clock ticks while it works). Open it to see every lookup it made, in order: the tool it used and a plain title (for example `watch_list`, *Rank the watch list*). Open one to see what it was asked, the Cypher it ran, and how many rows came back. Every number in the answer comes from those lookups. Under the answer, **Copy** copies it, **Ask again** asks the same question again, and **Answer looks wrong? Tell us** reports it. You can also ask by voice, and pick one of the suggested next questions.
+
+**Who answers**, in the question box, picks one of two ways to answer. Claude is chosen for you when the site's key is set up:
 
 | | Built-in | Claude |
 | --- | --- | --- |
-| Needs | Nothing | Your own Anthropic API key, pasted on the Ask page |
+| Needs | Nothing | Nothing on this site (it uses the site's key); or your own Anthropic key, if you switch on **Use my own Anthropic key** in the side panel |
 | Handles | The common questions above | Any question about the graph, and actions such as a what-if |
-| Where your question goes | Nowhere: it stays in your browser | To Anthropic, with your key, and nowhere else |
+| Where your question goes | Nowhere: it stays in your browser | To Anthropic, through the site's one server route, which keeps no record; or straight from your browser with your own key |
+
+If Claude can't answer on the site's key, the page says so and the built-in planner answers instead.
 
 Every lookup is also kept in the graph, with the answer it led to. Under an answer, open **Kept in the graph** to see a drawing: the answer, the lookups it was based on, and the places and species they touched. Point at a lookup to see what it touched, or at a place to see which lookups reached it. **Agent's trail** in the sidebar lists every answer kept in this browser, how often each tool ran, and what was looked at most. It stays between visits and never leaves your browser; **Clear the trail** removes it.
 
@@ -146,7 +152,7 @@ The full list, the same one the site's (i) tips use, is on [Words we use](/docs/
 
 ## Privacy and accessibility
 
-Everything is computed in your browser tab: there is no account, no analytics and no server that sees your choices. The site works with a keyboard and a screen reader, on a desktop and a phone, passes automated WCAG 2.2 AA checks in dark and light mode (switch with the sun or moon button), and respects your system's reduced-motion setting.
+Everything is computed in your browser tab: there is no account and no analytics. The one exception is Claude: when you ask Claude, on the Ask page or in Ask Pip, your question and the short results of its lookups go to Anthropic, through the site's one server route, which keeps no record (or straight from your browser, if you use your own key). The lists, the map, the built-in planner and the word list never leave your tab. The site works with a keyboard and a screen reader, on a desktop and a phone, passes automated WCAG 2.2 AA checks in dark and light mode (switch with the sun or moon button), and respects your system's reduced-motion setting.
 
 ## Something not working?
 

@@ -207,7 +207,7 @@ The site's pages follow the same rule as the app's: tiles are `Card` (or `Clicka
 | Country map | `ui/CountryMap.tsx` | Natural Earth country shapes (world-atlas, 110m) on an Equal Earth projection. Places with a route into the chosen place are shaded in five classes by rank, named "very weak" to "very strong" in the legend and the tooltips; lines for the strongest routes (ten on the overview and the map page, all on request); dots for islands and regions without a shape. Zoom, pan, tooltips, click to pick. Used on the overview, the map, the watch list and species |
 | Globe | `ui/Globe.tsx` | Canvas. 4,884 land dots on a near-equal-area grid, an orthographic view turned to the chosen place, arcs along great circles lifted towards the middle, one slow light per route. Drag to turn it. Colours from CSS variables |
 | The list | `ui/app/SpeciesList.tsx` | Astryx `List` rows: rank, species (everyday name first, scientific name in italics under it), a group `Token`, the places it would come from, a `ProgressBar` against number 1, and the outcome. Used on the watch list, species page, start page and overview |
-| Pip | `ui/pip/` | The guide (section 6a) |
+| Pip | `ui/pip/` | The guide and companion (section 6a): `Companion.tsx` in the corner of every app page, `voice.ts` for what it says, `ExplainDrawer.tsx` for Ask Pip |
 | Page note | `Guide` in `ui/pip/Guide.tsx` | On a muted Astryx `Card`: Pip, a title, two sentences and at most two actions; closes with ×, remembered per page; "Explain this page" brings it back |
 | A word's meaning | `Term` in `ui/Term.tsx` | The word with an Astryx info tip from `lib/words.ts`; used where a page first says the word |
 | Squares | `ui/PerHundred.tsx` | The track record as a frequency: a 10 by 10 grid, hits in green ("about 6 in 100"), or one square per species on a place's list |
@@ -223,7 +223,7 @@ The site's pages follow the same rule as the app's: tiles are `Card` (or `Clicka
 | Section head | `SiteHead` in `ui/kit.tsx` | A site section's display heading and its lede, side by side when there is room |
 | Detail panel | `ui/WatchDetail.tsx` in `DetailPanel` (`ui/app/AppPage.tsx`) | The panel beside a list: the chosen species as a `MetadataList`, its routes as a `Table`, its journey and a what-if in `Collapsible`s, and its map; a `BottomSheet` on a phone |
 | Status pill | `fx/Island.tsx` | Names each Relate query as it finishes, with rows and milliseconds |
-| Ask | `pages/Ask.tsx` | Astryx Chat parts: the question as a `ChatMessage` bubble, every lookup in `ChatToolCalls` (the tool, a plain title, and the Cypher one click away), the answer on a `Card`, and a `ChatComposer`. `styles/ask.css` holds only the answer's Markdown |
+| Ask | `pages/Ask.tsx`, `ui/agent/Turn.tsx`, `ui/agent/Trace.tsx` | In the shape of shadcn's AI Elements (Conversation, Message, Chain of Thought, Tool, Suggestion, Prompt Input with a model selector), built from Astryx's chat parts so the site stays one design system. The question is a `ChatMessage` bubble; the trace is a summary line ("Looked it up in 4 steps, 2.9 s", a clock ticking while it runs) that opens onto one `Collapsible` line per lookup (tool, plain title, queries, rows, ms), each opening onto what it was asked and the Cypher; then the answer, with Copy, Ask again and "Answer looks wrong? Tell us"; then suggested next questions. The `ChatComposer` holds a **Who answers** `Selector` (the built-in planner or a Claude model) and dictation |
 
 ## 6a. Pip, the guide
 
@@ -231,9 +231,11 @@ Pip is a small beetle that crossed the world hidden in cargo, the way many speci
 
 - **Look.** An orange shell (the insects label colour: Pip is an insect) with a darker seam and four spots, a slate head that reads on black and on white, big eyes, rosy cheeks, two antennae with orange tips. In the crate pose, Pip peeks out of a wooden cargo crate with this-way-up marks and no letters.
 - **Moods** follow what the page is doing: *idle* by default; *thinking* (eyes up, three dots) while the agent works; *searching* (a magnifying glass) on loading screens; *happy* (closed smiling eyes) at the end of the start page and on the track record step; *curious* (a bent antenna and a question mark) on empty and lost pages; *concerned* (worried brows, a flat mouth; calm, never alarmed) on errors.
-- **Where:** the start page's hero (in the crate, with a hello you can close), one per step of how it works, the closing band; every app page's note; the loading card; the agent's pending and failed answers; the empty shortlist and the empty list; the not-found page; the sidebar's switch; the docs' guide and glossary.
-- **Rules.** Pip is pulled, not pushed: a page's note opens by itself only the first time that page is seen, then waits folded as "Explain this page"; every note closes and stays closed, and **Pip, the guide** in the sidebar turns Pip off everywhere while the notes keep their words. Pip never carries a number, a warning or an answer: the page says those in plain text (Mailchimp's rule for Freddie). Pip is decorative (`aria-hidden`); nothing is said only by Pip's face. No red on Pip, no Pip on charts or maps.
-- **Motion.** A blink every six seconds, eyes that follow the pointer where asked (the hero, page notes, not found), antennae that lean on hover. All of it stops under reduced motion.
+- **Where:** the start page's hero (in the crate, with a hello you can close), one per step of how it works, the closing band; every app page's note; the companion in the bottom-right corner of every app page, and the Ask Pip drawer it opens; the loading card; the agent's pending and failed answers; the empty shortlist and the empty list; the not-found page; the sidebar's switch; the docs' guide and glossary.
+- **Rules.** Pip is pulled, not pushed: a page's note opens by itself only the first time that page is seen, then waits folded as "Explain this page"; every note closes and stays closed, and **Pip, the guide** in the sidebar turns Pip off everywhere while the notes keep their words. Pip never carries a number, a warning or an answer that isn't also in the page's own text: the page says those in plain text (Mailchimp's rule for Freddie). Pip's face is decorative (`aria-hidden`); nothing is said only by Pip. No red on Pip, no Pip on charts or maps.
+- **The companion** (`ui/pip/Companion.tsx`, `voice.ts`). Pip in the corner narrates real work only: it echoes the visitor's question and names each lookup while it runs, never reasoning it didn't do. It greets once per page per visit, saying what the page is for, with one tip if the visitor lingers, and nothing more. Its speech bubble is `aria-hidden`, because everything it says is also in the page's text. Pressing Pip, or the **Ask Pip** button beside any selected words, opens the Ask Pip drawer. Turned off in the sidebar, Pip leaves a plain "Explain" button in its place.
+- **Ask Pip** (`ui/pip/ExplainDrawer.tsx`). A side drawer that explains what something means: a word from `lib/words.ts` at once, with no model; anything else from Claude, with every lookup shown as on the Ask page. On a desktop it is non-modal, so the page stays usable and the visitor can keep selecting words; on a phone it is full-width.
+- **Motion.** A blink every six seconds, eyes that follow the pointer where asked (the hero, page notes, not found, the companion), antennae that lean on hover; the companion breathes and looks around. All of it stops under reduced motion, where the companion keeps still.
 
 ## 7. Motion
 
@@ -245,7 +247,8 @@ Pip is a small beetle that crossed the world hidden in cargo, the way many speci
 | Numbers count up | Stats | Once, when first shown |
 | The status pill stretches | Top bar | Spring, when a query finishes |
 | The mark | Top bar | Section 2 |
-| Pip blinks, and looks at the pointer | Hero, page notes, not found | Section 6a |
+| Pip blinks, and looks at the pointer | Hero, page notes, not found, the companion | Section 6a |
+| Pip breathes and looks around | The companion, on every app page | Section 6a |
 
 With reduced motion everything is still: the globe jumps to the place and draws its routes at once, and nothing loops.
 

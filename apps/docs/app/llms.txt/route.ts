@@ -9,14 +9,14 @@ const REPO = 'https://github.com/harshbhx/stowaway';
 // the agent and MCP server, and the data files. Kept short; /llms-full.txt has every docs page in full.
 const HEAD = `# STOWAWAY
 
-> Which invasive species reaches your country next? A Relate graph (Neo4j's embedded graph database) of 79,621 first records of 26,303 foreign species in 267 places. It learns routes between places in Cypher, ranks the species likely to be recorded in a place next, explains each one by its routes, and grades its own past lists against what really arrived (a pre-registered test: 2.4 to 2.7 times the "most widespread species" rule). Everything runs in the browser; an agent and an MCP server expose the same tools.
+> Which invasive species reaches your country next? A Relate graph (Neo4j's embedded graph database) of 79,621 first records of 26,303 foreign species in 267 places. It learns routes between places in Cypher, ranks the species likely to be recorded in a place next, explains each one by its routes, and grades its own past lists against what really arrived (a pre-registered test: 2.4 to 2.7 times the "most widespread species" rule). The graph and every query run in the browser; an agent and an MCP server expose the same tools.
 
 Data: FirstRecords v4.0 (Seebens & Renard Truong 2026, doi:10.5281/zenodo.18759840, CC BY 4.0) and GBIF occurrence counts. Most picks on any list still miss: treat lists as what to watch, not predictions.
 
 ## Views (URL parameters are stable)
 
 - [Overview](${SITE}/dashboard): the visitor's place at a glance: top species, strongest route in, species within 800 km, how the method did there last time. The place is picked once and kept in the browser.
-- [Ask the agent](${SITE}/ask): questions in plain words; \`?q=\` asks one on arrival. Built-in planner (no key) or Claude with the visitor's own Anthropic key.
+- [Ask the agent](${SITE}/ask): questions in plain words; \`?q=\` asks one on arrival. Built-in planner (no key) or Claude, which runs on the site's own Anthropic key (or the visitor's own, if they add it). The site's one server route, \`/api/claude\`, exists only for the site's own pages (same-origin, the site's fixed prompt and tools); it is not an API for other agents: use the MCP server below.
 - [Agent's trail](${SITE}/trail): every lookup and answer the agent made in this browser, kept in the graph as (:Session)-[:HAS_CALL]->(:ToolCall)-[:TOUCHED]->(:Region|:Taxon) and (:Answer)-[:BASED_ON]->(:ToolCall), readable with run_cypher.
 - [Watch list](${SITE}/watch?place=118&year=2023&group=all): \`place\` (Region id, see /graph/places.json), \`year\` (1980, 1990, 2000, 2010, or 2023 for today), \`group\` (all, insects, plants, other), \`reveal=1\` (past years: mark what arrived), \`view=graph\`.
 - Shared list: ${SITE}/s/<place id> opens today's list of all species for that place; its link preview names the top three (a static page with that place's card).

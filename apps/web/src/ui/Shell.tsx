@@ -6,14 +6,11 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { MobileNav } from "@astryxdesign/core/MobileNav";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
@@ -22,13 +19,14 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Pip } from "./pip/Pip";
 import { usePipPrefs } from "./pip/prefs";
 import { localShortlist } from "../agent/shortlist";
-import { building, useEngine } from "../engine/client";
+import { EngineCard, ProgressLine } from "./app/Progress";
 import { useHome } from "../lib/place";
 import { A } from "./kit";
 import { BrandMark, Mark } from "./Mark";
-import { PlacePicker } from "./controls";
-import { Book, Bookmark, Chat, Github, Home, ListIcon, MapIcon, Moon, Search, Shield, Sun, Trail } from "./icons";
+import { PickerWait, PlacePicker } from "./controls";
+import { Book, Bookmark, Github, Home, Moon, Shield, Sun, Trail } from "./icons";
 import { Companion } from "./pip/Companion";
+import { SECTIONS } from "./app/pages";
 import { useMode } from "./theme";
 
 export const REPO = "https://github.com/harshbhx/stowaway";
@@ -133,44 +131,7 @@ function PipSwitch() {
   );
 }
 
-function EngineStatus() {
-  const { info, stage, error } = useEngine();
-  return (
-    <Card variant="muted" padding={3}>
-      <div role="status" aria-live="polite">
-        {error ? (
-          <VStack gap={1}>
-            <HStack gap={2} vAlign="center"><StatusDot variant="error" label="Error" /><Text weight="semibold">The graph could not start</Text></HStack>
-            <Text type="supporting">{error}</Text>
-          </VStack>
-        ) : !info ? (
-          <VStack gap={2}>
-            <Text weight="semibold">{building(stage.stage) ? "Preparing the graph" : "Opening the graph"}</Text>
-            <Text type="supporting">
-              {building(stage.stage)
-                ? "First visit only: Relate is building 79,621 records in your browser. Lists already show the sealed forecast."
-                : "Starting Relate in this tab and opening the graph your browser keeps."}
-            </Text>
-            <ProgressBar label={stage.label} value={Math.round(stage.pct * 100)} max={100} />
-          </VStack>
-        ) : (
-          <VStack gap={1}>
-            <HStack gap={2} vAlign="center"><StatusDot variant="success" label="Ready" /><Text weight="semibold">Graph ready</Text></HStack>
-            <Text type="supporting">Relate {info.version}, {info.records.toLocaleString("en")} first records, in this tab</Text>
-          </VStack>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-const APP_NAV: { href: string; label: string; icon: typeof Home; match?: string[] }[] = [
-  { href: "/dashboard", label: "Overview", icon: Home },
-  { href: "/map", label: "Map of routes", icon: MapIcon, match: ["/map", "/routes"] },
-  { href: "/watch", label: "Watch list", icon: ListIcon },
-  { href: "/species", label: "Follow a species", icon: Search },
-  { href: "/ask", label: "Ask the agent", icon: Chat },
-];
+const APP_NAV = SECTIONS.slice(0, 5);
 
 export function AppFrame({ children }: { children?: ReactNode }) {
   const { pathname, search } = useLocation();
@@ -194,12 +155,12 @@ export function AppFrame({ children }: { children?: ReactNode }) {
       header={<SideNavHeading icon={<BrandMark size={24} />} heading="STOWAWAY" headingHref="/" />}
       topContent={
         <div className="side-place">
-          {places && id != null ? <PlacePicker places={places} value={id} onChange={pickHome} label="Your place" /> : <span className="small quiet">Loading places</span>}
+          {places && id != null ? <PlacePicker places={places} value={id} onChange={pickHome} label="Your place" /> : <PickerWait label="Your place" />}
         </div>
       }
       footer={
         <div className="side-foot">
-          <EngineStatus />
+          <EngineCard />
           <PipSwitch />
           <div>
             <SideNavItem size="sm" label="For judges" href="/judges" icon={<Icon icon={Shield} size="sm" />} isSelected={false} />
@@ -221,7 +182,10 @@ export function AppFrame({ children }: { children?: ReactNode }) {
   );
   return (
     <AppShell sideNav={nav} height="fill" contentPadding={0}>
-      <div id="content" className="app-main" tabIndex={-1}>{children ?? <Outlet />}</div>
+      <div id="content" className="app-main" tabIndex={-1}>
+        <ProgressLine />
+        {children ?? <Outlet />}
+      </div>
       <Companion />
     </AppShell>
   );

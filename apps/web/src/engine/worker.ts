@@ -17,6 +17,9 @@ let ready: Promise<EngineInfo> | null = null;
 // One load per capsule and one genome load, however many callers ask at once:
 // two concurrent loads would create every route twice and double its weight in the score.
 const routeLoads = new Map<number, Promise<number>>();
+// Today's routes, fetched during a first visit's build (the network is idle while the graph is built), so the
+// first list after "Graph ready" waits only for loading them, not for the download too.
+const routeFiles = new Map<number, Promise<RoutesFile>>();
 let genomeLoad: Promise<void> | null = null;
 // Evidence loads run one after another, so the same place is never loaded twice.
 let seenChain: Promise<unknown> = Promise.resolve();
@@ -34,16 +37,61 @@ async function json<T>(name: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** A download read as it arrives, so the first visit can show how far along it is. `seen` is told the bytes
+ *  so far after every chunk. The body is passed on untouched, so the wasm still compiles while it streams. */
+async function counted(url: string, seen: (bytes: number) => void, signal?: AbortSignal): Promise<Response> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`could not fetch ${url.split("/").pop()}: ${res.status}`);
+  if (!res.body) return res;
+  let got = 0;
+  const body = res.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, out) {
+      got += chunk.byteLength;
+      seen(got);
+      out.enqueue(chunk);
+    },
+  }));
+  return new Response(body, { status: res.status, headers: { "content-type": res.headers.get("content-type") ?? "application/octet-stream" } });
+}
+
+const MB = (n: number) => (n / 1e6).toFixed(1);
+
 async function boot(id: number): Promise<EngineInfo> {
   const t0 = performance.now();
   progress(id, "manifest", "Starting Relate in this tab", 0.01);
-  await init({ module_or_path: wasmUrl });
+  // A first visit downloads Relate (the wasm) and the first records. Both start at once; if the browser already
+  // keeps the graph, the records download is dropped as soon as that is known. Until the graph is built, the
+  // bar counts their bytes: the first 45% of the bar is the two downloads, the rest is building the graph.
+  const WASM = __WASM_BYTES__ || 7.4e6;
+  const CORE = __CORE_BYTES__ || 2.7e6;
+  let gotWasm = 0;
+  let gotCore = 0;
+  let needCore = false;
+  let last = 0; // when the bar was last told
+  let floor = 0; // how far the bar has got: a later step never moves it back
+  // A first visit is assumed until the store says otherwise: both downloads count toward the bar together.
+  // Nothing is said for the first 250 ms, so a reopen (Relate from the browser's cache) never claims to download.
+  const tell = () => {
+    const now = performance.now();
+    if (now - last < 90 || now - t0 < 250) return;
+    last = now;
+    const total = WASM + CORE;
+    const f = Math.min(0.99, (gotWasm + gotCore) / total);
+    const label = `(${MB(gotWasm + gotCore)} of ${MB(total)} MB)`;
+    if (needCore) progress(id, "download", `Downloading the first records ${label}`, (floor = Math.max(floor, 0.03 + 0.42 * f)));
+    else if (gotWasm < WASM) progress(id, "manifest", `Downloading Relate and the records ${label}`, (floor = Math.max(floor, 0.01 + 0.44 * f)));
+  };
+  const stop = new AbortController();
+  const coreFile = counted(`${BASE}core.json`, (b) => ((gotCore = b), tell()), stop.signal).then((r) => r.text());
+  coreFile.catch(() => undefined); // dropped when the graph is already kept
+  await init({ module_or_path: counted(wasmUrl, (b) => ((gotWasm = b), tell())).then((r) => new Response(r.body, { headers: { "content-type": "application/wasm" } })) });
+  gotWasm = WASM;
   const manifest = await json<{ sha256: string; builtAt: string; capsules: number[]; counts: Record<string, number> }>("manifest.json");
   // bump LOADER when the browser graph changes shape, so an old cached store is not reused
   const LOADER = 4;
   const name = `opfs://stowaway-${manifest.sha256.slice(0, 16)}-v${LOADER}`;
   let storage: EngineInfo["storage"] = "browser storage (OPFS)";
-  progress(id, "open", "Opening browser storage", 0.02);
+  progress(id, "open", "Opening browser storage", Math.max(0.02, floor));
   try {
     db = await RelateDb.open(name);
   } catch {
@@ -56,16 +104,41 @@ async function boot(id: number): Promise<EngineInfo> {
   const has = exec("MATCH (m:Meta) RETURN m.sha256 AS sha");
   if (!has.error && (has.rows[0] as { sha?: string } | undefined)?.sha === manifest.sha256) {
     fromCache = true;
+    stop.abort();
     progress(id, "cached", "Graph found in browser storage", 0.95);
   } else {
     // Not a finished graph of this export: start from an empty store. A visit that left mid-build (tab closed,
     // page reloaded) can leave constraints and part of the records behind without the Meta node, and building
     // on top of that fails with ConstraintAlreadyExists on every later visit.
     db.reset();
-    progress(id, "download", "Downloading 79,621 first records", 0.03);
-    const core = await json<Core>("core.json");
+    needCore = true;
+    last = 0;
+    tell();
+    const core = JSON.parse(await coreFile) as Core;
     groups = core.groups;
-    loadCore(exec, core, (label, pct) => progress(id, pct < 0.05 ? "places" : pct < 0.92 ? "species" : "indexes", label, pct));
+    // The network is idle while the graph is built: fetch what the first page asks for next (today's routes and
+    // GBIF's evidence), then let the worker turn once so the requests go out before the build holds it.
+    const today = json<RoutesFile>("routes-2023.json");
+    today.catch(() => undefined); // fetched again when needed
+    routeFiles.set(2023, today);
+    seenFile ??= json<SeenFile>("seen.json").catch((e) => {
+      seenFile = null;
+      throw e;
+    });
+    seenFile.catch(() => undefined);
+    await new Promise((go) => setTimeout(go, 0));
+    // building the graph is the next 43% of the bar
+    loadCore(exec, core, (label, pct) => progress(id, pct < 0.05 ? "places" : pct < 0.92 ? "species" : "indexes", label, Math.max(floor, 0.45 + 0.43 * pct)));
+    // Then today's routes, which nearly every page asks for first. Loading them here keeps one bar and one wait, so
+    // "Graph ready" means the first list can be ranked at once. If they fail, a page loads them when it asks.
+    try {
+      const early = routeFiles.get(2023);
+      routeFiles.delete(2023);
+      const file = (await early?.catch(() => null)) ?? (await json<RoutesFile>("routes-2023.json"));
+      loadRoutes(exec, file, groups, (done, of) => progress(id, "indexes", `Loading today's routes (${done.toLocaleString("en")} of ${of.toLocaleString("en")})`, 0.88 + 0.11 * (done / of)));
+    } catch {
+      // loaded on demand instead
+    }
   }
   const s = stats(exec);
   info = {
@@ -96,8 +169,10 @@ function ensureRoutes(id: number, asOf: number): Promise<number> {
 
 async function loadRoutesOnce(id: number, asOf: number): Promise<number> {
   if (routesLoaded(exec, asOf)) return 0;
-  progress(id, "routes", `Loading the ${asOf === 2023 ? "today" : asOf} routes`, 0.4);
-  const file = await json<RoutesFile>(`routes-${asOf}.json`);
+  progress(id, "routes", `Loading ${asOf === 2023 ? "today's" : `the ${asOf}`} routes`, 0.4);
+  const early = routeFiles.get(asOf);
+  routeFiles.delete(asOf);
+  const file = (await early?.catch(() => null)) ?? (await json<RoutesFile>(`routes-${asOf}.json`));
   const n = loadRoutes(exec, file, groups);
   const s = stats(exec);
   if (info) Object.assign(info, s);

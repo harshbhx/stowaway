@@ -21,12 +21,13 @@ import { localShortlist } from "../../agent/shortlist";
 import type { AgentEvent } from "../../agent/steps";
 import type { AgentHost, Offer, ToolContext } from "../../agent/tools";
 import { sessionId, TrailRecorder } from "../../agent/trail";
-import { engine } from "../../engine/client";
+import { engine, useEngineStatus } from "../../engine/client";
 import { WORDS } from "../../lib/words";
 import { OfferCard } from "../agent/Turn";
 import { Trace, type TraceItem } from "../agent/Trace";
 import { A } from "../kit";
 import { Pip } from "./Pip";
+import { Bar } from "../app/Progress";
 import type { PipMood } from "./pipSvg";
 import { GREETINGS, lineFor, pip, SUGGESTIONS, usePip } from "./voice";
 import "../../styles/ask.css";
@@ -78,13 +79,24 @@ function faceOf(t: Explained | undefined, busy: boolean): PipMood {
   return t?.answer ? "happy" : "curious";
 }
 
+/** The graph is still opening (a first visit): the same gliding bar as the sidebar's, with what it is doing. */
+function GraphWait() {
+  const { stage } = useEngineStatus();
+  return (
+    <div role="status" className="explain-wait">
+      <Text type="supporting" color="secondary">Getting the records ready in your browser first. This happens on your first visit only.</Text>
+      <Bar value={stage.pct > 0 ? Math.round(stage.pct * 100) : null} label={stage.label} />
+    </div>
+  );
+}
+
 function Reply({ t, graph }: { t: Explained; graph: boolean }) {
   const running = t.answer === null && !t.error;
   const waiting = running && !graph && t.items.some((i) => i.type === "step" && i.step.status === "running");
   return (
     <VStack gap={3}>
       <Trace items={t.items} running={running} ms={t.ms} since={t.started} />
-      {waiting && <div role="status"><Text type="supporting" color="secondary">Getting the records ready in your browser first. This happens on your first visit only.</Text></div>}
+      {waiting && <GraphWait />}
       {t.error ? (
         <Banner status="warning" title="No answer this time" description={t.error} />
       ) : running ? (

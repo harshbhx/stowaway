@@ -152,8 +152,9 @@ export function routesLoaded(exec: Exec, asOf: number): boolean {
   return Boolean(r.rows[0]?.loaded);
 }
 
-export function loadRoutes(exec: Exec, file: RoutesFile, groups: string[]): number {
+export function loadRoutes(exec: Exec, file: RoutesFile, groups: string[], onProgress: (done: number, of: number) => void = () => {}): number {
   for (let i = 0; i < file.routes.length; i += 8000) {
+    onProgress(i, file.routes.length);
     must(
       exec,
       `MATCH (r:Region) WITH r ORDER BY r.idx WITH collect(r) AS regs

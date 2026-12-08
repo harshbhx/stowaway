@@ -3,18 +3,22 @@
 // Pip drawer. Select a word anywhere and an "Ask Pip" button appears beside it. What Pip says is in the
 // page's own text too, so the bubble is hidden from screen readers; the button and the drawer are not.
 // With Pip turned off in the sidebar, a plain "Explain" button stays.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Help } from "../icons";
+import { engine } from "../../engine/client";
+import { useOpening, useTween } from "../app/Progress";
 import { ExplainDrawer } from "./ExplainDrawer";
 import { Pip } from "./Pip";
 import { usePipPrefs } from "./prefs";
 import { GREETINGS, lineFor, pip, TIPS, usePip } from "./voice";
 
 const SAID = "stowaway.pip.said";
+const phone = () => matchMedia("(max-width: 720px)").matches;
+const graphOpening = () => !engine.info && !engine.error && engine.stage.pct > 0;
 const MIN = 2;
 const MAX = 80;
 
@@ -115,6 +119,9 @@ export function Companion() {
   const { pathname } = useLocation();
   const { on } = usePipPrefs();
   const { line, mood, open, busy } = usePip();
+  // while the graph opens for the first time, a ring round Pip fills with it (on a phone, the only sign of it)
+  const opening = useOpening();
+  const ring = useTween(opening == null ? 100 : opening * 100);
   const [shown, setShown] = useState(false);
   const tucked = useTucked();
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -124,7 +131,8 @@ export function Companion() {
     if (!on) return;
     const hello = lineFor(GREETINGS, pathname);
     const tip = lineFor(TIPS, pathname);
-    const a = hello ? setTimeout(() => !said(`hello:${pathname}`) && !pip.get().open && pip.say(hello, "happy", 8000), 900) : undefined;
+    // on a phone, while the first-visit loader fills the screen, Pip keeps quiet: its bubble would cover the progress
+    const a = hello ? setTimeout(() => !(phone() && graphOpening()) && !said(`hello:${pathname}`) && !pip.get().open && pip.say(hello, "happy", 8000), 900) : undefined;
     idle.current = tip ? setTimeout(() => !pip.get().line && !pip.get().open && !said(`tip:${pathname}`) && pip.say(tip, "curious", 9000), 45000) : undefined;
     return () => {
       clearTimeout(a);
@@ -151,7 +159,7 @@ export function Companion() {
           </div>
         )}
         {on ? (
-          <button type="button" className={busy ? "pip-launch is-busy" : "pip-launch"} aria-label="Ask Pip what something means" aria-expanded={open} onClick={() => (open ? pip.close() : pip.open())}>
+          <button type="button" className={`pip-launch${busy ? " is-busy" : ""}${opening != null ? " is-opening" : ""}`} style={opening != null ? ({ "--p": ring / 100 } as CSSProperties) : undefined} aria-label="Ask Pip what something means" aria-expanded={open} onClick={() => (open ? pip.close() : pip.open())}>
             <Pip mood={line?.mood ?? mood} size={56} follow className={busy ? "pip-alive pip-busy" : "pip-alive"} />
           </button>
         ) : (

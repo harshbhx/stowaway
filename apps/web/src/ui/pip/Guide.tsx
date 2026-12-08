@@ -27,7 +27,7 @@ export function Guide({ id, title, children, mood = "idle", action }: { id: stri
     );
   }
   return (
-    <Card variant="muted" padding={4}>
+    <Card variant="muted" padding={4} className="guide-note">
       <aside aria-label={title}>
         <HStack gap={4} vAlign="start">
           <Pip mood={mood} size={56} follow />

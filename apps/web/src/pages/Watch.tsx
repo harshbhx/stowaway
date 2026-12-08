@@ -14,6 +14,7 @@ import { Section } from "@astryxdesign/core/Section";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
@@ -295,13 +296,16 @@ export function Watch() {
               <SegmentedControlItem value="graph" label="Graph" />
             </SegmentedControl>
           }
-          endContent={<Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : `${ranked.length} species`}</Text>}
+          endContent={<Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : !rows ? "Ranking the list" : `${ranked.length} species`}</Text>}
         />
 
         {view === "graph" && rows ? (
           <Card padding={4}><GraphView rows={ranked} target={tn} /></Card>
         ) : loading && !rows ? (
-          <VStack gap={2} padding={4}>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}</VStack>
+          <VStack gap={2} padding={4}>
+            <div className="ranking" role="status"><Spinner size="sm" aria-label="Working" /><Text type="supporting" color="secondary">Ranking species by their routes into {tn}, in Relate in this tab</Text></div>
+            {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}
+          </VStack>
         ) : ranked.length === 0 ? (
           <EmptyState title="Nothing on this list" description={`No ${fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into ${tn} by ${yearLabel(year)}.`} />
         ) : (

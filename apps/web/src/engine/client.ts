@@ -134,6 +134,11 @@ const getSnapshot = () => {
   return snapshot;
 };
 
+/** Live engine status, without starting the engine: for parts that only report on it (Pip's ring). */
+export function useEngineStatus() {
+  return useSyncExternalStore(engine.subscribe, getSnapshot);
+}
+
 /** Live engine status; starts the engine on first use. */
 export function useEngine() {
   const s = useSyncExternalStore(engine.subscribe, getSnapshot);

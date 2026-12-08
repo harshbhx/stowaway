@@ -9,6 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { AppTheme } from "./ui/theme";
 import { AppFrame, SiteShell } from "./ui/Shell";
 import { Pip } from "./ui/pip/Pip";
+import { Booted } from "./lib/boot";
 import { HomePlaceProvider } from "./lib/place";
 import { TODAY } from "./lib/lists";
 import { listPath } from "./lib/share-page";
@@ -27,12 +28,19 @@ const Judges = page(() => import("./pages/Judges"), "Judges");
 const Scorecard = page(() => import("./pages/Scorecard"), "Scorecard");
 const Engine = page(() => import("./pages/Engine"), "Engine");
 
+/** While a page's code loads (the first time it is opened in a visit): the page's own outline, shown only
+ *  if the wait is long enough to notice, so a quick load never flashes it. */
 function PageFallback() {
   return (
     <div className="page-wait" role="status" aria-label="Loading the page">
-      <Skeleton height={36} width="40%" />
-      <Skeleton height={18} width="70%" />
-      <Skeleton height={280} />
+      <div className="page-wait-head">
+        <Skeleton height={28} width={220} />
+        <Skeleton height={14} width="min(560px, 80%)" index={1} />
+      </div>
+      <div className="page-wait-body">
+        <Skeleton height={150} index={2} />
+        <div className="page-wait-row"><Skeleton height={200} index={3} /><Skeleton height={200} index={4} /></div>
+      </div>
     </div>
   );
 }
@@ -60,7 +68,9 @@ function SharedList() {
   return <Navigate to={/^\d+$/.test(id) ? listPath(id, TODAY) : "/watch"} replace />;
 }
 
-const lazyPage = (el: JSX.Element) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
+// Booted sits beside the page inside its Suspense boundary, so it commits (and the boot layer fades) only once the
+// page's code has loaded and the page has rendered.
+const lazyPage = (el: JSX.Element) => <Suspense fallback={<PageFallback />}><Booted />{el}</Suspense>;
 
 export function App() {
   return (
@@ -69,11 +79,11 @@ export function App() {
         <HomePlaceProvider>
           <Switch>
             <Route element={<SiteShell />}>
-              <Route path="/" element={<Landing />} />
+              <Route path="/" element={<><Booted /><Landing /></>} />
               <Route path="/judges" element={lazyPage(<Judges />)} />
               <Route path="/scorecard" element={lazyPage(<Scorecard />)} />
               <Route path="/engine" element={lazyPage(<Engine />)} />
-              <Route path="*" element={<NotFound />} />
+              <Route path="*" element={<><Booted /><NotFound /></>} />
             </Route>
             <Route element={<AppFrame />}>
               <Route path="/dashboard" element={lazyPage(<Dashboard />)} />

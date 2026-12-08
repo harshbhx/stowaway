@@ -1,13 +1,13 @@
 // A ranked list of species, one Astryx ListItem per species: its rank, its everyday name (the scientific
 // name under it), its group, where it would come from, and a bar against number 1, or, once a past list
 // is revealed, whether it was recorded in the ten years after. Picking a row selects it for the panel.
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
+import { Bar } from "./Progress";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import type { SeenRow, WatchRow } from "../../engine/types";
@@ -46,8 +46,8 @@ export function Outcome({ year, by }: { year: number | null; by: number }) {
 export function Compare({ score, max, rank }: { score: number; max: number; rank: number | null }) {
   const pct = Math.max(3, Math.round((score / max) * 100));
   return (
-    <div className="compare">
-      <ProgressBar label={rank === 1 ? "Number 1" : `${pct}% of number 1`} value={pct} isLabelHidden />
+    <div className="compare" style={{ "--i": Math.min((rank ?? 1) - 1, 12) } as CSSProperties}>
+      <Bar value={pct} label={rank === 1 ? "Number 1" : `${pct}% of number 1`} />
     </div>
   );
 }
@@ -103,7 +103,7 @@ export function SpeciesList({
             isSelected={onSelect ? selected === r.id : undefined}
             onClick={onSelect ? () => onSelect(r.id) : undefined}
             align="first-line"
-            startContent={<Text type="body" color="secondary" hasTabularNumbers>{ranked ? i + 1 : "–"}</Text>}
+            startContent={<span className={ranked && i < 3 ? "rank top" : "rank"}>{ranked ? i + 1 : "–"}</span>}
             label={<SpeciesName name={r.name} common={r.common} />}
             description={
               <VStack gap={1}>

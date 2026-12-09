@@ -77,6 +77,11 @@ const missLine = (n: number) =>
 
 export function CaseStory({ places }: { /** how many places the full test graded, from the scorecard */ places?: number }) {
   const { info, stage, rows, arrived, ms, precomputed } = useCase();
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
   const first = rows?.[0] ?? null;
   const name = first ? first.common ?? first.name : "Asian tiger mosquito";
   const firstYear = first && arrived ? arrived.get(first.id) ?? null : null;
@@ -142,7 +147,7 @@ export function CaseStory({ places }: { /** how many places the full test graded
             <div className="case-head">
               <VStack gap={0.5}>
                 <Text as="h3" type="label" weight="semibold" id="case-h">Spain's insect list, made in {CUT}</Text>
-                <span className="case-sub"><Text type="supporting">{first ? `The ${rows!.length} insects ranked highest, then what Spain recorded by ${BY}` : info ? "Asking the graph" : stage.label}</Text></span>
+                <span className="case-sub"><Text type="supporting">{first ? `The ${rows!.length} insects ranked highest, then what Spain recorded by ${BY}` : !late ? "\u00a0" : info ? "Asking the graph" : stage.label}</Text></span>
               </VStack>
               <span className="case-open"><Button size="sm" label="Open this list" href={LIST} /></span>
             </div>
@@ -159,7 +164,9 @@ export function CaseStory({ places }: { /** how many places the full test graded
             </div>
             <div className="case-list" aria-live="polite">
               {!rows || !arrived ? (
-                <VStack gap={2}>{Array.from({ length: SHOW }, (_, i) => <Skeleton key={i} height={44} index={i} />)}</VStack>
+                // the story made ahead of time arrives within a moment: until then a still space of the list's
+                // height; placeholders only if it is late (no file, so the tab's graph is asked)
+                late ? <VStack gap={2}>{Array.from({ length: SHOW }, (_, i) => <Skeleton key={i} height={44} index={i} />)}</VStack> : <div className="case-wait" style={{ height: SHOW * 52 }} />
               ) : (
                 <List hasDividers density="compact" edge="flush">
                   {rows.map((r, i) => (

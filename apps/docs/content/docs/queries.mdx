@@ -16,6 +16,7 @@ All queries live in [`queries/`](https://github.com/harshbhx/stowaway/tree/main/
 | `species_card.cypher` | `$taxon`, `$asOf` | One species: names, group, and where it had been recorded by a year |
 | `seen_in.cypher` | `$place`, `$ids` | GBIF evidence: occurrence records of these species in the place's country (Today only) |
 | `fine_groups.cypher` | none | The dataset's 20 finer groups with their species counts |
+| `list_sources.cypher` | `$place`, `$asOf`, `$limit`, `$group` | A place's watch list split by source place: each place's contribution to the list's score and how many listed species it holds |
 | `routes_into.cypher` | `$place`, `$asOf`, `$limit` | The strongest routes into a place, with `moved` and `eligible` counts |
 | `search_species.cypher` | `$text`, `$limit` | Full-text search on scientific and common names |
 | `search_place.cypher` | `$text`, `$limit` | Full-text search on place and region names |

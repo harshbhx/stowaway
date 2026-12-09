@@ -75,3 +75,19 @@ def test_a_stale_number_is_caught(facts):
     ])
     said = F.scan(fine, facts, "fine")
     assert len(said) == 9 and all(s.ok for s in said), [str(s) for s in said]
+
+
+def test_every_docs_page_states_numbers_right(facts):
+    # the docs site, the design notes and the contributor guides state the same numbers as README.md and JUDGE.md
+    pages = sorted((F.C.ROOT / "apps" / "docs" / "content" / "docs").glob("*.mdx")) + sorted((F.C.ROOT / "docs").glob("*.md"))
+    pages += [p for p in (F.C.ROOT / "AGENTS.md", F.C.ROOT / "CONTRIBUTING.md") if p.exists()]
+    assert len(pages) > 20, "the docs pages moved: update this test"
+    wrong = [w for p in pages for w in _wrong(p, facts)[1]]
+    assert not wrong, "\n".join(wrong)
+
+
+def test_a_facts_ignore_marker_covers_only_the_block_after_it(facts):
+    text = "{/* facts-ignore: another study's figures */}\n\nThey used 45,984 first records.\n\nWe use 12,345 first records."
+    said = F.scan(text, facts, "x.mdx")
+    assert [s.text for s in said if s.key == "records"] == ["12,345"]
+    assert [s.text for s in F.scan("| Pipeline tests | 3 | x |", facts, "x.mdx") if s.key == "pipeline_tests"] == ["3"]

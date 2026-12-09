@@ -1,0 +1,52 @@
+---
+title: Accessibility
+description: What is checked for accessibility, how to run the checks yourself, and what is not covered.
+---
+
+Accessibility is checked by tests that run in CI on every push and pull request, not by a claim. Everything below can be run on your machine.
+
+## What is checked
+
+**axe on every page, in dark and light.** [`pages.spec.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/e2e/pages.spec.ts) opens each of the 13 pages of the app (the start page, overview, map, shortlist, judges, watch list, species, the old routes address, scorecard, engine room, Ask, the empty trail and the not-found page) once in each colour mode, waits for the page's real Relate results to appear, and runs [axe-core](https://github.com/dequelabs/axe-core) on the page as it settles. That is 26 tests. The same test fails on any console error.
+
+The rule set is axe's WCAG 2.0, 2.1 and 2.2 level A and AA rules plus its best-practice rules, and no violation is allowed (`expectAccessible` in [`helpers.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/e2e/helpers.ts)). Entrance animations are allowed to finish first, so colour contrast is measured on what stays on screen.
+
+**axe on states beyond the first load.** The same check also runs after the agent answers (the built-in planner's answer with its lookups, the kept trail, drawn components, and a Claude answer on the site's key), with the Ask Pip drawer open, on the watch list drawn as a graph, on the overview and the shortlist after the visitor acts, on the early-signals card, on the feedback link at 412 px, and on a phone (Pixel 7) for the site menu, the app's menu and the close-route what-if. Files, all in `apps/web/e2e/`: `ask.spec.ts`, `askbox.spec.ts`, `agent-visuals.spec.ts`, `pip.spec.ts`, `closeroute.spec.ts`, `live.spec.ts`, `phone.spec.ts`, `flows.spec.ts`, `feedback.spec.ts` and `sweep2.spec.ts`.
+
+**Colour contrast, as a unit test.** `apps/web/src/themes/stowaway/contrast.test.ts` computes the contrast of every text and surface pair the interface uses, in both modes, against WCAG 2.2 (4.5:1 for text, 3:1 for graphics such as the group and method colours), without a browser. It is part of `pnpm test`. [`DESIGN.md`](https://github.com/harshbhx/stowaway/blob/main/DESIGN.md) prints the same table.
+
+**Keyboard paths the browser tests walk.** These are exercised in real Chromium, not assumed:
+
+- On the start page and on Ask, `/` moves to the question box, Enter sends the question and Shift+Enter starts a new line (`askbox.spec.ts`).
+- Escape stops an answer that is still being written (`agent-visuals.spec.ts`).
+- Alt+Shift+A opens the Ask Pip drawer, and Escape closes it again (`sweep2.spec.ts`, `pip.spec.ts`). The drawer is a dialog named "Ask Pip", and the code puts focus in its text box when it opens.
+- The map's picture says, in its label, to use the list beside it to pick a place by keyboard (`sweep2.spec.ts`), so choosing a place never needs the pointer.
+
+**Reduced motion.** The site honours `prefers-reduced-motion: reduce`. A global rule in `apps/web/src/styles/app.css` cuts animation and transition durations to almost nothing, stops repeats and turns off smooth scrolling. The globe, the scroll reveals, the progress bar, Pip and the scrolling to a new answer also read the setting in script (`matchMedia`) and stay still. One browser test confirms the Pip case: with reduced motion on, Pip's eye has no animation (`flows.spec.ts`).
+
+**Colour mode.** Dark is the default, and a toggle switches to light; the choice is kept in the browser's local storage (`apps/web/src/ui/theme.tsx`). The site does not follow the system colour scheme setting. Both modes go through all of the checks above.
+
+**Landmarks and skip link.** The page shell has a "Skip to content" link (`apps/web/src/ui/Shell.tsx`). axe's landmark and best-practice rules run on every page above; there is no separate test for the skip link itself.
+
+## Run it yourself
+
+```sh
+pnpm install
+pnpm --filter @stowaway/web build
+pnpm --filter @stowaway/web exec playwright install chromium    # on Linux add --with-deps
+pnpm --filter @stowaway/web e2e pages.spec.ts                   # axe on every page, dark and light
+pnpm --filter @stowaway/web test                                # includes the contrast table
+```
+
+Without a file name, `pnpm --filter @stowaway/web e2e` runs every browser test, which takes a long time on a small machine. The tests run against `vite preview` and never spend an API key. In CI the job is "Every page in a real browser, with axe" ([`ci.yml`](https://github.com/harshbhx/stowaway/blob/main/.github/workflows/ci.yml)); a failure uploads the Playwright trace.
+
+## Known gaps
+
+- **Automated checks find only part of the problems.** axe catches what a rule can test (contrast, names, roles, landmarks, focus order basics). It cannot judge whether a chart makes sense to a screen reader user, and this repository holds no record of a manual screen reader, voice control or switch audit. Treat the result as "no automated violations", not as a conformance claim.
+- **These docs are not under axe.** The browser tests cover the app's pages. The documentation site you are reading is a separate build, which the tests do not open; its checks are the link check that runs in its build.
+- **Not every state is covered.** Pages are checked as they settle, in the states listed above. Pages reached with other parameters, the per-place share pages (`/s/<id>`), and states that need a Claude key are not each run through axe.
+- **The map is not the keyboard route.** The map's label sends keyboard users to the list beside it to pick a place; the drawn map and the globe are not themselves tested as keyboard controls.
+- **Light mode is a choice, not automatic.** The system's dark or light preference is not read.
+- **Reduced motion has one dedicated browser test.** The rest of the setting is applied by the stylesheet and the scripts named above and is not asserted page by page.
+
+If you find a barrier, [open an issue](https://github.com/harshbhx/stowaway/issues).

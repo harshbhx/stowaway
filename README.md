@@ -211,6 +211,7 @@ The persistent store is committed as built, so you can open it without building 
 | [`data/gbif/`](data/gbif) | Cached GBIF occurrence counts by country, and common names, so a rebuild needs no network |
 | [`apps/web/public/graph/`](apps/web/public/graph) | The export the website loads; your browser rebuilds the same graph from it in Relate's WebAssembly build and keeps it in the tab's private storage (OPFS) for the next visit |
 
+<!-- runnable -->
 ```sh
 relate -d data/stowaway.rl --read-only "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY nodes DESC"
 relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, count(*) AS n ORDER BY n DESC"
@@ -381,6 +382,7 @@ A capsule is the graph cut at the end of one year: records up to that year, the 
 
 The back-test opens each capsule read-only, makes its lists, and only then opens the full store to see what arrived ([`evaluate.py`](pipeline/stowaway/evaluate.py)). For an agent that must not see the future, Relate's own MCP server serves a capsule read-only:
 
+<!-- runnable stays-up timeout=30 -->
 ```sh
 relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest"   # 2000
 relate serve --mcp stdio --database data/capsules/2000.rl --read-only
@@ -811,6 +813,7 @@ No download, no rebuild: `stowaway verify` re-runs the registered test in Relate
 
 macOS and Linux:
 
+<!-- runnable timeout=900 -->
 ```sh
 git clone https://github.com/harshbhx/stowaway && cd stowaway
 python3 -m venv .venv && . .venv/bin/activate
@@ -820,6 +823,7 @@ stowaway verify
 
 Windows (PowerShell):
 
+<!-- runnable skip-ci="PowerShell; the Windows job of A judge's first run runs these same commands" -->
 ```powershell
 git clone https://github.com/harshbhx/stowaway; cd stowaway
 python -m venv .venv; .venv\Scripts\Activate.ps1
@@ -890,28 +894,30 @@ Every command reads the committed file with the same `.cypher` files the site us
 
 The installer is a shell script, so on Windows use WSL or the Codespace for this part. The commands read query files with `$(cat …)`, which needs bash or zsh.
 
+<!-- runnable timeout=300 -->
 ```sh
 curl -sSfL https://relatedb.ai/install.sh | bash
-relate --version   # Relate v1.5.0
+relate --version   # Relate 1.5.0 or later: the installer fetches the newest release
 
 # Spain's insect watch list as of 2000 (top: Aedes albopictus, the Asian tiger mosquito; first recorded in Spain in 2004)
-relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
+relate -d data/stowaway.rl --read-only --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
 
 # find a species by common name, then ask where it goes next
-relate -d data/stowaway.rl --param text='tiger AND mosquito' --param limit=3 "$(cat queries/search_species.cypher)"
-relate -d data/stowaway.rl --param taxon=6178 --param asOf=2000 --param limit=10 "$(cat queries/where_next.cypher)"
+relate -d data/stowaway.rl --read-only --param text='tiger AND mosquito' --param limit=3 "$(cat queries/search_species.cypher)"
+relate -d data/stowaway.rl --read-only --param taxon=6178 --param asOf=2000 --param limit=10 "$(cat queries/where_next.cypher)"
 
 # a sealed capsule knows nothing after its year
 relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest"
 ```
 
-Relate requires every parameter a query names, so pass `null` rather than leaving one out. Place ids: Spain 80, France 86, United Kingdom 91, India 118, Japan 132, New Zealand 188, United States 256. More in [CLI recipes](https://stowaway.byharsh.cv/docs/cli), including the HTTP and Bolt servers.
+Every query opens the committed files with `--read-only`: a newer Relate that opens a store for writing upgrades its file format, which the pinned `relate-db` 1.5.0 can no longer read. Relate requires every parameter a query names, so pass `null` rather than leaving one out. Place ids: Spain 80, France 86, United Kingdom 91, India 118, Japan 132, New Zealand 188, United States 256. More in [CLI recipes](https://stowaway.byharsh.cv/docs/cli), including the HTTP and Bolt servers.
 
 </details>
 
 ### Run the site and docs
 
+<!-- runnable timeout=900 omit-lines="^pnpm dev" -->
 ```sh
 pnpm install
 pnpm dev          # site on http://localhost:5173
@@ -936,6 +942,7 @@ pnpm build        # site + docs in apps/web/dist
 
 ### Give your own agent the tools over MCP
 
+<!-- runnable timeout=600 omit-lines="^claude mcp add" -->
 ```sh
 pnpm install && pnpm build:mcp                                       # writes apps/web/dist-mcp/main.js
 node apps/web/dist-mcp/main.js --help                                # what CI runs
@@ -973,6 +980,7 @@ About 15 minutes with Python 3.10+ and the Relate CLI: `stowaway all`. A rebuild
 
 Python 3.10+, with the Relate CLI on your PATH (it compacts the stores). About 15 minutes, most of it downloading and building.
 
+<!-- runnable skip-ci="rebuilds the data from raw downloads (about 15 minutes, network); the manual rebuild job runs stowaway all" -->
 ```sh
 pip install -e "pipeline[dev]"
 stowaway all            # download (checksums checked), build stores, run the back-test, export for the browser
@@ -991,6 +999,7 @@ A rebuild writes new store files, so their SHA-256 change; the numbers should no
 <details>
 <summary><b>Pipeline, unit and browser tests, as CI runs them</b></summary>
 
+<!-- runnable timeout=1500 omit-lines="playwright install|@stowaway/web e2e" -->
 ```sh
 pip install -e "pipeline[dev]" && pytest pipeline/tests        # the pipeline, the stores and stowaway verify
 pnpm test                                                       # unit tests: parity, the agent, the MCP server, contrast

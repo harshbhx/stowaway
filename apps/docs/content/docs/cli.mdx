@@ -3,44 +3,44 @@ title: CLI recipes
 description: Copy-paste Relate CLI commands against the committed store.
 ---
 
-Install Relate 1.5.0 with `curl -sSfL https://relatedb.ai/install.sh | bash`, then run these from the repo root. Add `--jsonl` for one JSON object per row. Place ids: Spain 80, France 86, United Kingdom 91, India 118, Italy 126, Japan 132, New Zealand 188, United States 256.
+Install Relate with `curl -sSfL https://relatedb.ai/install.sh | bash` (it fetches the newest release; the pipeline pins 1.5.0), then run these from the repo root. Every query opens the committed store with `--read-only`: a newer Relate that opens it for writing upgrades the file format, which the pinned library can then no longer read. Add `--jsonl` for one JSON object per row. Place ids: Spain 80, France 86, United Kingdom 91, India 118, Italy 126, Japan 132, New Zealand 188, United States 256.
 
 ## Look around
 
 ```sh title="Terminal"
-relate -d data/stowaway.rl "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY n DESC"
-relate -d data/stowaway.rl "MATCH (c:Capsule) RETURN c.year, c.role, c.routesFrom, c.routesUntil ORDER BY c.year"
-relate -d data/stowaway.rl "MATCH (m:Meta) RETURN m.source, m.doi, m.licence, m.params"
+relate -d data/stowaway.rl --read-only "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY n DESC"
+relate -d data/stowaway.rl --read-only "MATCH (c:Capsule) RETURN c.year, c.role, c.routesFrom, c.routesUntil ORDER BY c.year"
+relate -d data/stowaway.rl --read-only "MATCH (m:Meta) RETURN m.source, m.doi, m.licence, m.params"
 ```
 
 ## Watch lists
 
 ```sh title="Terminal"
 # Spain, insects, as of 2000
-relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
+relate -d data/stowaway.rl --read-only --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
 
 # United Kingdom, every group, today
-relate -d data/stowaway.rl --param place=91 --param asOf=2023 --param limit=10 --param group=null --param fine=null \
+relate -d data/stowaway.rl --read-only --param place=91 --param asOf=2023 --param limit=10 --param group=null --param fine=null \
   "$(cat queries/watchlist.cypher)"
 ```
 
 ## What happened next
 
 ```sh title="Terminal"
-relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param ids='[1,2,3]' "$(cat queries/reveal.cypher)"
+relate -d data/stowaway.rl --read-only --param place=80 --param asOf=2000 --param ids='[1,2,3]' "$(cat queries/reveal.cypher)"
 
 # every insect first recorded in Spain from 2001 to 2010
-relate -d data/stowaway.rl \
+relate -d data/stowaway.rl --read-only \
   "MATCH (t:Taxon {group: 'insects'})-[r:RECORDED_IN]->(:Region {id: 80}) WHERE 2000 < r.year <= 2010 RETURN t.name, r.year ORDER BY r.year"
 ```
 
 ## Routes, search and distance
 
 ```sh title="Terminal"
-relate -d data/stowaway.rl --param place=118 --param asOf=2023 --param limit=10 "$(cat queries/routes_into.cypher)"
-relate -d data/stowaway.rl --param text=Harmonia --param limit=5 "$(cat queries/search_species.cypher)"
-relate -d data/stowaway.rl --param place=91 --param asOf=2000 --param km=800 --param limit=10 "$(cat queries/near_border.cypher)"
+relate -d data/stowaway.rl --read-only --param place=118 --param asOf=2023 --param limit=10 "$(cat queries/routes_into.cypher)"
+relate -d data/stowaway.rl --read-only --param text=Harmonia --param limit=5 "$(cat queries/search_species.cypher)"
+relate -d data/stowaway.rl --read-only --param place=91 --param asOf=2000 --param km=800 --param limit=10 "$(cat queries/near_border.cypher)"
 ```
 
 ## A sealed capsule
@@ -61,12 +61,12 @@ relate serve --database data/capsules/2000.rl --read-only --mcp stdio # MCP, for
 
 ```sh title="Terminal"
 # find a species by common name, then ask where it goes next
-relate -d data/stowaway.rl --param text='tiger AND mosquito' --param limit=3 "$(cat queries/search_species.cypher)"
-relate -d data/stowaway.rl --param taxon=6178 --param asOf=2000 --param limit=10 "$(cat queries/where_next.cypher)"
-relate -d data/stowaway.rl --param taxon=6178 --param asOf=2000 "$(cat queries/arrivals_of.cypher)"
+relate -d data/stowaway.rl --read-only --param text='tiger AND mosquito' --param limit=3 "$(cat queries/search_species.cypher)"
+relate -d data/stowaway.rl --read-only --param taxon=6178 --param asOf=2000 --param limit=10 "$(cat queries/where_next.cypher)"
+relate -d data/stowaway.rl --read-only --param taxon=6178 --param asOf=2000 "$(cat queries/arrivals_of.cypher)"
 
 # which species does GBIF already hold records of in Germany?
-relate -d data/stowaway.rl "MATCH (t:Taxon)-[s:SEEN_IN]->(:Region {name: 'Germany'}) RETURN t.name, t.common, s.records ORDER BY s.records DESC LIMIT 10"
+relate -d data/stowaway.rl --read-only "MATCH (t:Taxon)-[s:SEEN_IN]->(:Region {name: 'Germany'}) RETURN t.name, t.common, s.records ORDER BY s.records DESC LIMIT 10"
 ```
 
 ## The pipeline

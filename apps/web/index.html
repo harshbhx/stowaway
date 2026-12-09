@@ -134,26 +134,22 @@
       .b-field .b-lab { margin-top: 0; }
       .b-btn { width: 150px; height: 36px; border-radius: 12px !important; }
       .b-small { font-size: 13px; line-height: 20px; color: var(--t3); }
-      /* the way into the agent under the picker (src/ui/landing/AskBar.tsx, src/styles/prompt.css): the question box,
-         three suggested questions, the line on who answers, then the example answer, open on a wide screen and folded
-         on a phone */
+      /* the way into the agent under the picker (src/ui/landing/AskBar.tsx, src/styles/prompt.css): the question box
+         (one line to type in, then who answers beside send), three suggested questions, and the folded example answer */
       .b-ask { display: grid; gap: 16px; width: min(540px, 100%); margin-top: -8px; text-align: left; }
       .b-pbox { display: grid; gap: 12px; }
-      .b-box { position: relative; height: 116px; border-radius: 20px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln2); }
+      .b-box { position: relative; height: 92px; border-radius: 20px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln2); }
       html[data-mode="light"] .b-box { background: #fff; }
       .b-box i { position: absolute; }
       .b-box .b-q { left: 16px; top: 19px; width: 56%; height: 14px; }
-      .b-box .b-place { left: 16px; bottom: 22px; width: 76px; height: 14px; }
-      .b-box .b-send { right: 14px; bottom: 14px; width: 32px; height: 32px; border-radius: 50%; }
+      .b-box .b-who { left: 16px; top: 56px; width: min(380px, calc(100% - 80px)); height: 12px; }
+      .b-box .b-send { right: 14px; top: 46px; width: 32px; height: 32px; border-radius: 50%; }
       .b-chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .b-chips i { width: 248px; height: 34px; border-radius: 999px; }
       .b-chips i + i { width: 204px; }
       .b-chips i + i + i { width: 310px; }
-      .b-note, .b-exk { display: flex; align-items: center; height: 20px; }
-      .b-note i { width: 64%; height: 12px; }
-      .b-exk i { width: 78%; height: 12px; }
-      .b-excard { height: 260px; margin-top: 8px; border-radius: 14px !important; }
-      .b-exsrc { height: 36px; margin-top: 8px; border-radius: 6px !important; }
+      .b-exk { display: flex; align-items: center; height: 28px; margin: 0; }
+      .b-exk i { width: 280px; max-width: 80%; height: 12px; }
       .b-stage { position: relative; width: min(1120px, 100%); aspect-ratio: 16 / 9; margin: 16px auto 0;
         -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); }
       .b-stage::before { content: ""; position: absolute; inset: 0 -20% -40%; background: radial-gradient(780px 460px at 50% 40%, rgb(94 106 210 / 0.15), transparent 70%); }
@@ -161,9 +157,8 @@
       .boot .b-globe { position: absolute; left: 4%; top: 0; width: 92%; aspect-ratio: 1; margin-top: 4%; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ln); background: radial-gradient(circle at 50% 24%, var(--k1), transparent 60%); }
       @media (max-width: 720px) { .b-stage { aspect-ratio: 5 / 4; } }
       @media (max-width: 560px) { .b-pick { grid-template-columns: minmax(0, 1fr); } .b-btn { width: 100%; } }
-      @media (max-width: 720px) { .boot .b-excard, .boot .b-exsrc { display: none; } }
-      @media (max-width: 500px) { .b-note, .b-exk { height: 40px; } .b-exk { height: 42px; } .b-chips i { max-width: 100%; } }
-      @media (pointer: coarse) { .b-lede { font-size: 19px; } .b-small { font-size: 14px; } .b-brand, .boot { font-size: 16px; } .b-box { height: 134px; } .b-box .b-send { width: 44px; height: 44px; } .b-chips i { height: 44px; } }
+      @media (max-width: 500px) { .b-chips i { max-width: 100%; } }
+      @media (pointer: coarse) { .b-lede { font-size: 19px; } .b-small { font-size: 14px; } .b-brand, .boot { font-size: 16px; } .b-box { height: 104px; } .b-box .b-who { top: 54px; width: calc(100% - 104px); } .b-box .b-send { width: 44px; height: 44px; } .b-chips i, .b-exk { height: 44px; } }
       .b-page { gap: 14px; padding-top: clamp(40px, 5vw, 64px); }
       .b-page i:nth-child(1) { width: min(520px, 80%); height: 40px; }
       .b-page i:nth-child(2) { width: min(640px, 92%); height: 16px; margin-top: 8px; }
@@ -231,11 +226,10 @@
           <div class="b-pick"><div class="b-field"><p class="b-lab">Your country or island</p><i class="b-sel"></i></div><i class="b-btn"></i></div>
           <div class="b-ask">
             <div class="b-pbox">
-              <div class="b-box"><i class="b-q"></i><i class="b-place"></i><i class="b-send"></i></div>
+              <div class="b-box"><i class="b-q"></i><i class="b-who"></i><i class="b-send"></i></div>
               <div class="b-chips"><i></i><i></i><i></i></div>
-              <p class="b-note"><i></i></p>
             </div>
-            <div><p class="b-exk"><i></i></p><i class="b-excard"></i><i class="b-exsrc"></i></div>
+            <p class="b-exk"><i></i></p>
           </div>
           <p class="b-small">Free. No account. The graph runs in this browser tab.</p>
         </div>

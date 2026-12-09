@@ -2,6 +2,8 @@
 // with the routes into it drawn as arcs from the places species ride in from. One canvas, no library.
 // It turns to a new place, draws its routes in, then sends a slow light along each route. Drag to turn it.
 // With reduced motion it jumps and holds still. Colours come from CSS variables, so both modes work.
+// `horizon` draws it as the start page's fold does: as wide as the canvas, its top near the canvas's top edge, so a
+// canvas shorter than it is wide shows the globe rising from below, cropped.
 import { useEffect, useMemo, useRef } from "react";
 import { useJson, type PlaceRow } from "../lib/data";
 
@@ -43,7 +45,7 @@ function project([x, y, z]: V3, v: View, h = 1): [number, number, number] {
   return [y1 * h, -up * h, depth];
 }
 
-export function Globe({ places, target, routes, label, tilt = 8 }: { places: PlaceRow[] | null; target: number | null; routes: GlobeRoute[]; label: string; /** degrees the place sits above the centre */ tilt?: number }) {
+export function Globe({ places, target, routes, label, tilt = 8, horizon = false }: { places: PlaceRow[] | null; target: number | null; routes: GlobeRoute[]; label: string; /** degrees the place sits above the centre */ tilt?: number; /** size the globe by the canvas's width and sit it at the top, for a canvas that crops it */ horizon?: boolean }) {
   const land = useJson<number[]>("land.json");
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({ view: { lon: 20, lat: 20 } as View, from: { lon: 20, lat: 20 } as View, to: { lon: 20, lat: 20 } as View, turnAt: 0, drawAt: 0, drag: null as null | { x: number; y: number; view: View } });
@@ -104,7 +106,7 @@ export function Globe({ places, target, routes, label, tilt = 8 }: { places: Pla
         const k = still ? 1 : ease(Math.min(1, (now - s.turnAt) / 1400));
         s.view = { lon: s.from.lon + (s.to.lon - s.from.lon) * k, lat: s.from.lat + (s.to.lat - s.from.lat) * k };
       }
-      const R = Math.min(w, h) * 0.39, cx = w / 2, cy = h / 2;
+      const R = horizon ? w * 0.46 : Math.min(w, h) * 0.39, cx = w / 2, cy = horizon ? R + w * 0.04 : h / 2;
       const dot = col("--globe-dot", "#8a8f98"), arc = col("--globe-arc", "#828fff");
 
       // sphere and rim: depth from a surface step and a hairline, no glow around it
@@ -209,7 +211,7 @@ export function Globe({ places, target, routes, label, tilt = 8 }: { places: Pla
       ro.disconnect();
       el.removeEventListener("globe:redraw", redraw);
     };
-  }, [dots, arcs, t]);
+  }, [dots, arcs, t, horizon]);
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = state.current;

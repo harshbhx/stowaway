@@ -51,11 +51,9 @@
 /* placeholders that hold a control's exact place while its data loads */
 .picker-wait { display: grid; gap: 4px; }
 .picker-wait-label { font-weight: 600; line-height: 24px; }
-.hero-proof.is-wait { width: 250px; height: 20px; }
-.hero-proof:not(.is-wait) { animation: fade-in 500ms ease both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-wait, .loader-card, .engine.is-ready, .engine-orb, .gbar i::after, .graph-line, .hero-proof, .load-steps li::before { animation: none !important; }
+  .page-wait, .loader-card, .engine.is-ready, .engine-orb, .gbar i::after, .graph-line, .load-steps li::before { animation: none !important; }
   .gbar.is-sweep i { animation: none; width: 100%; opacity: 0.35; }
 }
 
@@ -82,45 +80,9 @@
 
 .app-main .wrap.page { max-width: 1320px; padding-inline: clamp(16px, 3vw, 40px); padding-top: 16px; }
 
-/* ---------------------------------------------------------------- the start page */
-/* a split hero: the words on the left, the globe with Pip on the right; no backdrop, no glow */
-.lhero { position: relative; padding-top: clamp(40px, 6vw, 80px); }
-/* top-aligned, and the button always under the picker: the hero never moves while its data arrives */
-.lhero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
-.lhero-copy { display: grid; gap: 24px; justify-items: start; max-width: 640px; }
-.lhero-copy .lede { max-width: 34em; }
-.hero-proof { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--t2); text-decoration: none; transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
-.hero-proof svg { color: var(--arrived); }
-.hero-proof:hover { color: var(--t1); }
-.hero-proof:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.hero-pick { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.hero-pick-field { width: min(320px, 80vw); }
-.lhero-stage { position: relative; width: 100%; max-width: 600px; aspect-ratio: 1; justify-self: end; }
-.lhero-globe { position: absolute; inset: 0; }
-.hero-pip { position: absolute; left: -8px; bottom: 4%; display: flex; align-items: flex-end; gap: 4px; }
-.pip-bubble { position: relative; max-width: 260px; margin-bottom: 76px; padding: 12px 40px 12px 16px; border-radius: 12px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line-2); }
-.pip-bubble p { margin: 0; font-size: 14px; line-height: 20px; color: var(--t2); }
-.pip-bubble b { color: var(--t1); font-weight: 560; }
-.pip-bubble::before { content: ""; position: absolute; left: -6px; bottom: 16px; width: 12px; height: 12px; background: var(--s1); box-shadow: inset 1px -1px 0 var(--line-2); transform: rotate(45deg); }
-.pip-bubble-close { position: absolute; top: 6px; right: 6px; }
-.lhero .frame-wrap { margin-top: clamp(24px, 4vw, 48px); position: relative; z-index: 2; }
-@media (max-width: 960px) {
-  .lhero-grid { grid-template-columns: minmax(0, 1fr); }
-  .lhero-stage { justify-self: center; max-width: 480px; }
-}
-@media (max-width: 560px) {
-  .hero-pip { left: 0; bottom: 0; }
-  .hero-pip .pip { width: 88px !important; height: 88px !important; }
-  .pip-bubble { max-width: 200px; margin-bottom: 52px; }
-}
+/* the start page has its own file, landing.css */
 
-/* how it works: one Pip per step */
-.plain-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 1100px) { .plain-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .plain-steps { grid-template-columns: minmax(0, 1fr); } }
-.plain-pip { display: grid; place-items: center; height: 120px; margin-bottom: 8px; border-radius: 12px; background: var(--s2); }
-
-/* the track record, counted in hundreds */
+/* the track record, counted in hundreds (the overview, the start page) */
 .per100-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 @media (max-width: 640px) { .per100-row { grid-template-columns: minmax(0, 1fr); } }
 .per100 { margin: 0; display: grid; gap: 12px; align-content: start; }
@@ -132,20 +94,12 @@
 .per100 figcaption b { font-weight: 560; color: var(--t1); }
 .per100 figcaption .num { color: var(--t2); font-variant-numeric: tabular-nums; }
 
-/* words we use */
-@media (max-width: 900px) { .words { grid-template-columns: minmax(0, 1fr); } }
-
 .page-head.center .wrap { justify-items: center; text-align: center; }
 .page-head.center .lede { margin-inline: auto; }
 
-.tile-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--s2); color: var(--t2); box-shadow: inset 0 0 0 1px var(--line); }
-.tile-icon { width: 30px; height: 30px; border-radius: 8px; }
-
-.faq-list { max-width: 760px; width: 100%; display: grid; }
 .crit-points { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; list-style: disc outside; }
 .crit-points li::marker { color: var(--t4); }
 .not-found { padding-block: clamp(72px, 12vw, 160px); }
-.faq-a { max-width: 64ch; }
 
 /* ---------------------------------------------------------------- the judges' page */
 

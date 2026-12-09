@@ -29,6 +29,8 @@
     "queries",
     "cli",
     "limits",
+    "not-claimed",
+    "data-gaps",
     "design",
     "research",
     "references"

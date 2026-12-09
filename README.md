@@ -593,7 +593,28 @@ Read it fairly: on lookups, flat tables get there too, at four times the cost an
 - **A first record is a detection, not an arrival.** A species can be present for years before anyone records it, and places that survey more record more.
 - **It is mostly a European result**, and records after 2010 are thin (2,493 first records in the 2010s, 65 after), so 2010 and today are partial.
 
-All of this is on the site, not just here. See [Limits](https://stowaway.byharsh.cv/docs/limits) and the [research it builds on](https://stowaway.byharsh.cv/docs/research).
+The data's own gaps, counted, are in [`results/GAPS.md`](results/GAPS.md). All of this is on the site, not just here. See [Limits](https://stowaway.byharsh.cv/docs/limits) and the [research it builds on](https://stowaway.byharsh.cv/docs/research).
+
+### What this does not claim
+
+Short and checkable; each line says where the evidence is shown.
+
+- **A pick is not a forecast that the species will arrive, establish or do harm.** In the back-test a hit means one thing: the species was first recorded in that place within ten years of the list. The test says nothing about whether it established or what it did ([the registered test](#the-registered-test), [`results/IMPACT.md`](results/IMPACT.md)).
+- **Most picks miss.** At best about 8 of every 100 top picks were hits, against 0.44 and 0.34 by chance in the two test years ([the registered test](#the-registered-test)).
+- **The routes are not observed transport.** A route is learned from species that were in one place and were later first recorded in another. FirstRecords does not record how a species travelled, and its pathway column is blank in most rows ([the model](https://stowaway.byharsh.cv/docs/model), [`results/GAPS.md`](results/GAPS.md)).
+- **Recording effort differs by country.** Places that survey more record more, so the model partly learns where people look, and many places have very few first records ([`results/GAPS.md`](results/GAPS.md), section 1).
+- **It was tested on 30 places, mostly European.** 17 of the 30 are in Europe, and in the two African places the graph loses to a simple rule in both test years ([stress tests](#stress-tests)).
+- **The sealed forecasts cannot be graded yet.** They cover 2024 to 2033, so grading waits for a later FirstRecords release, not before the mid-2030s ([sealed forecasts](#sealed-forecasts), [`results/FORECASTS.md`](results/FORECASTS.md)).
+- **An early GBIF signal is not a confirmation.** It is a record dated 2024 or later in that country, and the sealed lists are not graded by it ([early signals](#early-signals-since-sealing-checked-daily), [`results/LIVE-SCORE.md`](results/LIVE-SCORE.md)).
+- **The exploratory results are not part of the registered claim.** The stress tests, the ablation, the official-list check and the agent test were defined after the registered test and cannot make it stronger. In the agent test the forecast questions are graded against STOWAWAY's own ranking, so they show an agent can use the routes, not that the routes are right ([`results/ROBUSTNESS.md`](results/ROBUSTNESS.md), [`results/ABLATION.md`](results/ABLATION.md), [`results/VALIDATION.md`](results/VALIDATION.md), [`results/AGENT-EVAL.md`](results/AGENT-EVAL.md)).
+- **Recent years are thin.** First records fall away after 2010, partly because they are published years late, so the 2010 and today lists lean on older routes ([`results/GAPS.md`](results/GAPS.md), section 2).
+- **It is a research tool, not advice.** Surveillance decisions belong to the agencies responsible for them ([limits](https://stowaway.byharsh.cv/docs/limits)).
+
+The same list is on the site as [What STOWAWAY does not claim](https://stowaway.byharsh.cv/docs/not-claimed).
+
+### What the data cannot tell, and a traced spot check
+
+[`stowaway gaps`](results/GAPS.md) counts what FirstRecords and the learned routes cannot support: places with very few first records, how first records thin out after 2010, species without a taxonomic group, learned routes that rest on fewer than three observed moves, and how concentrated the sources are. [`stowaway spotcheck`](results/SPOT-CHECK.md) draws a fixed-seed random sample of 30 of the registered test's hits and traces each to its FirstRecords row, with the source it cites, so a reader can check each against the paper; the page says what was checked by machine and what a person still has to. Both are exploratory and change nothing in the registered test. [On the site](https://stowaway.byharsh.cv/docs/data-gaps).
 
 ## Architecture
 

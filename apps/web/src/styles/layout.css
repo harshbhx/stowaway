@@ -13,7 +13,6 @@
 /* ---------------------------------------------------------------- the app frame */
 .app-main { min-height: 100%; }
 .app-main:focus { outline: none; }
-.side-place { padding: 4px 0 8px; }
 
 /* a page's outline while its code loads: it fades in only if the wait is long enough to notice */
 .page-wait { display: grid; animation: fade-in 260ms ease 160ms both; }

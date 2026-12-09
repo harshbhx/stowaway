@@ -9,6 +9,7 @@ import "./styles/app.css";
 import "./styles/layout.css";
 import "./styles/pip.css";
 import "./styles/lit.css";
+import "./styles/sidebar.css";
 import { App } from "./App";
 import { bootDone } from "./lib/boot";
 

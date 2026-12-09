@@ -76,11 +76,6 @@ html[data-mode="light"] .site .astryx-card { background-image: none; box-shadow:
 @media (prefers-reduced-motion: reduce) { .compare .gbar i { animation: none; } }
 .explain-wait { display: grid; gap: 8px; }
 
-/* ---------------------------------------------------------------- the sidebar: where you are, at a glance */
-.astryx-side-nav-item[aria-current="page"] { position: relative; background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent 80%); }
-.astryx-side-nav-item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent-2); }
-.astryx-side-nav-item[aria-current="page"] .astryx-icon, .astryx-side-nav-item[aria-current="page"] > svg { color: var(--accent-2); }
-
 /* ---------------------------------------------------------------- site pages (judges, scorecard, engine room) */
 /* their head gets the same soft light, from above */
 .site .page-head { position: relative; isolation: isolate; }

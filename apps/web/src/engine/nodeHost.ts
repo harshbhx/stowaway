@@ -7,14 +7,17 @@ import { join } from "node:path";
 import { initSync, RelateDb } from "@relate/relate-wasm";
 import type { AgentHost } from "../agent/tools";
 import { QUERIES, isReadOnly, loadCore, loadRoutes, loadSeen, routesLoaded, seenLoaded, seenLoadedFor, type Core, type Exec, type RoutesFile, type SeenFile } from "./graph";
+import { readPlan } from "./plan";
 import { readTrail, trailWriter, type TrailOp, type TrailRead } from "./trail";
-import type { Params, QueryName, QueryResult } from "./types";
+import type { Params, ProfiledResult, QueryName, QueryResult } from "./types";
 
 export type NodeHost = AgentHost & {
   ready(): Promise<void>;
   /** keep a lookup or an answer in the agent's trail (engine/trail.ts), in this process's graph */
   trail(op: TrailOp): Promise<Record<string, unknown>>;
   trailRead<R = Record<string, unknown>>(name: TrailRead, params?: Params): Promise<QueryResult<R>>;
+  /** a named query, or read Cypher, run under PROFILE: the rows, Relate's plan and the timing breakdown */
+  profile<R = Record<string, unknown>>(query: QueryName | { cypher: string }, params?: Params): Promise<ProfiledResult<R>>;
 };
 
 export interface NodeHostOptions {
@@ -55,6 +58,17 @@ export function nodeHost(o: NodeHostOptions): NodeHost {
     if (r.error) throw new Error(r.error);
     return { name, query, params, rows: r.rows as R[], columns: r.columns, ms };
   };
+  const profiled = <R,>(name: string, query: string, params: Params): ProfiledResult<R> => {
+    if (!isReadOnly(query)) throw new Error("Only read queries can be profiled.");
+    const e = boot();
+    const t0 = performance.now();
+    const r = e(`PROFILE ${query}`, params);
+    const ms = performance.now() - t0;
+    if (r.error) throw new Error(r.error);
+    const got = readPlan(r);
+    if (!got) throw new Error("Relate returned no plan for this statement.");
+    return { name, query, params, rows: r.rows as R[], columns: r.columns, ms, ...got };
+  };
 
   return {
     async ready() {
@@ -80,6 +94,9 @@ export function nodeHost(o: NodeHostOptions): NodeHost {
     async cypher<R = Record<string, unknown>>(text: string, params: Params = {}) {
       if (!isReadOnly(text)) throw new Error("Only read queries are allowed.");
       return run<R>("cypher", text, params);
+    },
+    async profile<R = Record<string, unknown>>(query: QueryName | { cypher: string }, params: Params = {}) {
+      return typeof query === "string" ? profiled<R>(query, QUERIES[query], params) : profiled<R>("cypher", query.cypher, params);
     },
     async trail(op: TrailOp) {
       write ??= trailWriter(boot());

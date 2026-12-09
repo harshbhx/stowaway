@@ -46,4 +46,10 @@ describe("runItHref", () => {
     const href = runItHref({ name: "a b?", query: "MATCH (n:Region) RETURN count(n) AS n", params: {} })!;
     expect(new URL(href, "https://x.test").searchParams.get("from")).toBeNull();
   });
+  it("asks for the Plan view when told to, and leaves it out otherwise", () => {
+    const q = { name: "reveal", query: QUERIES.reveal, params: { place: 80, asOf: 2000, ids: [1, 2] } };
+    expect(new URL(runItHref(q, "plan")!, "https://x.test").searchParams.get("view")).toBe("plan");
+    expect(new URL(runItHref(q)!, "https://x.test").searchParams.get("view")).toBeNull();
+    expect(runItHref({ ...q, params: { ...q.params, text: "typed by someone" } }, "plan")).toBeNull();
+  });
 });

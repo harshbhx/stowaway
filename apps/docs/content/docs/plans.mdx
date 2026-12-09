@@ -1,0 +1,117 @@
+---
+title: How Relate answers each query
+description: "The plan Relate reports for the queries the site leans on: which index each one reads, the operators it runs and the rows it expects. Generated from Relate itself and checked in CI."
+---
+
+Relate can tell you how it will answer a query. Put `EXPLAIN` in front of a statement and Relate returns its plan, in a structured form (`relate.plan/v1`): the operators, the index each one reads and the rows it expects. With `PROFILE` it runs the statement and adds what it measured: rows, database hits and time per operator.
+
+The site shows this live. Under every number, [Run it yourself](/docs/queries) has a **Plan** link that opens the query in the [engine room](https://stowaway.byharsh.cv/engine) with its **Plan** view: Relate profiles the query in your tab and draws its operators, with the index each one uses.
+
+This page is the same thing written down. Each plan below is Relate's `EXPLAIN` for the query on the sealed 2000 capsule (`data/capsules/2000.rl`, opened read-only), for Spain as of 2000. [`pipeline/tests/test_plans.py`](https://github.com/harshbhx/stowaway/blob/main/pipeline/tests/test_plans.py) asserts on every one of them, so a change that turns an index seek into a scan fails CI, and a script writes this page (`scripts/plans-doc.py --check`, and a test, fail if it has gone stale).
+
+## Reading a plan
+
+- Read from the bottom up: each operator hands rows to the one above it, and `ProduceResults` returns them.
+- `NodeIndexSeek` finds nodes through an index: `RANGE INDEX b:Region(id) WHERE id = $place` is the range index on `Region.id`, asked for one place. A `NodeByLabelScan` would read every node of a label, which is what the indexes are there to avoid.
+- A step marked *fused* runs inside the operator above it: Relate lists it so you can see the seek and the expand, and runs them as one.
+- `est` is Relate's own estimate of the rows an operator produces. `EXPLAIN` does not run the query, so there are no measured numbers here; the engine room's Plan view adds them.
+
+## `watchlist`
+
+The watch list: foreign species not yet in Spain, ranked by the routes into it. Source: [`queries/watchlist.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/watchlist.cypher). Parameters: `$place` = `80`, `$asOf` = `2000`, `$limit` = `10`, `$group` = `'insects'`, `$fine` = `null`.
+
+Indexes read: none. This plan starts from the capsule's records and routes, not from an index.
+
+```text
+ProduceResults  [11 item(s), ordered, limit]
+└─ Projection  [6 item(s)]
+   └─ EagerAggregation  [7 item(s), keys: b, t, lq, via, aggregation]
+      └─ Expand  [(t)-[s:RECORDED_IN]->(p:Region), WHERE filter, strategy: HashJoinCrossClause]
+         └─ EagerAggregation  [4 item(s), keys: b, t, aggregation]
+            └─ Expand  [(t:Taxon)-[r:RECORDED_IN]->(a:Region)-[rt:ROUTE]->(b:Region), WHERE filter, strategy: MorselPipeline]  est 23,750 rows
+```
+
+## `reveal`
+
+Which of the listed species arrived in the next ten years. Source: [`queries/reveal.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/reveal.cypher). Parameters: `$place` = `80`, `$asOf` = `2000`, `$ids` = `[1, 2, 3]`.
+
+Indexes read: `RANGE INDEX b:Region(id) where id = $place`.
+
+```text
+ProduceResults  [2 item(s), ordered]
+└─ NodeIndexSeek  [RANGE INDEX b:Region(id) WHERE id = $place, (b:Region)<-[r:RECORDED_IN]-(t:Taxon), WHERE filter, strategy: MorselPipeline]  est 1 rows
+      · fused: NodeIndexSeek [RANGE INDEX b:Region(id) WHERE id = $place]  est 1 rows
+      · fused: Expand [(b:Region)<-[r:RECORDED_IN]-(t:Taxon)]  est 267 rows
+```
+
+## `routes_into`
+
+The strongest routes into a place. Source: [`queries/routes_into.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/routes_into.cypher). Parameters: `$place` = `80`, `$asOf` = `2000`, `$limit` = `10`.
+
+Indexes read: `RANGE INDEX b:Region(id) where id = $place`.
+
+```text
+ProduceResults  [8 item(s), ordered, limit]
+└─ NodeIndexSeek  [RANGE INDEX b:Region(id) WHERE id = $place, (b:Region)<-[rt:ROUTE]-(a:Region), strategy: MorselPipeline]  est 1 rows
+      · fused: NodeIndexSeek [RANGE INDEX b:Region(id) WHERE id = $place]  est 1 rows
+      · fused: Expand [(b:Region)<-[rt:ROUTE]-(a:Region)]  est 120 rows
+```
+
+## `where_next`
+
+The watch list turned around: where one species is likely to go. Source: [`queries/where_next.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/where_next.cypher). Parameters: `$taxon` = `5`, `$asOf` = `2000`, `$limit` = `10`.
+
+Indexes read: `RANGE INDEX t:Taxon(id) where id = $taxon`.
+
+```text
+ProduceResults  [7 item(s), ordered, limit]
+└─ EagerAggregation  [3 item(s), keys: b, aggregation]
+   └─ NodeIndexSeek  [RANGE INDEX t:Taxon(id) WHERE id = $taxon, (t:Taxon)-[r:RECORDED_IN]->(a:Region)-[rt:ROUTE]->(b:Region), WHERE filter, strategy: MorselPipeline]  est 0 rows
+         · fused: NodeIndexSeek [RANGE INDEX t:Taxon(id) WHERE id = $taxon]  est 0 rows
+         · fused: Expand [(t:Taxon)-[r:RECORDED_IN]->(a:Region)]  est 0 rows
+         · fused: Expand [(a:Region)-[rt:ROUTE]->(b:Region)]  est 0 rows
+```
+
+## `species_path`
+
+One species' journey, place by place. Source: [`queries/species_path.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/species_path.cypher). Parameters: `$id` = `5`.
+
+Indexes read: `RANGE INDEX t:Taxon(id) where id = $id`.
+
+```text
+ProduceResults  [6 item(s), ordered]
+└─ NodeIndexSeek  [RANGE INDEX t:Taxon(id) WHERE id = $id, (t:Taxon)-[r:RECORDED_IN]->(p:Region), strategy: MorselPipeline]  est 0 rows
+      · fused: NodeIndexSeek [RANGE INDEX t:Taxon(id) WHERE id = $id]  est 0 rows
+      · fused: Expand [(t:Taxon)-[r:RECORDED_IN]->(p:Region)]  est 0 rows
+```
+
+## `neighbour_rule`
+
+The neighbour-rule baseline the watch list is scored against. Source: [`queries/neighbour_rule.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/neighbour_rule.cypher). Parameters: `$place` = `80`, `$asOf` = `2000`, `$limit` = `10`, `$group` = `'insects'`, `$fine` = `null`.
+
+Indexes read: `RANGE INDEX b:Region(id) where id = $place`.
+
+```text
+EagerAggregation  [3 item(s), keys: id, name, aggregation, ordered, limit]
+└─ NodeIndexSeek  [RANGE INDEX b:Region(id) WHERE id = $place, (b:Region)-[:IN]->(sub:Subregion)<-[:IN]-(n:Region)<-[r:RECORDED_IN]-(t:Taxon), WHERE filter, strategy: MorselPipeline]  est 1 rows
+      · fused: NodeIndexSeek [RANGE INDEX b:Region(id) WHERE id = $place]  est 1 rows
+      · fused: Expand [(b:Region)-[:IN]->(sub:Subregion)]  est 1 rows
+      · fused: Expand [(sub:Subregion)<-[:IN]-(n:Region)]  est 23 rows
+      · fused: Expand [(n:Region)<-[r:RECORDED_IN]-(t:Taxon)]  est 6,144 rows
+```
+
+## `search_species`
+
+Full-text search by common name. Source: [`queries/search_species.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/search_species.cypher). Parameters: `$text` = `'tiger mosquito'`, `$limit` = `5`.
+
+Indexes read: `db.index.fulltext.queryNodes`.
+
+```text
+EagerAggregation  [8 item(s), keys: id, name, common, gbifKey, group, score, aggregation, ordered, limit]
+└─ Expand  [(node)-[r:RECORDED_IN]->(p:Region), strategy: MorselPipeline]
+   └─ ProcedureCall  [db.index.fulltext.queryNodes()]
+```
+
+## One known quirk
+
+A query that filters on a point (the "near the border" query, `queries/near_border.cypher`) uses a POINT index, and Relate can report that seek as a `NodeByLabelScan`, with notices that do not apply. This is a known upstream issue, [relatedb/relate#1449](https://github.com/relatedb/relate/issues/1449). The Plan view shows what Relate reports and says so beside it; the regression test does not count it as a scan.

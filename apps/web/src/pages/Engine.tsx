@@ -82,6 +82,8 @@ export function Engine() {
   const [text, setText] = useState(asked ?? DEFAULT_CYPHER);
   const [filled, setFilled] = useState<string | null>(asked ? from ?? "" : null);
   const ran = useRef<string | null>(null);
+  // "Plan" on a query strip lands in the console with the Plan view open (?view=plan)
+  const [planFirst, setPlanFirst] = useState(false);
   const [consoleResult, setConsoleResult] = useState<QueryResult | null>(null);
   const [consoleError, setConsoleError] = useState<string | null>(null);
   const places = usePlaces();
@@ -99,6 +101,7 @@ export function Engine() {
     const genome = sp.get("genome") === "1";
     setText(asked);
     setFilled(from ?? "");
+    setPlanFirst(sp.get("view") === "plan");
     void (async () => {
       if (routes) await engine.routes(routes).catch(() => undefined);
       if (seen) await engine.seen(seen).catch(() => undefined);
@@ -259,9 +262,9 @@ export function Engine() {
           <div className="console-field">
             <TextArea label="Cypher query" isLabelHidden rows={6} hasSpellCheck={false} value={text} onChange={(v) => setText(v)} />
           </div>
-          <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={() => runConsole()} /></div>
+          <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={() => { setPlanFirst(false); void runConsole(); }} /></div>
           {consoleError && <Note tone="caution" title="Relate refused or failed">{consoleError}</Note>}
-          {consoleResult && <><ResultView result={consoleResult} /><QueryStrip result={consoleResult} runnable={false} /></>}
+          {consoleResult && <><ResultView result={consoleResult} initial={planFirst ? "plan" : undefined} /><QueryStrip result={consoleResult} runnable={false} /></>}
         </section>
 
         <NextSteps

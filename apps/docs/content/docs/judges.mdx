@@ -54,6 +54,8 @@ One step per judging criterion, in the order a visitor meets them. Steps 1, 2, 3
 
 **Checked in.** [`queries/watchlist.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/watchlist.cypher) (three hops, each filtered by year), [`queries/learn/`](https://github.com/harshbhx/stowaway/tree/main/queries/learn) (the routes, learned in Cypher), [`queries/trail/`](https://github.com/harshbhx/stowaway/tree/main/queries/trail), and [`parity.test.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/engine/parity.test.ts), which checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns. Every idea, with its Cypher and a figure: [How it uses Relate](/docs/relate).
 
+**See how Relate answered it.** Under any number, **Plan** opens the engine room's Plan view: Relate's own query plan for that query, profiled in your tab, with the index each step reads, estimated and actual rows, database hits and time. The plans for the key queries are written down, and tested, on [How Relate answers each query](/docs/plans).
+
 </Step>
 <Step>
 
@@ -223,7 +225,7 @@ Exploratory, defined after the test. Page: [Robustness](/docs/robustness).
 | SHA-256 of the store the forecast was sealed against | `1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d` | `data/stowaway.rl` itself; `data/BUILD.json` `sha256` | `stowaway verify`, or `sha256sum data/stowaway.rl` |
 | Sealed lists and picks, for 2024 to 2033 | 1,068 lists, 18,319 picks | `results/forecasts-2023.json` `lists` | `pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes) |
 | Checks in `stowaway verify` | 16 | `pipeline/stowaway/verify.py` | `stowaway verify` (its summary box) |
-| Pipeline tests | 203 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
+| Pipeline tests | 228 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
 
 ### The exploratory checks
 

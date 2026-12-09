@@ -172,3 +172,20 @@ test("when the site's key is refused, the built-in planner takes over", async ({
   await expect(page.locator(".ask-answer")).toContainText("recorded in 2004", GRAPH);
   await expect(page.locator(".ask-by")).toContainText("built-in planner");
 });
+
+test("a question in the link goes to Claude on the site's key when it is available", async ({ page }) => {
+  const posts: Record<string, unknown>[] = [];
+  await page.route("**/api/claude", async (route) => {
+    const req = route.request();
+    if (req.method() === "GET") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, models: [SONNET, "claude-haiku-5-5"] }) });
+    const body = req.postDataJSON();
+    posts.push(body);
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "m1", type: "message", role: "assistant", model: body.model, stop_reason: "end_turn", content: [{ type: "text", text: "Spain has many insects." }] }) });
+  });
+  await page.goto("/ask?q=" + encodeURIComponent("What was Spain's top insect in 2000?"));
+  await expect(page.locator(".ask-answer")).toContainText("Spain has many insects", GRAPH);
+  expect(posts).toHaveLength(1);
+  expect(posts[0].model).toBe(SONNET);
+  await expect(page.locator(".ask-by")).toContainText("Claude Sonnet 5.5, on the site's key");
+  await expect(page.getByRole("combobox", { name: "Who answers" })).toContainText("Claude Sonnet 5.5");
+});

@@ -7,7 +7,9 @@ import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
+import { InfoTip } from "@astryxdesign/core/InfoTip";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Section } from "@astryxdesign/core/Section";
@@ -17,6 +19,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
+import { Token } from "@astryxdesign/core/Token";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
 import { VStack } from "@astryxdesign/core/VStack";
 import { cacheKey } from "../engine/cache";
@@ -27,7 +30,7 @@ import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
 import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
 import { provenance } from "../lib/verify";
-import { pageList, revealView } from "../lib/views";
+import { pageList, revealView, ruleLists } from "../lib/views";
 import { precomputedState } from "../lib/precomputed";
 import { sharePath } from "../lib/share-page";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
@@ -37,11 +40,12 @@ import { countList } from "../lib/pulse";
 import { verifyLater, warmAround } from "../lib/warm";
 import { AppPage } from "../ui/app/AppPage";
 import { FeedbackLink } from "../ui/app/FeedbackLink";
+import { RuleList } from "../ui/app/RuleList";
 import { SpeciesList } from "../ui/app/SpeciesList";
 import { GroupControl, YearControl } from "../ui/controls";
 import { GraphView } from "../ui/GraphView";
 import { Download, Layers, LinkIcon } from "../ui/icons";
-import { A, Loader } from "../ui/kit";
+import { A, Loader, PendingRows } from "../ui/kit";
 import { Guide } from "../ui/pip/Guide";
 import { QueryStrip } from "../ui/query";
 import { Term } from "../ui/Term";
@@ -64,6 +68,8 @@ export function Watch() {
   };
   const wantReveal = sp.get("reveal") === "1";
   const view = sp.get("view") === "graph" ? "graph" : "board";
+  // which ranking the list shows: the route graph's, or one of the two simple rules' it is tested against
+  const rule = sp.get("rule") === "neighbour" ? "neighbour" : sp.get("rule") === "size" ? "size" : "graph";
   const showToast = useToast();
   const seal = useForecastSeal();
   /** Change one setting. Anything that changes the list also clears a narrower group and a shared reveal. */
@@ -106,7 +112,12 @@ export function Watch() {
   const rv = useAnswer(revealOn ? cacheKey("reveal", shownAsk) : null, () => revealView.get(shownAsk), () => revealView.peek(shownAsk));
   const reveal = revealOn && !rv.stale ? rv.data : null;
   const revealing = revealOn && rv.loading;
-  const error = a.error ?? (revealOn ? rv.error : null);
+  // the two simple rules' lists for the same place, year and group: computed ahead of time for every place's lists;
+  // asked of the graph only when they are shown (a narrower group), as the size rule takes seconds
+  const wantRules = view === "board" && !!a.data && !a.stale && (rule !== "graph" || ruleLists.peek(shownAsk) !== undefined);
+  const ra = useAnswer(wantRules ? cacheKey("rules", shownAsk) : null, () => ruleLists.get(shownAsk), () => ruleLists.peek(shownAsk));
+  const rules = wantRules && !ra.stale ? ra.data : null;
+  const error = a.error ?? (revealOn ? rv.error : null) ?? (rule !== "graph" && wantRules ? ra.error : null);
   // the finer groups for the selector, asked once the list is on screen so they never hold it up
   const fines = useAnswer(info && rows ? "fine groups" : null, () => engine.query<{ fine: string; group: string; species: number }>("fine_groups", {}), () => engine.peek("fine_groups", {})).data?.rows ?? [];
 
@@ -119,6 +130,7 @@ export function Watch() {
   useFeedLink(target?.id, target?.name);
   /** the place as it reads in a sentence: "the United Kingdom" */
   const tn = target ? the(target.name) : "this place";
+  const region = target?.subregion;
   const sel = rows?.find((r) => r.id === selected) ?? null;
   // the site's pulse counts this place's list, of any year, once it is on screen (lib/pulse.ts: anonymous, once a
   // day per place)
@@ -133,7 +145,9 @@ export function Watch() {
   }, [onScreen, place]);
 
   const tally = reveal && { graph: reveal.arrived.size, size: reveal.size.size, neighbour: reveal.neighbour.size };
-  const source = provenance(result, seen?.result, reveal?.result);
+  // the route graph's top species the neighbour rule's top list doesn't have
+  const onlyRoutes = rules ? new Set(ranked.map((r) => r.id).filter((id) => !rules.neighbour.rows.some((n) => n.id === id))) : null;
+  const source = provenance(result, seen?.result, reveal?.result, rules?.neighbour.result, rule === "size" ? rules?.size.result : null);
   // something shown from the precomputed answers after the first check (a Reveal, another year): check it too
   useEffect(() => {
     if (source === "precomputed") verifyLater();
@@ -264,10 +278,34 @@ export function Watch() {
             <Heading level={2}>{what} expected next</Heading>
             <div className="board-notes">
               <VStack gap={1}>
-                <Text type="supporting" color="secondary">
-                  The top {SHOW}, ranked by the routes into {tn} learned from the ten years before {today ? "2011" : year + 1}.{" "}
-                  {reveal ? `Marked with what was recorded by ${year + 10}.` : today ? "Each bar compares a species with number 1." : "Reveal opens the ten years that followed."}
-                </Text>
+                {rule === "graph" ? (
+                  <Text type="supporting" color="secondary">
+                    The top {SHOW}, ranked by the routes into {tn} learned from the ten years before {today ? "2011" : year + 1}.{" "}
+                    {reveal ? `Marked with what was recorded by ${year + 10}.` : today ? "Each bar compares a species with number 1." : "Reveal opens the ten years that followed."}
+                  </Text>
+                ) : (
+                  <Text type="supporting" color="secondary">
+                    {rule === "neighbour"
+                      ? `The neighbour rule's top ${SHOW}: the species recorded in the most places of the same world region as ${tn}${region ? ` (${region})` : ""}`
+                      : `The size rule's top ${SHOW}: the species recorded in the most places worldwide`}
+                    , and not yet in {tn}{today ? "" : ` by ${year}`}. It uses no routes; the pre-registered test compares the route graph with it.{" "}
+                    {reveal ? `Marked with what was recorded by ${year + 10}.` : today ? "Unlike the route graph's list, it isn't checked against GBIF." : "Reveal opens the ten years that followed."}
+                  </Text>
+                )}
+                {rule === "graph" && onlyRoutes && ranked.length > 0 && (
+                  <Text type="supporting" color="secondary">
+                    {onlyRoutes.size} of these {ranked.length} are not in the neighbour rule's top {SHOW}, and are marked{" "}
+                    <span className="term">
+                      Only the routes
+                      <InfoTip
+                        size="xsm"
+                        label="What “Only the routes” means"
+                        content={`The neighbour rule lists the species recorded in the most places of the same world region as ${tn}, with no routes. A species marked Only the routes is not in its top ${SHOW}: the routes into ${tn} put it on this list. Switch to Neighbour rule to compare.`}
+                      />
+                    </span>
+                    .
+                  </Text>
+                )}
                 {today && (
                   <Text type="supporting" color="secondary">
                     It can't be checked until its ten years have passed.
@@ -287,7 +325,7 @@ export function Watch() {
         {reveal && (
           <Section dividers={["top"]} padding={4}>
             <VStack gap={3}>
-              <Text type="large"><b>{tally!.graph} of {SHOW}</b> on this list were first recorded in {tn} within ten years.</Text>
+              <Text type="large"><b>{tally!.graph} of {SHOW}</b> on {rule === "graph" ? "this list" : "the route graph's list"} were first recorded in {tn} within ten years.</Text>
               <div className="tally">
                 <MetadataList label={{ width: 132 }}>
                   {([["Route graph", tally!.graph, "accent"], ["Neighbour rule", tally!.neighbour, "neutral"], ["Size rule", tally!.size, "neutral"]] as const).map(([label, value, variant]) => (
@@ -306,17 +344,29 @@ export function Watch() {
           label="Show the list as"
           dividers={["top", "bottom"]}
           startContent={
-            <SegmentedControl label="Show the list as" value={view} onChange={(v) => set({ view: v === "graph" ? "graph" : null }, ["fine", "reveal"])} size="sm">
-              <SegmentedControlItem value="board" label="List" />
-              <SegmentedControlItem value="graph" label="Graph" />
-            </SegmentedControl>
+            <HStack gap={4} vAlign="center" wrap="wrap">
+              <SegmentedControl label="Show the list as" value={view} onChange={(v) => set({ view: v === "graph" ? "graph" : null }, ["fine", "reveal"])} size="sm">
+                <SegmentedControlItem value="board" label="List" />
+                <SegmentedControlItem value="graph" label="Graph" />
+              </SegmentedControl>
+              {view === "board" && (
+                <HStack gap={2} vAlign="center" className="rule-switch">
+                  <Text type="supporting" color="secondary" aria-hidden>Ranked by</Text>
+                  <SegmentedControl label="Ranked by" value={rule} onChange={(v) => set({ rule: v === "graph" ? null : v }, ["fine", "reveal"])} size="sm">
+                    <SegmentedControlItem value="graph" label="Route graph" />
+                    <SegmentedControlItem value="neighbour" label="Neighbour rule" />
+                    <SegmentedControlItem value="size" label="Size rule" />
+                  </SegmentedControl>
+                </HStack>
+              )}
+            </HStack>
           }
           endContent={
             a.stale ? (
               // the list below is the last one, kept on screen while the new one is ranked
               <span className="updating" role="status"><Spinner size="sm" aria-hidden /><Text type="supporting" color="secondary">Updating the list</Text></span>
             ) : (
-              <Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : !rows ? "Ranking the list" : `${ranked.length} species`}</Text>
+              <Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : !rows ? "Ranking the list" : rule !== "graph" ? (rules ? `${rules[rule].rows.length} species` : "") : `${ranked.length} species`}</Text>
             )
           }
         />
@@ -328,11 +378,33 @@ export function Watch() {
             <div className="ranking" role="status"><Spinner size="sm" aria-label="Working" /><Text type="supporting" color="secondary">Ranking species by their routes into {tn}, in Relate in this tab</Text></div>
             {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}
           </VStack>
+        ) : rule !== "graph" && rows ? (
+          !rules ? (
+            // asked of the graph (a narrower group): its space is kept, still, until it arrives
+            <VStack gap={2} padding={4}>
+              <PendingRows rows={6} height={64} note={`Asking Relate for the ${rule} rule's list${info ? "" : ", once the graph is open"}`} />
+            </VStack>
+          ) : rules[rule].rows.length === 0 ? (
+            <EmptyState title="Nothing on this list" description={`The ${rule} rule has no ${fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} for ${tn} by ${yearLabel(year)}.`} />
+          ) : (
+            <div className="rule-list">
+              <RuleList rows={rules[rule].rows} rule={rule} outcome={reveal ? { arrived: reveal[rule], by: year + 10 } : undefined} />
+            </div>
+          )
         ) : ranked.length === 0 ? (
           <EmptyState title="Nothing on this list" description={`No ${fine ? fine.toLowerCase() : `foreign ${group ?? ""} species`} have a route into ${tn} by ${yearLabel(year)}.`} />
         ) : (
           <div className="species-list" aria-busy={loading}>
-            <SpeciesList rows={ranked} max={max} selected={selected} onSelect={pick} outcome={reveal ? { arrived: reveal.arrived, by: year + 10 } : undefined} seen={seen?.rows} country={tn} />
+            <SpeciesList
+              rows={ranked}
+              max={max}
+              selected={selected}
+              onSelect={pick}
+              outcome={reveal ? { arrived: reveal.arrived, by: year + 10 } : undefined}
+              seen={seen?.rows}
+              country={tn}
+              tags={onlyRoutes ? (r) => onlyRoutes.has(r.id) && <Token size="sm" color="gray" label="Only the routes" description={`Not in the neighbour rule's top ${SHOW}`} /> : undefined}
+            />
           </div>
         )}
 
@@ -355,6 +427,7 @@ export function Watch() {
           <QueryStrip result={result} />
           {seen && <QueryStrip result={seen.result} note="GBIF evidence" />}
           {reveal && <QueryStrip result={reveal.result} />}
+          {rules && rule !== "graph" && <QueryStrip result={rules[rule].result} />}
         </VStack>
       </VStack>
     </AppPage>

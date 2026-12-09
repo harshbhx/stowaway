@@ -71,6 +71,7 @@ export function SpeciesList({
   header,
   trailing,
   noRoutes,
+  tags,
 }: {
   rows: WatchRow[];
   max: number;
@@ -81,6 +82,8 @@ export function SpeciesList({
   trailing?: (row: WatchRow, index: number) => ReactNode;
   /** said in place of the routes while they are not known yet */
   noRoutes?: string;
+  /** a small tag or two of the page's own beside the group, such as "Only the routes" */
+  tags?: (row: WatchRow) => ReactNode;
   /** false for set-aside species, which have no rank */
   ranked?: boolean;
   /** after Reveal: the year each species arrived (absent = not recorded) and the window's last year */
@@ -114,6 +117,7 @@ export function SpeciesList({
                   {r.possiblyNative && <Token size="sm" color="yellow" label="Possibly native here" />}
                   {there && <Token size="sm" color="yellow" label={`GBIF: ${ev!.records.toLocaleString("en")} records in ${country}`} />}
                   {ev && !there && ev.checked && ev.scope && <Token size="sm" color="green" label={`GBIF: none in ${country}`} />}
+                  {tags?.(r)}
                 </HStack>
                 {r.via.length > 0 ? <Text type="supporting">Would come from {fromLine(r)}</Text> : noRoutes ? <Text type="supporting" color="secondary">{noRoutes}</Text> : null}
                 {narrow && trailing && <div className="row-trailing">{trailing(r, i)}</div>}

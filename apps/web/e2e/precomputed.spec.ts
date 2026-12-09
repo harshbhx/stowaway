@@ -2,7 +2,7 @@
 // ahead of time with the same queries (public/precomputed/), within 2 s and before the tab's own graph is ready,
 // said plainly; once the tab's graph is open it asks the same questions live and says it checked them.
 import { expect, test, type Page } from "@playwright/test";
-import { watchConsole } from "./helpers";
+import { expectAccessible, watchConsole } from "./helpers";
 
 test("the overview and the watch list show real rows within 2 s of a cold load, before the graph is ready", async ({ page }) => {
   test.setTimeout(300_000);
@@ -57,6 +57,46 @@ test("Reveal answers at once on a cold load, before the tab's graph opens", asyn
   await expect(page.locator(".engine")).not.toContainText("Graph ready");
   // the address keeps it, so a copied link opens the list revealed
   await expect(page).toHaveURL(/reveal=1/);
+  expect(problems).toEqual([]);
+});
+
+test("the watch list shows each simple rule's list beside the route graph's, and Reveal marks each one's hits", async ({ page }) => {
+  const problems = watchConsole(page);
+  await holdGraph(page);
+  await page.addInitScript(() => localStorage.setItem("stowaway.place.v1", "80"));
+  await page.goto("/watch?place=80&year=2000&group=insects");
+  const rows = page.locator(".species-list li");
+  await expect(rows.first()).toContainText("Aedes albopictus", { timeout: 5000 });
+  // under the route graph, the species the neighbour rule's top 20 doesn't have are tagged, and the tag is explained
+  await expect(rows.first()).toContainText("Only the routes");
+  await expect(page.locator(".board-notes")).toContainText(/\d+ of these 20 are not in the neighbour rule's top 20/);
+  await expect(page.getByRole("button", { name: "What “Only the routes” means" })).toBeVisible();
+  const ranking = page.getByRole("radiogroup", { name: "Ranked by" });
+  await expect(ranking.getByRole("radio", { name: "Route graph" })).toBeChecked();
+
+  // the neighbour rule: species already in the most places of the same world region, no routes
+  await ranking.getByRole("radio", { name: "Neighbour rule" }).click();
+  await expect(page).toHaveURL(/rule=neighbour/);
+  const rule = page.locator(".rule-list li");
+  await expect(rule).toHaveCount(20);
+  await expect(rule.first()).toContainText(/in \d+ places of the same region/);
+  await expect(page.locator(".board-notes")).toContainText("The neighbour rule's top 20");
+  await expect(page.locator(".board-notes")).toContainText("(Europe)");
+
+  // the size rule: the most widespread species
+  await ranking.getByRole("radio", { name: "Size rule" }).click();
+  await expect(rule.first()).toContainText(/in \d+ places(?! of)/);
+  await expect(page.locator(".board-notes")).toContainText("The size rule's top 20");
+
+  // after Reveal each view marks its own hits: the size rule's list, then the route graph's
+  await page.getByRole("button", { name: "Reveal 2001 to 2010" }).click();
+  await expect(rule.locator(".outcome.arrived").first()).toBeVisible({ timeout: 2000 });
+  const sizeHits = await rule.locator(".outcome.arrived").count();
+  await expect(page.getByRole("progressbar", { name: `Size rule: ${sizeHits} of 20` })).toBeVisible();
+  await ranking.getByRole("radio", { name: "Route graph" }).click();
+  await expect(page).toHaveURL(/reveal=1/);
+  await expect(rows.first().locator(".outcome.arrived")).toHaveText("Arrived 2004");
+  await expectAccessible(page);
   expect(problems).toEqual([]);
 });
 

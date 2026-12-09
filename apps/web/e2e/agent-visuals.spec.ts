@@ -45,6 +45,9 @@ test("the planner's answer draws the list it read, and every lookup shows its Cy
   await list.getByRole("button", { name: /Drawn from the rows of watch_list/ }).click();
   const card = page.locator(".trace-line.step", { hasText: "Rank the watch list" });
   await expect(card.getByText("queries/watchlist.cypher")).toBeVisible();
+  // the card's header is brought into view (not the middle of a tall card) and holds the keyboard's focus
+  await expect(card.locator(".tool-trigger")).toBeFocused();
+  await expect(card.locator(".tool-trigger")).toBeInViewport({ ratio: 1 });
   await expect(card.locator("pre").first()).toContainText("MATCH");
   await expect(card.getByText("What the planner read")).toBeVisible();
   const run = card.getByRole("link", { name: "Run it in the engine room" }).first();

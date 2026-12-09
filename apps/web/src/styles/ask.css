@@ -37,55 +37,156 @@ html[data-mode="light"] .ask-page { --ask-card: #fff; }
 .ask-name { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ---------------------------------------------------------------- the trace: a summary, then one card per lookup */
-.trace .astryx-collapsible-trigger { border-radius: 8px; }
-/* the trigger's label may shrink, so a long line of arguments is cut short instead of pushing the card wider */
-.trace .astryx-collapsible-trigger > :first-child { min-width: 0; }
-.trace-summary { min-width: 0; }
-.trace-rows { font-size: 12.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
-.trace-lines { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+/* Open and close (Reveal, ui/agent/Tool.tsx): grid rows from 0fr to 1fr, so nothing is measured and a header stays
+   where it is; 200 ms out, 180 ms back, eased out. Closed, the content leaves the reading and tab order once the close
+   has played (visibility). What collapses never holds the reader's place: the page anchors below it, not inside it. */
+.reveal { display: grid; grid-template-rows: 0fr; min-width: 0; transition: grid-template-rows 180ms cubic-bezier(0.4, 0, 0.2, 1); }
+.reveal[data-state="open"] { grid-template-rows: 1fr; transition-duration: 200ms; transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reveal[data-state="closed"] { overflow-anchor: none; }
+.reveal-inner { min-height: 0; min-width: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: visibility 0s linear 180ms, opacity 120ms ease; }
+.reveal[data-state="open"] > .reveal-inner { visibility: inherit; opacity: 1; transition: visibility 0s, opacity 180ms ease 30ms; }
+/* the chevron turns on the same timing */
+.chev { flex: none; width: 16px; height: 16px; color: var(--t3); transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), color 120ms ease; }
+[aria-expanded="true"] > .chev { transform: rotate(180deg); }
+
+/* a calm sign of work: a dot that breathes, never a sheen */
+.cot-icon.is-running > i, .tool-badge.is-running > i, .tool-wait > i, .ask-wait-dot > i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); animation: calm 1.6s ease-in-out infinite; }
+@keyframes calm { 50% { opacity: 0.4; transform: scale(0.82); } }
+
+/* the summary (Chain of Thought): one line that opens onto the cards */
+.cot-trigger { display: flex; align-items: center; gap: 8px; width: calc(100% + 12px); min-height: 32px; margin-inline: -6px; padding: 4px 6px; border: 0; border-radius: 8px;
+  background: none; font: inherit; text-align: start; cursor: pointer; transition: background-color 120ms ease; }
+@media (hover: hover) { .cot-trigger:hover { background: var(--row-hover); } .cot-trigger:hover > .chev { color: var(--t1); } }
+.cot-trigger:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 0; }
+.cot-trigger > .chev { margin-inline-start: auto; }
+.cot-icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none; color: var(--arrived); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.cot-icon.is-running { background: none; box-shadow: none; }
+.trace-summary { min-width: 0; font-size: 14px; line-height: 20px; font-weight: 560; color: var(--t2); }
+.trace[data-state] .cot-trigger:has(.is-running) .trace-summary { color: var(--t1); }
+.trace-rows { font-size: 12.5px; color: var(--t3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trace-lines { list-style: none; margin: 0; padding: 8px 0 2px; display: grid; gap: 6px; }
 .trace-clock { margin-inline-start: auto; font-size: 12.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
-.step { min-width: 0; border-radius: 10px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 140ms ease, background-color 140ms ease; }
-.step:hover { box-shadow: inset 0 0 0 1px var(--line-2); background-color: var(--ask-card); }
-.step.is-running { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, var(--line)); background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--accent) 9%, transparent) 50%, transparent 70%); background-size: 300% 100%; animation: step-sweep 1.6s linear infinite; }
-@keyframes step-sweep { from { background-position: 100% 0; } to { background-position: -200% 0; } }
-.step > .astryx-collapsible > .astryx-collapsible-trigger, .step-row { padding: 9px 12px; width: 100%; }
-.step-head { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; text-align: start; }
+
+/* a tool call (Tool): a hairline card; open, it lifts onto the card surface */
+.tool { min-width: 0; border-radius: 10px; background-color: transparent; box-shadow: inset 0 0 0 1px var(--line); scroll-margin-top: 16px;
+  transition: box-shadow 160ms ease, background-color 160ms ease; }
+.tool[data-state="open"] { background-color: var(--ask-card); box-shadow: inset 0 0 0 1px var(--line-2); }
+html[data-mode="light"] .tool[data-state="open"] { box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 2px rgb(15 16 17 / 0.04), 0 6px 16px -10px rgb(15 16 17 / 0.12); }
+@media (hover: hover) { .tool:hover { box-shadow: inset 0 0 0 1px var(--line-2); } .tool[data-state="closed"]:hover { background-color: var(--row-hover); } .tool-trigger:hover > .chev { color: var(--t1); } }
+.tool.is-running { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, var(--line)); }
+.tool-trigger { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 10px;
+  background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tool[data-state="open"] > .tool-trigger { border-end-start-radius: 4px; border-end-end-radius: 4px; }
+.tool-trigger:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.tool-trigger:active { background-color: var(--row-hover); }
+.tool-kind { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 6px; color: var(--t3); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.tool-kind svg { width: 13px; height: 13px; }
+.tool-kind.is-action { color: var(--accent-2); }
+.tool-what { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.tool-name { flex: none; font-size: 14px; line-height: 20px; font-weight: 560; color: var(--t1); }
+.tool-id { flex: none; font-family: var(--mono); font-size: 11.5px; line-height: 16px; padding: 1px 6px; border-radius: 5px; color: var(--t2); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.tool-args { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 20px; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-status { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.tool-time { font-size: 12.5px; line-height: 20px; color: var(--t3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* the state, as a small badge */
+.tool-badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px 0 7px; border-radius: 999px; font-size: 11.5px; line-height: 1; font-weight: 500;
+  color: var(--t2); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+.tool-badge > i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--t3); }
+.tool-badge-g { width: 12px; height: 12px; }
+.tool-badge.is-done .tool-badge-g { color: var(--arrived); }
+.tool-badge.is-queued > i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--t3); }
+.tool-badge.is-running { color: var(--accent-2); background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent); }
+.tool-badge.is-running > i { width: 6px; height: 6px; box-shadow: none; }
+.tool-badge.is-error { color: var(--caution); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--caution) 40%, transparent); }
+.tool-badge.is-stopped > i { border-radius: 1.5px; }
+
+/* inside a card: the query it ran, then what came back */
+.tool-content { display: grid; gap: 14px; padding: 6px 12px 14px 44px; min-width: 0; }
+.tool-sec { display: grid; gap: 8px; min-width: 0; }
+.tool-k { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 12.5px; line-height: 18px; font-weight: 600; color: var(--t2); }
+.tool-k-meta { font-size: 12.5px; font-weight: 400; color: var(--t3); font-variant-numeric: tabular-nums; }
+.tool-sec:has(.tool-error) .tool-k { color: var(--caution); }
+.tool-error { margin: 0; font-size: 13.5px; line-height: 20px; color: var(--t2); }
+.tool-params { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tool-params > div { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 2px 8px; border-radius: 6px; font-family: var(--mono); font-size: 12px; line-height: 18px;
+  background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.tool-params dt { color: var(--t3); }
+.tool-params dd { margin: 0; min-width: 0; color: var(--t1); overflow-wrap: anywhere; }
+.tool-wait { margin: 0; display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: 13px; line-height: 18px; color: var(--t2); }
+.tool-wait.is-still { min-height: 0; color: var(--t3); }
+.tool-q { display: grid; min-width: 0; border-radius: 8px; overflow: hidden; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); }
+html[data-mode="light"] .tool-q { background: var(--s1); }
+.tool-q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 36px; padding: 4px 4px 4px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 18px; }
+.tool-q-file { min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--t2); overflow-wrap: anywhere; }
+.tool-q-stat { color: var(--t3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tool-q-acts { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 2px; }
+.tool-icon-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--t3); cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease; }
+.tool-icon-btn:hover { color: var(--t1); background: var(--row-hover); }
+.tool-icon-btn:active { transform: scale(0.94); }
+.tool-icon-btn:focus-visible, .tool-run:focus-visible, .tool-read-trigger:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.tool-run { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--accent-2); text-decoration: none;
+  transition: background-color 120ms ease; }
+.tool-run:hover { background: var(--row-on); }
+.tool-run svg { width: 14px; height: 14px; transition: transform 140ms ease; }
+.tool-run:hover svg { transform: translateX(2px); }
+/* Astryx's code block, flush inside the query's frame */
+.tool-q .astryx-code-block { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+/* what came back: a compact table of the first rows, then the exact JSON behind one line */
+.tool-table-wrap { min-width: 0; overflow-x: auto; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.tool-table-wrap:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.tool-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.tool-table th { text-align: start; font-size: 12px; font-weight: 500; color: var(--t3); background: color-mix(in oklab, var(--t1) 3%, transparent); }
+.tool-table th, .tool-table td { max-width: 240px; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-table td { color: var(--t2); }
+.tool-table td:first-child { color: var(--t1); }
+.tool-table td.is-num { text-align: end; }
+.tool-table tbody tr:last-child td { border-bottom: 0; }
+.tool-table-more { margin: 0; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 16px; color: var(--t3); }
+.tool-read { display: grid; gap: 6px; min-width: 0; }
+.tool-read-trigger { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin-inline-start: -6px; padding: 0 8px 0 4px; border: 0; border-radius: 6px;
+  background: none; font: inherit; font-size: 12.5px; color: var(--t3); cursor: pointer; transition: color 120ms ease, background-color 120ms ease; }
+.tool-read-trigger:hover { color: var(--t1); background: var(--row-hover); }
+.tool-read-trigger > .chev { width: 14px; height: 14px; transform: rotate(-90deg); }
+.tool-read-trigger[aria-expanded="true"] > .chev { transform: none; }
+/* where the trace is narrow (a phone, and the 420 px Pip drawer, `.explain`), a card's header takes two rows: what it
+   is and the chevron, then its state, time and what it was asked. (Not a container query: the trace sits in a chat
+   message that is as wide as what it holds, and an inline-size container there would shrink to nothing.) */
+@media (max-width: 720px) {
+  .tool-trigger { display: grid; grid-template-columns: 22px auto minmax(0, 1fr) 16px; grid-template-areas: "kind name name chev" ". status args args"; column-gap: 10px; row-gap: 4px; padding: 10px 12px; }
+  .tool-what { display: contents; }
+  .tool-kind { grid-area: kind; }
+  .tool-name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tool-id, .tool-rows, .trace-rows { display: none; }
+  .tool-status { grid-area: status; }
+  .tool-args { grid-area: args; font-size: 12.5px; }
+  .tool-trigger > .chev { grid-area: chev; }
+  .tool-content { padding-inline-start: 12px; }
+  .tool-q-acts { margin-inline-start: -6px; flex-basis: 100%; }
+}
+.explain .tool-trigger { display: grid; grid-template-columns: 22px auto minmax(0, 1fr) 16px; grid-template-areas: "kind name name chev" ". status args args"; column-gap: 10px; row-gap: 4px; padding: 10px 12px; }
+.explain .tool-what { display: contents; }
+.explain .tool-kind { grid-area: kind; }
+.explain .tool-name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explain .tool-id, .explain .tool-rows, .explain .trace-rows { display: none; }
+.explain .tool-status { grid-area: status; }
+.explain .tool-args { grid-area: args; font-size: 12.5px; }
+.explain .tool-trigger > .chev { grid-area: chev; }
+.explain .tool-content { padding-inline-start: 12px; }
+.explain .tool-q-acts { margin-inline-start: -6px; flex-basis: 100%; }
 .step-icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none; color: var(--t2); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
-.step-icon.is-running { background: none; box-shadow: none; }
-.step-icon.is-done, .step-icon.is-summary { color: var(--arrived); }
-.step-icon.is-action { color: var(--accent-2); }
-.step-icon.is-error { color: var(--caution); }
-.step-what { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; align-items: baseline; gap: 2px 8px; }
-.step-title, .step-tool { flex: none; }
-.step-title { font-size: 14px; line-height: 20px; font-weight: 560; color: var(--t1); }
-.step-tool { font-family: var(--mono); font-size: 11.5px; line-height: 16px; padding: 1px 6px; border-radius: 5px; color: var(--t2); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
-.step-args { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 20px; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.step-meta { flex: none; margin-inline-start: auto; font-size: 12.5px; line-height: 20px; color: var(--t3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.step-meta.is-error { color: var(--caution); }
-.step-body { display: grid; gap: 10px; padding: 2px 12px 12px 42px; min-width: 0; }
-.step-asked { display: grid; gap: 4px; min-width: 0; }
-.step-k { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--t3); }
-.step-asked code { font-size: 12.5px; line-height: 18px; color: var(--t2); overflow-wrap: anywhere; }
-.step-q { display: grid; gap: 6px; min-width: 0; }
-.step-q-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-.step-q-stat { font-size: 12.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
-.step-run { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--accent-2); text-decoration: none; border-radius: 4px; }
-.step-run:hover { text-decoration: underline; text-underline-offset: 3px; }
-.step-run:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.step-run svg { transition: transform 140ms ease; }
-.step-run:hover svg { transform: translateX(2px); }
-.step-refused { margin: 0; font-size: 13.5px; color: var(--t2); }
-.step-refused b { color: var(--caution); font-weight: 600; }
 .trace-line.is-note { display: flex; gap: 10px; align-items: flex-start; padding: 4px 12px; }
 .step-icon.is-note { margin-top: 1px; }
 .ask-note { max-width: 72ch; }
 
-/* a line being worked on: a sheen moves across it (the text's own colour is untouched) */
+/* a line being worked on, in the Ask Pip drawer: a sheen moves across it (the text's own colour is untouched) */
 .shimmer { display: inline-block; -webkit-mask-image: linear-gradient(100deg, #000 35%, rgba(0, 0, 0, 0.45) 50%, #000 65%); mask-image: linear-gradient(100deg, #000 35%, rgba(0, 0, 0, 0.45) 50%, #000 65%); -webkit-mask-size: 300% 100%; mask-size: 300% 100%; animation: shimmer 1.8s linear infinite; }
 @keyframes shimmer { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: -200% 0; mask-position: -200% 0; } }
 
 /* what the answer is waiting on, said as it is */
 .ask-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 28px; font-size: 14px; line-height: 20px; color: var(--t2); }
+.ask-wait-dot { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; }
 .ask-wait .trace-clock { margin-inline-start: 0; }
 .ask-wait-long { flex-basis: 100%; padding-inline-start: 30px; font-size: 13px; color: var(--t3); animation: fade-in 300ms ease both; }
 
@@ -248,13 +349,6 @@ button.viz-src:focus-visible { outline: 2px solid var(--accent-2); outline-offse
 @media (max-width: 720px) {
   .ask-col { padding: 16px 14px 16px; gap: 20px; }
   .ask-dock { padding: 10px 10px calc(8px + env(safe-area-inset-bottom)); }
-  .step-body { padding-inline-start: 12px; }
-  .step-head { align-items: flex-start; }
-  .step-what { flex-wrap: wrap; row-gap: 4px; }
-  .step-title { flex-basis: 100%; }
-  .step-args { flex: 1 1 0; }
-  .step-meta { font-size: 12px; }
-  .trace-rows { display: none; }
   .vrow { grid-template-columns: 22px minmax(0, 1fr) 72px; gap: 2px 10px; }
   .vbar-row { grid-template-columns: minmax(0, 1fr) auto; }
   .vbar-track { grid-column: 1 / -1; grid-row: 2; }
@@ -271,12 +365,19 @@ button.viz-src:focus-visible { outline: 2px solid var(--accent-2); outline-offse
 .ask-answer .ask-md > :nth-child(4) { animation-delay: 210ms; }
 .ask-answer .ask-md > :nth-child(n + 5) { animation-delay: 280ms; }
 @keyframes answer-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* what goes with the answer (its actions, who answered, what to ask next) arrives after the text, not ahead of it;
+   their space is taken at once, so nothing under them moves */
+.ask-answer > .ask-offers, .ask-answer > .ask-actions, .ask-answer > .ask-by { animation: fade-in 320ms ease 240ms both; }
+.ask-next { animation: fade-in 360ms ease 320ms both; }
 
 @media (prefers-reduced-motion: reduce) {
   .shimmer { animation: none; -webkit-mask-image: none; mask-image: none; }
-  .ask-turn, .viz, .viz-wait, .ask-answer .ask-md > *, .vbar-track i, .ask-wait-long, .step.is-running { animation: none; }
+  .ask-turn, .viz, .viz-wait, .ask-answer .ask-md > *, .vbar-track i, .ask-wait-long, .ask-answer > .ask-offers, .ask-answer > .ask-actions, .ask-answer > .ask-by, .ask-next { animation: none; }
   .vw-line { animation: none; stroke-dashoffset: 0; }
-  .step-run svg, .ask-ex-tools svg { transition: none; }
+  .ask-ex-tools svg { transition: none; }
+  /* opening and closing are instant; the running dot holds still */
+  .reveal, .reveal-inner, .reveal[data-state="open"] > .reveal-inner, .chev, .tool, .tool-run svg, .tool-icon-btn, .cot-trigger { transition: none; }
+  .cot-icon.is-running > i, .tool-badge.is-running > i, .tool-wait > i, .ask-wait-dot > i { animation: none; }
 }
 
 /* While the graph opens the example cards are disabled. Astryx dims the whole card to half opacity, which drops the

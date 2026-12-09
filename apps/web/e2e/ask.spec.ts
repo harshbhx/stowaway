@@ -189,3 +189,129 @@ test("a question in the link goes to Claude on the site's key when it is availab
   await expect(page.locator(".ask-by")).toContainText("Claude Sonnet 5.5, on the site's key");
   await expect(page.getByRole("combobox", { name: "Who answers" })).toContainText("Claude Sonnet 5.5");
 });
+
+// The lookup cards (ui/agent/Tool.tsx): each opens with a short height animation onto its Query and Result, by mouse
+// or keyboard; a lookup that runs a while stays open while it runs and closes quietly when the answer arrives; and
+// opening one never moves what is above it. The site's Claude route answers "not set up", so the planner answers.
+test.describe("lookup cards", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/claude", (route) =>
+      route.request().method() === "GET" ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: false, models: [] }) }) : route.abort(),
+    );
+  });
+
+  /** Wait for every transition and entrance on the page to finish (not the running dot, which loops). */
+  const settle = (page: Page) =>
+    page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
+
+  /** The height of the first card on each frame for half a second, starting now. */
+  const heights = (page: Page, nth = 0) =>
+    page.evaluate((n) => new Promise<number[]>((done) => {
+      const el = document.querySelectorAll(".ask-log .trace-line.step")[n];
+      const hs: number[] = [];
+      const t0 = performance.now();
+      const tick = () => {
+        hs.push(Math.round(el.getBoundingClientRect().height));
+        if (performance.now() - t0 < 500) requestAnimationFrame(tick);
+        else done(hs);
+      };
+      requestAnimationFrame(tick);
+    }), nth);
+
+  test("a card opens and closes smoothly with the keyboard, and keeps the focus", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/ask?q=" + encodeURIComponent("Was the insect list for Spain in 2000 right?"));
+    await expect(page.locator(".ask-answer")).toContainText("recorded in 2004", GRAPH);
+    const card = lookupLines(page).first();
+    const trigger = card.locator(".tool-trigger");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(card.locator(".tool-badge")).toHaveText("Done");
+    await settle(page);
+
+    await trigger.focus();
+    const opening = heights(page);
+    await page.keyboard.press("Enter");
+    const up = await opening;
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(trigger).toBeFocused();
+    await expect(card.getByText("queries/watchlist.cypher")).toBeVisible();
+    await expect(card.locator(".tool-k", { hasText: /^Result/ })).toBeVisible();
+    // it grows over several frames, never in one jump, and never shrinks on the way
+    expect(up.at(-1)!).toBeGreaterThan(up[0] + 100);
+    expect(new Set(up).size).toBeGreaterThan(3);
+    for (let i = 1; i < up.length; i++) expect(up[i]).toBeGreaterThanOrEqual(up[i - 1]);
+
+    const closing = heights(page);
+    await page.keyboard.press("Space");
+    const down = await closing;
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+    expect(new Set(down).size).toBeGreaterThan(3);
+    for (let i = 1; i < down.length; i++) expect(down[i]).toBeLessThanOrEqual(down[i - 1]);
+    await expect(card.getByText("queries/watchlist.cypher")).toBeHidden();
+    // closed, its content is out of the tab order: Tab goes on to the next card
+    await page.keyboard.press("Tab");
+    await expect(lookupLines(page).nth(1).locator(".tool-trigger")).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+
+  test("a lookup that takes a while stays open while it runs, then closes quietly with the answer", async ({ page }) => {
+    // the year 2000's routes are held back, so the first lookup keeps running until they are let through
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.context().route("**/graph/routes-2000.json", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/ask");
+    await page.getByText("Graph ready").waitFor(GRAPH);
+    await page.getByLabel("Your question").fill("Was the insect list for Spain in 2000 right?");
+    await page.keyboard.press("Enter");
+    const card = lookupLines(page).first();
+    const trigger = card.locator(".tool-trigger");
+    await expect(card).toHaveClass(/is-running/);
+    await expect(card.locator(".tool-badge")).toHaveText("Running");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(card.getByText("Running in Relate, in this tab…")).toBeVisible();
+    await expect(card.locator(".tool-params")).toContainText("as_of2000");
+    await page.waitForTimeout(1500);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(card).toHaveClass(/is-running/);
+
+    release();
+    await expect(page.locator(".ask-answer")).toContainText("recorded in 2004", GRAPH);
+    await expect(card.locator(".tool-badge")).toHaveText("Done");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(card.getByText("queries/watchlist.cypher")).toBeHidden();
+  });
+
+  test("opening a card never moves what is above it", async ({ page }) => {
+    await page.goto("/ask?q=" + encodeURIComponent("Why is the Asian tiger mosquito on Spain's list in 2000?"));
+    await expect(page.locator(".ask-answer")).toContainText("is number 1", GRAPH);
+    await expect(lookupLines(page)).toHaveCount(4);
+    await settle(page);
+    const second = lookupLines(page).nth(1).locator(".tool-trigger");
+    await second.scrollIntoViewIfNeeded();
+    const { before, seen } = await page.evaluate(async () => {
+      const cards = [...document.querySelectorAll(".ask-log .trace-line.step")];
+      const trig = cards[1].querySelector<HTMLElement>(".tool-trigger")!;
+      const above = [document.querySelector(".ask-turn-wrap.is-latest .ask-q")!, document.querySelector(".ask-log .cot-trigger")!, cards[0], trig];
+      const read = () => above.map((e) => Math.round(e.getBoundingClientRect().top));
+      const before = read();
+      const seen: number[][] = [];
+      trig.click();
+      await new Promise<void>((done) => {
+        const t0 = performance.now();
+        const tick = () => {
+          seen.push(read());
+          if (performance.now() - t0 < 450) requestAnimationFrame(tick);
+          else done();
+        };
+        requestAnimationFrame(tick);
+      });
+      return { before, seen };
+    });
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    for (const s of seen) expect(s).toEqual(before);
+  });
+});

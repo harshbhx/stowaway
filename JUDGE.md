@@ -10,6 +10,19 @@ STOWAWAY is a Relate graph of 79,621 first records of foreign species in 267 pla
 4. On [Ask](https://stowaway.byharsh.cv/ask), ask *Why is the Asian tiger mosquito on Spain's list in 2000?* and open **What it looked up in the records**: each lookup with its Cypher, parameters, rows and time. [The agent's trail](https://stowaway.byharsh.cv/trail) reads those lookups back from the graph, where each is a `ToolCall` node.
 5. The [scorecard](https://stowaway.byharsh.cv/scorecard) has the registered test, the stress tests, where it fails, and the sealed forecast's hash. The [engine room](https://stowaway.byharsh.cv/engine) runs any read-only Cypher on the graph in your tab.
 
+### No Python? Open the store with Relate's own CLI (two minutes)
+
+From a clone, on macOS, Linux, WSL or the [Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1). The installer fetches the newest Relate; keep `--read-only`, because a newer Relate that opens the store for writing upgrades its file format.
+
+<!-- runnable timeout=300 -->
+```sh
+curl -sSfL https://relatedb.ai/install.sh | bash
+relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, count(*) AS n ORDER BY n DESC"
+# Spain's insect watch list as of 2000: the Asian tiger mosquito is first
+relate -d data/stowaway.rl --read-only --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
+  "$(cat queries/watchlist.cypher)"
+```
+
 ## 2. The one-minute check: `stowaway verify`
 
 No download and no rebuild: it re-runs the registered test in Relate from the committed files and checks every published hash. It needs Python 3.10 or later and nothing else.
@@ -140,7 +153,7 @@ These are the numbers the README, the Devpost text and the site's start page sta
 
 **A second implementation checks the first.** [`pipeline/tests/test_oracle.py`](pipeline/tests/test_oracle.py) re-derives the watch list, the route strengths and the published hits per 100 in plain Python from the raw first records, with no Cypher logic, and must agree with `queries/watchlist.cypher` and `queries/learn/` run in Relate (scores to 1e-9). [`scripts/sabotage.py`](scripts/sabotage.py) breaks seven of the model's guards on a copy and shows which tests notice: [the table](https://stowaway.byharsh.cv/docs/sabotage).
 
-**An agent with the graph, and without it** (exploratory, run once): Claude Sonnet 5.5 answered 24 officer questions with STOWAWAY's 13 graph tools (24/24), with the same records as flat tables (15/24, at four times the cost) and with no tools (3/24). `results/AGENT-EVAL.md` has every answer and its cost; `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` re-runs it on your own key.
+**An agent with the graph, and without it** (exploratory, run once): Claude Sonnet 5.5 answered 24 officer questions with STOWAWAY's 13 graph tools (24/24), with the same records as flat tables (15/24, at four times the cost) and with no tools (3/24). We wrote the questions and the grading, and on the forecast questions the gold answer is STOWAWAY's own ranking, so they test whether an agent can use the routes, not whether the routes are right. `results/AGENT-EVAL.md` has every answer, its cost and the caveats; `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` re-runs it on your own key.
 
 **Early signals since sealing** (the snapshot in `results/` is from the submission; the live site's judges and scorecard pages show the daily update): on the first run, 256 of 12,904 sealed 2023 picks have a GBIF record in that country from 2024 on and none before, for example the Asian tiger mosquito in the United Arab Emirates, first on its list. Early and thin; not the grading, which is in the 2030s. `results/LIVE-SCORE.md`; `stowaway score-live` re-runs it.
 

@@ -6,7 +6,7 @@
 import { engine } from "../engine/client";
 import { fetchList, rankList, TODAY } from "./lists";
 import { verifySeeds } from "./verify";
-import { lastTime, mapView, overview, speciesView } from "./views";
+import { lastTime, listSources, mapView, overview, speciesView } from "./views";
 
 /** A job: `graph` if it asks the graph anything; `heavy` if it can hold the graph for long (a capsule's routes,
  *  a list in another year): those wait until the visitor has stopped clicking for a while, too. */
@@ -88,6 +88,7 @@ export function warmAround(place: number | null) {
     later(`overview ${place}`, () => overview.get(place));
     later("fine groups", () => engine.query("fine_groups", {}));
     later(`map ${place} ${TODAY}`, () => mapView.get({ place, year: TODAY }));
+    later(`sources ${place} ${TODAY}`, () => listSources.get({ place, year: TODAY, group: null }));
     later(`top species ${place}`, async () => {
       const got = await fetchList({ place, year: TODAY, group: null });
       const top = rankList(got.rows, got.seen).ranked[0];

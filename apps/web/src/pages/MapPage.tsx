@@ -26,7 +26,7 @@ import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
 import { revealPicked } from "../lib/reveal";
 import { the } from "../lib/names";
-import { fewRecords, LIST_LEN, sourceRoutes, type ListSourceRow } from "../lib/listSources";
+import { fewRecords, sourceRoutes, type ListSourceRow } from "../lib/listSources";
 import { AppPage } from "../ui/app/AppPage";
 import { CloseRoute } from "../ui/app/CloseRoute";
 import { GroupToken } from "../ui/app/SpeciesList";
@@ -38,7 +38,7 @@ import { Guide } from "../ui/pip/Guide";
 import { Term, Tip } from "../ui/Term";
 import { QueryStrip } from "../ui/query";
 import { REPO } from "../ui/Shell";
-import { mapView, type MapRoute as RouteRow } from "../lib/views";
+import { listSources, mapView, type MapRoute as RouteRow } from "../lib/views";
 import { warmAround } from "../lib/warm";
 import { provenance } from "../lib/verify";
 
@@ -62,7 +62,6 @@ export function MapPage() {
   };
   const [showThin, setShowThin] = useState(false);
   const [sort, setSort] = useState<"list" | "moved" | "q">("list");
-  const [sources, setSources] = useState<QueryResult<ListSourceRow> | null>(null);
   const [allArcs, setAllArcs] = useState(false);
 
   // The routes on screen (lib/views.ts): kept for the visit, so a place or year seen before draws at once; a new one
@@ -81,20 +80,15 @@ export function MapPage() {
     if (firstShown) warmAround(home.id);
   }, [firstShown, home.id]);
 
-  // where the watch list comes from: each place's share of the list's score, so the map explains the list
-  useEffect(() => {
-    if (!info || place == null) return;
-    let live = true;
-    setSources(null);
-    engine
-      .routes(year)
-      .then(() => engine.query<ListSourceRow>("list_sources", { place, asOf: year, limit: LIST_LEN, group: group === "all" ? null : group }))
-      .then((r) => live && setSources(r))
-      .catch(() => live && setSources({ name: "list_sources", query: "", params: {}, rows: [], columns: [], ms: 0 }));
-    return () => {
-      live = false;
-    };
-  }, [info, place, year, group]);
+  // where the watch list comes from: each place's share of the list's score, so the map explains the list. Kept for
+  // the visit (lib/views.ts); until this place's shares are in, the map and list show its routes instead
+  const srcAsk = place == null ? null : { place, year, group: group === "all" ? null : group };
+  const src = useAnswer(
+    info && srcAsk ? `${srcAsk.place} ${srcAsk.year} ${srcAsk.group}` : null,
+    () => listSources.get(srcAsk!).catch((): QueryResult<ListSourceRow> => ({ name: "list_sources", query: "", params: {}, rows: [], columns: [], ms: 0 })),
+    () => (srcAsk ? listSources.peek(srcAsk) : undefined),
+  );
+  const sources = src.stale ? null : src.data;
 
   const target = places?.find((p) => p.id === place);
   const name = target ? the(target.name) : "this place";
@@ -106,7 +100,7 @@ export function MapPage() {
   }, [rows, showThin]);
   const thin = rows.filter((r) => r.eligible < MIN_EVIDENCE).length;
   // the list: by the number of species that came (what most people mean by "biggest"), or by strength
-  const bySource = sort === "list";
+  const bySource = sort === "list" && !!sources;
   const mapRoutes = useMemo(() => (bySource ? sourceRoutes(sources?.rows ?? []) : best.map((r) => ({ from: r.id, q: r.q }))), [bySource, sources, best]);
   const listed = useMemo(() => {
     if (bySource) return (sources?.rows ?? []).filter((s) => s.contribution > 0).map((s) => ({ id: s.id, name: s.name, group: "all", q: s.contribution, moved: s.species, eligible: s.moves, lat: s.lat, lon: s.lon }));
@@ -171,7 +165,7 @@ export function MapPage() {
             <SegmentedControlItem value="q" label="Strongest" />
           </SegmentedControl>
         </HStack>
-        {!routes || (bySource && !sources) ? (
+        {!routes ? (
           <PendingRows rows={7} height={30} note={info ? `Learning the routes into ${name}` : "The routes appear here once the graph in this tab is open."} />
         ) : listed.length === 0 ? (
           <EmptyState title="No routes" description={`No routes into ${name} for this year and group.`} isCompact />
@@ -236,8 +230,8 @@ export function MapPage() {
               wheel="always"
               label={`Map of the routes into ${name}${listed.length ? `. ${bySource ? "The list comes mostly" : sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
             />
-            {(!routes || (bySource && !sources)) && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
-            {!info && (!routes || (bySource && !sources)) && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
+            {!routes && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
+            {!info && !routes && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
           </div>
         </Card>
         <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">

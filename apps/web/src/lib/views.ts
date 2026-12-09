@@ -10,6 +10,7 @@ import { keep } from "../engine/cache";
 import { engine } from "../engine/client";
 import type { QueryResult, SpeciesCard, WatchRow, WhereRow } from "../engine/types";
 import { fetchList, rankList, TODAY, type FetchedList, type ListAsk, type ListHost } from "./lists";
+import { LIST_LEN, type ListSourceRow } from "./listSources";
 import { expandPlace, fetchPlace } from "./precomputed";
 
 /* ------------------------------------------------------------------ the overview */
@@ -122,6 +123,12 @@ export const overview = keep(
 export const lastTime = keep("last-time", (place: number) => computeLastTime(engine, place), { before: seedFrom });
 
 export const mapView = keep("map", (a: { place: number; year: number }) => computeMap(engine, a), { before: placeOf });
+
+/** Where a place's watch list comes from (the map's shading): each source place's share of the list's score. */
+export const listSources = keep("list-sources", async (a: { place: number; year: number; group: string | null }): Promise<QueryResult<ListSourceRow>> => {
+  await engine.routes(a.year);
+  return engine.query<ListSourceRow>("list_sources", { place: a.place, asOf: a.year, limit: LIST_LEN, group: a.group });
+});
 
 /* ------------------------------------------------------------------ one species */
 export interface SpeciesView {

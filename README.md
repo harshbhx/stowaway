@@ -39,7 +39,7 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 | Size rule: the most widespread species (a flat rule, no routes) | 3.47 | 2.07 |
 | Chance | 0.44 | 0.34 |
 
-**Result: PASS** in both years. The graph found 2.36 and 2.68 times as many real arrivals as the size rule (the bar was 1.5), and 2.08 and 1.95 times as many as the neighbour rule (the bar was 1.25). Most picks still miss, and the site shows the misses. [Full results](results/RESULTS.md) · [stress tests](results/ROBUSTNESS.md).
+**Result: PASS** in both years. The graph found 2.36 and 2.68 times as many real arrivals as the size rule (the bar was 1.5), and 2.08 and 1.95 times as many as the neighbour rule (the bar was 1.25). Most picks still miss, because a first record in a given place within ten years is rare: picking at random finds 0.44 and 0.34 per 100. The site shows the misses. [Full results](results/RESULTS.md) · [stress tests](results/ROBUSTNESS.md).
 
 <sub>\* The shuffled routes are a stress test defined after the registered one: the average of 200 shuffles.</sub>
 
@@ -47,9 +47,9 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 
 - **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. [Results](results/AGENT-EVAL.md), with every answer and its cost.
 - **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
-- **Fixed upstream.** Building the sealed forecasts, we found, traced and fixed a hang in Relate itself: [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227) ([the story](#a-bug-we-found-and-fixed-in-relate)).
+- **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)).
 
-## Try it in 30 seconds
+## Try it on the live site
 
 | | |
 | --- | --- |
@@ -450,7 +450,7 @@ Building the sealed forecasts in parallel, every worker process hung forever at 
 | **Found** | Reduced to a 15-line script; `gdb` on the stuck child pointed into `relate_core::load_pool` |
 | **Fixed** | The pool remembers which process spawned its workers and starts fresh ones after a fork, with a regression test that fails without the fix |
 | **Reported** | [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227), with the cause, a workaround and the diff |
-| **Ready to take** | Branch [`fix/load-pool-after-fork`](https://github.com/harshbhx/relate/tree/fix/load-pool-after-fork) on our fork, on top of Relate's `main`; the [fork's README](https://github.com/harshbhx/relate#relate-with-a-fix-for-hangs-after-fork) tells the whole story |
+| **Merged upstream** | [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410), merged by the Relate team on 8 December 2026: the pool records which process spawned its workers and starts fresh ones after a fork, with the regression test `load_pool_runs_in_a_forked_child`. Our issue #1227 is closed as completed. Our branch [`fix/load-pool-after-fork`](https://github.com/harshbhx/relate/tree/fix/load-pool-after-fork) and the [fork's README](https://github.com/harshbhx/relate#relate-with-a-fix-for-hangs-after-fork) tell the whole story |
 | **Workaround** | Set `RELATE_LOAD_THREADS=1` in the child before it connects, or use the `spawn` start method. STOWAWAY builds with `spawn`. Notes and the diff in [`docs/upstream/`](docs/upstream) |
 
 ## Results

@@ -32,6 +32,8 @@ html[data-mode="light"] .ask-page { --ask-card: #fff; }
 
 /* ---------------------------------------------------------------- the trace: a summary, then one card per lookup */
 .trace .astryx-collapsible-trigger { border-radius: 8px; }
+/* the trigger's label may shrink, so a long line of arguments is cut short instead of pushing the card wider */
+.trace .astryx-collapsible-trigger > :first-child { min-width: 0; }
 .trace-summary { min-width: 0; }
 .trace-rows { font-size: 12.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
 .trace-lines { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }

@@ -13,7 +13,7 @@ async function watchLoading(page: Page) {
     w.__loading = [];
     w.__rows = [];
     const look = () => {
-      if (document.querySelector(".app-main .astryx-skeleton")) w.__loading.push("placeholder");
+      if (document.querySelector(".app-main .astryx-skeleton, .app-main .pending")) w.__loading.push("placeholder");
       if (document.querySelector(".loader-card, .load-steps, .page-wait")) w.__loading.push("loader");
       w.__rows.push(document.querySelectorAll(".mini-list li, .species-list li").length);
       requestAnimationFrame(look);
@@ -38,7 +38,8 @@ test("a place seen before comes back at once, and switching keeps the page on sc
   await page.goto("/dashboard");
   await expect(page.locator(".live-state.on")).toBeVisible({ timeout: 150_000 });
   await expect(page.locator("h1")).toHaveText("Spain");
-  await expect(page.locator(".app-main .astryx-skeleton")).toHaveCount(0, { timeout: 150_000 });
+  // the whole overview is in, "last time, here" too
+  await expect(page.locator(".app-main .astryx-skeleton, .app-main .pending")).toHaveCount(0, { timeout: 150_000 });
   const spainTop = await page.locator(".mini-list li").first().textContent();
 
   // to Germany: Spain's answer stays on screen (marked busy) until Germany's arrives, never placeholders
@@ -61,9 +62,11 @@ test("a place seen before comes back at once, and switching keeps the page on sc
   expect(await fewestRows(page)).toBeGreaterThan(0);
 
   // to the watch list, then back and forward with the browser's buttons: no reload, nothing loads again
-  await page.getByRole("link", { name: "Watch list" }).click();
+  await page.getByRole("link", { name: "Watch list", exact: true }).click();
   await ready(page);
+  // the whole watch list is in, its panel too
   await expect(page.locator(".app-page-frame[data-busy]")).toHaveCount(0, { timeout: 150_000 });
+  await expect(page.locator(".app-main .astryx-skeleton, .app-main .pending")).toHaveCount(0, { timeout: 150_000 });
   const marker = await page.evaluate(() => ((window as unknown as { __same: number }).__same = Math.random()));
   await watchLoading(page);
   await page.goBack();
@@ -79,22 +82,56 @@ test("a place seen before comes back at once, and switching keeps the page on sc
   expect(problems).toEqual([]);
 });
 
-test("a reload opens the kept graph quietly: no first-visit card, no progress", async ({ page }) => {
-  await page.goto("/watch?place=80&year=2000&group=insects");
-  await ready(page);
-  // from here on, every document notes whether it ever showed the first visit's story
+/** From the next document on, note whether the page ever told the first visit's story. */
+async function watchStory(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __story: string[] };
     w.__story = [];
     const look = () => {
       if (document.querySelector(".loader-card, .load-steps")) w.__story.push("first-visit card");
       if (document.querySelector(".engine [role=progressbar], .engine-pct")) w.__story.push("progress");
+      if (/Building the graph|Downloading/.test(document.querySelector(".engine")?.textContent ?? "")) w.__story.push("building");
       requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
   });
+}
+const storyTold = (page: Page) => page.evaluate(() => [...new Set((window as unknown as { __story: string[] }).__story)]);
+
+test("a second tab uses the graph the first one opened, and takes it over when the first closes", async ({ context }) => {
+  // a first visit, a second tab and a takeover: more than one page's worth of waiting
+  test.setTimeout(360_000);
+  await context.addInitScript(() => {
+    if (!localStorage.getItem("stowaway.place.v1")) localStorage.setItem("stowaway.place.v1", "80");
+  });
+  const first = await context.newPage();
+  await first.goto("/dashboard");
+  await expect(first.locator(".engine")).toContainText("Graph ready", { timeout: 150_000 });
+  const second = await context.newPage();
+  const problems = watchConsole(second);
+  await watchStory(second);
+  await second.goto("/species?taxon=6178&year=2000");
+  await ready(second);
+  await expect(second.locator(".engine")).toContainText("Graph ready");
+  expect(await storyTold(second)).toEqual([]);
+  // the first tab closes: the second opens the kept graph itself and keeps answering, quietly
+  await first.close();
+  await second.getByRole("radio", { name: "1990" }).click();
+  await expect(second.locator(".app-page-frame[data-busy]")).toHaveCount(0, { timeout: 150_000 });
+  await expect(second.locator(".species-list li").first()).toBeVisible();
+  await second.getByRole("link", { name: "Watch list", exact: true }).click();
+  await ready(second);
+  expect(await storyTold(second)).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+test("a reload opens the kept graph quietly: no first-visit card, no progress", async ({ page }) => {
+  await page.goto("/watch?place=80&year=2000&group=insects");
+  await ready(page);
+  // from here on, every document notes whether it ever showed the first visit's story
+  await watchStory(page);
   await page.reload();
   await ready(page);
-  expect(await page.evaluate(() => [...new Set((window as unknown as { __story: string[] }).__story)])).toEqual([]);
+  expect(await storyTold(page)).toEqual([]);
   await expect(page.locator(".engine")).toContainText("Graph ready");
 });

@@ -43,6 +43,8 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 
 <sub>\* The shuffled routes are a stress test defined after the registered one: the average of 200 shuffles.</sub>
 
+![Hits per 100 picks as of 1990 and as of 2000. Routes learned in Relate: 8.17 and 5.53. Neighbour rule: 3.93 and 2.83. Size rule: 3.47 and 2.07. Shuffled routes: 3.96 and 2.67. Pre-registered test, passed.](docs/media/graph-vs-no-graph.png)
+
 - **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
 - **Fixed upstream.** Building the sealed forecasts, we found, traced and fixed a hang in Relate itself: [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227) ([the story](#a-bug-we-found-and-fixed-in-relate)).
 

@@ -217,7 +217,8 @@ export function Engine() {
       >
         {lede}
       </PageHead>
-      <div className="wrap page">
+      {/* data-graph says when the graph is open, for the browser tests: the page itself draws at once */}
+      <div className="wrap page" data-graph={info ? "ready" : "opening"}>
         <section aria-label="The graph in this tab" style={{ display: "grid", gap: 16 }}>
           <Stats
             items={[

@@ -14,7 +14,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Link, type LinkProps } from "@astryxdesign/core/Link";
 import { useEngine } from "../engine/client";
 import { Pip } from "./pip/Pip";
-import { Bar, isFirstVisit, useTween } from "./app/Progress";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Bar, isFirstVisit, isReopen, useTween } from "./app/Progress";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
 export function A(props: LinkProps) {
@@ -146,6 +147,14 @@ const STEPS: [string[], string][] = [
 export function Loader({ title = "Getting the records ready" }: { title?: string }) {
   const { stage, error } = useEngine();
   const first = isFirstVisit(stage);
+  // reopening the graph a browser keeps takes a moment, not a story: the page's outline, and the top line
+  if (!error && isReopen(stage)) {
+    return (
+      <div className="loader-quiet" role="status" aria-label={title}>
+        {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}
+      </div>
+    );
+  }
   const at = STEPS.findIndex(([s]) => s.includes(stage.stage));
   const pct = Math.round(stage.pct * 100);
   return (

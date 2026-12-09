@@ -125,6 +125,19 @@ test("a second tab uses the graph the first one opened, and takes it over when t
   expect(problems).toEqual([]);
 });
 
+test("a tab that can't share the graph says why, and doesn't call it a first visit", async ({ context }) => {
+  const first = await context.newPage();
+  await first.goto("/watch?place=80&year=2000&group=insects");
+  await expect(first.locator(".engine")).toContainText("Graph ready", { timeout: 150_000 });
+  // a browser without Web Locks: the second tab runs its own worker, and the first tab holds the kept graph
+  const second = await context.newPage();
+  await second.addInitScript(() => Object.defineProperty(Navigator.prototype, "locks", { get: () => undefined, configurable: true }));
+  await second.goto("/watch?place=80&year=2000&group=insects");
+  await expect(second.locator(".engine")).toContainText("open in another tab", { timeout: 60_000 });
+  await expect(second.locator(".load-steps")).toHaveCount(0);
+  await expect(second.getByText(/First visit only/)).toHaveCount(0);
+});
+
 test("a reload opens the kept graph quietly: no first-visit card, no progress", async ({ page }) => {
   await page.goto("/watch?place=80&year=2000&group=insects");
   await ready(page);

@@ -8,7 +8,6 @@ import { Button } from "@astryxdesign/core/Button";
 import { ChatMessage, ChatMessageBubble } from "@astryxdesign/core/Chat";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { MODELS } from "../../agent/claude";
 import { Markdown } from "../../agent/Markdown";
@@ -112,8 +111,8 @@ function Waiting({ turn }: { turn: Turn }) {
       : steps ? `${who} is writing the answer from the rows` : `${who} is reading your question`;
   return (
     <div role="status" className="ask-wait">
-      <Spinner size="sm" aria-label="Working" />
-      <span className="shimmer">{what}…</span>
+      <span className="ask-wait-dot" aria-hidden="true"><i /></span>
+      <span>{what}…</span>
       {s !== null && <span className="trace-clock" aria-hidden="true">{s.toFixed(1)} s</span>}
       {turn.mode === "claude" && s !== null && s > 8 && <span className="ask-wait-long">A question with several lookups can take Claude 10 to 30 seconds.</span>}
     </div>

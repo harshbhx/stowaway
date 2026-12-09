@@ -26,6 +26,7 @@ import { Composer, PLANNER } from "../ui/agent/Composer";
 import { EmptyState } from "../ui/agent/EmptyState";
 import { loadSession, saveSession } from "../ui/agent/session";
 import { examplesFor, followUps, moreFor, placeFor, withPlace } from "../ui/agent/suggest";
+import { glideTo } from "../ui/agent/scroll";
 import { TurnView, type Mode, type Turn } from "../ui/agent/Turn";
 import { AppPage } from "../ui/app/AppPage";
 import { Trail } from "../ui/icons";
@@ -44,7 +45,6 @@ function readKey(): string {
 }
 
 const clip = (s: string, n = 70) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const editable = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
 export function Ask() {
@@ -113,9 +113,15 @@ export function Ask() {
 
   const update = (id: number, f: (t: Turn) => Turn) => setTurns((ts) => ts.map((t) => (t.id === id ? f(t) : t)));
 
-  /** Bring a turn's question to the top of the view, so its answer grows into the space under it. */
+  /** Bring a turn's question to the top of the view, so its answer grows into the space under it. The glide gives way
+   *  the moment the reader scrolls (ui/agent/scroll.ts); a conversation reopened from the session jumps to its end. */
   const toTurn = (id: number, smooth = true) =>
-    requestAnimationFrame(() => column.current?.querySelector(`[data-turn="${id}"]`)?.scrollIntoView({ behavior: smooth && !still() ? "smooth" : "auto", block: "start" }));
+    requestAnimationFrame(() => {
+      const el = column.current?.querySelector(`[data-turn="${id}"]`);
+      if (!el) return;
+      if (smooth) glideTo(el);
+      else el.scrollIntoView({ behavior: "instant", block: "start" });
+    });
 
   async function ask(text: string, how: Mode = mode) {
     const q = text.trim();
@@ -255,7 +261,8 @@ export function Ask() {
       description="Ask in your own words. The agent looks it up in the graph in this tab, shows each lookup with its Cypher, and draws what it found."
       actions={
         <>
-          {turns.length > 0 && !busy && <Button size="sm" label="Start over" onClick={startOver} />}
+          {/* there while an answer is written, so the header never changes width (and its line never re-wraps) */}
+          {turns.length > 0 && <Button size="sm" label="Start over" onClick={startOver} isDisabled={busy} tooltip={busy ? "Stop the answer first" : undefined} />}
           <Button size="sm" variant="ghost" label="Agent's trail" href="/trail" icon={<Icon icon={Trail} size="sm" />} />
         </>
       }

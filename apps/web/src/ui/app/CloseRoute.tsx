@@ -64,7 +64,7 @@ export function CloseRoute({ from, fromName, place, placeName, year, group }: Pr
       <div>
         <Button
           size="sm"
-          label={state.phase === "running" ? "Closing the route in Relate" : "What if this route closed?"}
+          label={state.phase === "running" ? "Closing the route in Relate" : state.phase === "error" ? "Try again" : "What if this route closed?"}
           isDisabled={state.phase === "running"}
           onClick={run}
         />

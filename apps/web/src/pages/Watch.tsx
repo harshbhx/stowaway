@@ -233,11 +233,12 @@ export function Watch() {
           label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`}
           icon={<Icon icon={Layers} />}
           isLoading={revealing}
-          isDisabled={!ranked.length || !!reveal}
+          // the list on screen is the last one while the next is on its way: nothing to reveal until it arrives
+          isDisabled={!ranked.length || !!reveal || a.stale}
           onClick={() => { void doReveal(); }}
         />
       )}
-      <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length} onClick={exportCsv} />
+      <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length || a.stale} onClick={exportCsv} />
       <Button label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
     </>
   );

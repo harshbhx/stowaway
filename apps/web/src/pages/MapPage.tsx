@@ -229,7 +229,7 @@ export function MapPage() {
       <VStack gap={4} padding={4}>
         {error && <Banner status="error" title="The query failed" description={error} />}
         <Guide id="map" title="How to read this map">
-          <Text type="body">{bySource ? <>Shaded countries hold the species on the watch list for {name}; the darker, the more of the list's score they supply, and the lines show the ten largest. Pale doesn't mean safe: it may just mean fewer records.</> : <>Shaded countries have sent foreign species to {name} before, and the lines show the ten strongest <Term k="route">routes</Term>. A route learned from few records can look strong by chance.</>}</Text>
+          <Text type="body">{bySource ? <>Shaded countries hold the species on the watch list for {name}; the darker, the more of the list's score they supply through their <Term k="route">routes</Term>, and the lines show the ten largest. Pale doesn't mean safe: it may just mean fewer records.</> : <>Shaded countries have sent foreign species to {name} before, and the lines show the ten strongest <Term k="route">routes</Term>. A route learned from few records can look strong by chance.</>}</Text>
         </Guide>
         <Card padding={0}>
           <div className="map-frame" aria-label={`Map of routes into ${name}`}>

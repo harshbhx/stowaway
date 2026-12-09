@@ -91,8 +91,7 @@ export class Engine {
         if (m.type === "progress") {
           // the worker tells how the graph opens; after that, what a page waits for is told by this side (routes())
           if (this.info) return;
-          this.stage = m.stage;
-          this.emit();
+          this.tellStage(m.stage);
           return;
         }
         const p = this.pending.get(m.id);
@@ -119,6 +118,32 @@ export class Engine {
 
   private emit() {
     for (const l of this.listeners) l();
+  }
+
+  private toldAt = 0;
+  private nextStage: Stage | null = null;
+  /** Pass the worker's progress on to the pages at most four times a second (a new step at once): each one redraws
+   *  whatever shows it, and the page the visitor is reading shouldn't redraw ten times a second while the graph builds. */
+  private tellStage(stage: Stage) {
+    const now = performance.now();
+    const step = stage.stage !== this.stage.stage || stage.note !== this.stage.note;
+    if (step || now - this.toldAt >= 250) {
+      this.nextStage = null;
+      this.toldAt = now;
+      this.stage = stage;
+      this.emit();
+      return;
+    }
+    if (!this.nextStage)
+      setTimeout(() => {
+        const next = this.nextStage;
+        this.nextStage = null;
+        if (!next || this.info) return;
+        this.toldAt = performance.now();
+        this.stage = next;
+        this.emit();
+      }, 250 - (now - this.toldAt));
+    this.nextStage = stage;
   }
 
   subscribe = (l: () => void) => {

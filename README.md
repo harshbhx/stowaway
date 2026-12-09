@@ -225,6 +225,8 @@ graph LR
 | `-[:SEEN_IN {records}]->` 109,031 | GBIF already holds occurrence records of this species in this country (full store only) |
 | `-[:IN]->` 279 | a place in its world region, and a region in its continent |
 
+**Correction (9 December 2026).** The GBIF key stored for a species (`Taxon.gbif`, from FirstRecords) is sometimes a synonym's key, and GBIF holds almost no occurrence records under a synonym key. Example: *Quercus rubra* is stored as "Quercus borealis" (key 9231809): 0 records in Belgium under that key, 39,017 under the accepted key 2880539. So some species GBIF already holds plenty of records of were not set aside. As of 9 December 2026 the live lists are corrected: `stowaway gbif-accepted` resolves each of the 4,697 checked species' key to its accepted key (638 were synonyms) and re-asks GBIF for the country counts of those keys. 15,575 (species, country) pairs, 607 species, now count as already recorded at the same threshold of 10 records. The result is the committed [`results/gbif-accepted.json`](results/gbif-accepted.json); Today's lists, the agent's tools, the CSV and the export apply it on top of `SEEN_IN`. `data/stowaway.rl` and its hashes are unchanged. The sealed 2023 forecast is hashed and was not changed: it still lists these species as they were, so a later "hit" on one of them should be read with that in mind.
+
 Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only: no `SEEN_IN`, no `Evidence`, no common names, because a present-day record or a famous name could hint at what happened next ([D11](docs/DECISIONS.md)). The full property list is in [the docs](https://stowaway.byharsh.cv/docs/relate).
 
 ### Routes are learned in Cypher, inside Relate

@@ -51,6 +51,14 @@ Three limits, stated plainly:
 - **Not every species.** A species GBIF wasn't asked about carries no `gbifChecked` flag and shows no GBIF badge. `data/gbif/FETCHED.json` records the coverage, and `stowaway gbif` picks up where the last run stopped.
 - **Today only.** The counts are from December 2026. They are never loaded into a sealed capsule and never used in the back-test; a test checks that no scoring query or module reads them.
 
+### A correction to the GBIF check
+
+The GBIF key stored for a species (`Taxon.gbif`, from FirstRecords) is sometimes a synonym's key, and GBIF holds almost no occurrence records under a synonym key. Example: *Quercus rubra* is stored as "Quercus borealis" (key 9231809): 0 records in Belgium under that key, 39,017 under the accepted key 2880539. So some species GBIF already holds plenty of records of were not set aside.
+
+As of 9 December 2026 the live lists are corrected: `stowaway gbif-accepted` resolves each of the 4,697 checked species' key to its accepted key (638 were synonyms) and re-asks GBIF for the country counts of those keys. 15,575 (species, country) pairs, 607 species, now count as already recorded at the same threshold of 10 records. The result is the committed `results/gbif-accepted.json`; Today's lists, the agent's tools, the CSV and the export apply it on top of `SEEN_IN`. `data/stowaway.rl` and its hashes are unchanged. Raw responses are cached under `data/raw/gbif-accepted/`.
+
+The sealed 2023 forecast is hashed and was not changed: it still lists these species as they were, so a later "hit" on one of them should be read with that in mind.
+
 ## Common names
 
 FirstRecords has scientific names only. English common names come from GBIF's vernacular-name lists: the name most sources agree on, skipping lists and bracketed notes, with 13 hand-checked overrides for the species the site shows first. They are in the full store as `Taxon.common` and in its full-text index, so "tiger mosquito" finds *Aedes albopictus*. The model never reads them, and sealed capsules don't carry them.

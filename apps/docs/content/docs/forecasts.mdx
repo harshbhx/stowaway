@@ -24,6 +24,10 @@ Each list is exactly what the site shows for "Today":
 
 The file names the store it was made from by its SHA-256, and carries no timestamps, so the same store always produces the same bytes.
 
+## A known flaw
+
+The GBIF key stored for a species (`Taxon.gbif`, from FirstRecords) is sometimes a synonym's key, and GBIF holds almost no occurrence records under a synonym key. Example: *Quercus rubra* is stored as "Quercus borealis" (key 9231809): 0 records in Belgium under that key, 39,017 under the accepted key 2880539. So some species GBIF already holds plenty of records of were not set aside. The live lists were corrected on 9 December 2026 (15,575 pairs, 607 species; see [Data](/docs/data)). The sealed file is hashed, so it keeps these species as they were: a later "hit" on one of them should be read with that in mind.
+
 ## How to grade it
 
 Take a later release of [FirstRecords](https://doi.org/10.5281/zenodo.18759840). A pick is a hit if that species has a first record in that place dated 2024 to 2033. Score the size rule and the neighbour rule on the same places for comparison.

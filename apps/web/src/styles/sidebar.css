@@ -11,7 +11,8 @@
   color: var(--accent-2); background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .place-code::before { content: attr(data-code); }
-.place-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+/* a long name ("United States of America") wraps to a second line instead of being cut */
+.place-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; line-height: 1.2; font-weight: 550; }
 .side-place.is-rail .place-name { display: none; }
 .side-place.is-rail .astryx-field, .side-place.is-rail .astryx-selector { width: 32px !important; min-width: 0; padding: 0 !important; gap: 0 !important; }
 .side-place.is-rail .astryx-selector > button { width: 100%; justify-content: center; padding: 0; }

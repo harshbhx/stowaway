@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cacheKey, ResultCache } from "./cache";
+import { sharedPort } from "./share";
 import type { TrailOp, TrailRead } from "./trail";
 import type { EngineInfo, FromWorker, Params, QueryName, QueryResult, Stage, ToWorker } from "./types";
 
@@ -49,6 +50,16 @@ function wasKept(): boolean {
   }
 }
 
+/** Relate's worker for this tab. Leaving the page (a reload, a link away) ends it at once, so it lets go of the
+ *  kept graph and the next page can open it instead of waiting; a page kept for the back button keeps it. */
+function spawnWorker(): Port {
+  const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+  window.addEventListener("pagehide", (e) => {
+    if (!e.persisted) w.terminate();
+  });
+  return w as unknown as Port;
+}
+
 export class Engine {
   private worker: Port | null = null;
   private next = 1;
@@ -68,21 +79,13 @@ export class Engine {
   /** true when this browser has opened the graph before: a reopen, unless the store turns out to be gone */
   readonly kept: boolean;
 
-  constructor(private readonly spawn: () => Port = () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }) as unknown as Port) {
+  constructor(private readonly spawn: () => Port = () => sharedPort(spawnWorker)) {
     this.kept = wasKept();
   }
 
   private ensure(): Port {
     if (!this.worker) {
       this.worker = this.spawn();
-      // leaving the page (a reload, a link away) lets go of the stored graph at once, so the next page can open
-      // it instead of waiting; a page kept for the back button keeps its worker
-      if (typeof window !== "undefined") {
-        const w = this.worker as unknown as { terminate?: () => void };
-        window.addEventListener("pagehide", (e) => {
-          if (!e.persisted) w.terminate?.();
-        });
-      }
       this.worker.onmessage = (e: MessageEvent<FromWorker>) => {
         const m = e.data;
         if (m.type === "progress") {

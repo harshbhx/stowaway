@@ -1,0 +1,145 @@
+{
+ "note": "Raw downloads behind data/external/. Exploratory, after the registered test.",
+ "sources": [
+  {
+   "id": "32016R1141.xhtml",
+   "what": "Implementing Regulation, CELEX 32016R1141",
+   "url": "http://publications.europa.eu/resource/celex/32016R1141",
+   "page": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R1141",
+   "fetchedAt": "2026-12-08T20:25:12+00:00",
+   "sha256": "b7da48d3f6fd7cd8ddd8dbcf392a01bb78bcc2776e06354030f05da88e322c24",
+   "bytes": 48118,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "32017R1263.xhtml",
+   "what": "Implementing Regulation, CELEX 32017R1263",
+   "url": "http://publications.europa.eu/resource/celex/32017R1263",
+   "page": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017R1263",
+   "fetchedAt": "2026-12-08T20:25:13+00:00",
+   "sha256": "8aeb84789cb98edd9354ee00ca9d240b3f36742f9460f1630f5538bb8b5da108",
+   "bytes": 30861,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "32019R1262.xhtml",
+   "what": "Implementing Regulation, CELEX 32019R1262",
+   "url": "http://publications.europa.eu/resource/celex/32019R1262",
+   "page": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R1262",
+   "fetchedAt": "2026-12-08T20:25:14+00:00",
+   "sha256": "6de9894322d03c2e9b94a47c3df2651e622423e9f21e3990619d3a981c877fc8",
+   "bytes": 35210,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "32022R1203.xhtml",
+   "what": "Implementing Regulation, CELEX 32022R1203",
+   "url": "http://publications.europa.eu/resource/celex/32022R1203",
+   "page": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R1203",
+   "fetchedAt": "2026-12-08T20:25:14+00:00",
+   "sha256": "4d540aea57e3e14170ee1e17f8cf0703df53ca0faa839eef152fbb6c533524b4",
+   "bytes": 43604,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "32025R1422.xhtml",
+   "what": "Implementing Regulation, CELEX 32025R1422",
+   "url": "http://publications.europa.eu/resource/celex/32025R1422",
+   "page": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R1422",
+   "fetchedAt": "2026-12-08T20:25:15+00:00",
+   "sha256": "a37e032afaa63af9b05c98aa20269d446487792182473c82aee31a41d8bf8c5b",
+   "bytes": 48178,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "easin_euconcern.json",
+   "what": "EASIN catalogue: species of Union concern",
+   "url": "https://easin.jrc.ec.europa.eu/apixg/catxg/euconcern",
+   "page": "https://easin.jrc.ec.europa.eu/apixg/catxg/euconcern",
+   "fetchedAt": "2026-12-08T20:25:17+00:00",
+   "sha256": "32ee7db51cbe82590f7b0060d13d57bca3c0dfa059f8438f7f11ad051789917b",
+   "bytes": 491598,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "eu_countries_0.html",
+   "what": "EU member states",
+   "url": "https://european-union.europa.eu/principles-countries-history/eu-countries_en",
+   "page": "https://european-union.europa.eu/principles-countries-history/eu-countries_en",
+   "fetchedAt": "2026-12-08T20:25:21+00:00",
+   "sha256": "58eb839f7afa18954e7600b19641e0ddbd95547b6efba07fe3b5500d05cc2b01",
+   "bytes": 118945,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "eu_countries_1.html",
+   "what": "EU member states",
+   "url": "https://european-union.europa.eu/principles-countries-history/eu-countries_en?page=1",
+   "page": "https://european-union.europa.eu/principles-countries-history/eu-countries_en?page=1",
+   "fetchedAt": "2026-12-08T20:25:22+00:00",
+   "sha256": "090db5f2bbfa0db31c4b18397a6f213489e03c5bbc4ba9fcb62f1f338e085589",
+   "bytes": 104798,
+   "licence": "EU legal acts and EASIN content: reuse authorised with acknowledgement under Commission Decision 2011/833/EU; Commission content is licensed CC BY 4.0 (https://commission.europa.eu/legal-notice_en)."
+  },
+  {
+   "id": "eppo_categorization.csv",
+   "what": "EPPO categorization (A1, A2, Alert lists)",
+   "url": "https://gd.eppo.int/rppo/EPPO/categorization.csv",
+   "page": "https://gd.eppo.int/rppo/EPPO/categorization",
+   "fetchedAt": "2026-12-08T20:25:23+00:00",
+   "sha256": "3b5ac62c8a99438e412d2d59f6e2553b205b6cf4e46bf5c649569237854d4134",
+   "bytes": 87585,
+   "licence": "EPPO Global Database, (c) EPPO, all rights reserved; cite as 'EPPO (2026) EPPO Global Database. https://gd.eppo.int'. Only list names, EPPO Codes (EPPO Codes Open Data Licence), scientific names and years are kept here, with that citation."
+  },
+  {
+   "id": "eppo_members.html",
+   "what": "EPPO member countries",
+   "url": "https://www.eppo.int/ABOUT_EPPO/eppo_members",
+   "page": "https://www.eppo.int/ABOUT_EPPO/eppo_members",
+   "fetchedAt": "2026-12-08T20:25:24+00:00",
+   "sha256": "5ec263bcd05c9d8bf0b1699d1ceb64c48d06f222893be3fdda1d921448ffe22a",
+   "bytes": 46660,
+   "licence": "EPPO Global Database, (c) EPPO, all rights reserved; cite as 'EPPO (2026) EPPO Global Database. https://gd.eppo.int'. Only list names, EPPO Codes (EPPO Codes Open Data Licence), scientific names and years are kept here, with that citation."
+  },
+  {
+   "id": "eppo_taxon_pages",
+   "what": "EPPO Global Database taxon pages (757): other scientific names",
+   "url": "https://gd.eppo.int/taxon/{code}",
+   "page": "https://gd.eppo.int",
+   "fetchedAt": "2026-12-08T20:32:50+00:00",
+   "sha256": "485c22c466e379b1ef16399b13b7c69fa3b8786f42eee51010a60e9349181f0f",
+   "bytes": null,
+   "licence": "EPPO Global Database, (c) EPPO, all rights reserved; cite as 'EPPO (2026) EPPO Global Database. https://gd.eppo.int'. Only list names, EPPO Codes (EPPO Codes Open Data Licence), scientific names and years are kept here, with that citation."
+  },
+  {
+   "id": "gbif_backbone",
+   "what": "GBIF species match and synonyms for 955 official names",
+   "url": "https://api.gbif.org/v1/species/match?verbose=false&name={name}",
+   "page": "https://www.gbif.org/species/search",
+   "fetchedAt": "2026-12-08T20:40:27+00:00",
+   "sha256": "e3d8fc793d7aed4128acb1a91b335613baaee378258919101c3cb5f86c987eca",
+   "bytes": null,
+   "licence": "GBIF Backbone Taxonomy, GBIF Secretariat, CC BY 4.0 (https://doi.org/10.15468/39omei), via api.gbif.org."
+  },
+  {
+   "id": "gbif_counts",
+   "what": "GBIF occurrence records by country for 663 taxa, by FirstRecords' GBIF key",
+   "url": "https://api.gbif.org/v1/occurrence/search?taxonKey={key}&limit=0&facet=country&facetLimit=300",
+   "page": "https://www.gbif.org/occurrence/search",
+   "fetchedAt": "2026-12-08T21:02:33+00:00",
+   "sha256": "3631bc6fdf2385c43febda211b17c093c3e197c794475e34abc4ab8b9af79002",
+   "bytes": null,
+   "licence": "GBIF.org occurrence data, counts only; cite as GBIF.org (2026), GBIF Occurrence Search, https://www.gbif.org"
+  },
+  {
+   "id": "gbif_species_counts",
+   "what": "GBIF occurrence records by country for the accepted species of 446 taxa an official list names",
+   "url": "https://api.gbif.org/v1/occurrence/search?taxonKey={species key}&limit=0&facet=country&facetLimit=300",
+   "page": "https://www.gbif.org/occurrence/search",
+   "fetchedAt": "2026-12-08T21:02:33+00:00",
+   "sha256": "4f3693d82e3ce111240f9a38da57e00143a6bcecfad6ea3d52be2f14746158c0",
+   "bytes": null,
+   "licence": "GBIF.org occurrence data, counts only; cite as GBIF.org (2026), GBIF Occurrence Search, https://www.gbif.org"
+  }
+ ]
+}

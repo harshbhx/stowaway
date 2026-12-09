@@ -43,7 +43,7 @@ stowaway validate                          # exploratory: the lists against EU a
 - The site's graph must answer exactly like `data/stowaway.rl`: `src/engine/parity.test.ts` checks it. Don't add a query to the site that isn't in `queries/`.
 - The agent's tools live in one table, `apps/web/src/agent/registry.ts` (reads in `tools.ts`, actions in `actions.ts`). The planner, Claude on the site and the MCP server all use it; don't fork a tool for one of them.
 - Tools that only read are `kind: "read"`; anything that changes state or hands the person something is `kind: "action"`. `run_cypher` stays read-only (`isReadOnly` in `src/engine/graph.ts`); the what-if is the one write, and it deletes its own sighting in the same statement.
-- An answer's numbers come from tool results. Never add text to the planner or the system prompt that states a number the graph didn't produce.
+- An answer's numbers come from tool results. Never add text to the planner or the system prompt that states a number the graph didn't produce. An answer's components (`agent/a2ui.ts`, in the shape of Google's A2UI) follow the same rule in code: every value is a binding into the answer's own tool results, and a message with data of its own is refused. Don't add a component property that takes a literal number; add one to the catalog in `a2ui.ts` and draw it in `ui/agent/Visuals.tsx`.
 - No secrets in the repo. The site's Anthropic key is a Worker secret (`npx wrangler secret put ANTHROPIC_API_KEY`), set by the owner: never in the repo, in GitHub secrets or in the browser bundle. In development it is the `ANTHROPIC_API_KEY` environment variable, read only by the dev server. A visitor's own key never leaves their browser except to `api.anthropic.com`.
 
 ## Style

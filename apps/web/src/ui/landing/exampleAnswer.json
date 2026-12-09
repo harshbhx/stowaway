@@ -24,7 +24,7 @@
           2001,
           2010
         ],
-        "set_aside_already_recorded_in_country_per_gbif": 7,
+        "set_aside_already_recorded_in_country_per_gbif": 8,
         "species": [
           {
             "rank": 1,
@@ -268,30 +268,6 @@
           },
           {
             "rank": 9,
-            "id": 5674,
-            "name": "Hymenoscyphus fraxineus",
-            "common": null,
-            "group": "other",
-            "score": 0.256,
-            "recorded_in_places": 15,
-            "rides_in_from": [
-              {
-                "place": "Slovenia",
-                "place_id": 230,
-                "route_q": 0.189,
-                "recorded_there_since": 2009
-              },
-              {
-                "place": "Lithuania",
-                "place_id": 149,
-                "route_q": 0.083,
-                "recorded_there_since": 2005
-              }
-            ],
-            "other_routes": 0
-          },
-          {
-            "rank": 10,
             "id": 5009,
             "name": "Oreochromis aureus",
             "common": "Blue tilapia",
@@ -319,6 +295,36 @@
               }
             ],
             "other_routes": 4
+          },
+          {
+            "rank": 10,
+            "id": 3824,
+            "name": "Cherax quadricarinatus",
+            "common": "Redclaw",
+            "group": "other",
+            "score": 0.252,
+            "recorded_in_places": 16,
+            "rides_in_from": [
+              {
+                "place": "Slovenia",
+                "place_id": 230,
+                "route_q": 0.189,
+                "recorded_there_since": 2009
+              },
+              {
+                "place": "Mauritius",
+                "place_id": 172,
+                "route_q": 0.09,
+                "recorded_there_since": 1983
+              },
+              {
+                "place": "Puerto Rico",
+                "place_id": 198,
+                "route_q": 0.084,
+                "recorded_there_since": 1997
+              }
+            ],
+            "other_routes": 1
           }
         ]
       },

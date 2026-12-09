@@ -1,0 +1,29 @@
+---
+title: Early signals
+description: A daily check of the sealed 2023 forecasts against GBIF's newest records. Early and thin, and not the grading.
+---
+
+<Callout type="warn" title="A signal is not a first record">
+A GBIF record may be a misidentification, a captive or garden record, a record moved or re-dated, or a species GBIF had simply not published for that country before. The sealed forecast is graded properly in the 2030s, against a later release of FirstRecords. Nothing on this page changes the sealed file or the registered test.
+</Callout>
+
+## What is checked
+
+The [sealed forecast](/docs/forecasts) lists, for each place, the species most likely to be recorded there from 2024 to 2033. Once a day a GitHub job asks GBIF's public occurrence API, for each country, how many records of each sealed pick are dated 2024 or later, and then how many are dated before 2024 for the picks that have any. A pick is a **signal** when it has at least one GBIF record in that country from 2024 on and none before: the species looks newly present.
+
+Counts are by country code, so a place that shares a code with another place (islands and territories) can't be told apart from it. Those are listed separately and not counted in the headline.
+
+## First run, 9 December 2026
+
+- **256 signals** among **12,904** sealed picks checked.
+- 411 more picks have records both before and after 2024: already present, not new.
+- 14 further signals are in places that share a country code with another place, and are listed separately.
+- For example, the Asian tiger mosquito in the United Arab Emirates, first on its insect list (first GBIF record dated 2026-03-02, 2 records so far).
+
+Every signal is early and thin, with few records so far. The numbers change daily; the file below always holds today's, with a GBIF link for each signal.
+
+## The daily job
+
+[`.github/workflows/live-score.yml`](https://github.com/harshbhx/stowaway/blob/main/.github/workflows/live-score.yml) runs at 04:17 UTC each day, and on request. It installs the pipeline, runs `stowaway score-live`, checks that only `results/LIVE-SCORE.md` and `results/live-score.json` changed, and commits them to `main` with `[skip ci]`, so CI and the deploy are not triggered by it and the site picks the new numbers up at its next ordinary deploy. It fails, with no commit, if GBIF errors exceed 5% of requests or the call cap is reached. It never writes `results/forecasts-2023.json`, and it uses no secret. It talks only to GBIF, never to the site.
+
+Results: [`results/LIVE-SCORE.md`](https://github.com/harshbhx/stowaway/blob/main/results/LIVE-SCORE.md) and [`results/live-score.json`](https://github.com/harshbhx/stowaway/blob/main/results/live-score.json). Re-run it yourself with `stowaway score-live` (it calls GBIF).

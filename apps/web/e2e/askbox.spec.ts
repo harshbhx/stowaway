@@ -1,5 +1,6 @@
-// The question box. On the start page it is there before the graph: questions for the visitor's place, a line on who
-// answers, and an example answer drawn from saved rows; a question goes to Ask with the place. On Ask the same box says
+// The question box. On the start page it is there before the graph: it follows the place picked above it, says who
+// answers, suggests questions for the place, and folds away an example answer drawn from saved rows; a question goes
+// to Ask with the place. On Ask the same box says
 // who answers and on whose key. The site's Claude route is stubbed in every test, so nothing reaches a model.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { expectAccessible, setMode, watchConsole } from "./helpers";
@@ -46,10 +47,15 @@ test("the start page's box, its questions and the example are there without the 
   const asks = page.getByRole("list", { name: "Questions to start with" }).getByRole("button");
   await expect(asks).toHaveText(["What should Spain watch for next?", "Was Spain's 2000 list right?", "Where will the Asian tiger mosquito go next?"]);
   await expect(page.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
-  await expect(page.locator(".hero-ask .pfoot")).toContainText("The built-in planner answers, from graph lookups you can see.");
-  // the example is a real answer component, drawn from rows saved from the graph
+  await expect(page.locator(".hero-ask .pwho")).toHaveText("The built-in planner answers, from graph lookups you can see.");
+  // one place picker on the fold: the box has none of its own
+  await expect(page.locator(".hero-ask").getByRole("combobox")).toHaveCount(0);
+  // the example is folded behind one line, and opens onto a real answer component drawn from rows saved from the graph
   const example = page.getByRole("region", { name: "An example answer" });
-  await expect(example).toContainText("Example answer, from a real lookup");
+  const reveal = example.getByRole("button", { name: "See an example answer, from a real lookup" });
+  await expect(reveal).toHaveAttribute("aria-expanded", "false");
+  await expect(example.locator(".viz-list")).toBeHidden();
+  await reveal.click();
   await expect(example.locator(".viz-list")).toContainText("Spain's watch list");
   await expect(example.locator(".vrow")).toHaveCount(3);
   await expect(example.getByRole("link", { name: "ask it live" })).toHaveAttribute("href", "/ask?q=What+should+Spain+watch+for+next%3F&place=80");
@@ -86,6 +92,8 @@ test("the box says when Claude answers, on the start page and on Ask", async ({ 
   await page.goto("/ask");
   await expect(page.getByRole("combobox", { name: "Who answers" })).toContainText("Claude Sonnet 5.5", GRAPH);
   await expect(page.locator(".ask-dock .pwho")).toContainText("Claude Sonnet 5.5 answers on the site's key");
+  // Ask has no picker of its own above the box, so the place stays in it
+  await expect(page.locator(".ask-dock .astryx-token")).toContainText("Spain");
   await expect(page.locator(".ask-scope")).toContainText("can be wrong");
 });
 
@@ -96,7 +104,10 @@ for (const mode of ["dark", "light"] as const) {
     await stubSite(page, false);
     await fromSpain(page);
     await page.goto("/");
-    await expect(page.getByRole("region", { name: "An example answer" }).locator(".viz-list")).toBeVisible();
+    const example = page.getByRole("region", { name: "An example answer" });
+    await expectAccessible(page);
+    await example.getByRole("button", { name: "See an example answer, from a real lookup" }).click();
+    await expect(example.locator(".viz-list")).toBeVisible();
     await expect(page.locator(".hero-ask .pwho")).toHaveClass(/is-planner/);
     await expectAccessible(page);
 

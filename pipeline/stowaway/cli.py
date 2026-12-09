@@ -1,4 +1,4 @@
-"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | forecasts | export | all | gbif"""
+"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | forecasts | export | all | gbif | score-live"""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "forecasts", "export", "all", "gbif"])
+    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "forecasts", "export", "all", "gbif", "score-live"])
     ap.add_argument("--fetch", action="store_true", help="validate: download the official lists again into data/external/ first")
     a = ap.parse_args()
     if a.step == "verify":   # committed files only: no download, no rebuild
@@ -22,6 +22,10 @@ def main() -> None:
             fetch()
         from .validate import run as validate
         validate()
+        return
+    if a.step == "score-live":   # live GBIF signals for the sealed forecasts: committed files only, no raw download
+        from .live import run as score_live
+        score_live()
         return
     from . import data
     t0 = time.time()

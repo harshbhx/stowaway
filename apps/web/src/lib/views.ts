@@ -9,7 +9,7 @@
 import { keep } from "../engine/cache";
 import { engine } from "../engine/client";
 import type { QueryResult, SpeciesCard, WatchRow, WhereRow } from "../engine/types";
-import { fetchList, rankList, TODAY, type FetchedList, type ListAsk, type ListHost } from "./lists";
+import { fetchList, rankList, SHOW, TODAY, type FetchedList, type ListAsk, type ListHost } from "./lists";
 import { LIST_LEN, type ListSourceRow } from "./listSources";
 import { expandPlace, fetchPlace, fetchStory } from "./precomputed";
 
@@ -76,6 +76,66 @@ export async function computeMap(host: ListHost, { place, year }: { place: numbe
 
 export const computeHubs = (host: ListHost, year: number) => host.query<HubRow>("hubs", { asOf: year, group: null, limit: 12 });
 
+/* ------------------------------------------------------------------ the two simple rules, and Reveal */
+/** A species' names and groups, as a list row carries them. */
+export type Names = Pick<WatchRow, "name" | "common" | "gbifKey" | "group" | "fine">;
+
+/** A species on one of the simple rules' lists, with its names. `count` is what the rule ranks by: the places it is
+ *  recorded in (the size rule), or the places of the same world region it is recorded in (the neighbour rule). */
+export interface RuleRow extends Names { id: number; count: number }
+
+export interface RuleList { rows: RuleRow[]; result: QueryResult }
+
+/** The two simple rules' top lists for one place, year and group: what the registered test compares the graph with
+ *  (queries/size_rule.cypher, queries/neighbour_rule.cypher). */
+export interface Rules { size: RuleList; neighbour: RuleList }
+
+/** Names asked once per species in this visit (they never change). */
+const knownNames = new Map<number, Names>();
+
+/** The rules' lists, with the same parameters as the page's list. The queries return a species' id and scientific
+ *  name; its everyday name and group come from `species_card`, asked once per species (`known` keeps them). */
+export async function computeRules(host: ListHost, a: ListAsk, known: Map<number, Names> = knownNames): Promise<Rules> {
+  const params = { place: a.place, asOf: a.year, limit: SHOW, group: a.group, fine: a.fine ?? null };
+  const [size, neighbour] = await Promise.all([
+    host.query<{ id: number; name: string; spread: number }>("size_rule", params),
+    host.query<{ id: number; name: string; neighbours: number }>("neighbour_rule", params),
+  ]);
+  const ids = [...new Set([...size.rows, ...neighbour.rows].map((r) => r.id))].filter((id) => !known.has(id));
+  const cards = await Promise.all(ids.map((taxon) => host.query<Names & { id: number }>("species_card", { taxon, asOf: a.year })));
+  for (const c of cards) {
+    const r = c.rows[0];
+    if (r) known.set(r.id, { name: r.name, common: r.common, gbifKey: r.gbifKey, group: r.group, fine: r.fine });
+  }
+  const row = (id: number, name: string, count: number): RuleRow => ({ ...(known.get(id) ?? { name, common: null, gbifKey: null, group: "other", fine: "" }), id, count });
+  return {
+    size: { rows: size.rows.map((r) => row(r.id, r.name, r.spread)), result: size as unknown as QueryResult },
+    neighbour: { rows: neighbour.rows.map((r) => row(r.id, r.name, r.neighbours)), result: neighbour as unknown as QueryResult },
+  };
+}
+
+/** What Reveal shows for a past list: which of its species, and of each rule's list, were first recorded in the
+ *  place in the ten years after, and when. */
+export interface RevealView {
+  /** the list's top species (as the page ranks them) that were, and the year */
+  arrived: Map<number, number>;
+  size: Map<number, number>;
+  neighbour: Map<number, number>;
+  /** the reveal query on the list, for the query strip */
+  result: QueryResult;
+  /** the same query on each rule's list */
+  rules: { size: QueryResult; neighbour: QueryResult };
+}
+
+/** Reveal, from the list the page shows and the rules' lists: queries/reveal.cypher on each. */
+export async function computeReveal(host: ListHost, a: ListAsk, list: FetchedList, rules: Rules): Promise<RevealView> {
+  const { ranked } = rankList(list.rows, list.seen);
+  const ask = (ids: number[]) => host.query<{ id: number; arrived: number }>("reveal", { place: a.place, asOf: a.year, ids });
+  const [g, s, n] = await Promise.all([ask(ranked.map((r) => r.id)), ask(rules.size.rows.map((r) => r.id)), ask(rules.neighbour.rows.map((r) => r.id))]);
+  const hits = (r: QueryResult<{ id: number; arrived: number }>) => new Map(r.rows.map((x) => [x.id, x.arrived]));
+  return { arrived: hits(g), size: hits(s), neighbour: hits(n), result: g as unknown as QueryResult, rules: { size: s as unknown as QueryResult, neighbour: n as unknown as QueryResult } };
+}
+
 /* ------------------------------------------------------------------ kept for the page, seeded from the precomputed file */
 /** Each place is seeded once, so every view hands out the same objects (lib/verify.ts marks them once checked). */
 const seeding = new Map<number, Promise<unknown>>();
@@ -99,8 +159,17 @@ function seedOnce(place: number): Promise<unknown> {
     const today = e.lists.find(([a]) => a.year === TODAY && a.group === null)?.[1];
     if (today) overview.seed(place, { place, list: today, routes: e.details.routes, near: e.details.near });
     for (const m of e.maps) mapView.seed({ place, year: m.year }, m);
+    for (const [ask, r] of e.rules) ruleLists.seed(ask, r);
+    for (const [ask, r] of e.reveals) revealView.seed(ask, r);
+    for (const [a, r] of e.sources) listSources.seed(a, r);
+    gbifFew.set(place, e.few);
   });
 }
+
+/** Today's lists: the species GBIF holds 1 to 9 records of in the place's country, too few to set them aside. Not
+ *  in the graph; they come with the place's precomputed file (lib/precomputed.ts says from where). */
+const gbifFew = new Map<number, Map<number, number>>();
+export const fewGbifRecords = (place: number): Map<number, number> | undefined => gbifFew.get(place);
 const placeOf = (a: { place: number }) => seedFrom(a.place);
 
 /** A place's list as the pages show it (its top rows, the set-aside ones and the possibly native ones): seeded from
@@ -124,11 +193,32 @@ export const lastTime = keep("last-time", (place: number) => computeLastTime(eng
 
 export const mapView = keep("map", (a: { place: number; year: number }) => computeMap(engine, a), { before: placeOf });
 
-/** Where a place's watch list comes from (the map's shading): each source place's share of the list's score. */
-export const listSources = keep("list-sources", async (a: { place: number; year: number; group: string | null }): Promise<QueryResult<ListSourceRow>> => {
-  await engine.routes(a.year);
-  return engine.query<ListSourceRow>("list_sources", { place: a.place, asOf: a.year, limit: LIST_LEN, group: a.group });
-});
+const norm = (a: ListAsk): ListAsk => ({ place: a.place, year: a.year, group: a.group, fine: a.fine ?? null });
+
+/** The simple rules' lists beside a place's list: seeded from the precomputed file until the tab's graph answers. */
+const rulesKept = keep<ListAsk, Rules>("rules", (a) => computeRules(engine, a), { before: placeOf });
+export const ruleLists = { ...rulesKept, get: (a: ListAsk) => rulesKept.get(norm(a)), peek: (a: ListAsk) => rulesKept.peek(norm(a)) };
+
+/** Reveal for a past list, from the list the page shows and the rules' lists: seeded from the precomputed file, so it
+ *  answers at once on a cold visit; asked live (and checked, lib/verify.ts) once the tab's graph is open. */
+const revealKept = keep<ListAsk, RevealView>(
+  "reveal",
+  async (a) => {
+    const [list, rules] = await Promise.all([pageList.get(a), ruleLists.get(a)]);
+    return computeReveal(engine, a, list, rules);
+  },
+  { before: placeOf },
+);
+export const revealView = { ...revealKept, get: (a: ListAsk) => revealKept.get(norm(a)), peek: (a: ListAsk) => revealKept.peek(norm(a)) };
+
+/** Where a place's watch list comes from (the map's "Your list"): each source place's share of the list's score. */
+export async function computeListSources(host: ListHost, a: { place: number; year: number; group: string | null }): Promise<QueryResult<ListSourceRow>> {
+  await host.routes(a.year);
+  return host.query<ListSourceRow>("list_sources", { place: a.place, asOf: a.year, limit: LIST_LEN, group: a.group });
+}
+
+/** The map's "Your list": seeded from the precomputed file until the tab's graph answers (lib/verify.ts checks it). */
+export const listSources = keep("list-sources", (a: { place: number; year: number; group: string | null }) => computeListSources(engine, a), { before: placeOf });
 
 /* ------------------------------------------------------------------ one species */
 export interface SpeciesView {

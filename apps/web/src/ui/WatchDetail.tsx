@@ -15,6 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useAnswer } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { PlaceRow } from "../lib/data";
+import { fewNote } from "../lib/lists";
 import { the } from "../lib/names";
 import { RoutesTable } from "./app/RoutesTable";
 import { GroupToken } from "./app/SpeciesList";
@@ -39,7 +40,16 @@ export function journeyByYear(stops: Stop[]): { year: number; places: string[] }
 
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
-export function WatchDetail({ row, rank, places, place, year, group }: { row: WatchRow | null; rank: number; places: PlaceRow[]; place: number; year: number; group: string | null }) {
+export function WatchDetail({ row, rank, places, place, year, group, few }: {
+  row: WatchRow | null;
+  rank: number;
+  places: PlaceRow[];
+  place: number;
+  year: number;
+  group: string | null;
+  /** Today's lists: GBIF records of this species in the country, when there are a few (1 to 9) */
+  few?: number;
+}) {
   const [whatAt, setWhatAt] = useState<string | null>(null);
   const [what, setWhat] = useState<{ rank: number | null; ms: number } | null>(null);
   // kept for the visit: a species looked at before opens at once (another species' answer is never shown for it)
@@ -93,6 +103,7 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
           <MetadataListItem label="Group"><GroupToken group={row.group} fine={row.fine} /></MetadataListItem>
           <MetadataListItem label="Recorded in">{row.spread} {row.spread === 1 ? "place" : "places"} by {year === 2023 ? "today" : year}</MetadataListItem>
           <MetadataListItem label="First record">{row.firstSeen}</MetadataListItem>
+          {few ? <MetadataListItem label="GBIF"><span className="gbif-few">{fewNote(few)}</span></MetadataListItem> : null}
         </MetadataList>
         <HStack gap={2} wrap="wrap">
           <ShortlistButton row={row} place={place} placeName={placeName} year={year} />

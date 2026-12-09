@@ -34,13 +34,23 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Mark the start
+        run: touch "$RUNNER_TEMP/start"
       - name: Compute this share of the places
         working-directory: apps/web
         run: node --experimental-strip-types scripts/precompute.mts --shard ${{ matrix.shard }}/8 ${{ matrix.shard == 0 && '--common' || '' }}
+      # Upload only the files this share wrote: the checkout's other files are the old ones, and merging eight copies of
+      # them let an old file overwrite a new one.
+      - name: Keep only this share's files
+        run: |
+          mkdir -p "$RUNNER_TEMP/share"
+          find apps/web/public/precomputed -maxdepth 1 -name '*.json' -newer "$RUNNER_TEMP/start" -exec cp {} "$RUNNER_TEMP/share/" \;
+          echo "$(ls "$RUNNER_TEMP/share" | wc -l) files written by this share"
+          test -n "$(ls "$RUNNER_TEMP/share")"
       - uses: actions/upload-artifact@v4
         with:
           name: precomputed-${{ matrix.shard }}
-          path: apps/web/public/precomputed/
+          path: ${{ runner.temp }}/share/
           retention-days: 7
 
   merge:

@@ -11,6 +11,7 @@ import { Bar } from "./Progress";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import type { SeenRow, WatchRow } from "../../engine/types";
+import { fewNote } from "../../lib/lists";
 import { the } from "../../lib/names";
 import { GROUP_PAINT } from "../paints";
 
@@ -71,6 +72,8 @@ export function SpeciesList({
   header,
   trailing,
   noRoutes,
+  tags,
+  few,
 }: {
   rows: WatchRow[];
   max: number;
@@ -81,6 +84,10 @@ export function SpeciesList({
   trailing?: (row: WatchRow, index: number) => ReactNode;
   /** said in place of the routes while they are not known yet */
   noRoutes?: string;
+  /** a small tag or two of the page's own beside the group, such as "Only the routes" */
+  tags?: (row: WatchRow) => ReactNode;
+  /** Today's lists: GBIF records in the country below the threshold that sets a species aside (1 to 9), by species */
+  few?: Map<number, number>;
   /** false for set-aside species, which have no rank */
   ranked?: boolean;
   /** after Reveal: the year each species arrived (absent = not recorded) and the window's last year */
@@ -96,6 +103,8 @@ export function SpeciesList({
       {rows.map((r, i) => {
         const ev = seen?.get(r.id);
         const there = !!ev && ev.records > 0;
+        // a few GBIF records here, too few to set it aside: said in a quiet line, not as "none"
+        const some = !there ? few?.get(r.id) : undefined;
         return (
           <ListItem
             key={r.id}
@@ -113,8 +122,10 @@ export function SpeciesList({
                   {r.spread > 0 && <Text type="supporting" color="secondary">in {r.spread} {r.spread === 1 ? "place" : "places"}</Text>}
                   {r.possiblyNative && <Token size="sm" color="yellow" label="Possibly native here" />}
                   {there && <Token size="sm" color="yellow" label={`GBIF: ${ev!.records.toLocaleString("en")} records in ${country}`} />}
-                  {ev && !there && ev.checked && ev.scope && <Token size="sm" color="green" label={`GBIF: none in ${country}`} />}
+                  {ev && !there && !some && ev.checked && ev.scope && <Token size="sm" color="green" label={`GBIF: none in ${country}`} />}
+                  {tags?.(r)}
                 </HStack>
+                {some ? <Text type="supporting" color="secondary"><span className="gbif-few">{fewNote(some)}</span></Text> : null}
                 {r.via.length > 0 ? <Text type="supporting">Would come from {fromLine(r)}</Text> : noRoutes ? <Text type="supporting" color="secondary">{noRoutes}</Text> : null}
                 {narrow && trailing && <div className="row-trailing">{trailing(r, i)}</div>}
               </VStack>

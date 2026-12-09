@@ -29,6 +29,7 @@ import { the } from "../lib/names";
 import { useHome } from "../lib/place";
 import { countList } from "../lib/pulse";
 import { AppPage } from "../ui/app/AppPage";
+import { FeedbackLink } from "../ui/app/FeedbackLink";
 import { SpeciesList } from "../ui/app/SpeciesList";
 import { GroupControl, YearControl } from "../ui/controls";
 import { GraphView } from "../ui/GraphView";
@@ -325,6 +326,7 @@ export function Watch() {
         )}
 
         <VStack gap={4} padding={4}>
+          {ranked.length > 0 && <FeedbackLink place={target?.name ?? String(place)} year={year} group={group} />}
           {there.length > 0 && (
             <Collapsible defaultIsOpen={false} trigger={<Text type="body" weight="medium">The {there.length} set aside: GBIF already has records in {tn}</Text>}>
               <div className="species-list set-aside">

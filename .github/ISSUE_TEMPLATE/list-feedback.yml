@@ -1,0 +1,59 @@
+name: Is this list right for your country?
+description: Tell us what a STOWAWAY list gets wrong or leaves out, from where you work
+title: "List feedback: "
+labels: [list-feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. STOWAWAY ranks which foreign species could be recorded in a place next, and most picks miss. People who watch for these species know what a list gets wrong. If you opened this from a list, the place, year and group are already filled in. Issues here are public: leave out anything you would not want to share.
+  - type: input
+    id: place
+    attributes:
+      label: Place
+      description: The country, island or region the list is for.
+      placeholder: Spain
+    validations: { required: true }
+  - type: input
+    id: year
+    attributes:
+      label: Year
+      description: The year the list was made as of (Today, or a past year such as 2000).
+      placeholder: Today
+    validations: { required: true }
+  - type: dropdown
+    id: group
+    attributes:
+      label: Group
+      options:
+        - All species
+        - Plants
+        - Insects
+        - Other animals and more
+    validations: { required: true }
+  - type: input
+    id: species
+    attributes:
+      label: Species (optional)
+      description: A species the feedback is about, by everyday or scientific name.
+      placeholder: Asian tiger mosquito
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What is wrong or missing?
+      description: For example a species that should be on the list, one that is already there, or one that does not belong. What you know of the place helps most.
+    validations: { required: true }
+  - type: dropdown
+    id: quote
+    attributes:
+      label: May we quote you?
+      description: We may quote feedback in the project's docs or write-ups, only if you agree here.
+      options:
+        - No, please don't quote me
+        - Yes, with my name and role as I write them below
+    validations: { required: true }
+  - type: input
+    id: attribution
+    attributes:
+      label: Name and role to show if you agree to be quoted
+      description: Exactly as you want it shown, for example "Ana Ruiz, plant health inspector". Leave empty if you chose no.

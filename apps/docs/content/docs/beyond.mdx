@@ -4,10 +4,10 @@ description: What the graph adds over "already in the neighbouring countries", a
 ---
 
 <Callout type="info" title="Exploratory and post-hoc">
-Both checks on this page were defined after the registered test ran. They are not part of the pre-registration and change nothing in it: the test, its settings, `docs/PREREG.md` and every hashed file in `results/` are untouched.
+The checks on this page were defined after the registered test ran. They are not part of the pre-registration and change nothing in it: the test, its settings, `docs/PREREG.md` and every hashed file in `results/` are untouched.
 </Callout>
 
-They answer two questions a reviewer raised after reading Germany's top five: the species all have recent records in Germany (usually casual ones), which is not surprising because they are already established in the surrounding countries, and the algorithm seems to prefer plant pests.
+The first two answer questions a reviewer raised after reading Germany's top five: the species all have recent records in Germany (usually casual ones), which is not surprising because they are already established in the surrounding countries, and the algorithm seems to prefer plant pests.
 
 ## Beyond the obvious
 
@@ -43,8 +43,21 @@ FirstRecords gives every species a taxonomic group, not whether it is a pest, so
 
 The lists lean towards insects, birds and fishes and away from plants, which are over half of what arrives. In Europe the same: 35% insects and 15% plants in the picks, 22% and 48% in what arrived. Today, Germany's sealed top 20 is 18 insects, one fungus and one mollusc. First records in Germany in 2014 to 2023 number 25, mostly marine invertebrates and algae (one vascular plant, no insects); in Europe they are 11% insects and 25% plants. So in this data recent arrivals are not dominated by plant pests, and a decade that thin cannot confirm or refute the lists.
 
+## Routes within and between continents
+
+Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen; author of FirstRecords) said the routes between continents look "pretty off from expectations", that predicting them "likely requires more information than first records only", and that the approach can only be judged against held-out data. This is that check. Each of the graph's top 100 picks in the registered back-test is split by its strongest route: the source place contributing most to the pick's score, on the same continent as the place or on another. Each cell is hits per 100 picks, with hits/picks:
+
+| Top 100, strongest route | 1990 | 2000 | Pooled |
+| --- | ---: | ---: | ---: |
+| Same continent | 11.3 (177/1,569) | 8.6 (118/1,373) | 10.0 (295/2,942) |
+| Another continent | 4.8 (68/1,431) | 3.0 (48/1,627) | 3.8 (116/3,058) |
+
+By distance from that source, pooled: under 1,500 km 11.7 (179/1,530), 1,500 to 5,000 km 5.8 (79/1,359), over 5,000 km 4.9 (153/3,111). By where most of the score comes from, pooled: mostly same-continent sources 9.8 (289/2,962), mostly other continents 4.0 (122/3,038). The neighbour rule scores 3.9 in 1990 and 2.8 in 2000.
+
+**What it says.** Routes between continents add little over the simple rule, and routes within a continent carry most of the graph's value, which supports Dr Seebens' view. The split is post-hoc and exploratory; it changes no list and no ranking. The lists mark a pick whose strongest route starts on another continent, as "Route from another continent".
+
 Full tables, per-year splits and the sealed-list make-up: [`results/BEYOND.md`](https://github.com/harshbhx/stowaway/blob/main/results/BEYOND.md). Re-run with `stowaway beyond` (seconds, no download once the data is in `data/raw/`). The split adds back up to the registered numbers, and the run stops if it does not.
 
 <Callout title="What this does not claim">
-Both checks are post-hoc and change nothing in the registered test. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+All three checks are post-hoc and change nothing in the registered test. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
 </Callout>

@@ -135,6 +135,8 @@ Every lookup is also kept in the graph, with the answer it led to. Under an answ
 
 - **Shortlist**: press the bookmark (or **Add to shortlist**) beside a species. The **Shortlist** page groups them by place, prints them as a one-page briefing (**Print a briefing**: the date, the source and who to tell about a sighting) and downloads them as a spreadsheet (CSV). It is kept in this browser only.
 - **CSV**: every list downloads as a spreadsheet with its routes and the data credits.
+- **Checklist (Darwin Core)**: beside the CSV, downloads the list in the column names national alien-species checklists use (`scientificName`, `vernacularName`, `locality`, `countryCode`, and so on). Every row says `occurrenceStatus = absent` and `basis = forecast: not yet recorded here`, because these are forecasts and not records.
+- **Follow this list**: copies the address of that place's feed of early signals (`/feeds/<place id>.xml`, Atom) for your feed reader. Each entry is a sealed-forecast species with a GBIF record dated 2024 or later in that country, with the record's date, a link to GBIF and the species' rank on the sealed list. An early signal is not a confirmation. `/feeds/all.xml` covers every place. No account, no cookie. More in the [early signals](/docs/live-signals) page.
 - **Copy link**: copies a link that reopens the same list, revealed if you revealed it. For today's list of all species it copies a short link, `stowaway.byharsh.cv/s/<place>`, whose preview in a chat or a post shows that place's top three; the overview's **Copy link** copies the same.
 
 ## Words used on the site

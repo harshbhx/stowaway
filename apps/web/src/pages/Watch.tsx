@@ -23,6 +23,9 @@ import { cacheKey } from "../engine/cache";
 import { engine, useAnswer, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
+import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
+import { useFeedLink } from "../lib/feedLink";
+import { FollowFeed } from "../ui/FollowFeed";
 import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
 import { provenance } from "../lib/verify";
 import { pageList } from "../lib/views";
@@ -113,6 +116,7 @@ export function Watch() {
   const selected = picked.get(shownKey) ?? rows?.find((x) => !x.possiblyNative && !(seen?.rows.get(x.id)?.records))?.id ?? null;
   const max = ranked[0]?.score ?? 1;
   const target = places?.find((p) => p.id === place);
+  useFeedLink(target?.id, target?.name);
   /** the place as it reads in a sentence: "the United Kingdom" */
   const tn = target ? the(target.name) : "this place";
   const sel = rows?.find((r) => r.id === selected) ?? null;
@@ -180,6 +184,11 @@ export function Watch() {
     download(`stowaway-${(target?.name ?? "place").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${year}-${what.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, csv);
   }
 
+  function exportDwc() {
+    const placeName = target?.name ?? String(place);
+    download(dwcFilename(placeName, year, what), dwcChecklistCsv({ place: placeName, iso2: target?.iso2, year, group: what, rows: ranked, url: window.location.href }));
+  }
+
   async function copyLink() {
     const url = new URL(window.location.href);
     if (reveal) url.searchParams.set("reveal", "1");
@@ -239,6 +248,8 @@ export function Watch() {
         />
       )}
       <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length || a.stale} onClick={exportCsv} />
+      <Button label="Checklist (Darwin Core)" tooltip="Download this list as a Darwin Core checklist: every species marked absent, a forecast and not a record" icon={<Icon icon={Download} />} isDisabled={!ranked.length || a.stale} onClick={exportDwc} />
+      <FollowFeed place={target?.id} name={target?.name} />
       <Button label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
     </>
   );

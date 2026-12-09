@@ -97,12 +97,26 @@ async function boot(id: number, kept = false): Promise<EngineInfo> {
   progress(id, "open", "Opening browser storage", Math.max(0.02, floor));
   // A reload can start before the page it replaces has let go of the store. When this browser has kept the graph
   // before, wait a moment for it (up to 3 s) rather than building the whole graph again in memory.
+  // Opening browser storage normally takes well under a second. A browser can leave it hanging (a handle from an
+  // earlier page that was never let go), and then the open never settles: give it a time limit, after which this tab
+  // builds its own copy in memory instead of waiting for ever.
+  const OPEN_LIMIT_MS = 10_000;
+  let stalled = false;
   for (let tries = 0; ; tries++) {
     try {
-      db = await RelateDb.open(name);
+      const opening = RelateDb.open(name);
+      const timer = new Promise<"stalled">((go) => setTimeout(() => go("stalled"), OPEN_LIMIT_MS));
+      const got = await Promise.race([opening, timer]);
+      if (got === "stalled") {
+        stalled = true;
+        // if it opens after all, let it go again so it doesn't hold the store
+        opening.then((late) => late.free()).catch(() => undefined);
+        throw new Error(`browser storage did not open within ${OPEN_LIMIT_MS / 1000} s`);
+      }
+      db = got;
       break;
     } catch (err) {
-      if (kept && tries < 12) {
+      if (kept && !stalled && tries < 12) {
         await new Promise((go) => setTimeout(go, 250));
         continue;
       }
@@ -110,8 +124,9 @@ async function boot(id: number, kept = false): Promise<EngineInfo> {
       // engine/share.ts). Say so plainly, in the console and on the page, then build a copy in memory.
       const why = err instanceof Error ? err.message : String(err);
       console.warn(`STOWAWAY: could not open the graph kept in browser storage (${why}); building a copy in memory for this tab`);
-      if (kept) note = "The graph this browser keeps is open in another tab, so this tab builds its own copy. It is gone when the tab closes.";
-      progress(id, "open", kept ? "The kept graph is open in another tab" : "Browser storage is unavailable", Math.max(0.02, floor));
+      if (stalled) note = "Browser storage didn't answer, so this tab builds its own copy of the graph. It is gone when the tab closes.";
+      else if (kept) note = "The graph this browser keeps is open in another tab, so this tab builds its own copy. It is gone when the tab closes.";
+      progress(id, "open", stalled ? "Browser storage didn't answer" : kept ? "The kept graph is open in another tab" : "Browser storage is unavailable", Math.max(0.02, floor));
       db = new RelateDb();
       storage = "memory";
       break;

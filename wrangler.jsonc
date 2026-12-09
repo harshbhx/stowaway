@@ -1,8 +1,9 @@
 {
-  // The site and the docs as static files on Cloudflare Workers, from one folder, plus three server routes:
+  // The site and the docs as static files on Cloudflare Workers, from one folder, plus four server routes:
   // /api/claude, which lets a visitor ask Claude with the site's key (apps/web/worker/claude.ts), /api/pulse,
   // anonymous weekly counts of opened lists (apps/web/worker/pulse.ts), and /api/live-score, the daily early-signals
-  // check that a job in a private repo writes to the KV key "live-score" (apps/web/worker/live.ts).
+  // check that a job in a private repo writes to the KV key "live-score" (apps/web/worker/live.ts), and /feeds/*.xml, Atom feeds of
+  // those early signals built from the same key (apps/web/worker/feeds.ts).
   // pnpm build && npx wrangler deploy
   // The key is a Worker secret, set once and kept across deploys: npx wrangler secret put ANTHROPIC_API_KEY
   "name": "stowaway",
@@ -13,8 +14,8 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "html_handling": "auto-trailing-slash",
-    // every file is served without running the Worker; only /api/* runs it
-    "run_worker_first": ["/api/*"]
+    // every file is served without running the Worker; only /api/* and the feeds (/feeds/*) run it
+    "run_worker_first": ["/api/*", "/feeds/*"]
   },
   // model calls per minute: for each visitor (by IP), and for the whole site
   "ratelimits": [

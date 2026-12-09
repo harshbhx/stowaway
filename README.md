@@ -695,7 +695,21 @@ Nothing to install, no account, no key: the graph loads into your tab, and the r
 | --- | --- | --- |
 | You open a list | That place's id, at most once a day per place from this browser. Nothing under Global Privacy Control or Do Not Track | `/api/pulse`, into anonymous weekly counts in Cloudflare KV |
 | You ask Claude on the site's key (Ask, or Ask Pip) | Your question, and the compact results of the tools Claude calls in your tab | Through `/api/claude` to Anthropic; the reply is cached in KV for 7 days, as above |
+| You read an early-signals feed | Nothing beyond the request itself, like any web page; no cookie, no sign-up, nothing stored. The feed is public data | `/feeds/<place id>.xml`, built from the daily early-signals value in KV (read only), cached at the edge for an hour |
 | You ask Claude with your own key | The same | Straight from your browser to `api.anthropic.com`, never through the site or its cache |
+
+### Use it in your own tools
+
+Two things a biosecurity team can take away today, with no account and nothing collected about you.
+
+**A feed of early signals, per country.** Every place has an Atom feed of the early signals above (a sealed-forecast species with a GBIF record dated 2024 or later in that country), newest first: `https://stowaway.byharsh.cv/feeds/<place id>.xml`, and `https://stowaway.byharsh.cv/feeds/all.xml` for every place. For example, the United Arab Emirates is [`/feeds/10.xml`](https://stowaway.byharsh.cv/feeds/10.xml). Each entry gives the species (scientific and common name), the country, the date of the GBIF record with a link to GBIF's occurrence search, the species' rank on the sealed list, and a link back to its page on the site; each says that an early signal is not a confirmation. The Worker builds the feed from the value the daily job already keeps in KV and the edge keeps it for an hour. It writes nothing, sets no cookie and needs no key. On the watch list and the overview, **Follow this list** copies the address for your feed reader, and each place's page advertises its feed in the page head.
+
+**A checklist in Darwin Core terms.** On a watch list or the overview, **Checklist (Darwin Core)** downloads the list as a CSV a national alien-species checklist (GRIIS and similar) can be opened next to: `taxonID`, `scientificName`, `vernacularName`, `taxonConceptID` (the species' GBIF page, where there is a key), `locality`, `countryCode`, then `occurrenceStatus`, `stowawayRank`, `stowawayScore`, `listYear`, `listGroup`, `possiblyNative`, `basis` and `references`. These are forecasts, not records, so `occurrenceStatus` is `absent` on every row, `basis` reads "forecast: not yet recorded here", and `establishmentMeans` is deliberately not written. The graph's species carry no kingdom, class, order or family, so those columns are left out rather than filled in.
+
+```csv
+taxonID,scientificName,vernacularName,taxonConceptID,locality,countryCode,occurrenceStatus,stowawayRank,stowawayScore,listYear,listGroup,possiblyNative,basis,references
+stowaway:6178,Aedes albopictus,Asian tiger mosquito,https://www.gbif.org/species/1651430,United Arab Emirates,AE,absent,1,0.1235,2023,Insects,false,forecast: not yet recorded here,https://stowaway.byharsh.cv/watch?place=10&year=2023&group=insects
+```
 
 ## Run it yourself
 

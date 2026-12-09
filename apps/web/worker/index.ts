@@ -1,8 +1,9 @@
 // The live site's Worker. Cloudflare serves every file in apps/web/dist directly; only /api/* runs this
-// (wrangler.jsonc: assets.run_worker_first). There are three routes: /api/claude (claude.ts), Claude on the site's key,
+// (wrangler.jsonc: assets.run_worker_first). There are four routes: /api/claude (claude.ts), Claude on the site's key,
 // and /api/pulse (pulse.ts), a few anonymous weekly counts, both keeping what they keep in the KV namespace PULSE; and
 // /api/live-score (live.ts), which only reads the daily early-signals value from the same namespace.
 import { handleClaude, type ClaudeEnv } from "./claude";
+import { feedScope, handleFeed } from "./feeds";
 import { handleLive } from "./live";
 import { handlePulse, pulse, type KV } from "./pulse";
 
@@ -40,6 +41,18 @@ export default {
       // the snapshot that shipped with the site is a static file; the daily value is in KV (written by a job in another repo)
       const snapshot = async () => (await env.ASSETS.fetch(new Request(new URL("/live-snapshot.json", req.url)))).json();
       return handleLive(req, { kv: env.PULSE, snapshot });
+    }
+    if (url.pathname.startsWith("/feeds/")) {
+      // Atom feeds of the early signals, built from the same KV value; the edge keeps each for an hour (no writes to KV)
+      if (feedScope(url.pathname) == null) return handleFeed(req, { kv: env.PULSE, places: async () => null });
+      const edge = (globalThis as { caches?: { default?: { match(r: Request): Promise<Response | undefined>; put(r: Request, res: Response): Promise<void> } } }).caches?.default;
+      const key = new Request(url.origin + url.pathname, { method: "GET" });
+      const hit = req.method === "GET" ? await edge?.match(key).catch(() => undefined) : undefined;
+      if (hit) return hit;
+      const places = async () => (await env.ASSETS.fetch(new Request(new URL("/graph/places.json", req.url)))).json();
+      const res = await handleFeed(req, { kv: env.PULSE, places });
+      if (res.status === 200 && req.method === "GET" && edge) later(edge.put(key, res.clone()).catch(() => undefined));
+      return res;
     }
     if (url.pathname !== "/api/claude") return env.ASSETS.fetch(req);
     return handleClaude(req, env, {

@@ -184,6 +184,7 @@
 - The landing page leads with the question and the globe, then your country's live list in a product frame, then the proof (2.7 times the size rule's hits, from the scorecard), the story, Ask, the graph and the Relate ledger. (Issue 26)
 - Outcomes read as results: "Arrived 2004" is a green mark, "Passed" a green pill; red is kept for errors. Charts count in small squares. (Issue 26)
 - Brand kit regenerated: mark, lockups, favicons, the social card with the globe, the mark loop and the outcome GIF. (Issue 26)
+- **Proof that the docs are true**: the shell commands in README.md and JUDGE.md are marked `<!-- runnable -->` and a new CI job (`scripts/run-doc-commands.mjs`) runs them as written on a clean Linux runner with a time limit each, listing what was skipped and why (PowerShell, the data rebuild, the dev servers, `claude mcp add`, the browser tests); `pipeline/tests/test_doc_citations.py` fails if a path, a `path:line` or a quoted symbol the docs cite is gone (it found and fixed four stale paths in AGENTS.md and docs/DECISIONS.md); a coverage floor of 49% on `pipeline/stowaway` (measured 53%) in the pipeline job; and a new docs page, [Accessibility](apps/docs/content/docs/accessibility.mdx), with what axe, the contrast test and the keyboard tests check and the known gaps. The web unit tests have no coverage floor: `@vitest/coverage-v8` is not installed and was not added.
 
 ## v3
 

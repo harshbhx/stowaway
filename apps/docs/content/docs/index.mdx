@@ -9,13 +9,14 @@ STOWAWAY ranks the foreign species most likely to be recorded in a country next,
 
 **In one minute.** Plants, insects, fish and fungi cross borders with trade and travel. Each time one is found somewhere new, someone writes down the year: a first record. STOWAWAY reads 79,621 of them and finds routes, places whose species keep turning up in another place a few years later. For your country it lists the species already living at the start of strong routes in, but not yet recorded in yours. Tested on the past, about 6 in every 100 species it named were recorded within ten years, against about 2 for a simple rule. Most names still miss, and the site shows them.
 
-These docs go in three layers. For using it, read the [user guide](/docs/guide) and [Words we use](/docs/words). For how it fits together, see [Architecture](/docs/architecture). For the full method, read [How the model works](/docs/model), [Results](/docs/results) and [Robustness](/docs/robustness).
+Judging this? [For judges](/docs/judges) is the one-page way in: a 60-second tour, one command that re-runs the registered test, and every headline number with its file. These docs go in three layers. For using it, read the [user guide](/docs/guide) and [Words we use](/docs/words). For how it fits together, see [Architecture](/docs/architecture). For the full method, read [How the model works](/docs/model), [Results](/docs/results) and [Robustness](/docs/robustness).
 
 It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole model is Cypher: Relate learns the routes and ranks the species. The graph is one file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. The site's only server code is two small routes: one lets Claude answer on the site's key, the other keeps anonymous weekly counts of the lists opened; every query runs in your tab.
 
 <Yard items={[["79,621", "first records in 267 places", "cobalt"], ["8.17", "hits per 100 picks, 1990", "signal"], ["2.7x", "the size rule's hits, 2000", "mustard"], ["75 of 75", "other settings still pass", "kelp"]]} />
 
 <Cards>
+  <Card title="For judges" href="/docs/judges" description="A 60-second tour, the check you can run from a fresh clone, every headline number with its file and command, and where each criterion is answered." />
   <Card title="User guide" href="/docs/guide" description="How to use it with no technical background: your place, the overview, the map, Reveal, the agent and the shortlist." />
   <Card title="Words we use" href="/docs/words" description="Every word a newcomer may not know, in plain language: the same list the site's (i) tips show." />
   <Card title="Architecture" href="/docs/architecture" description="How it fits together, with diagrams: the pipeline, the graph, Relate in your browser, the agent and the MCP server." />
@@ -24,6 +25,10 @@ It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. T
   <Card title="How it uses Relate" href="/docs/relate" description="Mode, graph model and every Relate feature in use, with the query that uses it." />
   <Card title="Results" href="/docs/results" description="The pre-registered back-test: PASS in 1990 and 2000, with the misses shown." />
   <Card title="Robustness" href="/docs/robustness" description="We tried to break it: 75 other settings, shuffled routes, more places, and where it fails." />
+  <Card title="What earns the result" href="/docs/ablation" description="Which part of the model carries the result, and how many real arrivals the test's lists pointed at." />
+  <Card title="The agent A/B test" href="/docs/agent-test" description="24 officer questions answered with the graph tools, with flat tables and with no tools." />
+  <Card title="Official watch lists" href="/docs/official-lists" description="Checked against EPPO's and the EU's lists: a mixed result, stated as it is." />
+  <Card title="Privacy and the server routes" href="/docs/privacy" description="The two server routes, what each sends and keeps, and the one KV namespace." />
   <Card title="Sealed forecasts" href="/docs/forecasts" description="What it expects for 2024 to 2033, committed with a hash so nobody can adjust it later." />
 </Cards>
 

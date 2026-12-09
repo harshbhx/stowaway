@@ -261,14 +261,21 @@ export function Drawn({ r, ctx }: { r: Resolved; ctx: Ctx }) {
 
 /** A turn's components. `ui` is the answerer's message: absent while it works (the turn's own steps are drawn as they
  *  finish) and when it sent none; when it sent one, that message, checked; when the check fails, nothing is drawn and
- *  the answer stays as text, with a line saying why. */
+ *  the answer stays as text, with a line saying why. When the message checks out but none of its bindings resolve
+ *  (it points at a call or a field that isn't there), the turn's own steps are drawn instead, so an answer that says
+ *  "drawn below" is never left without a drawing. */
 export function AnswerVisuals({ items, ui, answered, onReveal }: { items: TraceItem[]; ui?: unknown; answered: boolean; onReveal?: (step: string) => void }) {
   const places = usePlaces();
   const steps = useMemo(() => items.flatMap((i) => (i.type === "step" ? [i.step] : [])), [items]);
-  const result = useMemo(() => {
+  const { result, from } = useMemo(() => {
     const model = dataModelOf(steps);
-    const message = answered && ui !== undefined ? ui : surfaceFor(steps);
-    return message ? validate(message, model) : null;
+    const own = () => {
+      const m = surfaceFor(steps);
+      return { result: m ? validate(m, model) : null, from: "steps" as const };
+    };
+    if (!(answered && ui !== undefined)) return own();
+    const checked = validate(ui, model);
+    return checked.ok && !checked.components.length ? own() : { result: checked, from: "message" as const };
   }, [steps, ui, answered]);
   const ctx = useMemo<Ctx>(() => {
     const byCall = new Map<string, Step>(steps.map((s) => [callIdOf(s), s]));
@@ -282,7 +289,7 @@ export function AnswerVisuals({ items, ui, answered, onReveal }: { items: TraceI
     return <p className="ask-viz-note" role="note">The agent asked for components that didn't check out ({result.error}), so its answer is shown as text only.</p>;
   if (!drawn.length && !running.length && !short) return null;
   return (
-    <div className="ask-viz" aria-label="Drawn from the lookups" role="group" data-surface={answered && ui !== undefined ? "message" : "steps"}>
+    <div className="ask-viz" aria-label="Drawn from the lookups" role="group" data-surface={from}>
       {drawn.map((r) => <Drawn key={`${r.kind}-${r.id}`} r={r} ctx={ctx} />)}
       {short && <ShortlistViz step={short.id} tool={short.tool} onReveal={onReveal} />}
       {running.map((s) => <Pending key={s.id} tool={s.tool} />)}

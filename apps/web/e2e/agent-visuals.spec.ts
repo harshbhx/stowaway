@@ -136,6 +136,24 @@ test("Claude's answers are drawn too: where a species goes next, a what-if, a co
   expect(problems).toEqual([]);
 });
 
+test("a message whose bindings point nowhere falls back to the lookups' own drawing", async ({ page }) => {
+  // well formed, but bound to a call that never ran: nothing of it resolves
+  const lost = { version: "1.0", createSurface: { surfaceId: "answer", components: [{ id: "root", component: "WatchList", rows: { "@path": "/calls/nowhere/output/species" } }] } };
+  await siteClaude(page, [
+    { stop_reason: "tool_use", content: [use("a", "watch_list", { place_id: 80, as_of: 2000, group: "insects", limit: 3 })] },
+    { stop_reason: "end_turn", content: [{ type: "text", text: `Spain's top insect in 2000 was the Asian tiger mosquito. The list is drawn below.\n\n\`\`\`a2ui\n${JSON.stringify(lost)}\n\`\`\`` }] },
+  ]);
+  await page.goto("/ask");
+  await expect(page.getByRole("combobox", { name: "Who answers" })).toContainText("Claude Sonnet 5.5", GRAPH);
+  await page.getByText("Graph ready").waitFor(GRAPH);
+  await page.getByLabel("Your question").fill("What was Spain's top insect in 2000?");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".ask-answer")).toContainText("Asian tiger mosquito", GRAPH);
+  await expect(page.locator(".ask-viz")).toHaveAttribute("data-surface", "steps");
+  await expect(page.locator(".ask-viz .viz").first()).toBeVisible();
+  await expect(page.locator(".ask-viz-note")).toHaveCount(0);
+});
+
 test("components that don't check out leave the answer as text", async ({ page }) => {
   // a figure Claude wrote itself, not bound to a tool result
   const made = { version: "1.0", createSurface: { surfaceId: "answer", components: [{ id: "root", component: "StatRow", stats: [{ label: "Species on the list", value: 99 }] }] } };

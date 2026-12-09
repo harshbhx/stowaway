@@ -1,6 +1,6 @@
 # Live score: early signals for the sealed forecasts
 
-Updated 2026-12-09T08:11:13+00:00 (UTC) by `stowaway score-live`, daily. Data: [`live-score.json`](live-score.json).
+Updated 2026-12-09T09:23:36+00:00 (UTC) by `stowaway score-live`, daily. Data: [`live-score.json`](live-score.json).
 
 **256 signals** among 12,904 sealed picks checked. A signal is a pick with at least one GBIF
 occurrence in that place's country dated 2024 or later and none before 2024: the species looks newly present.
@@ -308,8 +308,8 @@ GBIF's country filter covers the whole code, so the signal may belong to a neigh
 
 ## This run
 
-891 GBIF requests (893 calls including retries, 0 failed) over
-243 country codes in 1157.1 seconds. Not checked: 0 picks in places with no country
+891 GBIF requests (891 calls including retries, 0 failed) over
+243 country codes in 776.7 seconds. Not checked: 0 picks in places with no country
 code, 75 picks with no GBIF key, 0 picks whose calls failed.
 
 Source: GBIF.org, GBIF Occurrence Search API, accessed on the run date. https://www.gbif.org

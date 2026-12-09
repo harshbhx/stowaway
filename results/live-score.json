@@ -1,6 +1,6 @@
 {
  "what": "Early signals for STOWAWAY's sealed 2023 forecasts, from GBIF occurrence records dated 2024 or later",
- "ranAt": "2026-12-09T08:11:13+00:00",
+ "ranAt": "2026-12-09T09:23:36+00:00",
  "ranOn": "2026-12-09",
  "since": "2024-01-01",
  "sealed": {
@@ -26,9 +26,9 @@
  },
  "run": {
   "gbifRequests": 891,
-  "gbifCalls": 893,
+  "gbifCalls": 891,
   "failedRequests": 0,
-  "seconds": 1157.1,
+  "seconds": 776.7,
   "countries": 243,
   "chunk": 40
  },

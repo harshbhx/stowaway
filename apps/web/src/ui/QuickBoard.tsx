@@ -15,7 +15,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useAnswer, useEngine } from "../engine/client";
+import { useAnswer, useEngineInfo } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import { longDate, useJson } from "../lib/data";
 import { useHome } from "../lib/place";
@@ -23,7 +23,7 @@ import { peekList, rankList, TODAY, type FetchedList } from "../lib/lists";
 import { overview, pageList, type Overview } from "../lib/views";
 import { PlacePicker } from "./controls";
 import { SpeciesList } from "./app/SpeciesList";
-import { isReopen } from "./app/Progress";
+import { StageText } from "./app/Progress";
 import { provenance } from "../lib/verify";
 import { the } from "../lib/names";
 
@@ -55,7 +55,8 @@ type Live = { place: number; list: FetchedList; details: Overview | null };
  *  first screen too (lib/views.ts), so it arrives as one answer with the list. Everything returned describes the
  *  place on screen (`id`), which, while another place's answer is on its way (`stale`), is the one shown before. */
 export function useQuick({ details = false }: { details?: boolean } = {}) {
-  const { info, stage } = useEngine();
+  // the graph's progress is not read here: the page around this answer doesn't redraw as the graph builds
+  const info = useEngineInfo();
   const { id: want, places, setHome: setPlace } = useHome();
   const quick = useJson<QuickFile>("quick.json");
   const ask = want !== null ? { place: want, year: TODAY, group: null, fine: null } : null;
@@ -95,11 +96,11 @@ export function useQuick({ details = false }: { details?: boolean } = {}) {
     for (const r of rows ?? []) for (const v of r.via) w.set(v.placeId, (w.get(v.placeId) ?? 0) + v.q);
     return [...w].sort((a, b) => b[1] - a[1]).slice(0, 9).map(([from, weight]) => ({ from, weight }));
   }, [rows]);
-  return { info, stage, places, quick, id, want, asked, stale: a.stale, details: a.data?.details ?? null, setPlace, target, shown, live, source, agrees, aside, ms, error: a.error, routes };
+  return { info, places, quick, id, want, asked, stale: a.stale, details: a.data?.details ?? null, setPlace, target, shown, live, source, agrees, aside, ms, error: a.error, routes };
 }
 
 export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show only the first rows */ limit?: number; picker?: boolean }) {
-  const { info, stage, places, quick, id, want, setPlace, target, live, source, agrees, aside, ms, error, stale } = q;
+  const { places, quick, id, want, setPlace, target, live, source, agrees, aside, ms, error, stale } = q;
   const shown = limit && q.shown ? q.shown.slice(0, limit) : q.shown;
   const max = shown?.[0]?.score ?? 1;
   return (
@@ -124,7 +125,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
             ) : !shown ? (
               <VStack gap={2} padding={4}>
                 {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={52} index={i} />)}
-                <Text type="supporting" color="secondary">{info ? "Asking the graph" : isReopen(stage) ? "Opening the graph your browser keeps" : stage.label}</Text>
+                <Text type="supporting" color="secondary"><StageText /></Text>
               </VStack>
             ) : shown.length === 0 ? (
               <VStack padding={4}><Text type="supporting" color="secondary">Too few first records have been published for {target ? the(target.name) : "this place"} to learn routes into it. Try a neighbour.</Text></VStack>
@@ -152,7 +153,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
                         {live ? (
                           <>{source === "precomputed" ? <>Computed by Relate from the same queries (watchlist.cypher and seen_in.cypher); your tab is opening its own copy of the graph to check it.</> : source === "verified" ? <>Checked in this tab: Relate in your browser gives the same answer, no server involved.</> : <>Asked of Relate in this tab: watchlist.cypher and seen_in.cypher answered in {ms.toFixed(0)} ms, no server involved.</>}{quick && (agrees ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}.</> : <> Differs from the forecast sealed on {longDate(quick.sealedOn)}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
                         ) : (
-                          <>This is the forecast we sealed on {quick ? longDate(quick.sealedOn) : "3 December 2026"}. Your browser is reading the records now ({info ? "asking the graph" : isReopen(stage) ? "opening the graph it keeps" : stage.label.toLowerCase()}); the live answer, with where each would come from, replaces it in a moment.</>
+                          <>This is the forecast we sealed on {quick ? longDate(quick.sealedOn) : "3 December 2026"}. Your browser is reading the records now (<StageText lower />); the live answer, with where each would come from, replaces it in a moment.</>
                         )}
                       </Text>
                     </div>

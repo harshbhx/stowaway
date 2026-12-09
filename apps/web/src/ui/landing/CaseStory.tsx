@@ -10,7 +10,8 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useAnswer, useEngine } from "../../engine/client";
+import { useAnswer, useEngineInfo } from "../../engine/client";
+import { StageText } from "../app/Progress";
 import { spainStory } from "../../lib/views";
 import { Compare, Outcome, SpeciesName, fromLine } from "../app/SpeciesList";
 import { A } from "../kit";
@@ -26,10 +27,10 @@ const LIST = `/watch?place=${SPAIN}&year=${CUT}&group=insects`;
  *  queries (public/precomputed/story.json), so it never waits on the tab's graph; asked live only if that file is
  *  missing. */
 function useCase() {
-  const { info, stage } = useEngine();
+  const info = useEngineInfo();
   // kept for the visit (lib/views.ts): back on the start page, the story is drawn at once
   const a = useAnswer("spain", () => spainStory.get(SHOW), () => spainStory.peek(SHOW));
-  return { info, stage, rows: a.data?.rows ?? null, arrived: a.data?.arrived ?? null, ms: a.data?.ms ?? 0, precomputed: !!a.data?.precomputed };
+  return { info, rows: a.data?.rows ?? null, arrived: a.data?.arrived ?? null, ms: a.data?.ms ?? 0, precomputed: !!a.data?.precomputed };
 }
 
 /** Which passage is in view. Still (the last one, the whole story) with reduced motion or without an observer. */
@@ -76,7 +77,7 @@ const missLine = (n: number) =>
   n === 0 ? "" : `The other ${n} ${n === 1 ? "was" : "were"} not, and ${n === 1 ? "it stays" : "they stay"} on the board.`;
 
 export function CaseStory({ places }: { /** how many places the full test graded, from the scorecard */ places?: number }) {
-  const { info, stage, rows, arrived, ms, precomputed } = useCase();
+  const { rows, arrived, ms, precomputed } = useCase();
   const [late, setLate] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setLate(true), 1500);
@@ -147,7 +148,7 @@ export function CaseStory({ places }: { /** how many places the full test graded
             <div className="case-head">
               <VStack gap={0.5}>
                 <Text as="h3" type="label" weight="semibold" id="case-h">Spain's insect list, made in {CUT}</Text>
-                <span className="case-sub"><Text type="supporting">{first ? `The ${rows!.length} insects ranked highest, then what Spain recorded by ${BY}` : !late ? "\u00a0" : info ? "Asking the graph" : stage.label}</Text></span>
+                <span className="case-sub"><Text type="supporting">{first ? `The ${rows!.length} insects ranked highest, then what Spain recorded by ${BY}` : !late ? "\u00a0" : <StageText />}</Text></span>
               </VStack>
               <span className="case-open"><Button size="sm" label="Open this list" href={LIST} /></span>
             </div>

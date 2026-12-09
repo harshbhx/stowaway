@@ -177,3 +177,10 @@ export function useOpening(): number | null {
   const { info, stage, error } = useEngineStatus();
   return info || error || stage.pct <= 0 || isReopen(stage) ? null : stage.pct;
 }
+
+/** What the graph is doing, in words. Only this redraws as the graph builds, not the page around it. */
+export function StageText({ lower = false }: { lower?: boolean }) {
+  const { info, stage } = useEngineStatus();
+  const t = info ? "Asking the graph" : isReopen(stage) ? "Opening the graph your browser keeps" : stage.label;
+  return <>{lower ? t.toLowerCase() : t}</>;
+}

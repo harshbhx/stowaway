@@ -351,6 +351,16 @@ export function startSoon() {
   setTimeout(go, 3000);
 }
 
+/** Whether the graph is open (its info), and nothing else: a part that only needs that doesn't redraw as the graph
+ *  builds. Starts the engine (soon after the first paint) on first use, as useEngine does. */
+export function useEngineInfo() {
+  const info = useSyncExternalStore(engine.subscribe, () => engine.info);
+  useEffect(() => {
+    if (!engine.info && !engine.error) startSoon();
+  }, []);
+  return info;
+}
+
 /** Live engine status; starts the engine (soon after the first paint) on first use. */
 export function useEngine() {
   const s = useSyncExternalStore(engine.subscribe, getSnapshot);

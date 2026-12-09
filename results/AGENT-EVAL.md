@@ -4,6 +4,8 @@
 
 **graph 24/24, flat 15/24, none 3/24** questions passed. Spent $1.37 of a $8.00 cap.
 
+The test ran with the 13 tools the agent had on 9 December. The 14th, `route_chains` ("how could this species get here"), was added afterwards and is not part of this test, so the site and the MCP server now offer 14.
+
 ## Result
 
 | Arm | Passed | Mean score | Tool calls per question | Tokens in / out (cache read) | Cost | Median time |

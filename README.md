@@ -674,24 +674,50 @@ pip install -e pipeline
 stowaway verify
 ```
 
-The virtual environment matters on recent macOS (Homebrew Python) and Debian or Ubuntu, which refuse a system-wide `pip install`. It prints 16 checks and ends like this:
+The virtual environment matters on recent macOS (Homebrew Python) and Debian or Ubuntu, which refuse a system-wide `pip install`. It prints a short header, then the 16 checks grouped by what they prove, each with the numbers it compared and its time, then a summary. Colour and tick marks appear only in a terminal that shows them; piped output stays plain ASCII, as here (`stowaway verify --json` prints the same results as JSON). It looks like this:
 
+```text
+STOWAWAY verify --- re-running the published result from the committed files
+No download and no rebuild. Nothing is written.
+
+  Relate            1.5.0 (relate-db)
+  Stores            data/stowaway.rl and 4 sealed capsules (1980, 1990, 2000, 2010)
+  Registered test   1990 and 2000: 30 places each, the top 100 of each watch list
+  Pass bars         1.5x the size rule and 1.25x the neighbour rule, in both years
+
+Published hashes  the files are the ones whose SHA-256 were published
+  ok    docs/PREREG.md                0.0 s  sha256 51413d7602249e6d... matches results/scorecard.json
+  ok    data/capsules/1980.rl         0.0 s  sha256 2cefc58d50cf88df... matches data/BUILD.json
+  ok    data/capsules/1990.rl         0.0 s  sha256 0b6afcba8b3c5c3e... matches data/BUILD.json
+  ok    data/capsules/2000.rl         0.0 s  sha256 ebaace17ac54bddc... matches data/BUILD.json
+  ok    data/capsules/2010.rl         0.0 s  sha256 9c355602f110eae3... matches data/BUILD.json
+  ok    data/stowaway.rl              0.0 s  sha256 1e552f53967e12a0... matches data/BUILD.json
+  ok    results/forecasts-2023.json   0.0 s  sha256 33a574379721a069... the sealed 2023 forecast
+
+Sealed capsules  each holds nothing recorded after its year
+  ok    1980 capsule                  1.6 s  latest record 1980, nothing after 1980
+  ok    1990 capsule                  2.0 s  latest record 1990, nothing after 1990
+  ok    2000 capsule                  2.5 s  latest record 2000, nothing after 2000
+  ok    2010 capsule                  2.5 s  latest record 2010, nothing after 2010
+
+The registered test, re-run in Relate  watchlist.cypher on each capsule, graded on the full store
+  ok    1990 graph hits              73.0 s  8.17 hits per 100 recomputed, 8.17 published, over 30 places
+  ok    1990 against the rules               2.36x the size rule (needs 1.5x), 2.08x the neighbour rule (needs 1.25x)
+  ok    2000 graph hits              67.4 s  5.53 hits per 100 recomputed, 5.53 published, over 30 places
+  ok    2000 against the rules               2.68x the size rule (needs 1.5x), 1.95x the neighbour rule (needs 1.25x)
+
+Verdict  the registered pass rule applied to those numbers
+  ok    Verdict                       0.0 s  PASS, as published in results/scorecard.json
+
++----------------------------------------------------------------------------+
+| 16 of 16 checks hold.                                                      |
+| Total time  153.2 s                                                        |
+| Verdict     PASS, reproduced.                                              |
+| Read more   JUDGE.md: each headline number and how to reproduce it         |
++----------------------------------------------------------------------------+
 ```
-Files
-  ok    pre-registration unchanged: docs/PREREG.md 51413d7602249e6d…
-  ok    data/stowaway.rl is the built store: 1e552f53967e12a0…
-  ok    sealed forecasts unchanged: results/forecasts-2023.json 33a574379721a069…
-Capsules
-  ok    2000 capsule is sealed: latest record 2000
-The registered test, in Relate
-  ok    1990: graph hits per 100: 8.17 recomputed, 8.17 published, over 30 places in … s
-  ok    2000: beats both rules by the registered margins: 2.68x the size rule (needs 1.5x), 1.95x the neighbour rule (needs 1.25x)
-  ok    verdict: PASS, as published
 
-16 of 16 checks hold. Result: PASS, reproduced.
-```
-
-The checks: the SHA-256 of the pre-registration, of the five stores and of the sealed forecast; each capsule's latest record; and, for 1990 and 2000, `watchlist.cypher` on the sealed capsule for each of the 30 registered places, graded with `reveal.cypher` on the full store, then the verdict under the rule in PREREG.md ([`verify.py`](pipeline/stowaway/verify.py)). It exits 0 when every check holds.
+The checks: the SHA-256 of the pre-registration, of the five stores and of the sealed forecast; each capsule's latest record; and, for 1990 and 2000, `watchlist.cypher` on the sealed capsule for each of the 30 registered places, graded with `reveal.cypher` on the full store, then the verdict under the rule in PREREG.md ([`verify.py`](pipeline/stowaway/verify.py)). It exits 0 when every check holds and 1 otherwise; a failed check prints what it expected, what it found and a hint.
 
 ### Open it in a Codespace
 

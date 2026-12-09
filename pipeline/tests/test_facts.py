@@ -35,7 +35,8 @@ def test_facts_file_is_current(facts):
 def test_judge_table_is_generated_from_the_facts(facts):
     text = F.JUDGE.read_text(encoding="utf-8")
     assert F._between(text, F.TABLE_START, F.TABLE_END) == F.table(facts), "JUDGE.md's table is stale: python -m stowaway.facts"
-    assert F.expected_verify(text)[-1] == f"{facts['verify_checks']['value']} of {facts['verify_checks']['value']} checks hold. Result: PASS, reproduced."
+    n = facts['verify_checks']['value']
+    assert f"| {n} of {n} checks hold. |" in F.expected_verify(text)   # the summary box
 
 
 def test_readme_states_every_number_exactly(facts):

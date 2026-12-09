@@ -165,11 +165,12 @@ def scan(text: str, facts: dict, name: str, hashes: set[str] | None = None) -> l
 # --- the verify output in JUDGE.md -------------------------------------------------------------------------------
 
 def _normal(lines: list[str]) -> list[str]:
-    """Timings vary, and a pipe on Windows carries the … after each hash prefix in its own code page (one byte that
+    """Timings vary (every check prints its own), and a pipe on Windows carries the … after each hash prefix in its own code page (one byte that
     PowerShell may decode as another letter): compare everything else."""
     out = []
     for s in lines:
-        s = re.sub(r"\bin \d+(?:\.\d+)? s\b", "in … s", s.rstrip())
+        s = re.sub(r"\b\d+(?:\.\d+)? s\b", "… s", s.rstrip())
+        s = re.sub(r"\s{2,}", " ", s)   # columns and the summary box are padded to the width of the numbers
         s = re.sub(r"(?<![0-9a-f])([0-9a-f]{16})[^\x00-\x7f]+", r"\1…", s)
         if s:
             out.append(s)

@@ -13,9 +13,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { localShortlist } from "../agent/shortlist";
 import { download, shortlistCsv } from "../lib/csv";
-import { the } from "../lib/names";
+import { plural, the } from "../lib/names";
 import { AppPage } from "../ui/app/AppPage";
-import { Download, Printer } from "../ui/icons";
+import { Bookmark, Download, Lock, Printer } from "../ui/icons";
 import { Pip } from "../ui/pip/Pip";
 
 export function Shortlist() {
@@ -30,10 +30,14 @@ export function Shortlist() {
       title="Your shortlist"
       description={
         <>
-          <span className="screen-only">The species you chose to watch for, by place. Kept in this browser only; print it as a one-page briefing or download it to share it.</span>
+          <span className="screen-only">The species you chose to watch for, by place. Print it as a one-page briefing or download it to share it.</span>
           <span className="print-only">From STOWAWAY (stowaway.byharsh.cv), printed {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Each species is ranked by the routes into its place learned from first records up to 2023; most ranked species are never recorded within ten years. To report a sighting, contact your country's plant-protection office or environment agency.</span>
         </>
       }
+      context={[
+        { icon: Lock, label: "Kept in this browser only" },
+        items.length > 0 && { icon: Bookmark, label: `${plural(items.length, "species", "species")} in ${plural(byPlace.length, "place")}` },
+      ]}
       actions={
         <>
           <Button label="Print a briefing" icon={<Icon icon={Printer} size="sm" />} isDisabled={!items.length} onClick={() => window.print()} />
@@ -52,12 +56,12 @@ export function Shortlist() {
           />
         </VStack>
       ) : (
-        <VStack gap={0}>
+        <VStack gap={0} className="short-page">
           {byPlace.map(([place, list]) => (
             <Section key={place} dividers={["bottom"]} padding={4}>
               <VStack gap={2}>
                 <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-                  <Heading level={2}>{place}</Heading>
+                  <HStack gap={2} vAlign="center"><Heading level={2}>{place}</Heading><Text type="supporting" color="secondary" hasTabularNumbers>{plural(list.length, "species", "species")}</Text></HStack>
                   <span className="screen-only"><Link href={`/watch?place=${list[0].place_id}&year=2023&group=all`}>Open {the(place)}'s list</Link></span>
                 </HStack>
                 <div className="short-list">

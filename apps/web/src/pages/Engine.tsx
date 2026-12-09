@@ -23,7 +23,7 @@ import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { LiveGraph } from "../ui/LiveGraph";
 import { SchemaView } from "../ui/SchemaView";
 import { Bolt, Chat, FileIcon, Layers, Play } from "../ui/icons";
-import { A, Hash, Loader, NextSteps, Note, PageHead, SectionHead } from "../ui/kit";
+import { A, Hash, NextSteps, Note, PageHead, SectionHead } from "../ui/kit";
 import { REPO } from "../ui/Shell";
 import { Stats } from "../ui/Stats";
 import { Cypher, QueryStrip } from "../ui/query";
@@ -71,7 +71,7 @@ const toConsole = () => {
 };
 
 export function Engine() {
-  const { info } = useEngine();
+  const { info, stage, error } = useEngine();
   // counted here, when this page asks: counting walks the whole graph
   const size = useAnswer(info ? "size" : null, () => engine.stats()).data;
   const build = useJson<{ sha256: string; builtAt: string; counts: Record<string, number> }>("manifest.json");
@@ -96,6 +96,28 @@ export function Engine() {
   const [gYear, setGYear] = useState(2000);
   const [gGroup, setGGroup] = useState<string | null>("insects");
   const [gResult, setGResult] = useState<QueryResult | null>(null);
+  // Run pressed before the graph is open: kept here and run once, the moment it is (a ref, so a second pass of the
+  // effect finds it empty). The state beside it only drives the "waiting" look of the buttons.
+  const queue = useRef<{ console: boolean; examples: (typeof EXAMPLES)[number][] }>({ console: false, examples: [] });
+  const [waitingConsole, setWaitingConsole] = useState(false);
+  const [waitingExamples, setWaitingExamples] = useState<string[]>([]);
+  const textNow = useRef(text);
+  textNow.current = text;
+  const deepPending = !!asked && ran.current !== sp.toString();
+  const opening = `Opening the graph${stage.pct >= 0.01 ? `… ${Math.round(stage.pct * 100)}%` : "…"}`;
+
+  useEffect(() => {
+    if (!info && !error) return;
+    const q = queue.current;
+    queue.current = { console: false, examples: [] };
+    setWaitingConsole(false);
+    setWaitingExamples([]);
+    if (!info) return;
+    // what is in the box now, not what was there when Run was pressed
+    if (q.console) void runConsole(textNow.current);
+    for (const ex of q.examples) void run(ex);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [info, error]);
 
   useEffect(() => {
     const key = sp.toString();
@@ -119,13 +141,19 @@ export function Engine() {
 
   const kind = { icon: Bolt, label: "Check it" };
   const lede = "The graph behind every page, open to read: what is in it, the queries the site runs, and a console for your own Cypher.";
-  if (!info)
-    return (
-      <>
-        <PageHead kind={kind} title="The engine room" context={[{ icon: Bolt, label: "Relate as WebAssembly, in a worker in this tab" }]}>{lede}</PageHead>
-        <div className="wrap"><Loader /></div>
-      </>
-    );
+  function queueExample(ex: (typeof EXAMPLES)[number]) {
+    if (info) return void run(ex);
+    if (queue.current.examples.includes(ex)) return;
+    queue.current.examples.push(ex);
+    setWaitingExamples((w) => [...w, ex.title]);
+  }
+
+  function queueConsole() {
+    setPlanFirst(false);
+    if (info) return void runConsole();
+    queue.current.console = true;
+    setWaitingConsole(true);
+  }
 
   async function run(ex: (typeof EXAMPLES)[number]) {
     try {
@@ -182,7 +210,7 @@ export function Engine() {
           </>
         }
         context={[
-          { icon: Bolt, label: `Relate ${info.version} as WebAssembly, in a worker in this tab` },
+          { icon: Bolt, label: `Relate ${info ? `${info.version} ` : ""}as WebAssembly, in a worker in this tab` },
           { icon: FileIcon, label: "Rebuilt from an export of data/stowaway.rl, kept in browser storage" },
           { icon: Layers, label: "Routes for each capsule load when you first pick its year" },
         ]}
@@ -193,13 +221,27 @@ export function Engine() {
         <section aria-label="The graph in this tab" style={{ display: "grid", gap: 16 }}>
           <Stats
             items={[
-              { to: size?.nodes ?? 0, label: "nodes in the graph now" },
-              { to: size?.relationships ?? 0, label: "relationships in the graph now" },
-              { to: info.loadMs / 1000, decimals: 1, suffix: " s", label: info.fromCache ? "to open from browser storage" : "to build from the export" },
-              { value: info.storage === "memory" ? "memory" : "OPFS", label: info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits" },
+              info ? { to: size?.nodes ?? 0, label: "nodes in the graph now" } : { value: "…", label: "nodes in the graph now" },
+              info ? { to: size?.relationships ?? 0, label: "relationships in the graph now" } : { value: "…", label: "relationships in the graph now" },
+              info
+                ? { to: info.loadMs / 1000, decimals: 1, suffix: " s", label: info.fromCache ? "to open from browser storage" : "to build from the export" }
+                : { value: "…", label: "to open the graph" },
+              info
+                ? { value: info.storage === "memory" ? "memory" : "OPFS", label: info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits" }
+                : { value: "…", label: "where the graph is kept" },
             ]}
           />
-          <Hash title={`SHA-256 of data/stowaway.rl, built ${new Date(info.builtAt).toUTCString()}`} value={build?.sha256 ?? info.sha256} />
+          {info ? (
+            <Hash title={`SHA-256 of data/stowaway.rl, built ${new Date(info.builtAt).toUTCString()}`} value={build?.sha256 ?? info.sha256} />
+          ) : (
+            <div role="status" aria-live="polite">
+              {error ? (
+                <Note tone="caution" title="The graph did not open">{error}. Reload the page to try again. The queries below can still be read.</Note>
+              ) : (
+                <Note title={opening}>The numbers fill in when the graph is open. The queries and the console below work now: a query you run waits for it.</Note>
+              )}
+            </div>
+          )}
           <Note title="One set of queries everywhere">The same .cypher files run here, in the Python pipeline and in the CLI. A test checks that the browser graph returns exactly the same rows as the .rl file.</Note>
         </section>
 
@@ -240,7 +282,13 @@ export function Engine() {
                             <Text type="supporting" color="secondary">{firstLine(code)}</Text>
                           </VStack>
                         </StackItem>
-                        <Button size="sm" label="Run it" icon={<Icon icon={Play} />} clickAction={() => run(ex)} />
+                        <Button
+                          size="sm"
+                          label={waitingExamples.includes(ex.title) ? "Waiting for the graph…" : "Run it"}
+                          icon={<Icon icon={Play} />}
+                          isDisabled={waitingExamples.includes(ex.title)}
+                          clickAction={() => queueExample(ex)}
+                        />
                       </HStack>
                       <Collapsible defaultIsOpen={false} chevronPosition="start" trigger={<Text type="code" size="sm" color="secondary">queries/{ex.name}.cypher, {lines(code)} lines</Text>}>
                         <div className="query-code"><Cypher code={code} title={`queries/${ex.name}.cypher`} /></div>
@@ -272,10 +320,23 @@ export function Engine() {
           <div className="console-field">
             <TextArea label="Cypher query" isLabelHidden rows={6} hasSpellCheck={false} value={text} onChange={(v) => setText(v)} />
           </div>
-          <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={() => { setPlanFirst(false); void runConsole(); }} /></div>
+          <div>
+            <Button
+              variant="primary"
+              label={waitingConsole || (!info && deepPending) ? "Waiting for the graph…" : "Run"}
+              icon={<Icon icon={Play} />}
+              isDisabled={waitingConsole || (!info && deepPending)}
+              clickAction={queueConsole}
+            />
+          </div>
+          <div role="status" aria-live="polite" style={{ minHeight: 24 }}>
+            {!info && !error && (waitingConsole || deepPending) && (
+              <Text type="supporting" color="secondary">{opening}. Your query runs by itself as soon as the graph is open.</Text>
+            )}
+          </div>
           {consoleSlow && (
             <Note tone="caution" title={`Still running after ${SLOW_MS / 1000} seconds`}>
-              Relate's browser build can't stop a query once it has started (<A href="https://github.com/relatedb/relate/issues/1393">relatedb/relate#1393</A>), so this one keeps the graph busy and other pages wait for it. A query that walks every path without a limit can take minutes here. To start again, reload the page: the graph {info.storage === "memory" ? "is rebuilt from the export" : "reopens from this browser's storage in a few seconds"}.{" "}
+              Relate's browser build can't stop a query once it has started (<A href="https://github.com/relatedb/relate/issues/1393">relatedb/relate#1393</A>), so this one keeps the graph busy and other pages wait for it. A query that walks every path without a limit can take minutes here. To start again, reload the page: the graph {info?.storage === "memory" ? "is rebuilt from the export" : "reopens from this browser's storage in a few seconds"}.{" "}
               <Button size="sm" label="Reload the page" onClick={() => window.location.reload()} />
             </Note>
           )}

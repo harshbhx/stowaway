@@ -32,6 +32,10 @@ export interface QueryResult<R = Record<string, unknown>> {
   rows: R[];
   columns: string[];
   ms: number;
+  /** computed ahead of time by the same query in Node (lib/precomputed.ts), not yet asked in this tab */
+  precomputed?: boolean;
+  /** computed ahead of time, then asked again in this tab and found the same */
+  verified?: boolean;
 }
 
 export interface Stage {

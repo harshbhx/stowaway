@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { cacheKey, ResultCache } from "./cache";
+import { answersRevision, cacheKey, ResultCache } from "./cache";
 import { sharedPort } from "./share";
 import type { TrailOp, TrailRead } from "./trail";
 import type { EngineInfo, FromWorker, Params, QueryName, QueryResult, Stage, ToWorker } from "./types";
@@ -107,6 +107,8 @@ export class Engine {
   }
 
   private call<T>(msg: DistributiveOmit<ToWorker, "id">): Promise<T> {
+    // the graph opens first, whoever asks first
+    if (msg.type !== "init" && !this.starting && !this.info) this.start().catch(() => {});
     const id = this.next++;
     const w = this.ensure();
     return new Promise<T>((resolve, reject) => {
@@ -359,6 +361,8 @@ export function useAnswer<T>(key: string | null, load: () => Promise<T>, peek?: 
   });
   const loadRef = useRef(load);
   loadRef.current = load;
+  // an answer computed ahead of time and then checked live (lib/verify.ts): draw again, and ask again if it changed
+  const rev = useSyncExternalStore(answersRevision.subscribe, answersRevision.get, answersRevision.get);
   const hit = key !== null && s.dataKey !== key ? peek?.() : undefined;
   useEffect(() => {
     if (key === null) return;
@@ -370,7 +374,7 @@ export function useAnswer<T>(key: string | null, load: () => Promise<T>, peek?: 
     return () => {
       live = false;
     };
-  }, [key]);
+  }, [key, rev]);
   if (hit !== undefined) return { data: hit, stale: false, loading: false, error: null };
   const current = key !== null && s.dataKey === key;
   const failed = key !== null && s.errorKey === key;

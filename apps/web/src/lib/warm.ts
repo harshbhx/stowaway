@@ -5,6 +5,7 @@
 // on screen (route loads are quiet: no top line), and a job that fails is simply dropped.
 import { engine } from "../engine/client";
 import { fetchList, rankList, TODAY } from "./lists";
+import { verifySeeds } from "./verify";
 import { lastTime, mapView, overview, speciesView } from "./views";
 
 /** A job: `graph` if it asks the graph anything; `heavy` if it can hold the graph for long (a capsule's routes,
@@ -71,6 +72,7 @@ export function preloadPagesWith(load: () => Promise<unknown>) {
 }
 
 const TIGER_MOSQUITO = 6178;
+let checks = 0;
 
 /** Called by a page once it has shown its first answer, with the visitor's place: queue what comes next. A new place
  *  goes ahead of what was queued for the last one. */
@@ -78,6 +80,8 @@ export function warmAround(place: number | null) {
   // what was queued for another place and hasn't started yet gives way
   for (const j of queue.splice(0)) seen.delete(j.key);
   if (pages) later("pages", pages, { graph: false });
+  // first, check live whatever was shown from the precomputed answers (each answer once; cheap when there is none)
+  later(`verify ${++checks}`, verifySeeds);
   if (place != null) {
     // this place's other pages, as they open first: the overview, the watch list (the same list, its finer groups
     // and the panel for its top species, whose "spreads like" needs the spread profiles), the map

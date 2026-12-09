@@ -15,6 +15,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "cards": "node scripts/share-cards.mjs",
     "build:mcp": "vite build --ssr src/mcp/main.ts --outDir dist-mcp --emptyOutDir",
+    "precompute": "node --experimental-strip-types scripts/precompute.mts",
     "mcp": "node dist-mcp/main.js"
   },
   "dependencies": {

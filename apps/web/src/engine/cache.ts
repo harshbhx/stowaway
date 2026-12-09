@@ -67,16 +67,81 @@ export class ResultCache<V> {
     return this.map.size;
   }
 
+  /** Put an answer in, replacing any kept one (an answer checked live that came out different). */
+  set(key: string, value: V): void {
+    this.map.delete(key);
+    this.map.set(key, { promise: Promise.resolve(value), done: true, value });
+  }
+
   clear(): void {
     this.map.clear();
   }
 }
 
-/** A function of one argument whose answers are kept: `get` asks (once per argument), `peek` reads a kept one. */
-export function keep<A, V>(name: string, run: (a: A) => Promise<V>, max = 200) {
-  const c = new ResultCache<V>(max);
+/** Bumped when a kept answer is replaced, so views showing it ask again (engine/client.ts useAnswer). */
+let revision = 0;
+const watchers = new Set<() => void>();
+export const answersRevision = {
+  get: () => revision,
+  subscribe: (l: () => void) => {
+    watchers.add(l);
+    return () => watchers.delete(l);
+  },
+  bump: () => {
+    revision++;
+    for (const l of watchers) l();
+  },
+};
+
+export interface Kept<A, V> {
+  /** the answer: kept, seeded, on its way, or asked for now */
+  get(a: A): Promise<V>;
+  /** a kept or seeded answer, without asking */
+  peek(a: A): V | undefined;
+  /** an answer computed ahead of time (lib/precomputed.ts), used until one is asked for live */
+  seed(a: A, v: V): void;
+  /** whether the answer for `a` is a seeded one */
+  seeded(a: A): boolean;
+  /** compute the answer live, ignoring what is kept or seeded (to check a seeded one) */
+  live(a: A): Promise<V>;
+  /** replace the answer for `a` with one computed live */
+  replace(a: A, v: V): void;
+  /** the arguments whose seeded answers have been handed out (and so may be on screen) */
+  seedsUsed(): A[];
+}
+
+/** A function of one argument whose answers are kept: `get` asks (once per argument), `peek` reads a kept one.
+ *  `before` runs first when an answer isn't kept yet: it may seed one (an answer computed ahead of time). */
+export function keep<A, V>(name: string, run: (a: A) => Promise<V>, opts: { max?: number; before?: (a: A) => Promise<unknown> } = {}): Kept<A, V> {
+  const c = new ResultCache<V>(opts.max ?? 200);
+  const seeds = new Map<string, V>();
+  const used = new Map<string, A>();
+  const key = (a: A) => cacheKey(name, a);
   return {
-    get: (a: A) => c.get(cacheKey(name, a), () => run(a)),
-    peek: (a: A) => c.peek(cacheKey(name, a)),
+    get: (a) =>
+      c.get(key(a), async () => {
+        if (opts.before) await opts.before(a).catch(() => undefined);
+        const s = seeds.get(key(a));
+        if (s === undefined) return run(a);
+        used.set(key(a), a);
+        return s;
+      }),
+    peek: (a) => {
+      const v = c.peek(key(a));
+      if (v !== undefined) return v;
+      const s = seeds.get(key(a));
+      if (s !== undefined) used.set(key(a), a);
+      return s;
+    },
+    seedsUsed: () => [...used.values()],
+    seed: (a, v) => {
+      if (!c.has(key(a))) seeds.set(key(a), v);
+    },
+    seeded: (a) => seeds.has(key(a)) && (!c.has(key(a)) || c.peek(key(a)) === seeds.get(key(a))),
+    live: (a) => run(a),
+    replace: (a, v) => {
+      seeds.delete(key(a));
+      c.set(key(a), v);
+    },
   };
 }

@@ -1,15 +1,179 @@
 ---
 title: How it uses Relate
-description: Mode, why that mode, what the graph models, and every Relate feature doing real work.
+description: What Relate does here that a table couldn't. Routes learned in Cypher, a three-hop ranking with a year on every hop, route chains, a one-statement what-if, sealed capsules, the graph in your browser tab, and every agent lookup kept as a node.
 ---
 
-## Mode: single file
+Relate is the engine here, not a store on the side. It learns the routes, ranks the species, runs in your browser tab, answers every agent tool, and keeps the agent's own lookups as nodes in the same graph. Each idea below has a figure, the Cypher that does it, and the file it lives in.
 
-`data/stowaway.rl` is a single-file Relate bundle: 26,596 nodes and 349,131 relationships in 7.6 MB. Four sealed capsules sit beside it in `data/capsules/`.
+<RelateNumbers />
 
-**Why this mode:** judges, agents and the CLI can all open the exact file the results came from, it lives in git, and a capsule can be handed to an agent as one read-only file that holds nothing after its year. Relate's WebAssembly build can't open a `.rl` bundle, so the site rebuilds the same graph from an export of this file ([Browser build](/docs/browser)); a test checks they answer identically.
+## What a table couldn't do
 
-## What the graph models
+- **The question is a path.** *Which species sit in places with strong routes into mine, and aren't recorded in mine yet?* is species → places it is in → routes into yours, with a year on every hop so that a list made "as of 2000" sees nothing after 2000. A table of where each species lives answers one hop.
+- **The edges carry the signal.** Keep every route's strength but point it from a random place, and the hits per 100 fall from 8.17 and 5.53 to 3.96 and 2.67, level with the simple rules: the graph's structure is the result, not its numbers (the average of 200 shuffles, a stress test defined after the registered one; [Robustness](/docs/robustness)).
+- **An agent needs the hops.** Asked 24 officer questions, Claude got 24 right with the graph's 13 tools and 15 with the same records as flat tables, at four times the cost. On lookups the tables tie the graph; only the graph can answer the forecast questions (one run, exploratory; [The agent A/B test](/docs/agent-test)).
+
+## Mode: single file, and why
+
+`data/stowaway.rl` is one Relate bundle: 26,596 nodes and 349,131 relationships in 7.6 MB, committed to git. Four sealed capsules sit beside it in `data/capsules/`.
+
+Judges, agents and the CLI open the exact file the results came from, and a capsule can be handed to an agent as one read-only file that holds nothing after its year. Each store is written, then compacted with `relate clone` (about 80 MB to 7.6 MB). Relate's WebAssembly build can't open a `.rl` bundle, so the site rebuilds the same graph from an export of this file, and a test checks that the two answer identically ([Browser build](/docs/browser)).
+
+## 1. Routes are learned in Cypher
+
+<RouteLearning />
+
+Four files in [`queries/learn/`](https://github.com/harshbhx/stowaway/tree/main/queries/learn), run by `learn_relate.py` on each capsule in 20.9 to 34.5 seconds. Each capsule learns from its own records only. The last step turns the counts into strengths and writes the 40 strongest routes into every place:
+
+```cypher title="queries/learn/03_one_group.cypher (the last step)"
+MATCH (b:Region), (a:Region)
+WHERE a <> b
+OPTIONAL MATCH (a)-[m:MOVED]->(b)
+OPTIONAL MATCH (a)-[bo:BOTH]->(b)
+OPTIONAL MATCH (a)-[ma:MOVED_ALL]->(b)
+OPTIONAL MATCH (a)-[ba:BOTH_ALL]->(b)
+WITH a, b, coalesce(m.v, 0) AS moved, a.n - coalesce(bo.v, 0) AS eligible,
+     (coalesce(ma.v, 0) + $shrink * $base) / (a.nAll - coalesce(ba.v, 0) + $shrink) AS qAll
+WITH a, b, moved, eligible, (moved + $shrink * qAll) / (eligible + $shrink) AS q // [!code highlight]
+ORDER BY b.id, q DESC, a.id
+WITH b, collect({a: a, q: q, moved: moved, eligible: eligible})[0..$keep] AS strongest // [!code highlight]
+UNWIND strongest AS s
+WITH b, s.a AS a, s
+CREATE (a)-[:ROUTE {asOf: $asOf, group: $group, q: round(s.q, 6), moved: s.moved, eligible: s.eligible, // [!code highlight]
+                    learnedFrom: $before + 1, learnedUntil: $until, learnedBy: 'relate'}]->(b);
+```
+
+[`test_learn_parity.py`](https://github.com/harshbhx/stowaway/blob/main/pipeline/tests/test_learn_parity.py) checks that a capsule's routes equal the full store's for the same year, and that a numpy twin, kept only as a cross-check and for the stress tests, learns the same routes.
+
+## 2. The ranking is a three-hop path
+
+<RankingPath />
+
+One query ranks every list on the site, in the pipeline, for the agent and over MCP. Every hop is filtered by year, `NOT EXISTS` drops species already recorded in your place, and `via` keeps the routes each species was ranked on:
+
+```cypher title="queries/watchlist.cypher"
+MATCH (b:Region {id: $place})<-[rt:ROUTE {asOf: $asOf}]-(a:Region)<-[r:RECORDED_IN]-(t:Taxon) // [!code highlight]
+WHERE r.year <= $asOf AND rt.group = t.group AND ($group IS NULL OR t.group = $group)
+  AND ($fine IS NULL OR t.taxaGroup = $fine)
+  AND NOT EXISTS { MATCH (t)-[r2:RECORDED_IN]->(b) WHERE r2.year <= $asOf } // [!code highlight]
+WITH b, t,
+     sum(log(1 - rt.q) * CASE WHEN r.year > $asOf - 20 THEN 1.0 ELSE 0.3 END) AS lq,
+     collect({place: a.name, placeId: a.id, q: rt.q, since: r.year}) AS via // [!code highlight]
+MATCH (t)-[s:RECORDED_IN]->(p:Region)
+WHERE s.year <= $asOf
+WITH b, t, lq, via, count(p) AS spread, min(s.year) AS firstSeen,
+     sum(CASE WHEN p.subregion = b.subregion THEN 1 ELSE 0 END) AS inSubregion
+WITH t, via, spread, firstSeen,
+     (spread >= 5 AND firstSeen <= $asOf - 50 AND inSubregion = 0) AS possiblyNative,
+     1 - exp(lq) + 0.000001 * spread AS score
+RETURN t.id AS id, t.name AS name, t.common AS common, t.gbif AS gbifKey, t.group AS group, t.taxaGroup AS fine,
+       score, spread, firstSeen, possiblyNative, via
+ORDER BY possiblyNative ASC, score DESC, id ASC
+LIMIT $limit
+```
+
+The sum of logs is the product in the score; a species reached in the last 20 years counts in full, an older one at 0.3. [How the model works](/docs/model) has the formula and the worked example.
+
+## 3. Route chains: variable-length paths
+
+<RouteChains />
+
+The agent tool `how_it_could_get_here` asks how the routes connect a species to a place. The variable-length pattern carries the capsule year and the species group inside it, so the search never leaves the graph it should know, and it runs in the tab in a few hundred milliseconds:
+
+```cypher title="queries/route_chains.cypher (the core)"
+MATCH p = (b:Region {id: $place})<-[hops:ROUTE*1..2 {asOf: $asOf, group: g}]-(a:Region) // [!code highlight]
+WHERE a.id <> $place AND (a.id IN rec OR a.id IN entries)
+WITH p, hops, a, rec, pre, reduce(ps = 1.0, h IN hops | ps * h.q) AS ps // [!code highlight]
+ORDER BY ps DESC, a.id ASC LIMIT 200
+```
+
+## 4. What if, in one statement
+
+<WhatIf />
+
+Suppose a species is found in one more place: how does your list change? Relate runs each statement as one transaction, so the hypothetical sighting is written, used and deleted inside one query and never outlives it:
+
+```cypher title="queries/whatif.cypher"
+MATCH (h:Taxon {id: $taxon}), (at:Region {id: $at})
+CREATE (h)-[x:RECORDED_IN {year: $asOf, confidence: 'hypothetical'}]->(at) // [!code highlight]
+WITH x
+CALL {
+  MATCH (b:Region {id: $place})<-[rt:ROUTE {asOf: $asOf}]-(a:Region)<-[r:RECORDED_IN]-(t:Taxon)
+  WHERE r.year <= $asOf AND rt.group = t.group
+    AND NOT EXISTS { MATCH (t)-[r2:RECORDED_IN]->(b) WHERE r2.year <= $asOf }
+  WITH t, sum(log(1 - rt.q) * CASE WHEN r.year > $asOf - 20 THEN 1.0 ELSE 0.3 END) AS lq
+  RETURN t.id AS id, t.name AS name, 1 - exp(lq) AS score
+  ORDER BY score DESC, id ASC
+  LIMIT $limit
+}
+WITH x, collect({id: id, name: name, score: score}) AS ranked
+DELETE x // [!code highlight]
+RETURN ranked
+```
+
+## 5. Sealed capsules: the graph cut at a year
+
+<CapsuleTimeline />
+
+A capsule holds the first records up to its year and its own routes, and nothing after: no GBIF evidence and no common names either, because a present-day record or a famous name could hint at what happened next. The 1990 and 2000 capsules are the registered test; 1980 was for tuning. Check one yourself:
+
+```sh title="Terminal"
+relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest"   # 2000
+relate serve --mcp stdio --database data/capsules/2000.rl --read-only   # an agent that can't see 2001
+```
+
+[Capsules](/docs/capsules) has the four files and their sizes; `stowaway verify` checks each is sealed.
+
+## 6. Relate in your browser tab
+
+<Diagram
+  width={1000}
+  height={250}
+  label="In the browser. Pages call the engine client, which posts to a dedicated worker. The worker runs Relate WebAssembly, rebuilds the graph from the export on the first visit, and keeps it in OPFS browser storage for the next. The queries are the same .cypher files, bundled at build time."
+  nodes={[
+    { id: 'p', x: 20, y: 30, title: 'A page', sub: 'engine.query(name, params)', tone: 'out' },
+    { id: 'w', x: 400, y: 30, title: 'Dedicated worker', sub: '@relate/relate-wasm 1.5.0', tone: 'core' },
+    { id: 'o', x: 780, y: 30, title: 'OPFS', sub: 'the graph, kept for next time', tone: 'data' },
+    { id: 'j', x: 400, y: 160, title: 'public/graph/*.json', sub: 'replayed once, UNWIND … CREATE', tone: 'data' },
+    { id: 'q', x: 20, y: 160, title: 'queries/*.cypher', sub: 'the same files, bundled' },
+  ]}
+  edges={[['p', 'w', 'postMessage'], ['w', 'o', 'opfs://'], ['j', 'w', 'first visit'], ['q', 'w']]}
+  caption="No database server: every list, map and agent tool on the site asks this worker."
+/>
+
+The live site's graph is the committed file, rebuilt in your tab: the first visit replays the export with batched `UNWIND … CREATE` and builds the full-text, vector and point indexes; later visits open it from browser storage in a few seconds. [`parity.test.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/engine/parity.test.ts) rebuilds it under Node and checks fifteen cases over nine queries return exactly the rows `data/stowaway.rl` returns. [Browser build](/docs/browser) has the details and the timings.
+
+## 7. Every agent lookup is kept in the graph
+
+<Provenance />
+
+Each tool call, from the built-in planner or from Claude, is written into the graph in your tab as it happens, following Relate's [tool-call provenance recipe](https://relatedb.ai/cookbook/tool-call-provenance/). One statement per call keeps the call and its edges together:
+
+```cypher title="queries/trail/record_call.cypher"
+MERGE (s:Session {id: $session})
+  ON CREATE SET s.startedAt = $ts, s.origin = $origin
+CREATE (s)-[:HAS_CALL {ts: $ts}]->(c:ToolCall { // [!code highlight]
+  session: $session, seq: $seq, turn: $turn, name: $name, title: $title, ask: $ask, by: $by, model: $model,
+  status: $status, rows: $rows, ms: $ms, queries: $queries, input: $input, error: $error
+})
+WITH c
+OPTIONAL MATCH (r:Region) WHERE r.id IN $places
+WITH c, collect(r) AS places
+OPTIONAL MATCH (t:Taxon) WHERE t.id IN $species
+WITH c, places, collect(t) AS species
+FOREACH (x IN places | CREATE (c)-[:TOUCHED]->(x)) // [!code highlight]
+FOREACH (x IN species | CREATE (c)-[:TOUCHED]->(x))
+RETURN c.seq AS seq, size(places) AS places, size(species) AS species
+```
+
+```cypher title="queries/trail/schema.cypher (two of the constraints)"
+CREATE CONSTRAINT trail_call IF NOT EXISTS FOR (c:ToolCall) REQUIRE (c.session, c.seq) IS NODE KEY;
+CREATE CONSTRAINT trail_call_ts IF NOT EXISTS FOR ()-[h:HAS_CALL]-() REQUIRE h.ts IS :: INTEGER;
+```
+
+The agent reads its own trail with `run_cypher` but can't change it, so Claude can answer "what did you look up earlier?". Under each answer, **Kept in the graph** draws it as [`answer_graph.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/trail/answer_graph.cypher) reads it back; [the agent's trail](https://stowaway.byharsh.cv/trail) answers the recipe's audit question per tool. More in [Agents and MCP](/docs/agents).
+
+## The graph in full
 
 | Node | Count | Properties |
 | --- | --- | --- |
@@ -28,19 +192,17 @@ description: Mode, why that mode, what the graph models, and every Relate featur
 | `(:Taxon)-[:SEEN_IN]->(:Region)` | 109,031 | `records`, `source`: GBIF holds this many occurrence records of the species in the place's country. Full store only |
 | `(:Region)-[:IN]->(:Subregion)-[:IN]->(:Continent)` | 279 | |
 
-Routes: 40 per target place × 3 groups × 267 places × 5 capsules.
+Routes: 40 per target place × 3 groups × 267 places × 5 capsules. In the tab, the agent's trail adds `Session`, `ToolCall` and `Answer` nodes, kept out of every record count.
 
-Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only: no `SEEN_IN`, no `Evidence`, no common names.
-
-## Relate features in use
+## Every Relate feature in use
 
 | Feature | Where | What it does here |
 | --- | --- | --- |
 | Single-file store and clone | `pipeline/stowaway/store.py` | Writes each store, then `relate clone` compacts it (about 80 MB → 7.6 MB) |
 | Read-only open | evaluation, agents | Sealed capsules are opened with `read_only=True` or `--read-only` |
-| Route learning in Cypher | `queries/learn/*.cypher` | Counts, for every pair of places, how many species moved and how many could have, smooths them and keeps the 40 strongest routes into each place: about 27 s per capsule |
+| Route learning in Cypher | `queries/learn/*.cypher` | Counts, for every pair of places, how many species moved and how many could have, smooths them and keeps the 40 strongest routes into each place |
 | Multi-hop, time-filtered Cypher | `queries/watchlist.cypher` | Species → places → routes into your place, every hop filtered by year |
-| Variable-length paths | `queries/route_chains.cypher` | `(b)<-[:ROUTE*1..2 {asOf, group}]-(a)` finds the chains of routes that end in a place, with the capsule and species group filtered inside the pattern so the search never leaves the graph it should know; one more hop out of the species' own places makes chains of up to three. Ranked by the product of the hops' strengths, run in the tab in a few hundred milliseconds. The agent tool `how_it_could_get_here` and its chain drawing use it. It describes how the routes connect: the back-test found stepping-stone places do not predict spread, so it is never shown as a forecast |
+| Variable-length paths | `queries/route_chains.cypher` | `(b)<-[:ROUTE*1..2 {asOf, group}]-(a)` finds the chains of routes that end in a place, with the capsule and species group filtered inside the pattern; ranked by the product of the hops' strengths with `reduce`. A description of how the routes connect, never shown as a forecast |
 | Existential subqueries | every ranking query | `NOT EXISTS { … }` drops species already recorded in your place |
 | Parameters | every query | The year slider and country picker are `$asOf` and `$place` |
 | Uniqueness constraints and range indexes | store build | `Region.id`, `Taxon.id`, `RECORDED_IN.year`, `ROUTE.asOf` |
@@ -48,6 +210,7 @@ Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only:
 | Vector index and `SEARCH` | `spreads_like.cypher` | Species whose spread across 12 world regions looks most alike, then where they went |
 | Point index and `point.distance` | `near_border.cypher` | Species already within 800 km of your place |
 | Statement-level transactions | `whatif.cypher` | Writes a hypothetical sighting, re-scores and deletes it in one statement |
+| `NODE KEY` and typed relationship-property constraints | `queries/trail/schema.cypher` | One `ToolCall` per `(session, seq)`; `HAS_CALL.ts` must exist and be an integer |
 | WebAssembly in a dedicated worker, OPFS storage | `apps/web/src/engine/` | The site's whole graph, in your tab, kept between visits |
 | MCP server, read-only | `agent/` | Agents forecast from a sealed capsule; they get schema and read tools only |
 | Agent skill | `relate skill install` | Lets Claude Code drive the CLI on the store |

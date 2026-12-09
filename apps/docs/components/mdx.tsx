@@ -8,6 +8,7 @@ import { Diagram } from './diagrams';
 import { Pip } from './pip';
 import { Table } from './table';
 import { DocsMap, GraphModel, ProofChart, Quote } from './home';
+import { CapsuleTimeline, Provenance, RankingPath, RelateNumbers, RouteChains, RouteLearning, WhatIf } from './relate-figures';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -26,6 +27,13 @@ export function getMDXComponents(components?: MDXComponents) {
     ProofChart,
     Quote,
     DocsMap,
+    RouteLearning,
+    RankingPath,
+    RouteChains,
+    WhatIf,
+    CapsuleTimeline,
+    Provenance,
+    RelateNumbers,
     ...components,
   } satisfies MDXComponents;
 }

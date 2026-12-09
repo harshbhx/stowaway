@@ -5,6 +5,7 @@
 import { runTool, type Emit } from "./steps";
 import { TOOLS } from "./registry";
 import { forModel, type ToolContext } from "./tools";
+import { UI_NOTE } from "./a2ui";
 
 export const MODELS = [
   { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", note: "recommended" },
@@ -31,6 +32,10 @@ How to work:
 - You can act for the person: add_to_shortlist (only when they ask), export_csv, open_view to hand them the right page, and what_if to test a scenario inside one Relate transaction.
 - Write for a busy officer: lead with the answer, then the reason, in under 250 words unless asked for more. Name a species by its everyday name first when the tools give one, with the scientific name after it in *italics*. Use **bold** for place names and short lists. A score only ranks species: never present it as a chance or a percentage. Answer in the language of the question.
 - If a question is outside what the graph can answer (control methods, legal advice, species not in the data), say so plainly and say what you can answer instead.`;
+
+/** On the site, answers also come with components (agent/a2ui.ts): the site's key and a visitor's own key send this.
+ *  The MCP server's guide and the agent evaluation keep SYSTEM alone, since their clients draw no components. */
+export const SITE_SYSTEM = `${SYSTEM}\n\n${UI_NOTE}`;
 
 export type Block =
   | { type: "text"; text: string }
@@ -112,7 +117,7 @@ async function call(auth: Auth, model: string, messages: Message[], signal?: Abo
         // the key is the person's own, typed into this page, and goes only to Anthropic
         "anthropic-dangerous-direct-browser-access": "true",
       },
-      body: JSON.stringify({ model, max_tokens: 2048, system: SYSTEM, tools: toolSpecs, messages }),
+      body: JSON.stringify({ model, max_tokens: 2048, system: SITE_SYSTEM, tools: toolSpecs, messages }),
     });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
@@ -161,7 +166,7 @@ export async function runClaude(o: {
     const results: Block[] = [];
     for (const u of uses) {
       try {
-        const out = await runTool(u.name, u.input ?? {}, o.ctx, o.emit);
+        const out = await runTool(u.name, u.input ?? {}, o.ctx, o.emit, u.id);
         results.push({ type: "tool_result", tool_use_id: u.id, content: forModel(out.output) });
       } catch (e) {
         results.push({ type: "tool_result", tool_use_id: u.id, content: e instanceof Error ? e.message : String(e), is_error: true });

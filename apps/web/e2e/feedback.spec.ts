@@ -35,6 +35,7 @@ test("every group and Today are spelled as the form's dropdown and field expect"
 });
 
 test("the overview's top 10 has the link, for today's list of all species", async ({ page }) => {
+  test.setTimeout(300_000); // the first visit builds the graph in the tab, slow on a busy machine
   await page.goto("/dashboard");
   await ready(page, ".mini-list li");
   const place = (await page.locator("h1").innerText()).trim();

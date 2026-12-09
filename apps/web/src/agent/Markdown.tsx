@@ -1,4 +1,4 @@
-// Renders an answer's light markdown (paragraphs, lists, **bold**, *italic*, `code`, [links](...)) as
+// Renders an answer's light markdown (paragraphs, headings, lists, tables, **bold**, *italic*, `code`, [links](...)) as
 // React elements. Never as HTML: an answer is text from a model, so nothing in it can run.
 import type { ReactNode } from "react";
 import { Link as RouterLink } from "react-router-dom";
@@ -38,20 +38,86 @@ export function inline(text: string, key = "i"): ReactNode[] {
   return out;
 }
 
+const BULLET = /^\s*[-*•] +/;
+const NUMBERED = /^\s*(\d+)[.)] +/;
+const HEADING = /^#{1,4} +(.*)$/;
+const TABLE_ROW = /^\s*\|.*\|\s*$/;
+const TABLE_RULE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+
+function cells(row: string): string[] {
+  return row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+}
+
+type Block =
+  | { kind: "p"; lines: string[] }
+  | { kind: "h"; text: string }
+  | { kind: "ul"; items: string[] }
+  | { kind: "ol"; start: number; items: string[] }
+  | { kind: "table"; head: string[]; rows: string[][] };
+
+/** Line by line, so a list or a table may follow a heading line in the same block, as models write them. */
+export function blocks(text: string): Block[] {
+  const lines = text.replace(/\r/g, "").split("\n");
+  const out: Block[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    const h = HEADING.exec(line.trim());
+    if (h) { out.push({ kind: "h", text: h[1] }); i++; continue; }
+    if (TABLE_ROW.test(line) && i + 1 < lines.length && TABLE_RULE.test(lines[i + 1])) {
+      const head = cells(line);
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && TABLE_ROW.test(lines[i])) rows.push(cells(lines[i++]));
+      out.push({ kind: "table", head, rows });
+      continue;
+    }
+    if (BULLET.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && BULLET.test(lines[i])) items.push(lines[i++].replace(BULLET, ""));
+      out.push({ kind: "ul", items });
+      continue;
+    }
+    const num = NUMBERED.exec(line);
+    if (num) {
+      const items: string[] = [];
+      while (i < lines.length && NUMBERED.test(lines[i])) items.push(lines[i++].replace(NUMBERED, ""));
+      out.push({ kind: "ol", start: Number(num[1]), items });
+      continue;
+    }
+    const para: string[] = [];
+    while (i < lines.length && lines[i].trim() && !HEADING.test(lines[i].trim()) && !BULLET.test(lines[i]) && !NUMBERED.test(lines[i])
+      && !(TABLE_ROW.test(lines[i]) && i + 1 < lines.length && TABLE_RULE.test(lines[i + 1]))) para.push(lines[i++].trim());
+    out.push({ kind: "p", lines: para });
+  }
+  return out;
+}
+
 export function Markdown({ text }: { text: string }) {
-  const blocks = text.replace(/\r/g, "").split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   return (
     <div className="ask-md">
-      {blocks.map((b, i) => {
-        const lines = b.split("\n");
-        if (lines.every((l) => /^\s*[-*] /.test(l))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*[-*] /, ""), `${i}-${j}`)}</li>)}</ul>;
-        if (lines.every((l) => /^\s*\d+\. /.test(l))) {
-          const start = Number(/^\s*(\d+)\./.exec(lines[0])![1]);
-          return <ol key={i} start={start}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*\d+\. /, ""), `${i}-${j}`)}</li>)}</ol>;
+      {blocks(text).map((b, i) => {
+        const k = `${i}`;
+        switch (b.kind) {
+          case "h":
+            return <h3 key={k} className="ask-h">{inline(b.text, k)}</h3>;
+          case "ul":
+            return <ul key={k}>{b.items.map((t, j) => <li key={j}>{inline(t, `${k}-${j}`)}</li>)}</ul>;
+          case "ol":
+            return <ol key={k} start={b.start}>{b.items.map((t, j) => <li key={j}>{inline(t, `${k}-${j}`)}</li>)}</ol>;
+          case "table":
+            return (
+              <div key={k} className="ask-table-wrap" role="region" aria-label="Table from the answer" tabIndex={0}>
+                <table className="ask-table">
+                  <thead><tr>{b.head.map((c, j) => <th key={j} scope="col">{inline(c, `${k}-h${j}`)}</th>)}</tr></thead>
+                  <tbody>{b.rows.map((r, ri) => <tr key={ri}>{b.head.map((_, j) => <td key={j}>{inline(r[j] ?? "", `${k}-${ri}-${j}`)}</td>)}</tr>)}</tbody>
+                </table>
+              </div>
+            );
+          default:
+            return <p key={k}>{b.lines.map((l, j) => <span key={j}>{j > 0 && <br />}{inline(l, `${k}-${j}`)}</span>)}</p>;
         }
-        const h = /^#{1,4} (.*)$/.exec(b);
-        if (h && lines.length === 1) return <h3 key={i} className="ask-h">{inline(h[1], `${i}`)}</h3>;
-        return <p key={i}>{lines.map((l, j) => <span key={j}>{j > 0 && <br />}{inline(l, `${i}-${j}`)}</span>)}</p>;
       })}
     </div>
   );

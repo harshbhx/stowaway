@@ -6,6 +6,7 @@ export type QueryName =
   | "size_rule"
   | "neighbour_rule"
   | "routes_into"
+  | "list_sources"
   | "search_species"
   | "search_place"
   | "species_path"

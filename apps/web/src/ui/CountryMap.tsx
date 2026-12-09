@@ -35,12 +35,22 @@ function owners(places: PlaceRow[], shapes: Shape[]) {
 /** Route strength in five classes, named in words (a newcomer reads words, not a colour ramp). */
 export const ROUTE_CLASSES = ["Very weak", "Weak", "Medium", "Strong", "Very strong"] as const;
 const CLASS_OP = [0.2, 0.36, 0.52, 0.7, 0.9];
+/** a place below this share of the largest is barely tinted: a long tail of tiny shares must not light up the map */
+const TAIL_OP = 0.07;
+/** class floors as a share of the largest value: very weak, weak, medium, strong, very strong */
+const FLOORS = [0.04, 0.12, 0.25, 0.45, 0.7];
 
-/** Each source's class: fifths by rank, so every class holds about as many places whatever the spread. */
+/** Each source's class, by its share of the largest one, so a country is only as dark as what it adds; -1 is the
+ *  tail (under 4% of the largest), drawn barely tinted. (Fifths by rank made every source at least "very weak",
+ *  so dozens of places adding almost nothing, Russia among them, lit up as if they mattered.) */
 export function routeClasses(strength: Map<number, number>): Map<number, number> {
-  const sorted = [...strength].sort((a, b) => a[1] - b[1]);
-  const n = sorted.length;
-  return new Map(sorted.map(([id], i) => [id, n <= 1 ? 4 : Math.min(4, Math.floor((i / n) * 5))]));
+  const max = Math.max(0, ...strength.values());
+  return new Map([...strength].map(([id, v]) => {
+    const share = max > 0 ? v / max : 0;
+    let c = -1;
+    for (let i = 0; i < FLOORS.length; i++) if (share >= FLOORS[i]) c = i;
+    return [id, c];
+  }));
 }
 
 export function CountryMap({ places, target, routes = [], marks = [], onPick, label, height, wheel = "modifier", arcs: arcCount = 30, zoom }: {
@@ -70,6 +80,7 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
     for (const r of routes) m.set(r.from, Math.max(m.get(r.from) ?? 0, r.q));
     return m;
   }, [routes]);
+  const labelOf = useMemo(() => new Map(routes.filter((r) => r.label).map((r) => [r.from, r.label!])), [routes]);
   const maxQ = Math.max(1e-9, ...strength.values());
   const classOf = useMemo(() => routeClasses(strength), [strength]);
   const markBy = useMemo(() => new Map(marks.map((m) => [m.id, m])), [marks]);
@@ -91,13 +102,13 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
     const m = markBy.get(p.id);
     if (m) return { cls: m.kind, op: 1 };
     const q = strength.get(p.id);
-    if (q != null) return { cls: "src", op: CLASS_OP[classOf.get(p.id) ?? 0] };
+    if (q != null) { const c = classOf.get(p.id) ?? -1; return { cls: "src", op: c < 0 ? TAIL_OP : CLASS_OP[c] }; }
     return { cls: "plain", op: 0 };
   };
   const tip = (p: PlaceRow) => {
     const q = strength.get(p.id);
     const m = markBy.get(p.id);
-    return { text: p.name, sub: p.id === target ? "the chosen place" : m?.label ?? (q != null ? `${ROUTE_CLASSES[classOf.get(p.id) ?? 0]} route in` : `${p.records.toLocaleString()} first records`) };
+    return { text: p.name, sub: p.id === target ? "the chosen place" : m?.label ?? (q != null ? labelOf.get(p.id) ?? ((classOf.get(p.id) ?? -1) < 0 ? "Adds very little" : `${ROUTE_CLASSES[classOf.get(p.id)!]} route in`) : `${p.records.toLocaleString()} first records`) };
   };
 
   const toLocal = (e: { clientX: number; clientY: number }) => {

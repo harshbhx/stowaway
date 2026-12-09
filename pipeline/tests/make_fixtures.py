@@ -24,6 +24,8 @@ CASES = [
     ("Near the UK border, 2000", "near_border", {"place": 91, "asOf": 2000, "km": 800, "limit": 20}),
     ("Stepping-stone places, 2000, all groups", "hubs", {"asOf": 2000, "group": None, "limit": 15}),
     ("Stepping-stone places, 1990, insects", "hubs", {"asOf": 1990, "group": "insects", "limit": 15}),
+    ("Where the Germany list comes from, today, 100 species", "list_sources", {"place": None, "asOf": 2023, "limit": 100, "group": None, "_name": "Germany"}),
+    ("Where the Spain insect list comes from, 2000", "list_sources", {"place": None, "asOf": 2000, "limit": 100, "group": "insects", "_name": "Spain"}),
 ]
 
 

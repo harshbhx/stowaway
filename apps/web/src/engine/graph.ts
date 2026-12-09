@@ -19,6 +19,7 @@ import arrivalsOf from "@queries/arrivals_of.cypher?raw";
 import speciesCard from "@queries/species_card.cypher?raw";
 import fineGroups from "@queries/fine_groups.cypher?raw";
 import hubs from "@queries/hubs.cypher?raw";
+import listSources from "@queries/list_sources.cypher?raw";
 import type { QueryName } from "./types";
 
 export const QUERIES: Record<QueryName, string> = {
@@ -27,6 +28,7 @@ export const QUERIES: Record<QueryName, string> = {
   size_rule: sizeRule,
   neighbour_rule: neighbourRule,
   routes_into: routesInto,
+  list_sources: listSources,
   search_species: searchSpecies,
   search_place: searchPlace,
   species_path: speciesPath,

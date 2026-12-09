@@ -47,7 +47,8 @@ test("a place seen before comes back at once, and switching keeps the page on sc
   await pickPlace(page, "Germany");
   await expect(page.locator("h1")).toHaveText("Germany", { timeout: 150_000 });
   await expect(page.locator(".app-page-frame[data-busy]")).toHaveCount(0, { timeout: 150_000 });
-  await expect(page.locator(".live-state.on")).toBeVisible();
+  // computed ahead of time or asked live, the tab's graph answers it (lib/verify.ts)
+  await expect(page.locator(".live-state.on")).toBeVisible({ timeout: 150_000 });
   expect(await loadingSeen(page)).toEqual([]);
   expect(await fewestRows(page)).toBeGreaterThan(0);
 
@@ -141,6 +142,8 @@ test("a tab that can't share the graph says why, and doesn't call it a first vis
 test("a reload opens the kept graph quietly: no first-visit card, no progress", async ({ page }) => {
   await page.goto("/watch?place=80&year=2000&group=insects");
   await ready(page);
+  // the rows may be precomputed ones: wait until this tab has built the graph and kept it
+  await expect(page.locator(".engine")).toContainText("Graph ready", { timeout: 150_000 });
   // from here on, every document notes whether it ever showed the first visit's story
   await watchStory(page);
   await page.reload();

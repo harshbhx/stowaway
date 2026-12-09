@@ -21,5 +21,9 @@ test("the overview and the watch list show real rows within 2 s of a cold load, 
   // the tab's own graph opens and checks the answer on screen
   await expect(page.locator(".page-source")).toContainText("Verified live in your tab", { timeout: 240_000 });
   await expect(page.locator(".species-list li").first()).toContainText("Aedes albopictus");
+  // and the overview's answer, shown first, is checked too
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await expect(page.locator(".live-state.on")).toBeVisible({ timeout: 120_000 });
+  await expect(page.locator(".page-source")).toContainText("Verified live in your tab");
   expect(problems).toEqual([]);
 });

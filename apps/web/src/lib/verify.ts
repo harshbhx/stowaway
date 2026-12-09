@@ -2,10 +2,10 @@
 // graph builds or opens; once it is open, every such answer that was handed to a page is asked again, live, with the
 // same code. If it matches, it is marked as checked in this tab; if not (it never should), the live answer replaces
 // it, the page redraws, and the difference goes to the console.
-import { answersRevision } from "../engine/cache";
+import { answersRevision, cacheKey } from "../engine/cache";
 import { engine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
-import type { FetchedList } from "./lists";
+import { TODAY, type FetchedList, type ListAsk } from "./lists";
 import { compactDetails, compactList, compactMap, compactTrack } from "./precomputed";
 import { lastTime, mapView, overview, overviewDetails, pageList, type Details, type MapView, type Track } from "./views";
 
@@ -23,7 +23,7 @@ let checking = false;
 /** answers already checked, by view and argument */
 const done = new Set<string>();
 const once = (view: string, a: unknown) => {
-  const k = `${view} ${JSON.stringify(a)}`;
+  const k = `${view} ${cacheKey(view, a)}`;
   if (done.has(k)) return false;
   done.add(k);
   return true;
@@ -37,7 +37,10 @@ export async function verifySeeds(): Promise<void> {
   let changed = false;
   try {
     const redo = new Set<number>();
-    for (const a of pageList.seedsUsed()) {
+    // the overview hands out today's seeded list and routes itself (the same objects), so its places count too
+    const shown = overview.seedsUsed();
+    const lists: ListAsk[] = [...shown.map((place) => ({ place, year: TODAY, group: null, fine: null })), ...pageList.seedsUsed()];
+    for (const a of lists) {
       if (!pageList.seeded(a) || !once("list", a)) continue;
       const seeded = pageList.peek(a)!;
       await engine.routes(a.year, { quiet: true });
@@ -52,7 +55,7 @@ export async function verifySeeds(): Promise<void> {
       }
       changed = true;
     }
-    for (const place of overviewDetails.seedsUsed()) {
+    for (const place of new Set([...shown, ...overviewDetails.seedsUsed()])) {
       if (!overviewDetails.seeded(place) || !once("details", place)) continue;
       const seeded = overviewDetails.peek(place)! as Details;
       const live = await overviewDetails.live(place);

@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePlaces, type PlaceRow } from "./data";
 import { localeCountry, placeForCountry } from "./lists";
+import { fetchPlace } from "./precomputed";
 
 const KEY = "stowaway.place.v1";
 const FALLBACK = "IN";
@@ -36,6 +37,10 @@ export function HomePlaceProvider({ children }: { children: ReactNode }) {
       /* storage blocked: the choice lasts for this visit */
     }
   }, []);
+  // the place's precomputed answers start on their way as soon as the place is known (lib/precomputed.ts)
+  useEffect(() => {
+    if (id != null) void fetchPlace(id);
+  }, [id]);
   const place = useMemo(() => places?.find((p) => p.id === id) ?? null, [places, id]);
   const value = useMemo(() => ({ id, place, places, setHome }), [id, place, places, setHome]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

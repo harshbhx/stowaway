@@ -134,8 +134,9 @@ export function keep<A, V>(name: string, run: (a: A) => Promise<V>, opts: { max?
       return s;
     },
     seedsUsed: () => [...used.values()],
+    // a seed arriving while the same answer is being asked is used by that ask; one asked live already wins
     seed: (a, v) => {
-      if (!c.has(key(a))) seeds.set(key(a), v);
+      if (c.peek(key(a)) === undefined) seeds.set(key(a), v);
     },
     seeded: (a) => seeds.has(key(a)) && (!c.has(key(a)) || c.peek(key(a)) === seeds.get(key(a))),
     live: (a) => run(a),

@@ -42,7 +42,8 @@ async function json<T>(name: string): Promise<T> {
 /** A download read as it arrives, so the first visit can show how far along it is. `seen` is told the bytes
  *  so far after every chunk. The body is passed on untouched, so the wasm still compiles while it streams. */
 async function counted(url: string, seen: (bytes: number) => void, signal?: AbortSignal): Promise<Response> {
-  const res = await fetch(url, { signal });
+  // low priority: a page's precomputed answers (a few kB) go first
+  const res = await fetch(url, { signal, priority: "low" } as RequestInit);
   if (!res.ok) throw new Error(`could not fetch ${url.split("/").pop()}: ${res.status}`);
   if (!res.body) return res;
   let got = 0;

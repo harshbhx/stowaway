@@ -58,6 +58,28 @@ describe("ResultCache", () => {
     await c.get("c", async () => "c");
     expect([c.peek("a"), c.peek("b"), c.peek("c")]).toEqual(["a", undefined, "c"]);
   });
+  it("keep() uses an answer computed ahead of time, seeded while it is being asked, and can check it live", async () => {
+    let runs = 0;
+    const k = keep("list", async (n: number) => (runs++, `live ${n}`), {
+      before: async (n) => {
+        await new Promise((go) => setTimeout(go, 5));
+        if (n === 1) k.seed(n, "seeded 1");
+      },
+    });
+    expect(await k.get(1)).toBe("seeded 1");
+    expect(k.seeded(1)).toBe(true);
+    expect(k.seedsUsed()).toEqual([1]);
+    expect(await k.get(2)).toBe("live 2");
+    expect(runs).toBe(1);
+    expect(await k.live(1)).toBe("live 1");
+    k.replace(1, "live 1");
+    expect(k.peek(1)).toBe("live 1");
+    expect(k.seeded(1)).toBe(false);
+    // a seed never overrides an answer already asked live
+    k.seed(2, "seeded 2");
+    expect(k.peek(2)).toBe("live 2");
+  });
+
   it("keep() keeps a function's answers by argument", async () => {
     let runs = 0;
     const k = keep("double", async (n: { x: number }) => (runs++, n.x * 2));

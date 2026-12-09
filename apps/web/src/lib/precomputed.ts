@@ -174,7 +174,8 @@ async function getJson<T>(url: string): Promise<T | null> {
   const stop = new AbortController();
   const t = setTimeout(() => stop.abort(), 5000);
   try {
-    const res = await fetch(url, { signal: stop.signal });
+    // ahead of Relate's own downloads (the worker asks for those at low priority)
+    const res = await fetch(url, { signal: stop.signal, priority: "high" } as RequestInit);
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;

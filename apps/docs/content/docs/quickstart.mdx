@@ -63,7 +63,7 @@ curl -sSfL https://relatedb.ai/install.sh | bash
 relate --version   # Relate 1.5.0 or later: the installer fetches the newest release
 ```
 
-The installer fetches the newest Relate; the pipeline pins 1.5.0 through `relate-db`. Every query here opens the committed files with `--read-only`: a newer Relate that opens a store for writing upgrades its file format, which the pinned library can then no longer read (and `stowaway verify` fails on the changed bytes).
+The installer fetches the newest Relate; the pipeline pins 1.5.0 through `relate-db`. Every query here opens the committed files with `--read-only`: a newer Relate that opens a store for writing upgrades its file format, which the pinned library can then no longer read. If that happens, `stowaway verify` says so and how to undo it: `git checkout -- data/` restores the committed stores.
 
 On Windows, use WSL or the Codespace.
 

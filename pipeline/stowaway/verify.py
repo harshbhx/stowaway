@@ -46,6 +46,28 @@ G_VERDICT = ("Verdict", "the registered pass rule applied to those numbers")
 GROUPS = {g[0]: g[1] for g in (G_HASH, G_CAPS, G_TEST, G_VERDICT)}
 
 _REHASH = "The file differs from the one published. Restore it (git checkout -- <file>) or clone the repository again."
+_UPGRADED = ("<file> was opened for writing by a newer Relate (1.6 or later), which converted it to a format the pinned "
+             "relate-db 1.5.0 can't read. Restore the committed stores with "
+             "`git checkout -- data/`, and add --read-only when you query them with the relate CLI.")
+
+
+class NewerFormat(Exception):
+    """A committed store was converted to a newer on-disk format by a newer Relate."""
+
+    def __init__(self, path, detail: str):
+        self.rel = str(path.relative_to(C.ROOT)).replace("\\", "/")
+        super().__init__(f"{self.rel}: {detail}")
+
+
+def _open(path):
+    """Open a committed store read-only. A store that a newer Relate opened for writing (Relate 1.6 converts the
+    file on open) raises NewerFormat, so verify can say what happened and how to undo it instead of a traceback."""
+    try:
+        return relate.connect(str(path), read_only=True)
+    except Exception as e:
+        if "snapshot version" in str(e).lower():
+            raise NewerFormat(path, str(e)) from e
+        raise
 
 
 class _Live:
@@ -76,8 +98,17 @@ def _hash_check(group, name, path, want, st, what) -> Check:
     t0 = time.time()
     got = _sha(path)
     ok = got == want
+    rel = str(path.relative_to(C.ROOT)).replace("\\", "/")
+    hint = _REHASH.replace("<file>", rel)
+    if not ok and path.suffix == ".rl":
+        try:
+            _open(path).close()
+        except NewerFormat:
+            hint = _UPGRADED.replace("<file>", rel)
+        except Exception:
+            pass
     return Check(group, name, ok, f"sha256 {got[:16]}{st.ellipsis} {what}", time.time() - t0,
-                 expected=want, found=got, hint=_REHASH.replace("<file>", str(path.relative_to(C.ROOT)).replace("\\", "/")))
+                 expected=want, found=got, hint=hint)
 
 
 def checks(card: dict, build: dict, st, live: _Live):
@@ -95,7 +126,7 @@ def checks(card: dict, build: dict, st, live: _Live):
     for T in C.CAPSULES:
         live.begin(f"{T} capsule")
         t0 = time.time()
-        conn = relate.connect(str(C.DATA / "capsules" / f"{T}.rl"), read_only=True)
+        conn = _open(C.DATA / "capsules" / f"{T}.rl")
         latest = conn.execute("MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS y").fetchall()[0]["y"]
         conn.close()
         ok = latest is not None and latest <= T
@@ -103,7 +134,7 @@ def checks(card: dict, build: dict, st, live: _Live):
                     expected=f"latest record <= {T}", found=str(latest),
                     hint="The capsule holds records from after its year, so it is not sealed. Rebuild it with `stowaway build`.")
 
-    full = relate.connect(str(C.DATA / "stowaway.rl"), read_only=True)
+    full = _open(C.DATA / "stowaway.rl")
     reveal = (C.QUERIES / "reveal.cypher").read_text()
     verdict = []
     for T in C.TEST_YEARS:
@@ -111,7 +142,7 @@ def checks(card: dict, build: dict, st, live: _Live):
         y = card["years"][str(T)]
         n_places = len(y["places"])
         live.begin(f"{T} graph hits", f"place 0 of {n_places}")
-        cap = relate.connect(str(C.DATA / "capsules" / f"{T}.rl"), read_only=True)
+        cap = _open(C.DATA / "capsules" / f"{T}.rl")
         hits = []
         for i, p in enumerate(y["places"], 1):
             ids = _topk(cap, int(p["id"]), T)
@@ -161,13 +192,22 @@ def run(as_json: bool = False, out=None) -> bool:
 
     say(*header(info, st))
     group = None
-    for c in checks(card, build, st, live):
+
+    def show(c: Check) -> None:
+        nonlocal group
         live.clear()
         if c.group != group:
             group = c.group
             say(group_heading(group, GROUPS[group], st))
         say(*check_lines(c, st))
         done.append(c)
+
+    try:
+        for c in checks(card, build, st, live):
+            show(c)
+    except NewerFormat as e:   # the remaining checks need the store: stop with one clear failure, not a traceback
+        show(Check(G_CAPS[0], "Stores readable", False, f"{e.rel} is in a newer Relate format", 0.0,
+                   expected="the committed format (relate-db 1.5.0)", found=str(e), hint=_UPGRADED.replace("<file>", e.rel)))
     live.clear()
     total = time.time() - t_all
     published = f"{card['verdict']['result']}"

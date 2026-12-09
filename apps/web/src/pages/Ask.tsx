@@ -157,6 +157,8 @@ export function Ask() {
     };
     const ctx2: ToolContext = { host: engine, shortlist: localShortlist, baseUrl: "", offer: (o) => !ctl.signal.aborted && update(id, (t) => ({ ...t, offers: [...t.offers, o] })), trail };
     const stopped = new Promise<never>((_, reject) => ctl.signal.addEventListener("abort", () => reject(new DOMException("Stopped", "AbortError"))));
+    // only the planner path races it; on the Claude path nothing awaits it, and a rejection nobody handles reaches the console
+    stopped.catch(() => {});
     try {
       if (claude) {
         const next = await runClaude({ auth, model, history, question: withPlace(q, at, true), ctx: ctx2, emit, signal: ctl.signal });

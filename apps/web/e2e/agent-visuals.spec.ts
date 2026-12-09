@@ -155,6 +155,7 @@ test("components that don't check out leave the answer as text", async ({ page }
 });
 
 test("an answer can be stopped, with Escape or the stop button", async ({ page }) => {
+  const problems = watchConsole(page);
   await siteClaude(page, [{ stop_reason: "end_turn", content: [{ type: "text", text: "Too late." }] }], 8000);
   await page.goto("/ask");
   await expect(page.getByRole("combobox", { name: "Who answers" })).toContainText("Claude Sonnet 5.5", GRAPH);
@@ -168,6 +169,8 @@ test("an answer can be stopped, with Escape or the stop button", async ({ page }
   await page.keyboard.press("Escape");
   await expect(page.getByText("Stopped. Ask again for a full answer.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Send", exact: true })).toBeVisible();
+  // stopping is not an error: nothing reaches the console
+  expect(problems).toEqual([]);
 });
 
 test("the start page asks the agent about the visitor's place", async ({ browser }) => {

@@ -53,6 +53,19 @@ describe("reading a question", () => {
     // "us" is the asker, not a species ("US" in capitals is the United States)
     expect(parse("Which insects could reach us?", places)).toMatchObject({ kind: "unknown" });
   });
+  it("spots the questions the graph holds no facts for, and leaves the ones it does", () => {
+    const why = (q: string) => (parse(q, places) as { kind: string; why?: string }).why;
+    expect(why("How harmful is the Asian tiger mosquito in Spain?")).toBe("harm");
+    expect(why("How do I eradicate the Asian tiger mosquito?")).toBe("control");
+    expect(why("How much will the Asian tiger mosquito cost Spain?")).toBe("cost");
+    expect(why("Is the Asian tiger mosquito established in Spain?")).toBe("established");
+    expect(why("When will the brown marmorated stink bug reach Spain?")).toBe("when");
+    expect(why("What will arrive in India by 2030?")).toBe("future");
+    expect(why("What did Spain's list say in 1950?")).toBe("past");
+    for (const q of ["What should India watch for next?", "Which insects could reach Kenya?", "Was the list for Japan in 2000 right?", "When was the Asian tiger mosquito first recorded in Spain?", "Why is the Asian tiger mosquito on Spain's list in 2000?", "Add the top three for India to my shortlist.", "How could the brown marmorated stink bug reach Spain?"]) {
+      expect(parse(q, places).kind, q).not.toBe("decline");
+    }
+  });
   it("searches names as plain words", () => {
     expect(plainWords('tiger (mosquito) "AND" -x')).toBe("tiger mosquito AND x");
   });
@@ -171,5 +184,62 @@ describe("tools and planner on the graph", () => {
     await expect(runTool("watch_list", { place_id: 80, as_of: 1995 }, ctx, emit)).rejects.toThrow(/as_of must be one of/);
     await expect(runTool("what_arrived", { place_id: 80, as_of: 2023, species_ids: [1] }, ctx, emit)).rejects.toThrow(/ten years haven't happened/);
     await expect(runTool("no_such_tool", {}, ctx, emit)).rejects.toThrow(/no tool called/);
+  });
+
+  describe("what the graph cannot answer: it says so, names the missing fact and offers the nearest thing", () => {
+    const refuses = (text: string) => expect(text).toMatch(/^\*\*I can't answer that from the graph\.\*\*/);
+
+    it("harm: no impact data; offers where the species is and whether it is already in the place", async () => {
+      const text = await runPlanner("How harmful is the Asian tiger mosquito in Spain?", places, ctx, emit);
+      refuses(text);
+      expect(text).toContain("no harm or impact data");
+      expect(text).toContain("already recorded in **Spain**");
+      expect(text).not.toMatch(/\b(crop loss|kills|disease|dengue)\b/i);
+    }, 60_000);
+
+    it("control: no control or legal data; offers the routes it would arrive by", async () => {
+      const text = await runPlanner("How do I eradicate the Asian tiger mosquito?", places, ctx, emit);
+      refuses(text);
+      expect(text).toContain("no control, eradication, treatment or legal information");
+      expect(text).toContain("plant-protection office");
+      expect(text).toContain("Aedes albopictus");
+    }, 60_000);
+
+    it("cost: no economic data", async () => {
+      const text = await runPlanner("How much will the Asian tiger mosquito cost Spain?", places, ctx, emit);
+      refuses(text);
+      expect(text).toContain("no cost, price or economic data");
+      expect(text).not.toMatch(/[$€£]\s?\d/);
+    }, 60_000);
+
+    it("established: the graph has first records, not establishment, and gives the first record", async () => {
+      const text = await runPlanner("Is the Asian tiger mosquito established in Spain?", places, ctx, emit);
+      refuses(text);
+      expect(text).toContain("first records, not establishment");
+      expect(text).toContain("first record there is from 2004");
+    }, 60_000);
+
+    it("a date after the data: the records end in 2023, and today's list is the nearest answer", async () => {
+      const text = await runPlanner("Which insects could reach India by 2030?", places, ctx, emit);
+      refuses(text);
+      expect(text).toContain("records end in 2023");
+      expect(text).toContain("nothing about 2030");
+      expect(text).toContain("**India, today.**");
+      expect(text).not.toContain("2030, with records");
+    }, 120_000);
+
+    it("when a species will arrive: no timing; offers its rank", async () => {
+      const text = await runPlanner("When will the Asian tiger mosquito reach Japan?", places, ctx, emit);
+      refuses(text);
+      expect(text).toContain("holds no timing");
+    }, 60_000);
+
+    it("a name that is neither a place nor a species: says it is not in the data, ranks nothing", async () => {
+      events.length = 0;
+      const text = await runPlanner("What should Atlantisland watch for next?", places, ctx, emit);
+      expect(text).toContain("isn't in the data");
+      expect(text).toContain("267 places");
+      expect(events.some((e) => e.type === "step" && e.step.tool === "watch_list")).toBe(false);
+    }, 60_000);
   });
 });

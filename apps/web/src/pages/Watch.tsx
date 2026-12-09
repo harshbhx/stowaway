@@ -26,6 +26,7 @@ import { download, watchListCsv } from "../lib/csv";
 import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
 import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
+import { PrintBulletin } from "../ui/PrintBulletin";
 import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
 import { provenance } from "../lib/verify";
 import { pageList } from "../lib/views";
@@ -250,6 +251,7 @@ export function Watch() {
       <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length || a.stale} onClick={exportCsv} />
       <Button label="Checklist (Darwin Core)" tooltip="Download this list as a Darwin Core checklist: every species marked absent, a forecast and not a record" icon={<Icon icon={Download} />} isDisabled={!ranked.length || a.stale} onClick={exportDwc} />
       <FollowFeed place={target?.id} name={target?.name} />
+      <PrintBulletin place={target?.id} year={year} group={group} />
       <Button label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
     </>
   );

@@ -40,6 +40,7 @@ const Shortlist = page(() => import("./pages/Shortlist"), "Shortlist");
 const Trail = page(() => import("./pages/Trail"), "Trail");
 const Judges = page(() => import("./pages/Judges"), "Judges");
 const Scorecard = page(() => import("./pages/Scorecard"), "Scorecard");
+const Bulletin = page(() => import("./pages/Bulletin"), "Bulletin");
 const Engine = page(() => import("./pages/Engine"), "Engine");
 // the app's pages first (the sidebar's order), then the site's
 preloadPagesWith(() => loaders.reduce<Promise<unknown>>((p, next) => p.then(next, next), Promise.resolve()));
@@ -63,7 +64,7 @@ function PageFallback() {
 
 const TITLES: Record<string, string> = {
   "/judges": "For judges", "/scorecard": "The scorecard", "/engine": "The engine room", "/dashboard": "Overview", "/map": "Map of routes", "/routes": "Map of routes",
-  "/watch": "Watch list", "/species": "Follow a species", "/ask": "Ask the agent", "/shortlist": "Shortlist", "/trail": "The agent's trail",
+  "/watch": "Watch list", "/species": "Follow a species", "/ask": "Ask the agent", "/shortlist": "Shortlist", "/trail": "The agent's trail", "/bulletin": "Watch bulletin",
 };
 const HOME_TITLE = document.title;
 /** Each page names itself in the tab and in history ("Watch list · STOWAWAY"); the start page keeps the full line. */
@@ -117,6 +118,8 @@ export function App() {
               <Route path="/engine" element={lazyPage(<Engine />)} />
               <Route path="*" element={<><Booted /><NotFound /></>} />
             </Route>
+            {/* the printable bulletin stands outside both frames: no sidebar, no guide, nothing around it on paper */}
+            <Route path="/bulletin" element={lazyPage(<Bulletin />)} />
             <Route element={<AppFrame />}>
               <Route path="/dashboard" element={lazyPage(<Dashboard />)} />
               <Route path="/map" element={lazyPage(<MapPage />)} />

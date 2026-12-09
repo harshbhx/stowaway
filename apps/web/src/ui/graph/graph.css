@@ -1,0 +1,80 @@
+/* The result graph (ui/graph/ResultGraph.tsx): Neo4j Browser's picture in STOWAWAY's night-watch dress. Labels take
+   the site's paints, relationships are hairlines, the accent marks only what you picked and where focus is. */
+
+.rg { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.rg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rg-tools { display: inline-flex; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line); background: var(--s2); }
+.rg-tool { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--t2); cursor: pointer; border-radius: var(--r-md); }
+.rg-tool:hover { color: var(--t1); background: var(--row-hover); }
+.rg-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rg-hint { font-size: 12.5px; color: var(--t3); }
+
+.rg-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 12px; align-items: start; }
+@media (max-width: 900px) { .rg-body { grid-template-columns: minmax(0, 1fr); } }
+
+.rg-canvas { position: relative; min-width: 0; border-radius: var(--r-lg); overflow: hidden; background:
+  radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--t4) 22%, transparent) 1px, transparent 0) 0 0 / 22px 22px, var(--s1);
+  box-shadow: inset 0 0 0 1px var(--line); }
+.rg-canvas svg { display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.rg-canvas svg:active { cursor: grabbing; }
+
+.rg-line { fill: none; stroke: var(--line-2); stroke-width: 1.4; }
+.rg-hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+.rg-head { fill: var(--line-2); }
+.rg-head.lit { fill: var(--accent-2); }
+.rg-rel.lit .rg-line { stroke: var(--accent-2); stroke-width: 2.2; }
+.rg-rel:hover .rg-line { stroke: var(--t3); }
+.rg-type { font-family: var(--mono); font-size: 10.5px; fill: var(--t2); paint-order: stroke; stroke: var(--s1); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.rg-rel.lit .rg-type { fill: var(--t1); }
+.rg-rel.dim, .rg-node.dim { opacity: 0.18; }
+.rg-rel, .rg-node { transition: opacity 160ms var(--ease); }
+
+.rg-node { cursor: pointer; outline: none; }
+.rg-dot { stroke: var(--s1); stroke-width: 2.5; }
+.rg-ring { fill: none; stroke: transparent; stroke-width: 2.5; }
+.rg-node:hover .rg-ring { stroke: var(--line-2); }
+.rg-node.sel .rg-ring { stroke: var(--accent-2); stroke-width: 3; }
+.rg-node:focus-visible .rg-ring { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 4 3; }
+.rg-cap { font-size: 12px; font-weight: 500; fill: var(--t1); paint-order: stroke; stroke: var(--s1); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+
+.rg-panel { min-width: 0; max-height: 540px; overflow: auto; border-radius: var(--r-lg); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); padding: 14px; display: grid; gap: 10px; align-content: start; font-size: 14px; }
+.rg-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.rg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rg-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; font-weight: 600; color: #0f1011; background: var(--paint, var(--sw-paint-grey)); }
+.rg-chip.rel { background: none; color: var(--t1); font-family: var(--mono); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line-2); }
+.rg-x { all: unset; box-sizing: border-box; width: 26px; height: 26px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--t2); cursor: pointer; font-size: 18px; line-height: 1; }
+.rg-x:hover { background: var(--row-hover); color: var(--t1); }
+.rg-x:focus-visible, .rg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rg-title { margin: 0; font-weight: 600; font-size: 15px; color: var(--t1); overflow-wrap: anywhere; }
+.rg-props { margin: 0; display: grid; gap: 6px; }
+.rg-prop { display: grid; grid-template-columns: minmax(70px, 38%) minmax(0, 1fr); gap: 8px; }
+.rg-prop dt { font-family: var(--mono); font-size: 12px; color: var(--t3); overflow-wrap: anywhere; }
+.rg-prop dd { margin: 0; color: var(--t1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rg-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--t3); }
+.rg-rels-list ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.rg-link { all: unset; cursor: pointer; color: var(--t1); border-radius: 4px; overflow-wrap: anywhere; }
+.rg-link:hover { color: var(--accent-2); text-decoration: underline; }
+.rg-mono { font-family: var(--mono); font-size: 12px; color: var(--t2); }
+.rg-help { margin: 0; color: var(--t3); font-size: 13.5px; }
+
+.rg-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--t2); }
+.rg-legend ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.rg-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.rg-sw { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.rg-sw.line { width: 16px; height: 2px; border-radius: 1px; background: var(--line-2); }
+.rg-n { color: var(--t3); font-variant-numeric: tabular-nums; }
+
+.rv { display: grid; gap: 12px; min-width: 0; }
+.rv-note { margin: 0; font-size: 13.5px; color: var(--t3); }
+.rv-note code { font-size: 12px; }
+
+.gq { display: grid; gap: 14px; }
+.gq-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.gq-pick { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: 10px 14px; border-radius: var(--r-md); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); max-width: 100%; }
+.gq-pick:hover { background: var(--s3); }
+.gq-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); background: var(--row-on); }
+.gq-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gq-pick b { font-weight: 600; font-size: 14px; color: var(--t1); }
+.gq-pick span { font-size: 12.5px; color: var(--t3); font-family: var(--mono); }
+.rg-tool.wide { width: auto; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--t1); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.rg-tool.wide:disabled { cursor: progress; color: var(--t3); }

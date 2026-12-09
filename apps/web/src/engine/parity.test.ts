@@ -6,6 +6,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { initSync, RelateDb } from "@relate/relate-wasm";
 import { QUERIES, loadCore, loadRoutes, loadGenome, loadSeen, stats, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile, isReadOnly } from "./graph";
+import routesIntoGraph from "@queries/graph/routes_into.cypher?raw";
+import chainsGraph from "@queries/graph/chains.cypher?raw";
+import schemaGraph from "@queries/graph/schema.cypher?raw";
+import indexes from "@queries/indexes.cypher?raw";
+import constraints from "@queries/constraints.cypher?raw";
+import { collectGraph, type Collected } from "../ui/graph/model";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const pub = `${root}apps/web/public/graph/`;
@@ -13,9 +19,25 @@ const readJson = <T,>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
 
 let exec: Exec;
 let loadMs = 0;
-const expected = readJson<{ cases: { name: string; query: string; params: Record<string, unknown>; ids: number[]; values?: number[]; valueColumn?: string; chains?: number[][] }[] }>(
-  `${root}tests/fixtures/expected.json`,
-);
+type Row = Record<string, unknown>;
+const expected = readJson<{
+  cases: { name: string; query: string; params: Record<string, unknown>; ids: number[]; values?: number[]; valueColumn?: string; chains?: number[][] }[];
+  graphs: { name: string; query: string; params: Record<string, unknown>; nodes: string[]; rels: string[] }[];
+  schema: { indexes: Row[]; constraints: Row[]; labels: string[]; drawn: string[]; found: string[] };
+}>(`${root}tests/fixtures/expected.json`);
+
+/** The graph a result carries, keyed as make_fixtures.py keys Cursor.graph(): label and id (or name), and each
+ *  relationship by its ends and type, a route with its capsule, group and strength. */
+function graphKeys(c: Pick<Collected, "nodes" | "rels">): { nodes: string[]; rels: string[] } {
+  const names = new Map([...c.nodes.values()].map((n) => [n.id, `${n.labels[0]}:${"id" in n.properties ? n.properties.id : n.properties.name}`]));
+  const rels = [...c.rels.values()].map((r) => {
+    const p = r.properties as { asOf: number; group: string; q: number };
+    const how = r.type === "ROUTE" ? `{${p.asOf},${p.group},${p.q.toFixed(9)}}` : "";
+    return `${names.get(r.start_node)}-${r.type}${how}->${names.get(r.end_node)}`;
+  });
+  const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  return { nodes: [...names.values()].sort(order), rels: rels.sort(order) };
+}
 
 beforeAll(() => {
   initSync({ module: readFileSync(`${root}apps/web/node_modules/@relate/relate-wasm/relate_bg.wasm`) });
@@ -122,5 +144,52 @@ describe("browser graph", () => {
     expect(isReadOnly("MATCH (n) RETURN n LIMIT 5")).toBe(true);
     expect(isReadOnly("MATCH (n) DETACH DELETE n")).toBe(false);
     expect(isReadOnly("MATCH (n {name: 'CREATE'}) RETURN n")).toBe(true);
+  });
+});
+
+// The engine room's Graph tab draws what Relate's Python driver collects from the same query on data/stowaway.rl
+// (Cursor.graph(): every node, relationship and path in the rows, once each). Keyed by what a reader can check.
+describe("graph results", () => {
+  const GRAPH: Record<string, string> = { "graph/routes_into": routesIntoGraph, "graph/chains": chainsGraph };
+  for (const g of expected.graphs) {
+    it(`${g.name}: the same nodes and relationships as Cursor.graph() on data/stowaway.rl`, () => {
+      const r = exec(GRAPH[g.query], g.params);
+      expect(r.error).toBeNull();
+      const keys = graphKeys(collectGraph(r.rows));
+      expect(keys.nodes).toEqual(g.nodes);
+      expect(keys.rels).toEqual(g.rels);
+    });
+  }
+});
+
+// The schema Relate reports for the browser's graph is the store's, less what the export leaves out on purpose:
+// the 7 continents (the site's queries use world regions only), and the family and order that the store's full-text
+// index also searches (the export carries names only).
+describe("schema", () => {
+  const noContinent = (x: string) => !x.includes("Continent");
+  it("SHOW INDEXES: the store's indexes, without the continents' and with names-only full-text search", () => {
+    const r = exec(indexes);
+    expect(r.error).toBeNull();
+    const want = expected.schema.indexes
+      .filter((i) => i.name !== "continent_name")
+      .map((i) => (i.name === "taxon_name" ? { ...i, properties: ["name", "common"] } : i));
+    expect(r.rows).toEqual(want);
+    expect(r.rows.map((i) => i.type)).toEqual(expect.arrayContaining(["RANGE", "FULLTEXT", "POINT", "VECTOR"]));
+  });
+
+  it("SHOW CONSTRAINTS: the store's uniqueness constraints, without the continents'", () => {
+    const r = exec(constraints);
+    expect(r.error).toBeNull();
+    expect(r.rows).toEqual(expected.schema.constraints.filter((c) => c.name !== "continent_name"));
+  });
+
+  it("db.schema.visualization() draws the labels and relationships a MATCH finds in the store", () => {
+    const r = exec(schemaGraph);
+    expect(r.error).toBeNull();
+    const c = collectGraph(r.rows);
+    const label = new Map([...c.nodes.values()].map((n) => [n.id, n.labels[0]]));
+    expect([...label.values()].sort()).toEqual(expected.schema.labels.filter(noContinent));
+    const drawn = [...c.rels.values()].map((x) => `${label.get(x.start_node)}-${x.type}->${label.get(x.end_node)}`).sort();
+    expect(drawn).toEqual(expected.schema.found.filter(noContinent));
   });
 });

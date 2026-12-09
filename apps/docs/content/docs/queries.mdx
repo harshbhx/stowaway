@@ -25,10 +25,21 @@ All queries live in [`queries/`](https://github.com/harshbhx/stowaway/tree/main/
 | `near_border.cypher` | `$place`, `$asOf`, `$km`, `$limit` | Species already within a distance of the place |
 | `whatif.cypher` | `$taxon`, `$at`, `$place`, `$asOf`, `$limit` | The watch list if a species turned up somewhere new, without changing the graph |
 | `capsule_info.cypher` | none | The capsules and the data source |
+| `indexes.cypher` | none | `SHOW INDEXES`: the indexes Relate keeps on the graph, by name |
+| `constraints.cypher` | none | `SHOW CONSTRAINTS`: the uniqueness constraints it enforces |
 
 `$group` is `'plants'`, `'insects'`, `'other'` or null for all. `$fine` narrows further to one of the dataset's groups (`'Birds'`, `'Fungi'`, `'Molluscs'` and so on) or is null. `$asOf` is a capsule year: 1980, 1990, 2000, 2010 or 2023. Relate requires every parameter a query names, so pass `null` rather than leaving one out.
 
 Route learning has its own four files in [`queries/learn/`](https://github.com/harshbhx/stowaway/tree/main/queries/learn), run by the pipeline when a store is built.
+
+The engine room's ready-made graph queries are in [`queries/graph/`](https://github.com/harshbhx/stowaway/tree/main/queries/graph). They answer with nodes, relationships and paths, which the engine room draws as a graph:
+
+| File | Parameters | Draws |
+| --- | --- | --- |
+| `graph/schema.cypher` | none | `CALL db.schema.visualization()`: one node per label, one relationship per type |
+| `graph/routes_into.cypher` | `$place`, `$asOf`, `$group`, `$limit` | The strongest routes into a place as `(:Region)-[:ROUTE]->(:Region)` paths, each source place in its world region |
+| `graph/chains.cypher` | `$taxon`, `$place`, `$asOf`, `$limit` | Chains of one or two routes from where a species was recorded to a place, the strongest first |
+| `graph/answer.cypher` | none | The agent's latest answer in this tab, the lookups it was based on and the places and species each touched |
 
 ## The watch list
 

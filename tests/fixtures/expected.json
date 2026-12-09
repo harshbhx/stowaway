@@ -922,5 +922,348 @@
     220
    ]
   }
- ]
+ ],
+ "graphs": [
+  {
+   "name": "The routes into Spain, insects, 2000",
+   "query": "graph/routes_into",
+   "params": {
+    "place": 80,
+    "asOf": 2000,
+    "group": "insects",
+    "limit": 20
+   },
+   "nodes": [
+    "Region:10",
+    "Region:114",
+    "Region:129",
+    "Region:140",
+    "Region:160",
+    "Region:189",
+    "Region:195",
+    "Region:198",
+    "Region:205",
+    "Region:210",
+    "Region:217",
+    "Region:235",
+    "Region:238",
+    "Region:242",
+    "Region:266",
+    "Region:272",
+    "Region:33",
+    "Region:42",
+    "Region:63",
+    "Region:78",
+    "Region:80",
+    "Subregion:Central America and the Caribbean",
+    "Subregion:Europe",
+    "Subregion:Pacific",
+    "Subregion:Saharo-Arabia",
+    "Subregion:Southern Asia",
+    "Subregion:Sub-Saharan Africa"
+   ],
+   "rels": [
+    "Region:10-IN->Subregion:Saharo-Arabia",
+    "Region:10-ROUTE{2000,insects,0.256466000}->Region:80",
+    "Region:114-IN->Subregion:Central America and the Caribbean",
+    "Region:114-ROUTE{2000,insects,0.126227000}->Region:80",
+    "Region:129-IN->Subregion:Central America and the Caribbean",
+    "Region:129-ROUTE{2000,insects,0.124836000}->Region:80",
+    "Region:140-IN->Subregion:Saharo-Arabia",
+    "Region:140-ROUTE{2000,insects,0.122156000}->Region:80",
+    "Region:160-IN->Subregion:Pacific",
+    "Region:160-ROUTE{2000,insects,0.141188000}->Region:80",
+    "Region:189-IN->Subregion:Saharo-Arabia",
+    "Region:189-ROUTE{2000,insects,0.151494000}->Region:80",
+    "Region:195-IN->Subregion:Pacific",
+    "Region:195-ROUTE{2000,insects,0.117480000}->Region:80",
+    "Region:198-IN->Subregion:Central America and the Caribbean",
+    "Region:198-ROUTE{2000,insects,0.195424000}->Region:80",
+    "Region:205-IN->Subregion:Saharo-Arabia",
+    "Region:205-ROUTE{2000,insects,0.180497000}->Region:80",
+    "Region:210-IN->Subregion:Saharo-Arabia",
+    "Region:210-ROUTE{2000,insects,0.228673000}->Region:80",
+    "Region:217-IN->Subregion:Sub-Saharan Africa",
+    "Region:217-ROUTE{2000,insects,0.133265000}->Region:80",
+    "Region:235-IN->Subregion:Central America and the Caribbean",
+    "Region:235-ROUTE{2000,insects,0.125863000}->Region:80",
+    "Region:238-IN->Subregion:Southern Asia",
+    "Region:238-ROUTE{2000,insects,0.120466000}->Region:80",
+    "Region:242-IN->Subregion:Pacific",
+    "Region:242-ROUTE{2000,insects,0.115258000}->Region:80",
+    "Region:266-IN->Subregion:Pacific",
+    "Region:266-ROUTE{2000,insects,0.126227000}->Region:80",
+    "Region:272-IN->Subregion:Saharo-Arabia",
+    "Region:272-ROUTE{2000,insects,0.202054000}->Region:80",
+    "Region:33-IN->Subregion:Saharo-Arabia",
+    "Region:33-ROUTE{2000,insects,0.273219000}->Region:80",
+    "Region:42-IN->Subregion:Central America and the Caribbean",
+    "Region:42-ROUTE{2000,insects,0.118515000}->Region:80",
+    "Region:63-IN->Subregion:Southern Asia",
+    "Region:63-ROUTE{2000,insects,0.122854000}->Region:80",
+    "Region:78-IN->Subregion:Europe",
+    "Region:78-ROUTE{2000,insects,0.155649000}->Region:80"
+   ]
+  },
+  {
+   "name": "How the Asian tiger mosquito could reach Spain, 2000",
+   "query": "graph/chains",
+   "params": {
+    "taxon": 6178,
+    "place": 80,
+    "asOf": 2000,
+    "limit": 15
+   },
+   "nodes": [
+    "Region:10",
+    "Region:106",
+    "Region:11",
+    "Region:198",
+    "Region:203",
+    "Region:244",
+    "Region:33",
+    "Region:40",
+    "Region:42",
+    "Region:58",
+    "Region:62",
+    "Region:71",
+    "Region:80",
+    "Region:84",
+    "Taxon:6178"
+   ],
+   "rels": [
+    "Region:10-ROUTE{2000,insects,0.256466000}->Region:80",
+    "Region:106-ROUTE{2000,insects,0.078035000}->Region:10",
+    "Region:106-ROUTE{2000,insects,0.082156000}->Region:198",
+    "Region:11-ROUTE{2000,insects,0.099006000}->Region:80",
+    "Region:198-ROUTE{2000,insects,0.195424000}->Region:80",
+    "Region:203-ROUTE{2000,insects,0.091259000}->Region:198",
+    "Region:244-ROUTE{2000,insects,0.098803000}->Region:198",
+    "Region:33-ROUTE{2000,insects,0.273219000}->Region:80",
+    "Region:40-ROUTE{2000,insects,0.080940000}->Region:198",
+    "Region:42-ROUTE{2000,insects,0.043469000}->Region:33",
+    "Region:42-ROUTE{2000,insects,0.086948000}->Region:10",
+    "Region:42-ROUTE{2000,insects,0.118515000}->Region:80",
+    "Region:58-ROUTE{2000,insects,0.060449000}->Region:198",
+    "Region:62-ROUTE{2000,insects,0.095257000}->Region:80",
+    "Region:71-ROUTE{2000,insects,0.048475000}->Region:33",
+    "Region:71-ROUTE{2000,insects,0.095299000}->Region:10",
+    "Region:71-ROUTE{2000,insects,0.105789000}->Region:80",
+    "Region:84-ROUTE{2000,insects,0.091215000}->Region:80",
+    "Taxon:6178-RECORDED_IN->Region:106",
+    "Taxon:6178-RECORDED_IN->Region:11",
+    "Taxon:6178-RECORDED_IN->Region:203",
+    "Taxon:6178-RECORDED_IN->Region:244",
+    "Taxon:6178-RECORDED_IN->Region:40",
+    "Taxon:6178-RECORDED_IN->Region:42",
+    "Taxon:6178-RECORDED_IN->Region:58",
+    "Taxon:6178-RECORDED_IN->Region:62",
+    "Taxon:6178-RECORDED_IN->Region:71",
+    "Taxon:6178-RECORDED_IN->Region:84"
+   ]
+  }
+ ],
+ "schema": {
+  "indexes": [
+   {
+    "name": "continent_name",
+    "type": "RANGE",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Continent"
+    ],
+    "properties": [
+     "name"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "recorded_year",
+    "type": "RANGE",
+    "entityType": "RELATIONSHIP",
+    "labelsOrTypes": [
+     "RECORDED_IN"
+    ],
+    "properties": [
+     "year"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "region_id",
+    "type": "RANGE",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Region"
+    ],
+    "properties": [
+     "id"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "region_location",
+    "type": "POINT",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Region"
+    ],
+    "properties": [
+     "location"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "region_name",
+    "type": "FULLTEXT",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Region"
+    ],
+    "properties": [
+     "name",
+     "subregion"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "route_asof",
+    "type": "RANGE",
+    "entityType": "RELATIONSHIP",
+    "labelsOrTypes": [
+     "ROUTE"
+    ],
+    "properties": [
+     "asOf"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "subregion_name",
+    "type": "RANGE",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Subregion"
+    ],
+    "properties": [
+     "name"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "taxon_genome",
+    "type": "VECTOR",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Taxon"
+    ],
+    "properties": [
+     "genome"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "taxon_id",
+    "type": "RANGE",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Taxon"
+    ],
+    "properties": [
+     "id"
+    ],
+    "state": "ONLINE"
+   },
+   {
+    "name": "taxon_name",
+    "type": "FULLTEXT",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Taxon"
+    ],
+    "properties": [
+     "name",
+     "common",
+     "family",
+     "taxOrder"
+    ],
+    "state": "ONLINE"
+   }
+  ],
+  "constraints": [
+   {
+    "name": "continent_name",
+    "type": "NODE_PROPERTY_UNIQUENESS",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Continent"
+    ],
+    "properties": [
+     "name"
+    ],
+    "propertyType": null
+   },
+   {
+    "name": "region_id",
+    "type": "NODE_PROPERTY_UNIQUENESS",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Region"
+    ],
+    "properties": [
+     "id"
+    ],
+    "propertyType": null
+   },
+   {
+    "name": "subregion_name",
+    "type": "NODE_PROPERTY_UNIQUENESS",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Subregion"
+    ],
+    "properties": [
+     "name"
+    ],
+    "propertyType": null
+   },
+   {
+    "name": "taxon_id",
+    "type": "NODE_PROPERTY_UNIQUENESS",
+    "entityType": "NODE",
+    "labelsOrTypes": [
+     "Taxon"
+    ],
+    "properties": [
+     "id"
+    ],
+    "propertyType": null
+   }
+  ],
+  "labels": [
+   "Capsule",
+   "Continent",
+   "Evidence",
+   "Meta",
+   "Region",
+   "Subregion",
+   "Taxon"
+  ],
+  "drawn": [
+   "Region-IN->Continent",
+   "Region-IN->Subregion",
+   "Region-ROUTE->Region",
+   "Subregion-IN->Continent",
+   "Subregion-IN->Subregion",
+   "Taxon-RECORDED_IN->Region",
+   "Taxon-SEEN_IN->Region"
+  ],
+  "found": [
+   "Region-IN->Subregion",
+   "Region-ROUTE->Region",
+   "Subregion-IN->Continent",
+   "Taxon-RECORDED_IN->Region",
+   "Taxon-SEEN_IN->Region"
+  ]
+ }
 }

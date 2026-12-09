@@ -49,7 +49,7 @@ export function isFirstVisit(s: Stage): boolean {
 }
 
 /** The graph is being reopened from browser storage: nothing about it is shown but the top line. */
-export const isReopen = (s: Stage) => engine.kept && !isFirstVisit(s);
+export const isReopen = (s: Stage) => engine.kept && !isFirstVisit(s) && !s.note;
 
 /** What the graph is doing, in two or three words. */
 export function stageTitle(s: Stage["stage"], label: string): string {
@@ -82,7 +82,8 @@ export function EngineCard({ rail = false }: { rail?: boolean }) {
   const { info, stage, error } = useEngine();
   const pct = Math.round(stage.pct * 100);
   const shown = useTween(info ? 100 : pct);
-  const first = isFirstVisit(stage);
+  // a tab building its own copy because another tab holds the kept graph is not a first visit
+  const first = isFirstVisit(stage) && !stage.note;
   const quiet = !info && !error && isReopen(stage);
   const title = error ? "The graph could not start" : info ? "Graph ready" : quiet ? "Opening the graph" : stageTitle(stage.stage, stage.label);
   const state = error ? "is-error" : info ? "is-ready" : "is-busy";

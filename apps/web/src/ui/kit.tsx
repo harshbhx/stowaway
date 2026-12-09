@@ -163,7 +163,8 @@ export function PendingRows({ rows, height, note }: { rows: number; height: numb
 
 export function Loader({ title = "Getting the records ready" }: { title?: string }) {
   const { stage, error } = useEngine();
-  const first = isFirstVisit(stage);
+  // a tab building its own copy because another tab holds the kept graph is not a first visit: no first-visit steps
+  const first = isFirstVisit(stage) && !stage.note;
   // reopening the graph a browser keeps takes a moment, not a story: the page's outline, and the top line
   if (!error && isReopen(stage)) {
     return (

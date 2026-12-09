@@ -11,6 +11,7 @@ import { Decrypt } from "../fx/Decrypt";
 import { fmt, longDate, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
 import { A, Check, Hash, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
 import { REPO } from "../ui/Shell";
+import { LiveCard } from "../ui/LiveCard";
 import { Stat } from "../ui/Stats";
 const end = "end" as const;
 const stack = (gap: number) => ({ display: "grid", gap }) as const;
@@ -104,6 +105,10 @@ export function Scorecard() {
         <StressTests />
 
         <Sealed />
+
+        <section aria-label="Early signals since sealing">
+          <LiveCard />
+        </section>
 
         <section aria-labelledby="honest" style={stack(12)}>
           <SectionHead id="honest" title="Reading this honestly" />

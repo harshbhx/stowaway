@@ -1,18 +1,18 @@
 name: Live score
 
-# Once a day, asks GBIF's public occurrence API how many records of each sealed pick (results/forecasts-2023.json)
-# exist in that place's country since 1 January 2024, and commits results/LIVE-SCORE.md and results/live-score.json.
-# It never touches any other file. The commit ends in [skip ci], so CI does not run and Deploy (which runs after CI
-# on main) is not triggered by it; the site picks the new numbers up on its next ordinary deploy.
-# The job fails, with no commit, if GBIF errors exceed 5% of requests or the call cap is reached.
+# A manual refresh of the committed snapshot, results/LIVE-SCORE.md and results/live-score.json, which are from the
+# submission. It asks GBIF's public occurrence API how many records of each sealed pick (results/forecasts-2023.json)
+# exist in that place's country since 1 January 2024. It does not run on a schedule and never commits or pushes: it
+# uploads the two files as a run artifact, and to refresh the snapshot, copy them into a branch and open a normal pull
+# request. The daily update on the live site (judges and scorecard pages, /api/live-score) comes from a job in a
+# separate private repository that writes to Cloudflare KV; it never changes this repository.
+# The job fails, with nothing uploaded, if GBIF errors exceed 5% of requests or the call cap is reached.
 
 on:
-  schedule:
-    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: live-score
@@ -38,14 +38,10 @@ jobs:
         run: |
           other=$(git status --porcelain | grep -v -e ' results/LIVE-SCORE.md$' -e ' results/live-score.json$' || true)
           if [ -n "$other" ]; then echo "Unexpected changes:"; echo "$other"; exit 1; fi
-      - name: Commit the results to main
-        run: |
-          if git diff --quiet -- results/LIVE-SCORE.md results/live-score.json && [ -z "$(git ls-files --others --exclude-standard results)" ]; then
-            echo "No change."; exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/LIVE-SCORE.md results/live-score.json
-          git commit -m "data: live score $(date -u +%F) [skip ci]"
-          git pull --rebase origin main
-          git push origin HEAD:main
+      - name: Keep the two files
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-score
+          path: |
+            results/LIVE-SCORE.md
+            results/live-score.json

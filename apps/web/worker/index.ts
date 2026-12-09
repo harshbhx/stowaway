@@ -1,7 +1,9 @@
 // The live site's Worker. Cloudflare serves every file in apps/web/dist directly; only /api/* runs this
-// (wrangler.jsonc: assets.run_worker_first). There are two routes: /api/claude (claude.ts), Claude on the site's key,
-// and /api/pulse (pulse.ts), a few anonymous weekly counts. Both keep what they keep in the KV namespace PULSE.
+// (wrangler.jsonc: assets.run_worker_first). There are three routes: /api/claude (claude.ts), Claude on the site's key,
+// and /api/pulse (pulse.ts), a few anonymous weekly counts, both keeping what they keep in the KV namespace PULSE; and
+// /api/live-score (live.ts), which only reads the daily early-signals value from the same namespace.
 import { handleClaude, type ClaudeEnv } from "./claude";
+import { handleLive } from "./live";
 import { handlePulse, pulse, type KV } from "./pulse";
 
 interface RateLimit {
@@ -33,6 +35,11 @@ export default {
         waitUntil: later,
         allow: async () => (await env.ASK_VISITOR?.limit({ key: `pulse:${ip}` }))?.success ?? true,
       });
+    }
+    if (url.pathname === "/api/live-score") {
+      // the snapshot that shipped with the site is a static file; the daily value is in KV (written by a job in another repo)
+      const snapshot = async () => (await env.ASSETS.fetch(new Request(new URL("/live-snapshot.json", req.url)))).json();
+      return handleLive(req, { kv: env.PULSE, snapshot });
     }
     if (url.pathname !== "/api/claude") return env.ASSETS.fetch(req);
     return handleClaude(req, env, {

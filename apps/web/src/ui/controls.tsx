@@ -1,12 +1,15 @@
 // The three questions every page asks: where, as of when, and which species.
+import { Icon } from "@astryxdesign/core/Icon";
 import { useMemo } from "react";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { YEARS, yearLabel, type PlaceRow } from "../lib/data";
+import { Pin } from "./icons";
 
-export function PlacePicker({ places, value, onChange, label = "Country or territory" }: { places: PlaceRow[]; value: number; onChange: (id: number) => void; label?: string }) {
+/** The place picker. As a `chip` (the question box's footer) it is a small borderless pin and the place's name. */
+export function PlacePicker({ places, value, onChange, label = "Country or territory", chip }: { places: PlaceRow[]; value: number; onChange: (id: number) => void; label?: string; chip?: boolean }) {
   const options = useMemo(() => places.map((p) => ({ value: String(p.id), label: p.name, description: `${p.subregion}, ${p.records.toLocaleString()} records` })), [places]);
   return (
     <Selector
@@ -16,7 +19,7 @@ export function PlacePicker({ places, value, onChange, label = "Country or terri
       onChange={(v) => v && onChange(Number(v))}
       hasSearch
       searchPlaceholder="Search 267 places"
-      width="100%"
+      {...(chip ? { isLabelHidden: true, variant: "ghost", size: "sm", startIcon: <Icon icon={Pin} size="sm" color="inherit" /> } as const : { width: "100%" })}
     />
   );
 }

@@ -26,8 +26,9 @@ html[data-mode="light"] .lhero::before { background: radial-gradient(780px 460px
   .hero-pick > button { width: 100%; }
 }
 
-/* the way into the agent, under the picker (ui/landing/AskBar.tsx): the same width, a little closer to it than the rhythm */
-.hero-ask { width: min(540px, 100%); margin-top: -8px; text-align: left; }
+/* the way into the agent, under the picker (ui/landing/AskBar.tsx): the question box, then its example answer, at the
+   picker's width and a little closer to it than the rhythm; the box itself is styles/prompt.css */
+.hero-ask { display: grid; gap: 16px; width: min(540px, 100%); margin-top: -8px; text-align: left; }
 .lhero-stage { position: relative; width: min(1120px, 100%); aspect-ratio: 16 / 9; margin: 16px auto 0; }
 /* the globe fades out at the foot of the stage, and a route lifted high above it fades before the stage's top edge */
 .lhero-globe { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); }

@@ -1,36 +1,103 @@
-// The start page's way into the agent, under the place picker on the fold: a question about the visitor's place, taken
-// straight to Ask with the place (?q= and &place=), where it is answered as soon as the graph is open. Left empty, it
-// asks the question its placeholder shows. index.html draws the same row before the script arrives (DESIGN.md 7a).
-import { useState } from "react";
+// The start page's way into the agent, under the place picker on the fold: a question box in the shape of the Ask
+// page's (ui/agent/PromptBox.tsx), with the visitor's place as a chip it can be changed from, four questions for that
+// place, a line saying who will answer, and under it an example answer drawn with a real component (AskExample). A
+// question goes straight to Ask with the place (?q= and &place=), where it is answered as soon as the graph is open.
+// Nothing here waits for the graph or the network: who answers is asked of the site once the page is idle, and the line
+// says both until it knows. "/" jumps to the box. index.html draws the same block before the script arrives (DESIGN.md 7a).
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@astryxdesign/core/Button";
+import type { ChatComposerInputHandle } from "@astryxdesign/core/Chat";
 import { Icon } from "@astryxdesign/core/Icon";
-import { InputGroup } from "@astryxdesign/core/InputGroup";
-import { TextInput } from "@astryxdesign/core/TextInput";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { Kbd } from "@astryxdesign/core/Kbd";
 import { the } from "../../lib/names";
 import { useHome } from "../../lib/place";
-import { Chat } from "../icons";
+import { PlacePicker } from "../controls";
+import { Pin } from "../icons";
+import { Answerer, PromptBox, Suggestions } from "../agent/PromptBox";
+import { answerer, askHref, isSlash, siteStatus, starters, type SiteStatus } from "../agent/prompt";
+import { AskExample } from "./AskExample";
+
+const NAME = "stowaway.place-name.v1";
+
+/** The visitor's place name from their last visit, so a returning visitor's questions name it from the first frame. */
+function lastName(id: number | null): string | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(NAME) ?? "null") as { id: number; name: string } | null;
+    return v && v.id === id ? v.name : null;
+  } catch {
+    return null;
+  }
+}
+
+/** After the page has painted and gone quiet: nothing on the fold waits for this. */
+const whenIdle = (f: () => void) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300));
 
 export function AskBar() {
-  const { id, place } = useHome();
+  const { id, place, places, setHome } = useHome();
   const nav = useNavigate();
   const [q, setQ] = useState("");
-  const where = place ? the(place.name) : "my country";
-  // the question an empty box asks, shown whole: on a phone a long place name would cut it off, so it says "us"
-  const narrow = useMediaQuery("(max-width: 560px)");
-  const example = narrow && where.length > 12 ? "What could reach us next?" : `What should ${where} watch for next?`;
-  const go = () => {
-    const p = new URLSearchParams({ q: q.trim() || example });
-    if (id != null) p.set("place", String(id));
-    nav(`/ask?${p}`);
+  const [site, setSite] = useState<SiteStatus>(null);
+  const input = useRef<ChatComposerInputHandle>(null);
+  const name = place?.name ?? lastName(id);
+
+  useEffect(() => {
+    let live = true;
+    whenIdle(() => void siteStatus().then((s) => live && setSite(s)));
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!place) return;
+    try {
+      localStorage.setItem(NAME, JSON.stringify({ id: place.id, name: place.name }));
+    } catch {
+      /* storage blocked: the place loads with the page instead */
+    }
+  }, [place]);
+  // "/" from anywhere on the page puts the cursor in the box
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!isSlash(e)) return;
+      e.preventDefault();
+      input.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const go = (text: string) => {
+    if (text.trim()) nav(askHref(text, id));
   };
+  const who = answerer(site);
   return (
-    <form className="hero-ask" onSubmit={(e) => { e.preventDefault(); go(); }}>
-      <InputGroup label="Or ask the agent about your country" size="lg">
-        <TextInput label="Your question for the agent" isLabelHidden value={q} onChange={(v) => setQ(v)} placeholder={example} startIcon={<Icon icon={Chat} />} enterKeyHint="send" autoComplete="off" />
-        <Button type="submit" label="Ask" />
-      </InputGroup>
-    </form>
+    <div className="hero-ask">
+      <PromptBox
+        size="hero"
+        value={q}
+        onChange={setQ}
+        onSubmit={go}
+        label="Your question for the agent"
+        placeholder={`Ask what could reach ${name ? the(name) : "your country"}, and why`}
+        inputRef={input}
+        tools={
+          places && id != null ? (
+            <span className="pplace">
+              <PlacePicker places={places} value={id} onChange={setHome} label="Place to ask about" chip />
+            </span>
+          ) : (
+            <span className="pplace-wait"><Icon icon={Pin} size="sm" color="inherit" />{name ?? "Your place"}</span>
+          )
+        }
+      >
+        <Suggestions items={starters(name)} onPick={go} label="Questions to start with" />
+        <p className="pfoot">
+          <Answerer tone={who.tone}>{who.text}</Answerer>
+          <span className="pkeys" aria-hidden="true"><Kbd keys="/" /> to ask</span>
+        </p>
+      </PromptBox>
+      <AskExample />
+    </div>
   );
 }
+

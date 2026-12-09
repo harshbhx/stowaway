@@ -1,6 +1,6 @@
 ---
 title: Results
-description: The pre-registered back-test, its verdict, and how to read it honestly.
+description: The pre-registered back-test. What was tested, the verdict, and how to read it with its caveats.
 ---
 
 **Verdict: PASS.** In both test years the route graph's top-of-list hit rate beat the size rule by more than 1.5 times and the neighbour rule by more than 1.25 times.
@@ -57,9 +57,13 @@ Even at its best, 8 of every 100 top picks were recorded within ten years. A fir
 
 Two ways, from the repository root:
 
-```sh
+```sh title="Terminal"
 stowaway verify     # about a minute, committed files only: re-runs the test in Relate and checks every hash
 stowaway evaluate   # downloads FirstRecords, re-runs the whole back-test, rewrites results/scorecard.json and results/RESULTS.md
 ```
 
 Don't run `stowaway build` to check a result: it rebuilds the stores and changes their hashes. The numbers on this page are also in [For judges](/docs/judges), each with its file and command. What the model's parts add and what the lists would have caught are on [What earns the result](/docs/ablation); an outside check against official lists is on [Official watch lists](/docs/official-lists).
+
+<Callout title="What this does not claim">
+A hit is a first record within ten years of the list, not an arrival, an establishment or harm. Most picks miss, and the test covers 30 places, 17 of them in Europe. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+</Callout>

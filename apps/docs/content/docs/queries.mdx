@@ -32,7 +32,7 @@ Route learning has its own four files in [`queries/learn/`](https://github.com/h
 
 ## The watch list
 
-```cypher
+```cypher title="queries/watchlist.cypher"
 MATCH (b:Region {id: $place})<-[rt:ROUTE {asOf: $asOf}]-(a:Region)<-[r:RECORDED_IN]-(t:Taxon)
 WHERE r.year <= $asOf AND rt.group = t.group AND ($group IS NULL OR t.group = $group)
   AND ($fine IS NULL OR t.taxaGroup = $fine)
@@ -55,7 +55,7 @@ LIMIT $limit
 
 ## Where next, for one species
 
-```cypher
+```cypher title="queries/where_next.cypher"
 MATCH (t:Taxon {id: $taxon})-[r:RECORDED_IN]->(a:Region)-[rt:ROUTE {asOf: $asOf}]->(b:Region)
 WHERE r.year <= $asOf AND rt.group = t.group
   AND NOT EXISTS { MATCH (t)-[r2:RECORDED_IN]->(b) WHERE r2.year <= $asOf }
@@ -71,7 +71,7 @@ Same routes, same score, pivoted. It is weaker than the watch list ([Robustness]
 
 ## The what-if
 
-```cypher
+```cypher title="queries/whatif.cypher"
 MATCH (h:Taxon {id: $taxon}), (at:Region {id: $at})
 CREATE (h)-[x:RECORDED_IN {year: $asOf, confidence: 'hypothetical'}]->(at)
 WITH x
@@ -93,7 +93,7 @@ The hypothetical sighting is created, used and deleted inside one statement. Rel
 
 ## Spreads like this one
 
-```cypher
+```cypher title="queries/spreads_like.cypher"
 MATCH (s:Taxon {id: $id})
 MATCH (t:Taxon)
 SEARCH t IN (VECTOR INDEX taxon_genome FOR s.genome LIMIT $limit) SCORE AS similarity

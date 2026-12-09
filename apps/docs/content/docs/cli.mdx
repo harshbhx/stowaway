@@ -7,7 +7,7 @@ Install Relate 1.5.0 with `curl -sSfL https://relatedb.ai/install.sh | bash`, th
 
 ## Look around
 
-```sh
+```sh title="Terminal"
 relate -d data/stowaway.rl "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY n DESC"
 relate -d data/stowaway.rl "MATCH (c:Capsule) RETURN c.year, c.role, c.routesFrom, c.routesUntil ORDER BY c.year"
 relate -d data/stowaway.rl "MATCH (m:Meta) RETURN m.source, m.doi, m.licence, m.params"
@@ -15,7 +15,7 @@ relate -d data/stowaway.rl "MATCH (m:Meta) RETURN m.source, m.doi, m.licence, m.
 
 ## Watch lists
 
-```sh
+```sh title="Terminal"
 # Spain, insects, as of 2000
 relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
@@ -27,7 +27,7 @@ relate -d data/stowaway.rl --param place=91 --param asOf=2023 --param limit=10 -
 
 ## What happened next
 
-```sh
+```sh title="Terminal"
 relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param ids='[1,2,3]' "$(cat queries/reveal.cypher)"
 
 # every insect first recorded in Spain from 2001 to 2010
@@ -37,7 +37,7 @@ relate -d data/stowaway.rl \
 
 ## Routes, search and distance
 
-```sh
+```sh title="Terminal"
 relate -d data/stowaway.rl --param place=118 --param asOf=2023 --param limit=10 "$(cat queries/routes_into.cypher)"
 relate -d data/stowaway.rl --param text=Harmonia --param limit=5 "$(cat queries/search_species.cypher)"
 relate -d data/stowaway.rl --param place=91 --param asOf=2000 --param km=800 --param limit=10 "$(cat queries/near_border.cypher)"
@@ -45,13 +45,13 @@ relate -d data/stowaway.rl --param place=91 --param asOf=2000 --param km=800 --p
 
 ## A sealed capsule
 
-```sh
+```sh title="Terminal"
 relate -d data/capsules/1990.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS latest"
 ```
 
 ## Serve it
 
-```sh
+```sh title="Terminal"
 relate serve --database data/stowaway.rl --read-only --http 7474      # HTTP Query API
 relate serve --database data/stowaway.rl --read-only --bolt 7687      # Bolt, for Neo4j tools
 relate serve --database data/capsules/2000.rl --read-only --mcp stdio # MCP, for agents
@@ -59,7 +59,7 @@ relate serve --database data/capsules/2000.rl --read-only --mcp stdio # MCP, for
 
 ## One species, and GBIF evidence
 
-```sh
+```sh title="Terminal"
 # find a species by common name, then ask where it goes next
 relate -d data/stowaway.rl --param text='tiger AND mosquito' --param limit=3 "$(cat queries/search_species.cypher)"
 relate -d data/stowaway.rl --param taxon=6178 --param asOf=2000 --param limit=10 "$(cat queries/where_next.cypher)"
@@ -71,7 +71,7 @@ relate -d data/stowaway.rl "MATCH (t:Taxon)-[s:SEEN_IN]->(:Region {name: 'German
 
 ## The pipeline
 
-```sh
+```sh title="Terminal"
 stowaway build        # stores and capsules; routes are learned inside Relate (about 5 minutes)
 stowaway evaluate     # the registered back-test
 stowaway robustness   # stress tests: 75 settings, bootstrap, shuffled routes (about 3 minutes)

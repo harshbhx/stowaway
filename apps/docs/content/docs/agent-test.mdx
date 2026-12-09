@@ -43,8 +43,12 @@ The questions and their gold answers are in [`apps/web/eval/questions.json`](htt
 
 Every question, answer and cost: [`results/AGENT-EVAL.md`](https://github.com/harshbhx/stowaway/blob/main/results/AGENT-EVAL.md); the transcripts are in `results/agent-eval.transcripts.json`. To re-run it on your own Anthropic key, from `apps/web`:
 
-```sh
+```sh title="Terminal"
 node --experimental-strip-types scripts/agent-eval.mts --max-usd 8
 ```
 
 The tools themselves are on [Agents and MCP](/docs/agents).
+
+<Callout title="What this does not claim">
+The forecast questions are graded against STOWAWAY's own ranking, so they show an agent can use the routes, not that the routes are right. One run. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+</Callout>

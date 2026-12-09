@@ -65,7 +65,7 @@ The tools are defined once (`apps/web/src/agent/registry.ts`: reads in `tools.ts
 
 Each tool call, from either answerer, is written into the Relate graph in the tab as it happens, next to the records. The pattern is Relate's [tool-call provenance recipe](https://relatedb.ai/cookbook/tool-call-provenance/):
 
-```cypher
+```cypher title="The trail's pattern"
 (:Session {id, startedAt, origin})-[:HAS_CALL {ts}]->(:ToolCall {session, seq, turn, name, title, ask, by, model, status, rows, ms, queries, input, error})
 (:ToolCall)-[:TOUCHED]->(:Region | :Taxon)
 (:Session)-[:ANSWERED {ts}]->(:Answer {session, turn, ask, text, by, model, ms})-[:BASED_ON]->(:ToolCall)
@@ -83,7 +83,7 @@ Under each answer on the Ask page, **Kept in the graph** draws that answer's tra
 
 The MCP server keeps a trail in its own graph too, one session per run, with `origin: 'mcp'`. An MCP client can read it with `run_cypher`:
 
-```cypher
+```cypher title="Read an MCP session's trail"
 MATCH (s:Session {origin: 'mcp'})-[:HAS_CALL]->(c:ToolCall)-[:TOUCHED]->(t:Taxon)
 RETURN c.seq, c.name, c.status, t.name ORDER BY c.seq
 ```
@@ -92,7 +92,7 @@ RETURN c.seq, c.name, c.status, t.name ORDER BY c.seq
 
 Build it once, from the repository root:
 
-```sh
+```sh title="Terminal"
 git clone https://github.com/harshbhx/stowaway && cd stowaway
 pnpm install
 pnpm build:mcp          # writes apps/web/dist-mcp/main.js
@@ -102,13 +102,13 @@ It builds the same graph as the site with Relate's WebAssembly build (about 5 se
 
 **Claude Code**
 
-```sh
+```sh title="Terminal"
 claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`) **or Cursor** (`.cursor/mcp.json`); the same block is in `agent/stowaway.mcp.json`:
 
-```json
+```json title="claude_desktop_config.json or .cursor/mcp.json"
 {
   "mcpServers": {
     "stowaway": {
@@ -140,7 +140,7 @@ Relate ships an MCP server, and STOWAWAY uses it twice for an experiment that ne
 
 The config is `agent/mcp.json`:
 
-```json
+```json title="agent/mcp.json"
 {
   "mcpServers": {
     "stowaway-capsule-2000": {
@@ -161,7 +161,7 @@ Keep it apart from the STOWAWAY server: that one holds today's graph, so an agen
 
 `agent/PROMPT.md` asks an agent, as of the end of 2000, for the ten foreign species most likely to be first recorded between 2001 and 2010 in Spain, France, the United Kingdom, Italy and New Zealand. It includes six query recipes, all checked against the capsule by `agent/check_recipes.py`.
 
-```sh
+```sh title="Terminal"
 python agent/check_recipes.py   # every recipe runs; the capsule has no record after 2000
 # start a fresh Claude Code session with agent/mcp.json, paste agent/PROMPT.md
 python agent/grade.py           # writes results/AGENTS.md
@@ -177,7 +177,7 @@ The servers, recipes and grader are tested. The blinded agent run hasn't happene
 
 With the Relate skill installed, Claude Code can query the full store directly:
 
-```sh
+```sh title="Terminal"
 relate skill install --agent claude-code
 ```
 

@@ -307,6 +307,7 @@ The first visit downloads Relate (7.3 MB) and the first records (2.7 MB) and bui
 - On Ask, the agent's real lookups sit under "What it looked up in the records", what it found is drawn only from their rows (never a number the model wrote), its limits sit beside the question box, a question it can't read gets a plain reply, and every answer can be reported as wrong in one click (a prefilled GitHub issue).
 - Shading on a map says what it is not: under every route map, a line says it shows the past, not where species are now, and that a pale country is not a safe one.
 - Misses keep their rows. Reveal counts hits and misses for the graph and both rules.
+- On today's lists, a species GBIF holds 1 to 9 records of in the country stays on the list and its row says so in a quiet line ("GBIF holds 3 records here, fewer than the 10 that would set it aside."), never "none".
 - On the watch list, "Ranked by: Route graph | Neighbour rule | Size rule" shows each rule's own top list for the same place, year and group, and after Reveal each marks its own hits, so what the routes add can be read side by side. Under the route graph, a species the neighbour rule's top 20 doesn't have carries a grey "Only the routes" tag, explained once in an (i) above the list.
 - Numbers are tabular, in Geist Mono. Scores keep three decimals; route strengths in every 100 keep one.
 - A species is named by its everyday name first, its scientific name after it in italics, on the pages and in the agent's answers.

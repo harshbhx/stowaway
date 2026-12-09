@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { nodeHost, type NodeHost } from "../engine/nodeHost";
 import type { PlaceRow } from "./data";
-import { fetchList, rankList, type FetchedList } from "./lists";
+import { fetchList, GBIF_MIN_RECORDS, rankList, type FetchedList } from "./lists";
 import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactTrack, expandPlace, listKey, type CommonFile, type PlaceFile, type StoryFile } from "./precomputed";
 import { computeDetails, computeHubs, computeLastTime, computeMap, computeReveal, computeRules, computeStory } from "./views";
 
@@ -77,6 +77,18 @@ describe.skipIf(!SAMPLE.length)("precomputed answers", () => {
     // and today's rules' lists are there too (no Reveal: the ten years haven't passed)
     expect(file.rules![listKey(2023, null)]?.s).toHaveLength(20);
     expect(file.reveal![listKey(2023, null)]).toBeUndefined();
+  });
+
+  it.skipIf(!SAMPLE.includes(80) || !readJson<PlaceFile>(`${dir}80.json`).few)("a few GBIF records (1 to 9) are kept only for species the graph has none of in the country", async () => {
+    const file = readJson<PlaceFile>(`${dir}80.json`);
+    const few = Object.entries(file.few!).map(([id, n]) => [Number(id), n]);
+    expect(few.length).toBeGreaterThan(0);
+    expect(few.every(([, n]) => n >= 1 && n < GBIF_MIN_RECORDS)).toBe(true);
+    // the western corn rootworm: one record in Spain
+    expect(file.few!["8490"]).toBe(1);
+    await host.seen(80);
+    const seen = await host.query<{ id: number; records: number; checked: boolean }>("seen_in", { place: 80, ids: few.map(([id]) => id) });
+    expect(seen.rows.every((r) => r.records === 0 && r.checked)).toBe(true);
   });
 
   it.skipIf(!existsSync(`${dir}story.json`))("the start page's story is the live engine's: the same five insects and arrival years", async () => {

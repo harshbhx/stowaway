@@ -48,7 +48,9 @@ test("today's list is checked against GBIF and sets present species aside", asyn
   await expect(page.locator(".board-notes")).toContainText(/species that GBIF already holds 10 or more records of in Germany are set aside/);
   await page.getByText(/^The \d+ set aside: GBIF already has records in Germany$/).click();
   await expect(page.locator(".set-aside li").first()).toContainText(/GBIF: [\d,]+ records in Germany/);
-  await expect(page.locator(".species-list li").first()).toContainText(/GBIF: none in Germany/);
+  // a species GBIF holds a few records of stays on the list and says so; one it holds none of says that
+  await expect(page.locator(".species-list li").first()).toContainText("GBIF holds 3 records here, fewer than the 10 that would set it aside.");
+  await expect(page.locator(".species-list li").nth(1)).toContainText(/GBIF: none in Germany/);
 });
 
 test("species search finds a species by its common name", async ({ page }) => {

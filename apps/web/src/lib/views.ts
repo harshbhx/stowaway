@@ -161,8 +161,14 @@ function seedOnce(place: number): Promise<unknown> {
     for (const m of e.maps) mapView.seed({ place, year: m.year }, m);
     for (const [ask, r] of e.rules) ruleLists.seed(ask, r);
     for (const [ask, r] of e.reveals) revealView.seed(ask, r);
+    gbifFew.set(place, e.few);
   });
 }
+
+/** Today's lists: the species GBIF holds 1 to 9 records of in the place's country, too few to set them aside. Not
+ *  in the graph; they come with the place's precomputed file (lib/precomputed.ts says from where). */
+const gbifFew = new Map<number, Map<number, number>>();
+export const fewGbifRecords = (place: number): Map<number, number> | undefined => gbifFew.get(place);
 const placeOf = (a: { place: number }) => seedFrom(a.place);
 
 /** A place's list as the pages show it (its top rows, the set-aside ones and the possibly native ones): seeded from

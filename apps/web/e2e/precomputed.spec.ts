@@ -100,6 +100,27 @@ test("the watch list shows each simple rule's list beside the route graph's, and
   expect(problems).toEqual([]);
 });
 
+test("today's list says when GBIF holds a few records of a species here, too few to set it aside", async ({ page }) => {
+  const problems = watchConsole(page);
+  await holdGraph(page);
+  await page.addInitScript(() => localStorage.setItem("stowaway.place.v1", "80"));
+  await page.goto("/watch?place=80&year=2023&group=all");
+  const rows = page.locator(".species-list li");
+  await expect(rows.first()).toBeVisible({ timeout: 5000 });
+  await expect(page.locator(".board-notes")).toContainText("A species it holds 1 to 9 records of stays on the list, and its row says so.");
+  // the western corn rootworm: one GBIF record in Spain, so it stays on the list and says so, not "none"
+  const row = rows.filter({ hasText: "Diabrotica virgifera virgifera" });
+  await expect(row).toContainText("GBIF holds 1 record here, fewer than the 10 that would set it aside.");
+  await expect(row).not.toContainText("GBIF: none in Spain");
+  // a species GBIF holds no records of still says so
+  await expect(rows.filter({ hasText: "GBIF: none in Spain" }).first()).toBeVisible();
+  // and its panel says it too
+  await row.click();
+  await expect(page.locator('[aria-label^="Details for"] .gbif-few')).toHaveText("GBIF holds 1 record here, fewer than the 10 that would set it aside.");
+  await expectAccessible(page);
+  expect(problems).toEqual([]);
+});
+
 test("a revealed list shown from the precomputed answers is checked live once the tab's graph opens", async ({ page }) => {
   test.setTimeout(300_000);
   const problems = watchConsole(page);

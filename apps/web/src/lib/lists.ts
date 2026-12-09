@@ -16,6 +16,12 @@ export interface ListHost {
 
 export const TODAY = 2023;
 export const SHOW = 20;
+/** GBIF records in a country from which a species counts as already there and is set aside (pipeline/stowaway/
+ *  config.py GBIF_MIN_RECORDS): fewer is treated as noise, so SEEN_IN holds only pairs with at least this many. */
+export const GBIF_MIN_RECORDS = 10;
+
+/** What a list says of a species GBIF holds a few records of in the country, too few to set it aside. */
+export const fewNote = (n: number) => `GBIF holds ${n} ${n === 1 ? "record" : "records"} here, fewer than the ${GBIF_MIN_RECORDS} that would set it aside.`;
 
 export type Evidence = { rows: Map<number, SeenRow>; result: QueryResult; place?: number } | null;
 

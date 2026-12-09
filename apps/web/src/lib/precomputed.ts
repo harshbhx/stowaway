@@ -54,6 +54,11 @@ export interface PlaceFile {
   rules?: Record<string, RulesC>;
   /** "<year> <group or all>", the sealed years: what Reveal shows */
   reveal?: Record<string, RevealC>;
+  /** species id: the GBIF records in the place's country, 1 to 9, for the species on today's lists that GBIF was asked
+   *  about. Too few to set a species aside, so not in the graph (SEEN_IN holds 10 or more): read by the precompute
+   *  from the committed GBIF cache SEEN_IN was built from (data/gbif/occurrences_by_country.csv). The tab has
+   *  nothing to check them against, so they are shown as GBIF's counts, not as Relate's answer. */
+  few?: Record<string, number>;
 }
 
 export interface CommonFile {
@@ -191,6 +196,8 @@ export interface Expanded {
   maps: MapView[];
   rules: [ListAsk, Rules][];
   reveals: [ListAsk, RevealView][];
+  /** species id: GBIF records in the place's country, 1 to 9 (today's lists) */
+  few: Map<number, number>;
 }
 
 export function expandPlace(file: PlaceFile, hubs?: CommonFile["hubs"], ps?: PlaceRow[]): Expanded {
@@ -230,7 +237,8 @@ export function expandPlace(file: PlaceFile, hubs?: CommonFile["hubs"], ps?: Pla
       hubs: result("hubs", { asOf: year, group: null, limit: 12 }, h.rows, h.ms),
     });
   }
-  return { lists, details, lastTime, maps, rules, reveals };
+  const few = new Map(Object.entries(file.few ?? {}).map(([id, n]) => [Number(id), n]));
+  return { lists, details, lastTime, maps, rules, reveals, few };
 }
 
 let hubsNow: CommonFile["hubs"] | null = null;

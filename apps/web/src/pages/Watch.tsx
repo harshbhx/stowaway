@@ -30,7 +30,7 @@ import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
 import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
 import { provenance } from "../lib/verify";
-import { pageList, revealView, ruleLists } from "../lib/views";
+import { fewGbifRecords, pageList, revealView, ruleLists } from "../lib/views";
 import { precomputedState } from "../lib/precomputed";
 import { sharePath } from "../lib/share-page";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
@@ -131,6 +131,8 @@ export function Watch() {
   /** the place as it reads in a sentence: "the United Kingdom" */
   const tn = target ? the(target.name) : "this place";
   const region = target?.subregion;
+  // today's lists: species GBIF holds a few records of in the country, too few to set them aside
+  const few = seen && target?.gbif ? fewGbifRecords(place) : undefined;
   const sel = rows?.find((r) => r.id === selected) ?? null;
   // the site's pulse counts this place's list, of any year, once it is on screen (lib/pulse.ts: anonymous, once a
   // day per place)
@@ -258,7 +260,7 @@ export function Watch() {
       back={elsewhere ? { label: `Back to ${the(elsewhere.name)}`, href: backHref } : undefined}
       panel={view === "graph" ? undefined : {
         label: sel ? `Details for ${sel.common ? `the ${sel.common}` : sel.name}` : "Details",
-        content: <WatchDetail row={sel} rank={selRank} places={places} place={place} year={year} group={group} />,
+        content: <WatchDetail row={sel} rank={selRank} places={places} place={place} year={year} group={group} few={sel && !seen?.rows.get(sel.id)?.records ? few?.get(sel.id) : undefined} />,
         isOpen: sheet && !!sel,
         onClose: () => setSheet(false),
       }}
@@ -315,6 +317,7 @@ export function Watch() {
                 {today && target?.gbif && (
                   <Text type="supporting" color="secondary">
                     {there.length ? `${there.length} species` : "Species"} that <Term k="gbif" /> already holds 10 or more records of in {tn} {there.length ? "are set aside; they are under the list" : "would be set aside"}. GBIF counts by country, so territories with the same country code count too.
+                    {ranked.some((r) => few?.has(r.id)) ? " A species it holds 1 to 9 records of stays on the list, and its row says so." : ""}
                   </Text>
                 )}
               </VStack>
@@ -403,6 +406,7 @@ export function Watch() {
               outcome={reveal ? { arrived: reveal.arrived, by: year + 10 } : undefined}
               seen={seen?.rows}
               country={tn}
+              few={few}
               tags={onlyRoutes ? (r) => onlyRoutes.has(r.id) && <Token size="sm" color="gray" label="Only the routes" description={`Not in the neighbour rule's top ${SHOW}`} /> : undefined}
             />
           </div>

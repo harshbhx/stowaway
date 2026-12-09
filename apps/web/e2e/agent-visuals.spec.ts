@@ -197,7 +197,8 @@ test("the start page asks the agent about the visitor's place", async ({ browser
   const problems = watchConsole(page);
   await page.goto("/");
   const box = page.getByRole("textbox", { name: "Your question for the agent" });
-  await expect(box).toHaveAttribute("placeholder", "What should the United Kingdom watch for next?");
+  await expect(page.locator(".hero-ask .astryx-chat-composer-input")).toContainText("Ask what could reach the United Kingdom, and why");
+  await expect(page.getByRole("list", { name: "Questions to start with" }).getByRole("button").first()).toHaveText("What should the United Kingdom watch for next?");
   await box.fill("Which insects could reach us?");
   await box.press("Enter");
   await expect(page).toHaveURL(/\/ask/);

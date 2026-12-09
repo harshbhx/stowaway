@@ -80,7 +80,7 @@ export function TrailGraph({ rows, question }: { rows: TrailCallRow[]; question:
       <div className="gv-pattern" aria-hidden="true">
         <span className="n t">(:Answer)</span><span className="e">-[:BASED_ON]-&gt;</span><span className="n">(:ToolCall)</span><span className="e">-[:TOUCHED]-&gt;</span><span className="n">(:Region | :Taxon)</span>
       </div>
-      <div className="scroll-x">
+      <div className="scroll-x" tabIndex={0}>
         <svg viewBox={`0 0 1000 ${H}`} role="group" aria-label={`The trail of the answer to "${question}": ${plural(rows.length, "lookup")}, which touched ${plural(entities.length + more, "place or species", "places and species")}`}>
           {rows.map((c, i) => (
             <g key={`b${c.seq}`} className={`gv-route tg-based${callLit(c.seq) ? " lit" : ""}`}>

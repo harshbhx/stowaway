@@ -66,7 +66,7 @@ test("species search finds a species by its common name", async ({ page }) => {
 
 test("the engine console answers a read query and refuses a write", async ({ page }) => {
   await page.goto("/engine");
-  await page.waitForSelector("h2#queries", { timeout: 150_000 });
+  await page.waitForSelector("[data-graph=ready] h2#queries", { timeout: 150_000 });
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator("table").last()).toContainText("species");
   await page.getByRole("textbox", { name: "Cypher query" }).fill("MATCH (n) DETACH DELETE n");

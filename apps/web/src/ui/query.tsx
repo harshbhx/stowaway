@@ -83,7 +83,7 @@ export function ResultTable({ result, max = 50 }: { result: QueryResult; max?: n
   const show = (v: unknown) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v).slice(0, 110) : typeof v === "number" && !Number.isInteger(v) ? v.toFixed(4) : String(v));
   const data = result.rows.slice(0, max).map((r, i) => ({ __row: String(i), ...Object.fromEntries(cols.map((c) => [c, show((r as Record<string, unknown>)[c])])) }));
   return (
-    <div className="scroll-x">
+    <div className="scroll-x" tabIndex={0}>
       <Table data={data} idKey="__row" density="compact" columns={cols.map((c) => ({ key: c, header: c }))} />
     </div>
   );

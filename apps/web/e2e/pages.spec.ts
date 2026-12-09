@@ -13,7 +13,7 @@ const PAGES: { name: string; path: string; ready: string }[] = [
   { name: "species", path: "/species?taxon=6178&year=2000", ready: ".species-list li" },
   { name: "routes (old address)", path: "/routes?place=80&year=2000", ready: ".route-list li" },
   { name: "scorecard", path: "/scorecard", ready: ".verdict" },
-  { name: "engine", path: "/engine", ready: "h2#queries" },
+  { name: "engine", path: "/engine", ready: "[data-graph=ready] h2#queries" },
   { name: "ask", path: "/ask", ready: "text=Graph ready" },
   { name: "trail (empty)", path: "/trail", ready: "text=Nothing kept yet" },
   { name: "not found", path: "/no-such-page", ready: "h1" },

@@ -82,7 +82,7 @@ function Plan({ result }: { result: ProfiledResult }) {
           </p>
         )}
       </div>
-      <div className="scroll-x">
+      <div className="scroll-x" tabIndex={0}>
         <div className="pl-grid" role="group" aria-label="Operators in Relate's plan">
           <div className="pl-head" aria-hidden="true">
             <span>Operator</span>

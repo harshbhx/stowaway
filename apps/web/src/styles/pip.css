@@ -156,3 +156,8 @@
   .pip-companion .pip-launch, .pip-launch, .pip-say { transition: none; }
   .pip-select, .pip-launch.is-busy::after { animation: none; }
 }
+
+/* Room at the end of every page's scroll areas, so the last lines can scroll clear of Pip's launcher and its bubble
+   (which sit in the corner above the page). The Ask page's question box already makes room for Pip. */
+.app-page-frame .astryx-layout-content::after, .app-page-frame .astryx-layout-panel::after { content: ""; display: block; flex: none; height: 168px; }
+.app-page-frame .astryx-layout-content:has(.ask-dock)::after { display: none; }

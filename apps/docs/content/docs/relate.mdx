@@ -228,9 +228,21 @@ STOWAWAY is pinned to Relate 1.5.0 (`relate-db` 1.5.0 in the pipeline, `@relate/
 - Shortest paths over one capsule's routes. A shortest path has to keep to one capsule's routes of one group. In Relate 1.5.0 `shortestPath()` refuses a property map on its relationship; with the filter in `WHERE all(…)` it answers at once when the shortest path over all routes already passes it, and not when it doesn't: from Crete (one route from Spain over all routes, four insect routes of 2000) the search had not answered in three minutes. `ANY SHORTEST` with the filter inside a quantified relationship answers once bounded, as a bounded chain does. Relate 1.6.0's changelog lists the fix. `route_chains.cypher` and `graph/chains.cypher` walk bounded chains, with the capsule and group in the variable-length pattern.
 - `db.schema.visualization()` pairs every label a relationship type starts at with every label it ends at, so on the full store it also draws `Region-IN->Continent` and `Subregion-IN->Subregion`, which no relationship has (`IN` runs from places to world regions and from world regions to continents). The graph in your tab has no continents, so its drawing is exact.
 
-## A bug we found in Relate
+## Bugs we found in Relate
 
 Building the sealed forecasts in parallel, worker processes hung forever. The cause is in Relate's load pool: after a process has loaded a store in parallel, a child made with `fork()` inherits the pool's channels but not its threads, so the child's own `connect` waits for workers that don't exist. It affects Python's default `multiprocessing` and `ProcessPoolExecutor` on Linux.
 
 - **Workaround:** set `RELATE_LOAD_THREADS=1` in the child before it connects, or use the `spawn` start method (STOWAWAY does).
 - **Fix:** remember which process started the workers and start fresh ones after a fork, with a regression test that fails without it. We filed it with the cause and a diff as [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227); the Relate team merged the fix as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December 2026.
+
+### Everything we reported
+
+Each report has a script that reproduces it on GitHub Actions, the line in Relate's source it comes from, and a search for duplicates first.
+
+| Issue | What we found | Where it stands |
+| --- | --- | --- |
+| [#1227](https://github.com/relatedb/relate/issues/1227) | A process forked after a store has loaded hangs forever in its first `connect` | Fixed: the Relate team merged [#1410](https://github.com/relatedb/relate/pull/1410) on 8 December |
+| [#1449](https://github.com/relatedb/relate/issues/1449) | `EXPLAIN` and `PROFILE` show a POINT index seek as a `NodeByLabelScan`, with notices that don't apply | Fixed on Relate's `main` by [#1511](https://github.com/relatedb/relate/pull/1511) on 9 December, not yet in a release; we re-ran the reproduction on `main` to confirm it, which turned up #1580 |
+| [#1567](https://github.com/relatedb/relate/issues/1567) | Relate 1.6 converts a 1.5.0 store on a writable open that commits nothing, so 1.5.0 can no longer read it | The Relate team agreed that a session that commits nothing shouldn't rewrite a store, and is writing a new ADR with our branch and test as input. STOWAWAY opens its stores read-only, and `stowaway verify` explains a converted store |
+| [#1580](https://github.com/relatedb/relate/issues/1580) | Since 1.6.0, `PROFILE` of a `count()` over an index seek reports the seek's rows as 1, with an estimation-miss notice that doesn't apply | Reported on 10 December |
+| [#1581](https://github.com/relatedb/relate/issues/1581) | The CLI's `--param` turns an integer below the 64-bit minimum into a FLOAT, while one above the maximum is refused | Reported on 10 December |

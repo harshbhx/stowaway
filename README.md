@@ -47,7 +47,7 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 
 - **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. [Results](results/AGENT-EVAL.md), with every answer and its cost.
 - **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
-- **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)).
+- **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)). We reported four more, each with a reproduction run on GitHub Actions and the line in Relate's source it comes from ([all five](#everything-we-reported-to-relate)).
 
 ## Try it on the live site
 
@@ -524,6 +524,18 @@ We reported it with the cause and a diff as [relatedb/relate#1227](https://githu
 | **Workaround** | Set `RELATE_LOAD_THREADS=1` in the child before it connects, or use the `spawn` start method. STOWAWAY builds with `spawn`. Notes and the diff in [`docs/upstream/`](docs/upstream) |
 
 </details>
+
+### Everything we reported to Relate
+
+Each report has a script that reproduces it on GitHub Actions, the line in Relate's source it comes from, and a search for duplicates first.
+
+| Issue | What we found | Where it stands |
+| --- | --- | --- |
+| [#1227](https://github.com/relatedb/relate/issues/1227) | A process forked after a store has loaded hangs forever in its first `connect` | Fixed: the Relate team merged [#1410](https://github.com/relatedb/relate/pull/1410) on 8 December |
+| [#1449](https://github.com/relatedb/relate/issues/1449) | `EXPLAIN` and `PROFILE` show a POINT index seek as a `NodeByLabelScan`, with notices that don't apply | Fixed on Relate's `main` by [#1511](https://github.com/relatedb/relate/pull/1511) on 9 December, not yet in a release; we re-ran the reproduction on `main` to confirm it, which turned up #1580 |
+| [#1567](https://github.com/relatedb/relate/issues/1567) | Relate 1.6 converts a 1.5.0 store on a writable open that commits nothing, so 1.5.0 can no longer read it | The Relate team agreed that a session that commits nothing shouldn't rewrite a store, and is writing a new ADR with our branch and test as input. STOWAWAY opens its stores read-only, and `stowaway verify` explains a converted store |
+| [#1580](https://github.com/relatedb/relate/issues/1580) | Since 1.6.0, `PROFILE` of a `count()` over an index seek reports the seek's rows as 1, with an estimation-miss notice that doesn't apply | Reported on 10 December |
+| [#1581](https://github.com/relatedb/relate/issues/1581) | The CLI's `--param` turns an integer below the 64-bit minimum into a FLOAT, while one above the maximum is refused | Reported on 10 December |
 
 ## Results
 

@@ -15,7 +15,7 @@ export function SeenOne({ name }: { name?: string }) {
     <Card>
       <section aria-labelledby={id}>
         <VStack gap={3}>
-          <Heading level={2} id={id}>{name ? `Think you've seen ${name}?` : "Think you've seen one?"}</Heading>
+          <Heading level={4} accessibilityLevel={2} id={id}>{name ? `Think you've seen ${name}?` : "Think you've seen one?"}</Heading>
           <ol className="seen-steps">{STEPS.map((s) => <li key={s}><Text>{s}</Text></li>)}</ol>
           <Text color="secondary">Then tell your country's plant-protection office (find yours on the <A href="https://www.ippc.int/en/countries/">IPPC country pages</A>) or its environment agency. You can also share the photo on <A href="https://www.inaturalist.org">iNaturalist</A>, where people help name it.</Text>
         </VStack>

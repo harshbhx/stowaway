@@ -2,6 +2,7 @@
 
 ## Unreleased (v4)
 
+- **Docs a judge can follow, and a feedback channel for every list**: a "For judges" page first in the docs sidebar, pages for the ablation and impact count, the agent A/B test, the official-list check, the early signals and the privacy of the two server routes, a link check in the docs build, and an "Is this list right for your country? Tell us" link under the watch list and the overview's top 10 that opens a pre-filled GitHub issue form (`.github/ISSUE_TEMPLATE/list-feedback.yml`).
 - **"What if this route closed?" on the map of routes**: pick a route into a place and Relate ranks the place's list, sets that route to zero, ranks it again and puts it back, in one statement (`queries/close_route.cypher`); the page shows the top 10 before and after, who drops out and who moves up, and that the graph is unchanged.
 - **The start page tells one story** (DESIGN.md 5.1).
   - The fold centres the question over the globe, which rises from the foot of the screen and draws the live routes into your country, with one action: your place and its list.

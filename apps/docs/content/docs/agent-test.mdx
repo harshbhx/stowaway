@@ -1,0 +1,48 @@
+---
+title: The agent A/B test
+description: Does giving Claude STOWAWAY's graph tools help it answer a biosecurity officer's questions? 24 questions, three arms, one run, with its caveats.
+---
+
+<Callout type="info" title="Exploratory, run once">
+Defined after the registered test, run once on 9 December 2026 with Claude Sonnet 5.5. It tests whether the tools help an agent, not whether the forecasts are right: that is the [registered test](/docs/results).
+</Callout>
+
+## Result
+
+24 questions an officer could ask, each answered three ways by the same model with the same prompt and loop. Only the tools differ.
+
+| Arm | Passed | Tool calls per question | Cost per question |
+| --- | --- | ---: | ---: |
+| **graph**: the 13 STOWAWAY tools | **24/24** (95% interval 86% to 100%) | 2.9 | $0.243 |
+| **flat**: the same records as tables and one filter tool | 15/24 (63%, 43% to 79%) | 4.7 | $0.953 |
+| **none**: no tools, the model's own knowledge | 3/24 (13%, 4% to 31%) | 0.0 | $0.176 |
+
+By kind of question:
+
+| Kind | Questions | graph | flat | none |
+| --- | ---: | ---: | ---: | ---: |
+| Route model: what the learned routes say (watch lists, where a species goes next, routes in, a what-if) | 9 | 9/9 | 0/9 | 0/9 |
+| Connected records: facts that join places, species and years | 7 | 7/7 | 7/7 | 0/7 |
+| Single records: one look-up or one count | 8 | 8/8 | 8/8 | 3/8 |
+
+The graph arm spent $1.37 of an $8.00 cap for the whole run. The flat arm cost about four times the graph arm per question.
+
+## How it is graded
+
+The questions and their gold answers are in [`apps/web/eval/questions.json`](https://github.com/harshbhx/stowaway/blob/main/apps/web/eval/questions.json); each gold answer was computed on the graph with the agent's own tools, and a test checks the file still matches the graph. Grading is automatic with no model judge: the reply's last line `ANSWER: ...` is matched by scientific name, common name or alias; top-k questions need enough of the top k, sets must be exact, numbers must be within the stated tolerance, and a reply with no `ANSWER` line fails. The harness has 44 tests and a dry run.
+
+## Caveats, as the file states them
+
+- The questions, wording and grading rules are ours, written by the people who built STOWAWAY.
+- On the route-model questions the gold answer is STOWAWAY's own ranking, so they measure whether an agent can reproduce what the routes say, not whether the ranking is right. How often it is right is the registered back-test: most picks miss.
+- The flat arm has the data but a simple tool (filter and count, no joins). An agent with SQL over the same tables could answer more of the connected-records questions; it still would not have the learned routes.
+- The no-tools arm answers from memory, which may include records the graph lacks, or the reverse.
+- One run per question, so the intervals are wide and a model's answers vary between runs.
+
+Every question, answer and cost: [`results/AGENT-EVAL.md`](https://github.com/harshbhx/stowaway/blob/main/results/AGENT-EVAL.md); the transcripts are in `results/agent-eval.transcripts.json`. To re-run it on your own Anthropic key, from `apps/web`:
+
+```sh
+node --experimental-strip-types scripts/agent-eval.mts --max-usd 8
+```
+
+The tools themselves are on [Agents and MCP](/docs/agents).

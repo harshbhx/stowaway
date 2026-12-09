@@ -5,9 +5,10 @@
   "scripts": {
     "sync-brand": "node scripts/sync-brand.mjs",
     "dev": "node scripts/sync-brand.mjs && next dev --port 3001",
-    "build": "node scripts/sync-brand.mjs && next build",
+    "build": "node scripts/sync-brand.mjs && node scripts/check-links.mjs && next build",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",

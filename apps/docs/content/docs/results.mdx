@@ -55,6 +55,11 @@ Even at its best, 8 of every 100 top picks were recorded within ten years. A fir
 
 ## Reproduce
 
+Two ways, from the repository root:
+
 ```sh
-stowaway build && stowaway evaluate   # writes results/scorecard.json and results/RESULTS.md
+stowaway verify     # about a minute, committed files only: re-runs the test in Relate and checks every hash
+stowaway evaluate   # downloads FirstRecords, re-runs the whole back-test, rewrites results/scorecard.json and results/RESULTS.md
 ```
+
+Don't run `stowaway build` to check a result: it rebuilds the stores and changes their hashes. The numbers on this page are also in [For judges](/docs/judges), each with its file and command. What the model's parts add and what the lists would have caught are on [What earns the result](/docs/ablation); an outside check against official lists is on [Official watch lists](/docs/official-lists).

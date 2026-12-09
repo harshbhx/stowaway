@@ -1,0 +1,31 @@
+---
+title: Official watch lists
+description: STOWAWAY's lists checked against EPPO's pest lists and the EU's list of invasive alien species of Union concern. A mixed result, stated as it is.
+---
+
+<Callout type="warn" title="Mixed, and exploratory">
+Defined on 9 December 2026, after the registered test ran. It is not part of the pre-registration, changes no hashed file and reads only committed files. The result is mixed: better than both simple rules on EPPO's lists, worse than the neighbour rule on the EU's.
+</Callout>
+
+Biosecurity agencies keep official lists of the species they most want to keep out. Neither list below was used to build STOWAWAY. Two questions, asked of each list: of the species on the sealed 2023 lists, how many are on the official list for that place; and for each species an authority listed, was it already on STOWAWAY's list years before, in the sealed 2000 capsule (or 2010)? Each time the size rule and the neighbour rule are scored on the same places, groups and list lengths.
+
+## EPPO's A1, A2 and Alert lists
+
+EPPO's lists of plant pests are used by its 52 member countries in Europe, North Africa and Central Asia.
+
+- **Today.** The sealed lists hold **402 place-and-pest pairs** (56 distinct pests), against 297 for the neighbour rule and 304 for the size rule (26 and 31 distinct pests). Random picks would give about 39.
+- **Ahead of the listing.** Few pests qualify and the counts are small: from 2000, 3 in a top 20 against 1 for the size rule and 0 for the neighbour rule; from 2010, 5 against 0 and 0.
+
+## The EU's list of invasive alien species of Union concern
+
+Regulation (EU) No 1143/2014; 114 species, added in 2016, 2017, 2019, 2022 and 2025, binding on all 27 member states.
+
+- **Ahead of the listing (the main test).** From records up to 2000, STOWAWAY's top 20 named **13 of the 100** species the EU listed from 2016 on for at least one member state, against 19 for the neighbour rule and 5 for the size rule. From 2010: 17, against 18 and 5. In a top 100 (2000): 41, against 27 and 20.
+- **They name different species.** Only the graph named 7 (for example *Orconectes limosus*, *Threskiornis aethiopicus*, *Pistia stratiotes*); only the neighbour rule named 12, mostly species already spread through Europe and flagged for the last few member states.
+- **Today.** The sealed lists hold 133 Union-list place-and-species pairs (42 species), fewer than the neighbour rule (147) and more than the size rule (116); random picks would give about 7. All three are far above chance; the graph is not closer to the Union list than the neighbour rule.
+
+## How to read it
+
+The main list length (20, the list the site shows), the main capsule (2000, a registered test year) and the bar (at least one member state) were fixed before any number was computed. Official lists record what authorities chose to regulate, not what arrived, and a species can be on a list for reasons the graph cannot see. Treat this as one outside check, not a second back-test.
+
+Every match and miss: [`results/VALIDATION.md`](https://github.com/harshbhx/stowaway/blob/main/results/VALIDATION.md). Re-run it with `stowaway validate` (under a minute; about 20 seconds on a laptop).

@@ -41,6 +41,7 @@ import { Term, Tip } from "../ui/Term";
 import type { WatchRow } from "../engine/types";
 import { useQuick } from "../ui/QuickBoard";
 import { ShortlistButton } from "../ui/ShortlistButton";
+import { FeedbackLink } from "../ui/app/FeedbackLink";
 import { GROUP_NAME, GroupToken } from "../ui/app/SpeciesList";
 import { GROUP_PAINT } from "../ui/paints";
 import { CountUp } from "../fx/CountUp";
@@ -327,6 +328,7 @@ export function Dashboard() {
                   </List>
                 </div>
               )}
+              {!!shown?.length && target && <FeedbackLink place={target.name} year={TODAY} group={null} padded />}
             </VStack>
           </Card>
 

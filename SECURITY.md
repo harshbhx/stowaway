@@ -3,7 +3,7 @@
 STOWAWAY runs in the browser: no accounts, and the records, the graph and every query stay in your tab. The site is static files on Cloudflare, plus two server routes in one Cloudflare Worker ([`apps/web/worker/`](apps/web/worker)):
 
 - `/api/claude` lets Claude answer on the Ask page and in Ask Pip with the site's own Anthropic key. When you ask Claude, your question and the compact results of the tools it calls go to Anthropic. With your own key, they go from your browser straight to `api.anthropic.com` instead, and the site sees nothing.
-- `/api/pulse` keeps a few anonymous counts for the current week: how many lists were opened, and which places' lists were opened most. When you open a place's list on the overview or the watch list, the page sends that place's id, at most once a day per place, with no id of any kind. A browser that sends Global Privacy Control or Do Not Track sends nothing.
+- `/api/pulse` keeps a few anonymous counts for the current week: how many lists were opened, which places' lists were opened most, and how many questions Claude answered on the site's key (and how many of those came from the cache). When you open a place's list on the overview or the watch list, the page sends that place's id, at most once a day per place, with no id of any kind. A browser that sends Global Privacy Control or Do Not Track sends nothing. The counts and the cache of Claude's answers live in one Cloudflare KV namespace, bound as `PULSE`.
 
 The Claude route is kept narrow:
 

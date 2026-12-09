@@ -1,0 +1,47 @@
+---
+title: Privacy and the server routes
+description: What the site sends and keeps. Two server routes, /api/claude and /api/pulse, one KV namespace, and the daily live-score job.
+---
+
+STOWAWAY runs in the browser: no accounts, no analytics script, and the records, the graph and every query stay in your tab. The site is static files on Cloudflare plus **two server routes** in one Worker ([`apps/web/worker/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/worker)). Nothing else on the site talks to a server of ours. [`SECURITY.md`](https://github.com/harshbhx/stowaway/blob/main/SECURITY.md) says the same in the repository, and how to report a problem.
+
+| Route | What it is for | What it sends or keeps |
+| --- | --- | --- |
+| `/api/claude` | Claude answers on the Ask page and in Ask Pip, on the site's own Anthropic key | Your question and the compact results of the tools Claude calls go to Anthropic. A successful reply is cached for 7 days. Nothing is logged |
+| `/api/pulse` | A few anonymous weekly counts, so the start page can say what others are looking at | The id of the place whose list you opened, at most once a day per place per browser, and nothing at all under Global Privacy Control or Do Not Track |
+
+With your own Anthropic key, questions go from your browser straight to `api.anthropic.com`, past the site and its cache.
+
+## `/api/claude`: Claude on the site's key
+
+Source: [`worker/claude.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/worker/claude.ts). The route is kept narrow:
+
+- It sends only the site's own system prompt and tools, never the caller's, so the key can't be used for other work.
+- It answers same-origin requests only, for two models (Claude Sonnet 5.5 and Haiku 5.5), with at most 60 messages and 400 KB per request and `max_tokens` fixed at 2048.
+- It is rate-limited to 20 requests a minute per visitor and 240 a minute for the whole site.
+- It logs no question and no answer.
+- **The 7-day answer cache.** A successful reply from Anthropic is kept in Cloudflare KV for 7 days, under the SHA-256 of the exact request (the model, the messages, the site's prompt and tools). Anyone who sends that exact request gets that reply; no one can list the cache or read it without the request. A reply from the cache spends nothing on the key, so it isn't charged to the rate limits.
+- The key is a Worker secret: not in the repository, in GitHub secrets or in the browser bundle.
+
+If the key is missing or refused, the built-in planner answers. The tools, the limits and the models are on [Agents and MCP](/docs/agents#the-sites-key).
+
+## `/api/pulse`: anonymous weekly counts
+
+Source: [`worker/pulse.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/worker/pulse.ts) and, in the browser, [`src/lib/pulse.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/lib/pulse.ts).
+
+- **What the page sends.** When a place's list is shown on the overview or the watch list, the page sends that place's id, at most once a day per place in a browser, with no cookie and no id of any kind. A browser that sends Global Privacy Control or Do Not Track sends nothing.
+- **What the route accepts.** Exactly `{"kind":"list","place":<id>}`, for one of the 267 places in the graph, at most 256 bytes, same-origin only, rate-limited per visitor.
+- **What is stored.** One KV key a week holding counts and place ids: lists opened, the places opened most, and how many questions Claude answered on the site's key and how many of those came from the cache. No IP, user agent, question, cookie or id. The IP is seen only by the rate limiter, which counts in memory for a minute. A week's counts expire eight weeks after their last write.
+- **A floor, not a tally.** KV has no atomic increment, so counts are batched in the Worker and written with a read-modify-write. A few can be lost when two writes meet. If KV is missing or fails, the route answers zeros and the rest of the site doesn't notice.
+
+## One KV namespace: `PULSE`
+
+Both the cache of answers and the weekly counts live in one Cloudflare KV namespace bound as `PULSE` ([`wrangler.jsonc`](https://github.com/harshbhx/stowaway/blob/main/wrangler.jsonc)). It is already in the Cloudflare account the site runs on, so it needs no new account or secret. Its free plan allows about 1,000 writes a day and one write a second per key, which is why counts are batched into one weekly key. The reasoning, and the alternatives that were turned down, are decision D54 in [`docs/DECISIONS.md`](https://github.com/harshbhx/stowaway/blob/main/docs/DECISIONS.md) (D51 for the Claude route).
+
+## The daily live-score job
+
+A GitHub Actions job, not part of the site, asks GBIF's public API each day how the sealed forecasts are doing and commits two results files. It uses no secret and sends nothing about visitors. See [Early signals](/docs/live-signals).
+
+## What never leaves your tab
+
+The records, the graph, every Cypher query and its results, your shortlist and, with your own key, the key itself. The site loads its fonts from itself and calls no map or analytics service.

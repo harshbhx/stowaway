@@ -135,7 +135,7 @@ These are the numbers the README, the Devpost text and the site's start page sta
 | SHA-256 of the store the forecast was sealed against | `1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d` | `data/stowaway.rl` itself; `data/BUILD.json` `sha256` | `stowaway verify`, or `sha256sum data/stowaway.rl` |
 | Sealed lists and picks, for 2024 to 2033 | 1,068 lists, 18,319 picks | `results/forecasts-2023.json` `lists` | `pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes) |
 | Checks in `stowaway verify` | 16 | `pipeline/stowaway/verify.py` | `stowaway verify` (its summary box) |
-| Pipeline tests | 230 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
+| Pipeline tests | 239 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
 <!-- facts:end -->
 
 **A second implementation checks the first.** [`pipeline/tests/test_oracle.py`](pipeline/tests/test_oracle.py) re-derives the watch list, the route strengths and the published hits per 100 in plain Python from the raw first records, with no Cypher logic, and must agree with `queries/watchlist.cypher` and `queries/learn/` run in Relate (scores to 1e-9). [`scripts/sabotage.py`](scripts/sabotage.py) breaks seven of the model's guards on a copy and shows which tests notice: [the table](https://stowaway.byharsh.cv/docs/sabotage).

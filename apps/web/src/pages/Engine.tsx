@@ -112,7 +112,7 @@ export function Engine() {
   if (!info)
     return (
       <>
-        <PageHead kind={kind} title="The engine room" context={[{ icon: Bolt, label: "Relate 1.5.0 as WebAssembly, in a worker in this tab" }]}>{lede}</PageHead>
+        <PageHead kind={kind} title="The engine room" context={[{ icon: Bolt, label: "Relate as WebAssembly, in a worker in this tab" }]}>{lede}</PageHead>
         <div className="wrap"><Loader /></div>
       </>
     );

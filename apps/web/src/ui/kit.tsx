@@ -1,7 +1,8 @@
 // STOWAWAY's own parts. DESIGN.md lists each one, what it is for and where its pattern comes from.
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
+import { Card } from "@astryxdesign/core/Card";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -23,21 +24,78 @@ export function A(props: LinkProps) {
 }
 
 /* ------------------------------------------------------------------ page furniture */
-/** The head of a page: its name, one sentence, and whatever the page is steered with. */
-export function PageHead({ title, children, end, controls }: { title: ReactNode; children?: ReactNode; end?: ReactNode; controls?: ReactNode }) {
+type IconType = ComponentProps<typeof Icon>["icon"];
+
+/** One fact of a page's context: what it is about (a place, a species), when (the year the records run to), and how
+ *  much (the scope). Said quietly under a page's title, the same way on every page (DESIGN.md section 5). */
+export interface ContextItem {
+  icon?: IconType;
+  label: ReactNode;
+}
+
+/** The line under a page's title that says where and when its answer is about, as short facts. */
+export function PageContext({ items }: { items: (ContextItem | null | false | undefined)[] }) {
+  const shown = items.filter((x): x is ContextItem => !!x);
+  if (!shown.length) return null;
+  return (
+    <ul className="page-context" aria-label="What this page is about">
+      {shown.map((c, i) => (
+        <li key={i}>
+          {c.icon && <Icon icon={c.icon} size="sm" color="inherit" />}
+          <span>{c.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The head of a site page (the scorecard, the engine room), in the same grammar as an app page's header: the
+ *  section it belongs to above the title, one or two sentences on what it is for, the facts it is about, its actions
+ *  at the end of the title's row, and whatever it is steered with. */
+export function PageHead({ title, children, end, controls, kind, context }: { title: ReactNode; children?: ReactNode; end?: ReactNode; controls?: ReactNode; kind?: ContextItem; context?: (ContextItem | null | false | undefined)[] }) {
   return (
     <div className="page-head">
       <div className="wrap">
         <VStack gap={4}>
-          <HStack gap={4} vAlign="center" hAlign="between" wrap="wrap">
-            <Heading level={1} type="display-3">{title}</Heading>
-            {end}
+          <HStack gap={4} vAlign="end" hAlign="between" wrap="wrap">
+            <VStack gap={2}>
+              {kind && (
+                <span className="page-kind">
+                  {kind.icon && <Icon icon={kind.icon} size="sm" color="inherit" />}
+                  {kind.label}
+                </span>
+              )}
+              <Heading level={1} type="display-3">{title}</Heading>
+            </VStack>
+            {end && <HStack gap={2} wrap="wrap">{end}</HStack>}
           </HStack>
           {children && <div className="lede"><Text type="large" color="secondary" weight="normal">{children}</Text></div>}
+          {context && <PageContext items={context} />}
           {controls}
         </VStack>
       </div>
     </div>
+  );
+}
+
+/** Where to go from the end of a page: a title, a sentence and two or three ways on. On the site's pages it is the
+ *  start page's closing card (one soft light); on an app page a quiet row with a hairline above it. */
+export function NextSteps({ title, children, actions, quiet = false }: { title: ReactNode; children?: ReactNode; actions: ReactNode; quiet?: boolean }) {
+  const body = (
+    <VStack gap={4}>
+      <VStack gap={1}>
+        <Heading level={2} type={quiet ? undefined : "display-3"}>{title}</Heading>
+        {children && <Text color="secondary">{children}</Text>}
+      </VStack>
+      <HStack gap={2} wrap="wrap">{actions}</HStack>
+    </VStack>
+  );
+  return quiet ? (
+    <nav className="next-quiet" aria-label="Next">{body}</nav>
+  ) : (
+    <nav className="next-card" aria-label="Next">
+      <Card padding={6}>{body}</Card>
+    </nav>
   );
 }
 

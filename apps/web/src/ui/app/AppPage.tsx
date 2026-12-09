@@ -18,6 +18,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, Check } from "../icons";
+import { PageContext, type ContextItem } from "../kit";
 import { sectionFor } from "./pages";
 import { useScrollMemory } from "./scroll";
 
@@ -52,11 +53,15 @@ export function AppPage({
   back,
   busy,
   source,
+  context,
 }: {
   title: ReactNode;
   /** A way back, above the title: to the visitor's own place when a page shows another */
   back?: { label: string; href?: string; onClick?: () => void };
   description?: ReactNode;
+  /** Where and when the page's answer is about, as short facts under the description: the place, the year the
+   *  records run to, the scope (ui/kit.tsx PageContext) */
+  context?: (ContextItem | null | false | undefined)[];
   /** Buttons at the end of the title row: what you can do with the whole page */
   actions?: ReactNode;
   /** What the page is steered with: year, group, place */
@@ -105,6 +110,7 @@ export function AppPage({
               )}
               <div className="page-title"><Heading level={1}>{title}</Heading></div>
               {description && <Text type="body" color="secondary">{description}</Text>}
+              {context && <PageContext items={context} />}
             </VStack>
           </StackItem>
           {actions && <HStack gap={2} wrap={isNarrow ? "wrap" : "nowrap"}>{actions}</HStack>}

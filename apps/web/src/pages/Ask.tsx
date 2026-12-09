@@ -145,7 +145,7 @@ export function Ask() {
       update(id, (t) =>
         e.type === "step"
           ? { ...t, waitFrom: e.step.status === "running" ? t.waitFrom : now, items: t.items.some((i) => i.type === "step" && i.step.id === e.step.id) ? t.items.map((i) => (i.type === "step" && i.step.id === e.step.id ? { type: "step", step: e.step } : i)) : [...t.items, { type: "step", step: e.step }] }
-          : e.type === "note" ? { ...t, waitFrom: now, items: [...t.items, { type: "note", text: e.text }] }
+          : e.type === "note" ? { ...t, waitFrom: now, items: [...t.items, { type: "note", text: extract(e.text).text }] }
           : e.type === "ui" ? { ...t, ui: e.message }
           : { ...t, answer: shown, ui: raw !== null ? parse(raw) : t.ui, ms: now - t0 },
       );

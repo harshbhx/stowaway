@@ -1,0 +1,54 @@
+---
+title: The oracle, and broken on purpose
+description: A plain-Python re-derivation of the watch list, the routes and the published hits per 100 that must agree with the Cypher, and a table of seven deliberate breakages showing which tests catch each.
+---
+
+## The plain-code oracle
+
+A test is only worth trusting if it can fail. `pipeline/stowaway/oracle.py` is a second, independent implementation of the model in ordinary Python: dicts, loops and `math`, no Cypher logic, no code shared with `model.py` or `queries/`. It reads only raw facts from the committed stores, with the most basic Cypher there is (which species was first recorded in which place in which year, which sub-region a place is in, and the stored `ROUTE` edges), and the model's numbers are written out again in it. [`pipeline/tests/test_oracle.py`](https://github.com/harshbhx/stowaway/blob/main/pipeline/tests/test_oracle.py) then requires it to agree with Relate:
+
+| What the oracle recomputes | Against | How close |
+| --- | --- | --- |
+| The watch list for 9 place, year and group cases (Spain 2000 insects, the places with the fewest records, one with no group filter, one finer group, today's 2023 list) | `queries/watchlist.cypher`, run through `relate-db` on the sealed capsule | Same species in the same order; scores within 1e-9 |
+| The route strength `q` of every kept route, for the 1990, 2000 and 2010 capsules, from the capsule's own first records | The stored `ROUTE` edges | Same routes; `q` within 1e-9 |
+| The same routes, by running `queries/learn/` again from nothing but the raw records (including every record after the capsule year) | The stored `ROUTE` edges | Same routes; `q` within 1e-9 |
+| Hits per 100 picks for the registered test, 1990 (8.17) and 2000 (5.53): the places scored, the top 100 of each list, and what was first recorded in the next ten years | `results/scorecard.json` | Same places; within 1e-9 |
+
+Run it with `pytest pipeline/tests/test_oracle.py`. The stores are opened read-only.
+
+## Broken on purpose
+
+Seven guards of the model, each broken in a temporary copy of the repository (the committed files are never touched), then the tests run against the broken copy. "Existing tests" are the store and model tests that were there before the oracle; "Oracle tests" are `test_oracle.py`. A breakage that nothing catches would be a finding, not a pass.
+
+{/* sabotage:start */}
+
+| # | Broken on purpose | What the guard protects | Existing tests | Oracle tests |
+| --- | --- | --- | --- | --- |
+| 1 | Drop the already-recorded check (`queries/watchlist.cypher`) | A watch list must never offer a species the place already has. | 1 fail: verify reproduces the registered result | 9 fail: the full store gives the same list as the sealed capsule; watch list oracle agrees with the cypher |
+| 2 | Let routes learn from records after the capsule year (`queries/learn/03_one_group.cypher`) | A capsule's routes are learned from the ten years before it and nothing later (no leaking the future into a forecast). | none: nothing fails | 1 fail: the learning cypher rerun on the raw facts gives the stored routes |
+| 3 | Ignore the as-of year when scoring (`queries/watchlist.cypher`) | A past list uses only what was recorded by its year, even when the store holds later records. | none: nothing fails | 1 fail: the full store gives the same list as the sealed capsule |
+| 4 | Ignore the species group (`queries/watchlist.cypher`) | A route only carries species of its own group (an insect route is not evidence for a plant). | 1 fail: verify reproduces the registered result | 10 fail: the full store gives the same list as the sealed capsule; watch list oracle agrees with the cypher |
+| 5 | Flip the recency weight (`queries/watchlist.cypher`) | A species that reached a source place in the last 20 years counts in full; an old arrival counts 0.3. | 1 fail: verify reproduces the registered result | 10 fail: the full store gives the same list as the sealed capsule; watch list oracle agrees with the cypher |
+| 6 | Remove the spread tie-break (`queries/watchlist.cypher`) | Where no route separates two species, the more widespread one ranks first. | 1 fail: verify reproduces the registered result | 10 fail: the full store gives the same list as the sealed capsule; watch list oracle agrees with the cypher |
+| 7 | Remove the sub-region test from the native flag (`queries/watchlist.cypher`) | A widespread, old species never recorded anywhere in the place's sub-region is probably native there, so it is flagged and ranked last. | 1 fail: verify reproduces the registered result | 10 fail: the full store gives the same list as the sealed capsule; watch list oracle agrees with the cypher |
+
+{/* sabotage:end */}
+
+**A finding.** Breakages 2 and 3 were not caught by any test that existed before the oracle: nothing re-ran the route-learning Cypher (the tests only read its stored output), and the watch list was only ever run on sealed capsules, which hold no later records to leak. Two tests were added for them: one runs `queries/learn/` again from nothing but the raw records, every one up to 2023 included, and compares the routes with the stored ones; the other runs the watch list on the full store, where later records exist.
+
+Regenerate the table, and this page, with:
+
+```bash
+python scripts/sabotage.py --write-docs
+```
+
+It takes about ten minutes and needs the same Python environment as the tests. `python scripts/sabotage.py --only 2 5` runs just those breakages.
+
+## What each guard protects
+
+- **The already-recorded check** keeps a watch list about the future: a species a place already has is not a prediction.
+- **Learning only from the ten years before the capsule** is what makes a back-test honest. If a capsule's routes could see later records, the registered test would be grading the model on answers it had been shown.
+- **The as-of year in scoring** matters when the store holds later records (the full store does; a sealed capsule cannot, which is why sealing is a second defence).
+- **The group filter** stops an insect route from counting as evidence for a plant.
+- **The recency weight** is the model's one idea about time: a species spreading now counts for more than one that has been in a place for decades.
+- **The spread tie-break** and **the native flag** decide order where routes do not: the more widespread species first, and species that are probably native to the place last.

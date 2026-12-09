@@ -203,6 +203,9 @@ jobs:
         run: node scripts/run-doc-commands.mjs --check
       - name: Run them
         run: node scripts/run-doc-commands.mjs
+      - name: No documented command changed a committed file (the stores, the sealed results, the hashed docs)
+        if: always()
+        run: git diff --exit-code --stat
 
   rebuild:
     name: Rebuild from source and re-run the test

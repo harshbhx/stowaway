@@ -10,7 +10,7 @@ Pick the row that fits; each section below has the commands.
 | [Use it](#open-the-site) | Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv) | A browser |
 | [Check the result](#check-the-result) | `stowaway verify` | Python 3.10 or later |
 | [Skip every install](#or-open-it-in-a-codespace) | Open a Codespace | A GitHub account |
-| [Query the graph](#query-the-committed-file-with-the-relate-cli) | `relate -d data/stowaway.rl …` | The Relate CLI 1.5.0 |
+| [Query the graph](#query-the-committed-file-with-the-relate-cli) | `relate -d data/stowaway.rl --read-only …` | The Relate CLI 1.5.0 |
 | [Give an agent the graph](#give-an-agent-the-graph) | `relate serve --mcp stdio …`, or STOWAWAY's own MCP server | The Relate CLI, or Node 22.18+ and pnpm |
 | [Rebuild everything](#rebuild-everything-from-source) | `stowaway all` | Python 3.10+, the Relate CLI and a network; Node 22.18+ and pnpm for the site |
 
@@ -60,8 +60,10 @@ CI builds the same container and runs `stowaway verify` and the unit tests insid
 
 ```sh title="Terminal"
 curl -sSfL https://relatedb.ai/install.sh | bash
-relate --version   # Relate v1.5.0
+relate --version   # Relate 1.5.0 or later: the installer fetches the newest release
 ```
+
+The installer fetches the newest Relate; the pipeline pins 1.5.0 through `relate-db`. Every query here opens the committed files with `--read-only`: a newer Relate that opens a store for writing upgrades its file format, which the pinned library can then no longer read (and `stowaway verify` fails on the changed bytes).
 
 On Windows, use WSL or the Codespace.
 
@@ -83,14 +85,14 @@ cd stowaway
 The Asian tiger mosquito's first records, oldest first:
 
 ```sh title="Terminal"
-relate -d data/stowaway.rl --param name="Aedes albopictus" \
+relate -d data/stowaway.rl --read-only --param name="Aedes albopictus" \
   "MATCH (t:Taxon {name: \$name})-[r:RECORDED_IN]->(p:Region) RETURN p.name, r.year ORDER BY r.year LIMIT 10"
 ```
 
 Spain's insect watch list as of 2000, with the same query file the site uses:
 
 ```sh title="Terminal"
-relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
+relate -d data/stowaway.rl --read-only --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
 ```
 

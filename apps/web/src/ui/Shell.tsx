@@ -1,37 +1,30 @@
 // The two frames the site stands in. The marketing pages (the start page, the judges' pages) have a clean
 // top bar with the links in the centre. The app (overview, map, lists, species, Ask, shortlist) has a sidebar:
 // the visitor's place at the top, the views under it, and the graph's status at the bottom.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { AppShell } from "@astryxdesign/core/AppShell";
-import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { MobileNav } from "@astryxdesign/core/MobileNav";
-import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
-import { Switch } from "@astryxdesign/core/Switch";
+import { SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { Text } from "@astryxdesign/core/Text";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { Pip } from "./pip/Pip";
-import { usePipPrefs } from "./pip/prefs";
-import { localShortlist } from "../agent/shortlist";
-import { EngineCard, ProgressLine } from "./app/Progress";
-import { useHome } from "../lib/place";
+import { ProgressLine } from "./app/Progress";
+import { AppSidebar } from "./app/Sidebar";
 import { A } from "./kit";
 import { BrandMark, Mark } from "./Mark";
-import { PickerWait, PlacePicker } from "./controls";
-import { Book, Bookmark, Github, Home, Moon, Shield, Sun, Trail } from "./icons";
+import { Github, Home, Moon, Sun } from "./icons";
 import { Companion } from "./pip/Companion";
-import { SECTIONS } from "./app/pages";
 import { useMode } from "./theme";
 
 export const REPO = "https://github.com/harshbhx/stowaway";
 
-function ModeButton() {
+export function ModeButton() {
   const { mode, toggle } = useMode();
   return <IconButton label={`Switch to ${mode === "dark" ? "light" : "dark"} mode`} variant="ghost" size="sm" icon={<Icon icon={mode === "dark" ? Sun : Moon} />} onClick={toggle} />;
 }
@@ -120,68 +113,9 @@ function SiteFooter() {
 }
 
 /* ------------------------------------------------------------------ the app frame */
-/** Pip can be turned off here; the page notes keep their words, and each one closes on its own. */
-function PipSwitch() {
-  const { on, setOn } = usePipPrefs();
-  return (
-    <div className="side-pip">
-      <Pip size={28} />
-      <Switch size="sm" label="Pip, the guide" labelPosition="start" labelSpacing="spread" width="100%" value={on} onChange={setOn} />
-    </div>
-  );
-}
-
-const APP_NAV = SECTIONS.slice(0, 5);
-
 export function AppFrame({ children }: { children?: ReactNode }) {
-  const { pathname, search } = useLocation();
-  const navigate = useNavigate();
-  const { id, places, setHome } = useHome();
-  // picking a place in the sidebar makes it the visitor's place and drops any place the address carried
-  const pickHome = (next: number) => {
-    setHome(next);
-    const sp = new URLSearchParams(search);
-    if (sp.has("place") || sp.has("from")) {
-      sp.delete("place");
-      sp.delete("from");
-      sp.delete("reveal");
-      navigate({ pathname, search: sp.toString() }, { replace: true });
-    }
-  };
-  const short = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
-  const on = (href: string, match?: string[]) => (match ?? [href]).some((m) => pathname.startsWith(m));
-  const nav = (
-    <SideNav
-      header={<SideNavHeading icon={<BrandMark size={24} />} heading="STOWAWAY" headingHref="/" />}
-      topContent={
-        <div className="side-place">
-          {places && id != null ? <PlacePicker places={places} value={id} onChange={pickHome} label="Your place" /> : <PickerWait label="Your place" />}
-        </div>
-      }
-      footer={
-        <div className="side-foot">
-          <EngineCard />
-          <PipSwitch />
-          <div>
-            <SideNavItem size="sm" label="For judges" href="/judges" icon={<Icon icon={Shield} size="sm" />} isSelected={false} />
-            <SideNavItem size="sm" label="User guide" href="/docs/guide" icon={<Icon icon={Book} size="sm" />} />
-          </div>
-        </div>
-      }
-      footerIcons={<HStack gap={1}><ModeButton /><IconButton label="Source on GitHub" variant="ghost" size="sm" icon={<Icon icon={Github} />} href={REPO} /></HStack>}
-    >
-      <SideNavSection title="This place">
-        {APP_NAV.slice(0, 3).map((n) => <SideNavItem key={n.href} label={n.label} href={n.href} icon={<Icon icon={n.icon} size="sm" />} isSelected={on(n.href, n.match)} />)}
-      </SideNavSection>
-      <SideNavSection title="Explore">
-        {APP_NAV.slice(3).map((n) => <SideNavItem key={n.href} label={n.label} href={n.href} icon={<Icon icon={n.icon} size="sm" />} isSelected={on(n.href, n.match)} />)}
-        <SideNavItem label="Shortlist" href="/shortlist" icon={<Icon icon={Bookmark} size="sm" />} isSelected={on("/shortlist")} endContent={short.length ? <Badge label={short.length} /> : undefined} />
-        <SideNavItem label="Agent's trail" href="/trail" icon={<Icon icon={Trail} size="sm" />} isSelected={on("/trail")} />
-      </SideNavSection>
-    </SideNav>
-  );
   return (
-    <AppShell sideNav={nav} height="fill" contentPadding={0}>
+    <AppShell sideNav={<AppSidebar />} height="fill" contentPadding={0}>
       <div id="content" className="app-main" tabIndex={-1}>
         <ProgressLine />
         {children ?? <Outlet />}

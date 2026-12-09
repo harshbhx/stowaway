@@ -1,0 +1,53 @@
+/* The app's sidebar (ui/app/Sidebar.tsx): the place switcher, two quiet groups of views, the graph's status and
+   the secondary links at the foot; folded, an icon rail; on a phone, the same structure as a drawer.
+   Same tokens as the rest: the surface ladder, hairlines, one lavender accent. */
+
+/* ---------------------------------------------------------------- the place switcher */
+.side-place { padding: 2px 0 6px; }
+.side-place .place-chip { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.place-code {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+  font-size: 10.5px; font-weight: 650; letter-spacing: 0.02em; line-height: 1;
+  color: var(--accent-2); background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.place-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.side-place.is-rail .place-name { display: none; }
+.side-place.is-rail .astryx-field, .side-place.is-rail .astryx-selector { width: 32px !important; min-width: 0; padding: 0 !important; gap: 0 !important; }
+.side-place.is-rail .astryx-selector > button { width: 100%; justify-content: center; padding: 0; }
+.side-place.is-rail .astryx-selector > .astryx-icon { display: none; }
+.side-place.is-rail .astryx-selector > button > span { flex: 1; min-width: 0; }
+.side-place.is-rail .place-chip { width: 100%; justify-content: center; }
+
+/* ---------------------------------------------------------------- the rows: where you are, at a glance */
+.astryx-side-nav-item { position: relative; }
+.astryx-side-nav-item[aria-current="page"] { background-color: color-mix(in srgb, var(--accent) 14%, transparent); }
+.astryx-side-nav-item[aria-current="page"]::before {
+  content: ""; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent-2);
+}
+.astryx-side-nav-item[aria-current="page"] .astryx-icon, .astryx-side-nav-item[aria-current="page"] > svg { color: var(--accent-2); }
+
+/* ---------------------------------------------------------------- the foot */
+.side-foot { display: grid; gap: 8px; }
+.side-secondary { display: grid; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
+.side-pip { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; }
+.side-pip-rail { display: grid; place-items: center; width: 36px; height: 32px; margin-inline: auto; border: 0; border-radius: 8px; background: none; cursor: pointer; opacity: 0.9; }
+.side-pip-rail[aria-pressed="false"] { opacity: 0.45; filter: grayscale(1); }
+.side-pip-rail:hover { background: var(--s3); }
+.side-pip-rail:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.side-ctl { display: flex; align-items: center; gap: 2px; width: 100%; }
+.side-ctl-gap { flex: 1; }
+.side-ctl.is-rail { flex-direction: column; gap: 4px; }
+.side-ctl.is-rail .side-ctl-gap { display: none; }
+
+/* ---------------------------------------------------------------- the graph's status */
+.engine { display: grid; gap: 10px; }
+.engine.is-busy, .engine.is-error { padding: 12px; border-radius: 10px; background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.engine.is-line { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 0 8px; color: var(--t2); }
+.engine.is-line .engine-more { margin-left: auto; }
+.engine.is-rail { place-items: center; min-height: 24px; padding: 0; background: none; box-shadow: none; }
+.engine-dot {
+  display: inline-block; width: 8px; height: 8px; margin-inline: 4px; border-radius: 50%; background: var(--accent-2);
+  animation: orb 1.8s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .engine-dot { animation: none; } }
+.side-place.is-rail .place-code { background: none; box-shadow: none; }

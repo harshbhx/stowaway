@@ -25,7 +25,8 @@ export function useTween(target: number, ms = 250): number {
     let raf = 0;
     let t = performance.now();
     const step = (at: number) => {
-      const k = 1 - Math.pow(0.4, (at - t) / ms);
+      // a frame's time can be earlier than the moment the effect ran: never step backwards (that read "-208%")
+      const k = 1 - Math.pow(0.4, Math.max(0, at - t) / ms);
       t = at;
       now.current += (target - now.current) * k;
       if (Math.abs(target - now.current) < 0.05) now.current = target;

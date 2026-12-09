@@ -6,7 +6,8 @@ import { expect, test } from "@playwright/test";
 import { expectAccessible, ready, watchConsole } from "./helpers";
 
 const SLOW = { timeout: 150_000 };
-const SHOTS = "C:/Users/Harshu/Code/hackathons/2026/12-reltaeee/plan-shots";
+// screenshots land in test-results/ unless PLAN_SHOTS names another folder
+const SHOTS = process.env.PLAN_SHOTS ?? "test-results/plan-shots";
 const QUERY = "MATCH (b:Region {id: 80})<-[r:RECORDED_IN]-(t:Taxon)\nWHERE r.year <= 2000\nRETURN count(t) AS species";
 
 test("a Plan link on a query strip opens the console on the Plan view", async ({ page }) => {
@@ -66,7 +67,9 @@ test("the Plan view names the index, opens an operator from the keyboard, and pa
 
 test("the Table tab still sits beside Plan", async ({ page }) => {
   await page.goto(`/engine?${new URLSearchParams({ cypher: QUERY, view: "plan" })}#console`);
-  await expect(page.getByRole("tab", { name: "Plan" })).toBeVisible(SLOW);
-  await page.getByRole("tab", { name: "Table" }).click();
-  await expect(page.getByRole("tabpanel", { name: "Table" }).locator("table")).toBeVisible();
+  // the console's own tabs: the engine room can draw another result panel further down
+  const con = page.locator("section[aria-labelledby=console]");
+  await expect(con.getByRole("tab", { name: "Plan" })).toBeVisible(SLOW);
+  await con.getByRole("tab", { name: "Table" }).click();
+  await expect(con.getByRole("tabpanel", { name: "Table" }).locator("table")).toBeVisible();
 });

@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 const pwFrom = process.env.PLAYWRIGHT_FROM
-  || 'C:/Users/Harshu/Code/hackathons/2026/12-reltaeee/stowaway/apps/web/package.json';
+  || path.join(root, 'apps', 'web', 'package.json');
 const { chromium } = createRequire(pwFrom)('@playwright/test');
 
 const url = (...p) => pathToFileURL(path.join(root, ...p)).href;

@@ -16,7 +16,7 @@ export interface Loaded {
 }
 
 /** Queries whose answer depends on a capsule's routes being loaded (their `asOf`). */
-const NEEDS_ROUTES = new Set<QueryName>(["watchlist", "routes_into", "hubs", "where_next", "list_sources"]);
+const NEEDS_ROUTES = new Set<QueryName>(["watchlist", "routes_into", "hubs", "where_next", "list_sources", "route_chains"]);
 
 /** Queries that write to the graph and undo it in the same statement: the what-if (a sighting) and closing a route.
  *  Each always runs. */

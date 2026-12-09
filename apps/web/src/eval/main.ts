@@ -8,8 +8,9 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { nodeHost } from "../engine/nodeHost";
 import { loadFlatTables } from "./flat";
-import { ARMS, runEval, type Arm } from "./harness";
-import { ApiError, anthropicClient, checkKey, fakeClient, PRICES, priceOf } from "./model";
+import { ALL_ARMS, ARMS, runEval, type Arm, type TaskResult } from "./harness";
+import { ApiError, anthropicClient, checkKey, fakeClient, PRICES, PRICES_AS_OF, priceOf } from "./model";
+import { PLACEBO_SEED, shuffleRoutes } from "./placebo";
 import { buildQuestions, type Question } from "./questions";
 import { writeOutputs, type RunMeta } from "./report";
 
@@ -63,8 +64,11 @@ function git(webDir: string): string {
 
 export async function main(o: MainOptions): Promise<number> {
   const graphDir = join(o.webDir, "public", "graph");
-  const core = JSON.parse(readFileSync(join(graphDir, "core.json"), "utf8")) as { store: { sha256: string } };
-  const host = nodeHost({ graphDir, wasmPath: createRequire(join(o.webDir, "package.json")).resolve("@relate/relate-wasm/relate_bg.wasm") });
+  const core = JSON.parse(readFileSync(join(graphDir, "core.json"), "utf8")) as { store: { sha256: string }; regions: unknown[] };
+  const wasmPath = createRequire(join(o.webDir, "package.json")).resolve("@relate/relate-wasm/relate_bg.wasm");
+  const host = nodeHost({ graphDir, wasmPath });
+  // the placebo arm: the same graph, its learned routes pointed at random places (placebo.ts), fixed seed
+  const placeboHost = o.arms.includes("placebo") ? nodeHost({ graphDir, wasmPath, routesTransform: (f) => shuffleRoutes(f, (core as { regions: unknown[] }).regions.length) }) : null;
 
   if (o.writeGold) {
     o.log("Computing the gold answers on the graph…");
@@ -110,6 +114,7 @@ export async function main(o: MainOptions): Promise<number> {
   const t0 = performance.now();
   const flat = o.arms.includes("flat") ? loadFlatTables(graphDir) : null;
   if (o.arms.includes("graph")) await host.ready();
+  if (placeboHost) await placeboHost.ready();
   o.log(`Ready in ${((performance.now() - t0) / 1000).toFixed(1)} s: ${questions.length} questions × ${o.arms.join(", ")} × ${o.reps} run(s), budget $${o.maxUsd} ($${o.taskCapUsd} per question per arm).`);
 
   const run = await runEval({
@@ -117,6 +122,7 @@ export async function main(o: MainOptions): Promise<number> {
     model: o.model,
     maxTokens: o.maxTokens,
     host: o.arms.includes("graph") ? host : null,
+    placeboHost,
     flat,
     taskCapUsd: o.taskCapUsd,
     timeoutMs: o.timeoutMs,
@@ -144,7 +150,8 @@ export async function main(o: MainOptions): Promise<number> {
     max_usd: o.maxUsd,
     task_cap_usd: o.taskCapUsd,
     key_check_usd: keyCheckUsd,
-    prices: { [o.model]: PRICES[o.model], per: "USD per million tokens" },
+    prices: { [o.model]: PRICES[o.model], per: "USD per million tokens", as_of: PRICES_AS_OF },
+    placebo_seed: o.arms.includes("placebo") ? PLACEBO_SEED : undefined,
     command: o.command,
   };
   const w = writeOutputs(out, meta, questions, run);
@@ -154,14 +161,37 @@ export async function main(o: MainOptions): Promise<number> {
 
   if (o.dryRun) {
     // the scripted model is an oracle on the graph arm and wrong on the others: anything else is a harness or grader bug
-    const bad = run.results.filter((r) => (r.arm === "graph" ? !r.pass || r.tool_calls.some((c) => !c.ok) : r.pass));
+    const bad = run.results.filter((r) => (r.arm === "graph" ? !r.pass || r.tool_calls.some((c) => !c.ok) : r.arm === "placebo" ? r.pass || r.tool_calls.some((c) => !c.ok) : r.pass));
     if (bad.length) {
       o.log(`Dry run FAILED: ${bad.map((r) => `${r.arm} ${r.id} (${r.status}${r.grade ? `, ${r.grade.detail}` : ""}${r.error ? `, ${r.error}` : ""})`).join("; ")}`);
       return 1;
+    }
+    if (o.arms.includes("graph") && o.arms.includes("placebo")) {
+      const diff = placeboDiffers(run.results);
+      o.log(`Placebo check: its tools returned different results from the graph's on ${diff.differ} of ${diff.compared} questions (same calls, same shapes, wrong places).`);
+      if (!diff.differ) {
+        o.log("Dry run FAILED: the placebo graph answered every call exactly like the real one.");
+        return 1;
+      }
     }
     o.log("Dry run OK: the oracle passed every question on the graph arm, the wrong answers failed every question on the others.");
   }
   return run.stopped && !run.stopped.startsWith("not run") ? 4 : 0;
 }
 
-export { ARMS };
+/** In a dry run both arms make the same reference calls: on how many questions did the placebo's tool results differ? */
+export function placeboDiffers(results: TaskResult[]): { compared: number; differ: number } {
+  const text = (r: TaskResult) =>
+    JSON.stringify(r.transcript.flatMap((m) => (Array.isArray(m.content) ? m.content.filter((b) => b.type === "tool_result").map((b) => b.content) : [])));
+  let compared = 0;
+  let differ = 0;
+  for (const g of results.filter((r) => r.arm === "graph")) {
+    const p = results.find((r) => r.arm === "placebo" && r.id === g.id && r.rep === g.rep);
+    if (!p) continue;
+    compared++;
+    if (text(g) !== text(p)) differ++;
+  }
+  return { compared, differ };
+}
+
+export { ARMS, ALL_ARMS };

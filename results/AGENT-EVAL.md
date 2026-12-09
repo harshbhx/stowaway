@@ -6,6 +6,8 @@
 
 The test ran with the 13 tools the agent had on 9 December. The 14th, `route_chains` ("how could this species get here"), was added afterwards and is not part of this test, so the site and the MCP server now offer 14.
 
+> **Placebo arm: added, not yet run.** The harness now also has a `placebo` arm (`--arms graph,flat,none,placebo`): the same 13 tools, prompt and grader on a graph whose learned routes are pointed from random places (src/eval/placebo.ts, seed 20261203). It has not been run with Claude, so nothing below includes it; the numbers on this page are the recorded run of 9 December and are unchanged.
+
 ## Result
 
 | Arm | Passed | Mean score | Tool calls per question | Tokens in / out (cache read) | Cost | Median time |

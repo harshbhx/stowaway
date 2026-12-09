@@ -3,6 +3,8 @@
 // ANSWER line), the same max_tokens, the same 12-round tool loop as the site, and tool results cut at the same
 // 9,000 characters. Only the tools differ:
 //   graph: the 13 STOWAWAY tools, from the same registry the site and the MCP server use, on the same graph;
+//   placebo: the same 13 tools with the same names, schemas, descriptions and system prompt, on a placebo graph whose
+//     learned routes are pointed at the wrong places (placebo.ts), a control for "any tool-shaped data helps";
 //   flat:  query_table over the same records as flat tables, without links, routes or scores (flat.ts);
 //   none:  no tools at all.
 import { SYSTEM, toolSpecs } from "../agent/claude";
@@ -14,17 +16,23 @@ import { answerLine, grade, type Grade } from "./grade";
 import { ApiError, callCeiling, costOf, type ApiRequest, type Block, type Message, type ModelClient, type ToolSpec } from "./model";
 import type { Question } from "./questions";
 
-export type Arm = "graph" | "flat" | "none";
+export type Arm = "graph" | "flat" | "none" | "placebo";
+/** The arms of the recorded run. The placebo arm is opt-in (--arms graph,flat,none,placebo). */
 export const ARMS: Arm[] = ["graph", "flat", "none"];
+export const ALL_ARMS: Arm[] = ["graph", "flat", "none", "placebo"];
 
 export const ARM_LABEL: Record<Arm, string> = {
   graph: "graph: the 13 STOWAWAY tools",
   flat: "flat: the same records as tables, one filter tool",
   none: "none: no tools, the model's own knowledge",
+  placebo: "placebo: the same 13 tools on a graph with shuffled routes",
 };
 
+const GRAPH_NOTE = "Tools in this session: STOWAWAY's graph tools, as listed.";
 export const TOOLS_NOTE: Record<Arm, string> = {
-  graph: "Tools in this session: STOWAWAY's graph tools, as listed.",
+  graph: GRAPH_NOTE,
+  /** word for word the graph arm's: the model is not told its tools are a control */
+  placebo: GRAPH_NOTE,
   flat:
     "Tools in this session: the graph and its tools (find_place, watch_list, route_evidence, run_cypher and the rest) are not available. " +
     "You have one tool, query_table, over the same records as flat tables (places, species, first records and GBIF records), without the graph's links, learned routes or scores. " +
@@ -43,7 +51,7 @@ export const systemFor = (arm: Arm) => `${SYSTEM}\n\n${TOOLS_NOTE[arm]}\n\n${EVA
 export const ADDED_AFTER_RUN = new Set(["how_it_could_get_here"]);
 
 export function toolsFor(arm: Arm): ToolSpec[] {
-  if (arm === "graph") return toolSpecs.filter((t) => !ADDED_AFTER_RUN.has(t.name));
+  if (arm === "graph" || arm === "placebo") return toolSpecs.filter((t) => !ADDED_AFTER_RUN.has(t.name));
   if (arm === "flat") return [{ name: FLAT_TOOL.name, description: FLAT_TOOL.description, input_schema: FLAT_TOOL.input_schema }];
   return [];
 }
@@ -97,6 +105,8 @@ export interface RunDeps {
   maxTokens: number;
   /** the graph, for the graph arm */
   host: AgentHost | null;
+  /** the graph with shuffled routes, for the placebo arm */
+  placeboHost?: AgentHost | null;
   /** the flat tables, for the flat arm */
   flat: FlatTables | null;
   /** one arm on one question may spend at most this */
@@ -133,7 +143,7 @@ function blank(q: Question, arm: Arm, rep: number): TaskResult {
 export const skipped = (q: Question, arm: Arm, rep: number, why: string): TaskResult => ({ ...blank(q, arm, rep), status: "skipped", error: why });
 
 async function runArmTool(arm: Arm, name: string, input: Record<string, unknown>, ctx: ToolContext | null, flat: FlatTables | null): Promise<unknown> {
-  if (arm === "graph" && ctx) return (await runTool(name, input, ctx, () => {})).output;
+  if ((arm === "graph" || arm === "placebo") && ctx) return (await runTool(name, input, ctx, () => {})).output;
   if (arm === "flat" && flat && name === FLAT_TOOL.name) return queryTable(flat, input);
   throw new Error(`there is no tool called ${name}`);
 }
@@ -160,7 +170,8 @@ export async function runTask(q: Question, arm: Arm, rep: number, d: RunDeps): P
   const messages: Message[] = [{ role: "user", content: `${q.question}\n\n${q.format}` }];
   const system: ApiRequest["system"] = [{ type: "text", text: systemFor(arm), cache_control: { type: "ephemeral" } }];
   const tools = toolsFor(arm);
-  const ctx: ToolContext | null = arm === "graph" && d.host ? { host: d.host, shortlist: memoryShortlist(), baseUrl: SITE } : null;
+  const armHost = arm === "graph" ? d.host : arm === "placebo" ? d.placeboHost ?? null : null;
+  const ctx: ToolContext | null = armHost ? { host: armHost, shortlist: memoryShortlist(), baseUrl: SITE } : null;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(new Error(`no answer within ${d.timeoutMs / 1000} s`)), d.timeoutMs);
   try {
@@ -174,7 +185,7 @@ export async function runTask(q: Question, arm: Arm, rep: number, d: RunDeps): P
         r.status = "cost_cap";
         break;
       }
-      const { response, attempts, ms } = await d.client.create(req, ctl.signal);
+      const { response, attempts, ms } = await d.client.create(req, ctl.signal, { arm });
       r.turns++;
       r.api_attempts += attempts;
       r.model_ms += ms;

@@ -34,3 +34,16 @@ export async function expectAccessible(page: Page) {
 export async function ready(page: Page, selector = ".species-list li") {
   await page.waitForSelector(selector, { timeout: 150_000 });
 }
+
+/** On the map: pick the first route into the place, press "What if this route closed?" and wait for the two lists. */
+export async function closeFirstRoute(page: Page) {
+  await page.goto("/map?place=80&year=2000&group=insects");
+  await ready(page, ".route-list li");
+  await page.locator(".route-list li").first().click();
+  await page.getByRole("button", { name: "What if this route closed?" }).click();
+  const answer = page.getByRole("status").filter({ hasText: "rolled back" });
+  await expect(answer).toContainText("the graph is unchanged");
+  await expect(answer.getByRole("columnheader", { name: "Before" })).toBeVisible();
+  await expect(answer.getByRole("columnheader", { name: "After" })).toBeVisible();
+  return answer;
+}

@@ -58,6 +58,29 @@ describe("browser graph", () => {
     expect(stats(exec).relationships).toBe(before);
   });
 
+  it("close-route: before is the stored watch list, after is that list with the route removed, and the graph is unchanged", () => {
+    // before: the fixture written from data/stowaway.rl (UK, 2000, all groups, top 30)
+    const wl = expected.cases.find((c) => c.name === "UK watch list, 2000, all groups")!;
+    const route = (rows: Record<string, unknown>[]) => JSON.stringify(rows);
+    const into = exec("MATCH (a:Region)-[rt:ROUTE {asOf: 2000}]->(b:Region {id: 91}) WHERE rt.eligible >= 3 RETURN a.id AS id ORDER BY rt.q DESC LIMIT 1").rows as { id: number }[];
+    const from = into[0].id;
+    const state = () => route(exec("MATCH (a:Region)-[rt:ROUTE {asOf: 2000}]->(b:Region) RETURN a.id AS a, b.id AS b, rt.group AS g, rt.q AS q ORDER BY a, b, g").rows);
+    const before = state();
+    const r = exec(QUERIES.close_route, { from, place: 91, asOf: 2000, limit: 30, group: null, fine: null });
+    expect(r.error).toBeNull();
+    const row = r.rows[0] as { closed: number; restored: number; before: { id: number }[]; after: { id: number }[] };
+    expect(row.before.map((x) => x.id)).toEqual(wl.ids);
+    // after: computed here, with the same watch list query on a graph whose route has been taken out and put back
+    const kept = exec("MATCH (a:Region {id: $f})-[rt:ROUTE {asOf: 2000}]->(b:Region {id: 91}) RETURN rt.group AS g, rt.q AS q, rt.moved AS m, rt.eligible AS e", { f: from }).rows as { g: string; q: number; m: number; e: number }[];
+    expect(kept).toHaveLength(row.closed);
+    exec("MATCH (a:Region {id: $f})-[rt:ROUTE {asOf: 2000}]->(b:Region {id: 91}) DELETE rt", { f: from });
+    const without = (exec(QUERIES.watchlist, { place: 91, asOf: 2000, limit: 30, group: null, fine: null }).rows as { id: number }[]).map((x) => x.id);
+    for (const k of kept) exec("MATCH (a:Region {id: $f}), (b:Region {id: 91}) CREATE (a)-[:ROUTE {asOf: 2000, group: $g, q: $q, moved: $m, eligible: $e}]->(b)", { f: from, ...k });
+    expect(row.after.map((x) => x.id)).toEqual(without);
+    expect(row.restored).toBe(row.closed);
+    expect(state()).toBe(before);
+  });
+
   it("the watch list never reads GBIF evidence", () => {
     // the registered model must not see present-day data: the query text has no SEEN_IN in it
     for (const q of [QUERIES.watchlist, QUERIES.size_rule, QUERIES.neighbour_rule, QUERIES.where_next]) expect(q).not.toMatch(/SEEN_IN|Evidence/);

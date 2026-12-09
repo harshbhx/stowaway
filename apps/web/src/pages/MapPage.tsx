@@ -27,6 +27,7 @@ import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
 import { the } from "../lib/names";
 import { AppPage } from "../ui/app/AppPage";
+import { CloseRoute } from "../ui/app/CloseRoute";
 import { GroupToken } from "../ui/app/SpeciesList";
 import { CountryMap } from "../ui/CountryMap";
 import { GroupControl, YearControl } from "../ui/controls";
@@ -132,6 +133,7 @@ export function MapPage() {
                       <StackItem size="fill"><Text type="body"><b>{r.moved} of {r.eligible}</b> {r.group === "other" ? "other species" : r.group} found in {the(pickedPlace.name)} but not in {name} by {learnFrom - 1} were recorded in {name} by {learnTo}.</Text></StackItem>
                     </HStack>
                   ))}
+                  <CloseRoute key={`${from}-${place}-${year}-${group}`} from={pickedPlace.id} fromName={pickedPlace.name} place={place!} placeName={name} year={year} group={group === "all" ? null : group} />
                   <Collapsible defaultIsOpen={false} trigger={<Text type="body" weight="medium">Route strength, as the model scores it</Text>}>
                     <VStack gap={2}>
                       <MetadataList>

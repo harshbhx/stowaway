@@ -32,7 +32,7 @@ pnpm --filter @stowaway/web cards          # redraw the share cards (public/og/)
 (cd video && npm install && npm run build)  # the demo film; video/README.md says how to change one scene
 pnpm build:mcp                             # the MCP server, apps/web/dist-mcp/main.js
 pip install -e "pipeline[dev]" && pytest pipeline/tests
-stowaway verify                            # the published result, from committed files, in ~30 s
+stowaway verify                            # the published result, from committed files, in about a minute
 stowaway validate                          # exploratory: the lists against EU and EPPO watch lists (results/VALIDATION.md)
 ```
 

@@ -14,6 +14,7 @@ import { useHome } from "../../lib/place";
 import type { Pulse } from "../../lib/pulse";
 import { PickerWait, PlacePicker } from "../controls";
 import { Globe } from "../Globe";
+import { AskBar } from "./AskBar";
 import { Check, Close } from "../icons";
 import { Pip } from "../pip/Pip";
 import { usePipPrefs } from "../pip/prefs";
@@ -48,6 +49,7 @@ export function Hero({ q, card, pulse }: { q: Quick; card: Scorecard | null; pul
           <div className="hero-pick-field">{places && id != null ? <PlacePicker places={places} value={id} onChange={setHome} label="Your country or island" /> : <PickerWait label="Your country or island" />}</div>
           <Button type="submit" variant="primary" size="lg" label={cta} />
         </form>
+        <AskBar />
         <Text type="supporting">Free. No account. The graph runs in this browser tab.</Text>
       </div>
 

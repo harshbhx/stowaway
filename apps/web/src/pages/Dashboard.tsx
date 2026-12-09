@@ -26,6 +26,9 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { localShortlist } from "../agent/shortlist";
 import { useAnswer } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
+import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
+import { useFeedLink } from "../lib/feedLink";
+import { FollowFeed } from "../ui/FollowFeed";
 import { the } from "../lib/names";
 import { SHOW, TODAY } from "../lib/lists";
 import { countList } from "../lib/pulse";
@@ -119,6 +122,7 @@ export function Dashboard() {
   const short = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
   const [ask, setAsk] = useState("");
   const name = target ? the(target.name) : "your place";
+  useFeedLink(target?.id, target?.name);
   const best = useMemo(() => {
     const m = new Map<number, RouteRow>();
     for (const r of d.routes ?? []) if (r.eligible >= MIN_EVIDENCE && (!m.has(r.id) || m.get(r.id)!.q < r.q)) m.set(r.id, r);
@@ -155,6 +159,10 @@ export function Dashboard() {
     if (!shown || !live) return;
     download(`stowaway-${(target?.name ?? "place").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-today.csv`, watchListCsv({ place: target?.name ?? "place", asOf: "today", group: "All species", rows: shown, url: `${location.origin}/watch?place=${id}&year=${TODAY}&group=all` }));
   };
+  const dwc = () => {
+    if (!shown || !live || !target) return;
+    download(dwcFilename(target.name, TODAY, "All species"), dwcChecklistCsv({ place: target.name, iso2: target.iso2, year: TODAY, group: "All species", rows: shown, url: `${location.origin}/watch?place=${id}&year=${TODAY}&group=all` }));
+  };
   const suggestions = [`What should ${name} watch for next?`, top ? `Why is ${top.common ? `the ${top.common}` : top.name} on ${name}'s list?` : null, `Which plants could reach ${name}?`].filter(Boolean) as string[];
 
   const stat = (label: ReactNode, value: ReactNode, note: ReactNode, extra?: ReactNode) => (
@@ -183,6 +191,8 @@ export function Dashboard() {
         <>
           <Button label="Copy link" icon={<Icon icon={LinkIcon} size="sm" />} onClick={() => void share()} isDisabled={id == null} />
           <Button label="CSV" tooltip={live ? "Download this list as a CSV file" : "Ready when the graph is"} icon={<Icon icon={Download} size="sm" />} onClick={csv} isDisabled={!live} />
+          <Button label="Checklist (Darwin Core)" tooltip={live ? "Download this list as a Darwin Core checklist: every species marked absent, a forecast and not a record" : "Ready when the graph is"} icon={<Icon icon={Download} size="sm" />} onClick={dwc} isDisabled={!live} />
+          <FollowFeed place={target?.id} name={target?.name} />
           <Button variant="primary" label="Open the full list" href={`/watch?place=${id}&year=${TODAY}&group=all`} />
         </>
       }

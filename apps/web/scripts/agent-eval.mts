@@ -17,7 +17,7 @@ const HELP = `Usage: node --experimental-strip-types scripts/agent-eval.mts [opt
   --max-usd-per-question N   one arm on one question spends at most this, default 0.25
   --limit N              only the first N questions
   --only ID,ID           only these questions
-  --arms graph,flat,none default all three
+  --arms graph,flat,none,placebo   default graph,flat,none; placebo = the graph tools on a graph with shuffled routes (a control)
   --reps N               runs per question, default 1
   --max-tokens N         default 4096 for every arm (the site sends 2048)
   --concurrency N        tasks at once, default 3
@@ -58,7 +58,7 @@ const { module } = await runnerImport<typeof import("../src/eval/main.ts")>(file
 });
 
 const arms = (value("--arms") ?? "graph,flat,none").split(",").map((a) => a.trim());
-for (const a of arms) if (!module.ARMS.includes(a as never)) throw new Error(`--arms takes graph, flat and none, not ${a}`);
+for (const a of arms) if (!module.ALL_ARMS.includes(a as never)) throw new Error(`--arms takes graph, flat, none and placebo, not ${a}`);
 const limit = value("--limit");
 const only = value("--only");
 
@@ -73,7 +73,7 @@ const code = await module.main({
   taskCapUsd: num("--max-usd-per-question", 0.25),
   limit: limit === undefined ? null : num("--limit", 0),
   only: only ? only.split(",").map((s) => s.trim()) : null,
-  arms: arms as ("graph" | "flat" | "none")[],
+  arms: arms as ("graph" | "flat" | "none" | "placebo")[],
   reps: num("--reps", 1),
   concurrency: num("--concurrency", 3),
   timeoutMs: num("--timeout-s", 300) * 1000,

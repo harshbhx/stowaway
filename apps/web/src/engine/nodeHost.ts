@@ -23,6 +23,8 @@ export interface NodeHostOptions {
   /** relate_bg.wasm from @relate/relate-wasm */
   wasmPath: string;
   onProgress?: (label: string) => void;
+  /** change each routes file as it is loaded (the agent evaluation's placebo graph); the real graph when left out */
+  routesTransform?: (file: RoutesFile) => RoutesFile;
 }
 
 export function nodeHost(o: NodeHostOptions): NodeHost {
@@ -62,7 +64,8 @@ export function nodeHost(o: NodeHostOptions): NodeHost {
       const e = boot();
       if (routesLoaded(e, asOf)) return 0;
       o.onProgress?.(`Loading the ${asOf} routes`);
-      return loadRoutes(e, read<RoutesFile>(`routes-${asOf}.json`), groups);
+      const file = read<RoutesFile>(`routes-${asOf}.json`);
+      return loadRoutes(e, o.routesTransform ? o.routesTransform(file) : file, groups);
     },
     async seen(place?: number) {
       const e = boot();

@@ -22,6 +22,8 @@ export interface RunMeta {
   task_cap_usd: number;
   key_check_usd: number;
   prices: unknown;
+  /** the seed of the placebo graph's route shuffle, when that arm ran */
+  placebo_seed?: number;
   command: string;
 }
 
@@ -39,6 +41,8 @@ export interface ArmSummary {
   tool_errors: number;
   tokens: { input: number; output: number; cache_write: number; cache_read: number };
   cost_usd: number;
+  /** mean and median cost of one question (one arm, one run), tasks that ran */
+  cost_per_question: { mean: number; median: number };
   median_s: number;
 }
 
@@ -87,6 +91,7 @@ export function summarise(results: TaskResult[], arms: Arm[]): ArmSummary[] {
       tool_errors: sum((r) => r.tool_calls.filter((c) => !c.ok).length),
       tokens: { input: sum((r) => r.usage.input), output: sum((r) => r.usage.output), cache_write: sum((r) => r.usage.cache_write), cache_read: sum((r) => r.usage.cache_read) },
       cost_usd: sum((r) => r.cost_usd),
+      cost_per_question: { mean: ran.length ? sum((r) => r.cost_usd) / ran.length : 0, median: median(ran.map((r) => r.cost_usd)) },
       median_s: median(ran.map((r) => r.ms / 1000)),
     };
   });
@@ -117,7 +122,7 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
   const cats = [...new Set(questions.map((q) => q.category))];
   const out: string[] = [];
   out.push("# Agent evaluation: do STOWAWAY's graph tools help Claude answer a biosecurity officer?", "");
-  if (meta.dry_run) out.push("> **Dry run.** A scripted fake model, no network and no key: this checks the harness, the tools and the grader, not Claude. The graph arm is scripted to give the gold answer and the other two to give wrong ones, so the scores below must read all, none, none.", "");
+  if (meta.dry_run) out.push("> **Dry run.** A scripted fake model, no network and no key: this checks the harness, the tools and the grader, not Claude. The graph arm is scripted to give the gold answer and every other arm (flat, none and placebo) to give wrong ones, so the scores below must read all for the graph arm and none for the rest.", "");
   out.push(
     `${meta.date} · model \`${meta.model}\` · ${meta.questions} questions × ${meta.arms.length} arms × ${meta.reps} run${meta.reps > 1 ? "s" : ""} · commit \`${meta.commit}\` · graph SHA-256 \`${meta.graph_sha256.slice(0, 12)}…\``,
     "",
@@ -125,13 +130,13 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
     "",
     "## Result",
     "",
-    "| Arm | Passed | Mean score | Tool calls per question | Tokens in / out (cache read) | Cost | Median time |",
+    "| Arm | Passed | Mean score | Tool calls per question | Tokens in / out (cache read) | Cost (per question, mean / median) | Median time |",
     "| --- | --- | --- | --- | --- | --- | --- |",
   );
   for (const s of sums) {
     const t = s.tokens;
     out.push(
-      `| ${ARM_LABEL[s.arm]} | **${s.passed}/${s.scored}** (${pct(s.pass_rate)}, 95% CI ${pct(s.ci95[0])}–${pct(s.ci95[1])}) | ${s.mean_score.toFixed(2)} | ${s.tool_calls_per_task.toFixed(1)}${s.tool_errors ? ` (${s.tool_errors} refused)` : ""} | ${k(t.input + t.cache_write + t.cache_read)} / ${k(t.output)} (${k(t.cache_read)}) | ${usd(s.cost_usd)} | ${s.median_s.toFixed(1)} s |`,
+      `| ${ARM_LABEL[s.arm]} | **${s.passed}/${s.scored}** (${pct(s.pass_rate)}, 95% CI ${pct(s.ci95[0])}–${pct(s.ci95[1])}) | ${s.mean_score.toFixed(2)} | ${s.tool_calls_per_task.toFixed(1)}${s.tool_errors ? ` (${s.tool_errors} refused)` : ""} | ${k(t.input + t.cache_write + t.cache_read)} / ${k(t.output)} (${k(t.cache_read)}) | ${usd(s.cost_usd)} (${usd(s.cost_per_question.mean)} / ${usd(s.cost_per_question.median)}) | ${s.median_s.toFixed(1)} s |`,
     );
   }
   const odd = sums.flatMap((s) => Object.entries(s.statuses).filter(([st]) => st !== "answered").map(([st, n]) => `${s.arm}: ${n} ${st}`));
@@ -156,6 +161,19 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
     }
   }
 
+  out.push("", "## Cost per question", "", `Dollars for one arm on one question at the prices in src/eval/model.ts (${meta.model}, as of ${(meta.prices as { as_of?: string }).as_of ?? "unrecorded"}), with tokens in (all input, cached or not) and out.`, "", `| Question | ${meta.arms.join(" | ")} |`, `| --- | ${meta.arms.map(() => "---").join(" | ")} |`);
+  for (const q of questions) {
+    const row = meta.arms.map((a) => {
+      const rs = results.filter((r) => r.id === q.id && r.arm === a && r.status !== "skipped");
+      if (!rs.length) return "�";
+      const c = rs.reduce((x, r) => x + r.cost_usd, 0) / rs.length;
+      const i = rs.reduce((x, r) => x + r.usage.input + r.usage.cache_write + r.usage.cache_read, 0) / rs.length;
+      const o = rs.reduce((x, r) => x + r.usage.output, 0) / rs.length;
+      return `${usd(c)} (${k(Math.round(i))} / ${k(Math.round(o))})`;
+    });
+    out.push(`| **${q.id}** | ${row.join(" | ")} |`);
+  }
+
   out.push("", "## Failures", "", "Every answer that didn't pass, with the gold answer beside it.", "");
   const fails = results.filter((r) => !r.pass);
   if (!fails.length) out.push("None.");
@@ -175,6 +193,11 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
     `  - ${ARM_LABEL.graph}: the registry the site and the MCP server use, run in Node on the same graph (\`engine/nodeHost.ts\`).`,
     `  - ${ARM_LABEL.flat}: \`query_table\` (src/eval/flat.ts) over places, species, first records and GBIF records built from the same export: filter, sort, page, count by a column. No links, no learned routes, no scores; not SQL (no joins), so a join takes several calls.`,
     `  - ${ARM_LABEL.none}.`,
+    ...(meta.arms.includes("placebo")
+      ? [
+          `  - ${ARM_LABEL.placebo}: a control. Same tool names, schemas and descriptions, the same system prompt (the tools note is word for word the graph arm's), the same loop and cap; the tools run on a copy of the graph in which each route's strength is kept but pointed from a random place (src/eval/placebo.ts, seed ${meta.placebo_seed}, the idea of the model's own shuffled-routes test in pipeline/stowaway/robustness.py). Records, species and GBIF evidence are the real ones. If the graph arm's lead came only from having tool-shaped data to look at, this arm would score like it; if it came from the learned routes, this arm falls.`,
+        ]
+      : []),
     `- **System prompt**: the site's own \`SYSTEM\` (src/agent/claude.ts), then one sentence on which tools the session has (graph: "${TOOLS_NOTE.graph}"; flat and none say the graph tools are not available and what they have instead), then: "${EVAL_NOTE}"`,
     `- **Loop**: as the site's: up to ${MAX_TURNS} rounds of tool calls, every tool result cut at 9,000 characters, thinking left at the model's default, max_tokens ${meta.max_tokens}. Prompt caching on the system prompt and the conversation (it changes cost, not answers).`,
     "- **Grading**: automatic, no model judge (src/eval/grade.ts). The reply's last line `ANSWER: ...` is split on semicolons; a species matches by its scientific name (genus and species words), its common name or a listed alias, a place by its name or an alias. Top-k questions pass when enough of the first k names are in the gold top k (items tied with the k-th are accepted); sets must be exact; numbers must be within the stated tolerance. A reply with no ANSWER line fails.",

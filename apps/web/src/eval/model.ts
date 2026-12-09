@@ -58,7 +58,8 @@ export interface ApiResponse {
 
 export interface ModelClient {
   readonly fake: boolean;
-  create(req: ApiRequest, signal?: AbortSignal): Promise<{ response: ApiResponse; attempts: number; ms: number }>;
+  /** `ctx.arm` is for the scripted fake only (the placebo arm's tools look like the graph arm's); it is never sent */
+  create(req: ApiRequest, signal?: AbortSignal, ctx?: { arm?: string }): Promise<{ response: ApiResponse; attempts: number; ms: number }>;
 }
 
 export class ApiError extends Error {
@@ -73,8 +74,9 @@ export class ApiError extends Error {
   }
 }
 
-/** US dollars per million tokens, first-party API (claude-api skill's model table, cached 2026-11-03).
+/** US dollars per million tokens, first-party API (claude-api skill's model table, cached 2026-11-03, see PRICES_AS_OF).
  *  Cache writes are the 5-minute TTL's 1.25 times input. */
+export const PRICES_AS_OF = "2026-11-03";
 export const PRICES: Record<string, { input: number; output: number; cache_write: number; cache_read: number }> = {
   "claude-sonnet-5-5": { input: 2, output: 10, cache_write: 2.5, cache_read: 0.1 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cache_write: 0.125, cache_read: 0.01 },
@@ -168,6 +170,7 @@ export async function checkKey(client: ModelClient, model: string): Promise<numb
 }
 
 /** The dry run's scripted model, by arm:
+ *  - placebo: makes the same reference tool calls as graph (on the placebo graph), then gives a wrong answer (every question should fail);
  *  - graph: makes the question's reference tool calls on the real graph, then gives the gold answer (an oracle:
  *    every question should pass, which checks the tools, the loop and the grader together);
  *  - flat: makes one real query_table call, then gives a plausible wrong answer (every question should fail);
@@ -177,21 +180,21 @@ export function fakeClient(questions: Question[]): ModelClient {
   let n = 0;
   return {
     fake: true,
-    async create(req) {
+    async create(req, _signal, ctx) {
       const first = req.messages[0];
       const q = byText.get(typeof first.content === "string" ? first.content : "");
       if (!q) throw new ApiError("the fake model got a question it doesn't know", 400, "invalid_request_error", 1);
       const turn = req.messages.filter((m) => m.role === "assistant").length;
       const tools = new Set((req.tools ?? []).map((t) => t.name));
-      const arm = tools.has("query_table") ? "flat" : tools.size ? "graph" : "none";
+      const arm = tools.has("query_table") ? "flat" : tools.size ? (ctx?.arm === "placebo" ? "placebo" : "graph") : "none";
       let content: Block[];
-      if (arm === "graph" && turn === 0) {
+      if ((arm === "graph" || arm === "placebo") && turn === 0) {
         content = [{ type: "text", text: "Looking it up in the graph." }, ...q.reference_calls.map((c, i) => ({ type: "tool_use", id: `toolu_fake_${++n}_${i}`, name: c.name, input: c.input }))];
       } else if (arm === "flat" && turn === 0) {
         content = [{ type: "tool_use", id: `toolu_fake_${++n}`, name: "query_table", input: { table: "first_records", where: [{ column: "year", op: "between", value: [2001, 2010] }], group_by: "place", limit: 5 } }];
       } else if (arm === "graph") {
         content = [{ type: "text", text: `From the graph.\n\n${oracleAnswer(q)}` }];
-      } else if (arm === "flat") {
+      } else if (arm === "flat" || arm === "placebo") {
         content = [{ type: "text", text: `A guess from the tables.\n\n${wrongAnswer(q)}` }];
       } else {
         content = [{ type: "text", text: n++ % 2 ? "I can't say without the data." : "ANSWER: I don't know" }];

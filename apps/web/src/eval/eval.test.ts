@@ -7,9 +7,13 @@ import { fileURLToPath } from "node:url";
 import { nodeHost, type NodeHost } from "../engine/nodeHost";
 import { loadFlatTables, queryTable, type FlatTables } from "./flat";
 import { answerLine, grade, itemMatches, oracleAnswer, parseNumber, splitItems, type Entity, type Gradable } from "./grade";
-import { ARMS, runEval, systemFor, toolsFor, TOOLS_NOTE } from "./harness";
+import { ALL_ARMS, ARMS, runEval, systemFor, toolsFor, TOOLS_NOTE } from "./harness";
 import type { QuestionsFile } from "./main";
-import { anthropicClient, ApiError, checkKey, fakeClient } from "./model";
+import { anthropicClient, ApiError, callCeiling, checkKey, costOf, fakeClient, PRICES, PRICES_AS_OF } from "./model";
+import { placeboDiffers } from "./main";
+import { PLACEBO_SEED, shuffleRoutes } from "./placebo";
+import { summarise } from "./report";
+import type { RoutesFile } from "../engine/graph";
 import { buildQuestions, SPECS, type Question } from "./questions";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -156,6 +160,22 @@ describe("on the graph", () => {
     }
   }, 120_000);
 
+  it("runs the placebo arm end to end: same calls, different tool results, wrong answers", async () => {
+    const questions = ["spain-2000-insects-next", "spain-1990s-insects-via-france", "belgium-2000s-via-netherlands-and-france"].map(byId);
+    const placeboHost = nodeHost({ graphDir, wasmPath: `${root}apps/web/node_modules/@relate/relate-wasm/relate_bg.wasm`, routesTransform: (f) => shuffleRoutes(f, 267) });
+    const run = await runEval({ client: fakeClient(questions), model: "claude-sonnet-5-5", maxTokens: 4096, host, placeboHost, flat, taskCapUsd: 0.25, timeoutMs: 120_000, questions, arms: ["graph", "placebo"], reps: 1, maxUsd: 5, spentBefore: 0, concurrency: 2, log: () => {} });
+    expect(run.stopped).toBeNull();
+    for (const r of run.results.filter((x) => x.arm === "placebo")) {
+      expect(r.pass, r.id).toBe(false);
+      expect(r.tool_calls.length && r.tool_calls.every((c) => c.ok), r.id).toBeTruthy();
+    }
+    const g = run.results.find((x) => x.arm === "graph" && x.id === "spain-2000-insects-next")!;
+    const p = run.results.find((x) => x.arm === "placebo" && x.id === "spain-2000-insects-next")!;
+    expect(p.tool_calls.map((c) => c.name)).toEqual(g.tool_calls.map((c) => c.name));
+    expect(p.tool_calls.map((c) => c.input)).toEqual(g.tool_calls.map((c) => c.input));
+    expect(placeboDiffers(run.results).differ).toBeGreaterThan(0);
+  }, 180_000);
+
   it("never goes over budget: tasks that don't fit are skipped, not run", async () => {
     const questions = file.questions.slice(9, 15);
     // a task reserves its whole cap, so with $0.13 and a $0.10 cap one runs at a time, until $0.03 is spent
@@ -173,6 +193,83 @@ describe("the arms", () => {
     expect(toolsFor("graph")).toHaveLength(13);
     expect(toolsFor("flat").map((t) => t.name)).toEqual(["query_table"]);
     expect(toolsFor("none")).toEqual([]);
+  });
+  it("gives the placebo arm exactly the graph arm's prompt and tools, and keeps it opt-in", () => {
+    expect(systemFor("placebo")).toBe(systemFor("graph"));
+    expect(JSON.stringify(toolsFor("placebo"))).toBe(JSON.stringify(toolsFor("graph")));
+    expect(ARMS).not.toContain("placebo");
+    expect(ALL_ARMS).toContain("placebo");
+  });
+});
+
+describe("the placebo graph", () => {
+  // two groups, three targets: every (group, target) column keeps 3 of the 8 possible sources
+  const real: RoutesFile = {
+    asOf: 2000,
+    routes: [0, 1].flatMap((g) => [0, 1, 2].flatMap((t) => [0, 1, 2].map((k): RoutesFile["routes"][number] => [(t + k + 1) % 9, t, g, 0.01 * (k + 1) + 0.001 * g, k % 2, k]))),
+  };
+  const shuffled = shuffleRoutes(real, 9);
+
+  it("has the same shape: same targets, groups, flags and strengths, per column", () => {
+    expect(shuffled.asOf).toBe(real.asOf);
+    expect(shuffled.routes).toHaveLength(real.routes.length);
+    real.routes.forEach((r, i) => expect(shuffled.routes[i].slice(1)).toEqual(r.slice(1)));
+    const col = (f: RoutesFile, g: number, t: number) => f.routes.filter((r) => r[2] === g && r[1] === t).map((r) => r[3]).sort();
+    for (const g of [0, 1]) for (const t of [0, 1, 2]) expect(col(shuffled, g, t)).toEqual(col(real, g, t));
+  });
+
+  it("points the strengths at other places: valid, never the target, distinct within a column", () => {
+    for (const r of shuffled.routes) {
+      expect(r[0]).toBeGreaterThanOrEqual(0);
+      expect(r[0]).toBeLessThan(9);
+      expect(r[0]).not.toBe(r[1]);
+    }
+    for (const g of [0, 1]) for (const t of [0, 1, 2]) {
+      const src = shuffled.routes.filter((r) => r[2] === g && r[1] === t).map((r) => r[0]);
+      expect(new Set(src).size).toBe(src.length);
+    }
+    expect(shuffled.routes.filter((r, i) => r[0] !== real.routes[i][0]).length).toBeGreaterThan(real.routes.length / 2);
+  });
+
+  it("is deterministic in the seed, and a different seed gives a different graph", () => {
+    expect(shuffleRoutes(real, 9, PLACEBO_SEED)).toEqual(shuffled);
+    expect(shuffleRoutes(real, 9, PLACEBO_SEED + 1)).not.toEqual(shuffled);
+    expect(PLACEBO_SEED).toBe(20261203);
+  });
+
+  it("is a different graph on the shipped routes, with the same strengths", () => {
+    const file = JSON.parse(readFileSync(`${graphDir}routes-2000.json`, "utf8")) as RoutesFile;
+    const fake = shuffleRoutes(file, 267);
+    expect(fake.routes).toHaveLength(file.routes.length);
+    expect(fake.routes.map((r) => r[3]).sort()).toEqual(file.routes.map((r) => r[3]).sort());
+    const moved = fake.routes.filter((r, i) => r[0] !== file.routes[i][0]).length;
+    expect(moved / file.routes.length).toBeGreaterThan(0.9);
+    expect(fake.routes.every((r) => r[0] !== r[1])).toBe(true);
+  });
+});
+
+describe("cost accounting", () => {
+  it("prices a call from the usage counts at the table's prices, per million tokens", () => {
+    const p = PRICES["claude-sonnet-5-5"];
+    expect(PRICES_AS_OF).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(costOf("claude-sonnet-5-5", { input_tokens: 1_000_000, output_tokens: 0 })).toBeCloseTo(p.input, 9);
+    expect(costOf("claude-sonnet-5-5", { input_tokens: 0, output_tokens: 1_000_000 })).toBeCloseTo(p.output, 9);
+    expect(costOf("claude-sonnet-5-5", { input_tokens: 1000, output_tokens: 500, cache_creation_input_tokens: 2000, cache_read_input_tokens: 10_000 })).toBeCloseTo((1000 * p.input + 500 * p.output + 2000 * p.cache_write + 10_000 * p.cache_read) / 1e6, 12);
+    expect(() => costOf("no-such-model", { input_tokens: 1, output_tokens: 1 })).toThrow(/no price/);
+  });
+  it("bounds a call before it is made", () => {
+    const req = { model: "claude-sonnet-5-5", max_tokens: 4096, messages: [{ role: "user" as const, content: "x".repeat(10_000) }] };
+    expect(callCeiling(req)).toBeGreaterThan(costOf("claude-sonnet-5-5", { input_tokens: 2500, output_tokens: 4096 }));
+  });
+  it("reports tokens and cost per arm and per question", () => {
+    const mk = (arm: "graph" | "placebo", cost: number, input: number): never =>
+      ({ id: "q", arm, rep: 1, category: "c", status: "answered", pass: true, score: 1, tool_calls: [], usage: { input, output: 10, cache_write: 0, cache_read: 0 }, cost_usd: cost, ms: 1000 }) as never;
+    const [g, p] = summarise([mk("graph", 0.01, 100), mk("graph", 0.03, 300), mk("placebo", 0.5, 7)], ["graph", "placebo"]);
+    expect(g.cost_usd).toBeCloseTo(0.04, 12);
+    expect(g.cost_per_question.mean).toBeCloseTo(0.02, 12);
+    expect(g.cost_per_question.median).toBeCloseTo(0.02, 12);
+    expect(g.tokens).toEqual({ input: 400, output: 20, cache_write: 0, cache_read: 0 });
+    expect(p.cost_per_question.mean).toBe(0.5);
   });
 });
 

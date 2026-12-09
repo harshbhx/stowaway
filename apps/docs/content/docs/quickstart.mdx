@@ -101,6 +101,28 @@ relate -d data/stowaway.rl --read-only --param place=80 --param asOf=2000 --para
 
 More in [CLI recipes](/docs/cli); every query file is on [Queries](/docs/queries).
 
+## Query it without cloning
+
+Everything the graph holds is one 7.6 MB file in the repository. Install Relate as above, download the file and ask it questions; nothing else is needed. Always pass `--read-only`: a newer Relate that opens the store for writing upgrades its file format.
+
+```sh title="Terminal"
+curl -LO https://raw.githubusercontent.com/harshbhx/stowaway/main/data/stowaway.rl
+
+# how many species and places
+relate -d stowaway.rl --read-only "MATCH (t:Taxon) RETURN count(t) AS species"
+relate -d stowaway.rl --read-only "MATCH (p:Region) RETURN count(p) AS places"
+
+# the Asian tiger mosquito's first records, oldest first
+relate -d stowaway.rl --read-only --param name="Aedes albopictus" \
+  "MATCH (t:Taxon {name: \$name})-[r:RECORDED_IN]->(p:Region) RETURN p.name, r.year ORDER BY r.year LIMIT 5"
+
+# Spain's insect watch list as of 2000, with the query file fetched from GitHub too
+relate -d stowaway.rl --read-only --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
+  "$(curl -sL https://raw.githubusercontent.com/harshbhx/stowaway/main/queries/watchlist.cypher)"
+```
+
+The sealed capsules are fetched the same way, for example `data/capsules/2000.rl` (also under `main/data/capsules/`). The first two numbers are 26,303 and 267; the mosquito's oldest records are Hawaii (1902), Albania (1979) and Trinidad and Tobago (1983); the watch list starts with Aedes albopictus, then Apis mellifera and Cinara cupressi.
+
 ## Give an agent the graph
 
 Relate's own MCP server, read-only on a sealed capsule, gives an agent a graph that knows nothing after 2000:

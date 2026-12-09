@@ -113,6 +113,17 @@ describe("the engine's cache", () => {
     expect(cacheable("whatif", params, { routes: new Set([2023]), seen: new Set(["all"]), genome: true })).toBe(false);
   });
 
+  it("never keeps closing a route, which takes a route out and puts it back", async () => {
+    const w = fakeWorker();
+    const e = new Engine(() => w.port);
+    const params = { from: 67, place: 91, asOf: 2000, limit: 60, group: null, fine: null };
+    await e.routes(2000);
+    await e.query("close_route", params);
+    await e.query("close_route", params);
+    expect(w.count("query")).toBe(2);
+    expect(e.peek("close_route", params)).toBeUndefined();
+  });
+
   it("never keeps the console, the trail or a read of the trail", async () => {
     const w = fakeWorker();
     const e = new Engine(() => w.port);

@@ -17,11 +17,15 @@ export interface Loaded {
 /** Queries whose answer depends on a capsule's routes being loaded (their `asOf`). */
 const NEEDS_ROUTES = new Set<QueryName>(["watchlist", "routes_into", "hubs", "where_next"]);
 
-/** Whether an answer can be kept for the rest of the visit. The what-if writes (and deletes) a sighting, so it
- *  always runs; a query that needs routes, evidence or spread profiles is kept only once they are known to be
- *  loaded, so an answer asked too early is never kept. */
+/** Queries that write to the graph and undo it in the same statement: the what-if (a sighting) and closing a route.
+ *  Each always runs. */
+const WRITES = new Set<QueryName>(["whatif", "close_route"]);
+
+/** Whether an answer can be kept for the rest of the visit. A query that writes always runs; a query that needs
+ *  routes, evidence or spread profiles is kept only once they are known to be loaded, so an answer asked too early
+ *  is never kept. */
 export function cacheable(name: QueryName, params: Params, loaded: Loaded): boolean {
-  if (name === "whatif") return false;
+  if (WRITES.has(name)) return false;
   if (NEEDS_ROUTES.has(name)) return loaded.routes.has(Number(params.asOf));
   if (name === "seen_in") return loaded.seen.has("all") || loaded.seen.has(Number(params.place));
   if (name === "spreads_like") return loaded.genome;

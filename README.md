@@ -534,6 +534,22 @@ Exploratory and post-hoc, defined after the registered test; it changes nothing 
 
 Taking out the routes, or pointing them from the wrong places, costs more than half the hits; the smaller parts each cost a little. [`stowaway impact`](results/IMPACT.md) counts what the same lists would have caught: 411 place-and-species pairs (245 in 1990, 166 in 2000), 288 distinct species, such as the sycamore lace bug, first on Portugal's 1990 list and first recorded there in 1994 ([`results/impact.json`](results/impact.json) has every one).
 
+### Beyond the obvious
+
+Exploratory and post-hoc, defined after the registered test; it changes nothing in it. A reviewer who looked at Germany's top five noted that the species are already in the surrounding countries, so a Germany record is not surprising. [`stowaway beyond`](results/BEYOND.md) asks what the graph adds beyond that. In the registered back-test (30 places, 1990 and 2000) it splits each place's top 100 into picks the neighbour rule (species already in the most places of the same world region) also has in its top 100, and picks it does not. Hits are graded as registered; each cell is hits per 100 picks (hits/picks), pooled over both years:
+
+| Top 100 | Hits per 100 (hits/picks) | 95% interval over places |
+| --- | ---: | ---: |
+| Graph picks the neighbour rule also has ("obvious") | 6.8 (88/1,293) | 5.0 to 8.6 |
+| Graph picks the neighbour rule does not have ("graph only") | 6.9 (323/4,707) | 5.3 to 8.4 |
+| Neighbour picks the graph does not have ("neighbour only") | 2.4 (115/4,707) | 1.8 to 3.1 |
+
+Most of the graph's picks, and most of its hits (323 of 411), are not on the neighbour rule's list, and they do as well as the obvious ones. In the top 20 the same holds (9.7 for graph only, 98/1,014, against 10.2 for obvious, 19/186 and 3.3 for neighbour only). The obvious part is small, so its rate is the less certain one; the sample is 30 places in each of two years, 17 of them in Europe. Examples of graph-only hits: the sycamore lace bug (*Corythucha ciliata*) first on Portugal's 1990 list, recorded there in 1994; *Dorypteryx domestica* on Hungary's 1990 list, recorded in 1993; the western corn rootworm (*Diabrotica virgifera virgifera*) in the Czech Republic, listed in 2000 and recorded in 2002.
+
+### Which groups the lists favour
+
+Same exploratory status. FirstRecords gives every species a taxonomic group but not whether it is a pest, so this is about groups, not pests. In the back-test the graph's top 100 is 24% insects, 22% vascular plants, 18% birds and 17% fishes, while what actually arrived in the same places was 19% insects and 53% vascular plants (Europe alone: 35% insects and 15% plants against 22% and 48%). So the back-test lists lean towards insects, birds and fishes and away from plants, and the plant picks are the graph's strongest relative to the neighbour rule in Europe (9.7 against 2.2 hits per 100). Germany's sealed top 20 is 18 insects, one fungus and one mollusc; the data cannot say which of those are plant pests. The record of what actually arrived in Germany in 2014 to 2023 is 25 records, mostly marine invertebrates and algae (one vascular plant, no insects), and in Europe 11% insects and 25% plants, so recent arrivals are not dominated by plant pests in this data, and a decade that thin cannot confirm or refute the lists. Full tables, with counts, are in [`results/BEYOND.md`](results/BEYOND.md).
+
 ### Sealed forecasts
 
 [`results/forecasts-2023.json`](results/forecasts-2023.json) holds today's top 20 for every place and group, 1,068 lists (18,319 picks), for 2024 to 2033. It was committed with its SHA-256, `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5`, and carries no timestamps, so the same store always produces the same bytes. It can't be graded before the mid-2030s; the point is that nobody, including us, can change it before then. [How to check and grade it](results/FORECASTS.md).

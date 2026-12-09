@@ -1,4 +1,4 @@
-"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | forecasts | export | all | gbif | score-live"""
+"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | beyond | forecasts | export | all | gbif | score-live"""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "forecasts", "export", "all", "gbif", "score-live"])
+    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "beyond", "forecasts", "export", "all", "gbif", "score-live"])
     ap.add_argument("--fetch", action="store_true", help="validate: download the official lists again into data/external/ first")
     ap.add_argument("--json", action="store_true", help="verify: print the results as one JSON object instead of the report")
     a = ap.parse_args()
@@ -60,6 +60,9 @@ def main() -> None:
     if a.step == "impact":   # exploratory: counts the registered test's hits
         from .impact import write as impact
         impact(d)
+    if a.step == "beyond":   # exploratory: the registered grading, split by what the neighbour rule also picks
+        from .beyond import write as beyond
+        beyond(d)
     if a.step in ("export", "all"):
         from .export import run as export
         export()

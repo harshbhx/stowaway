@@ -401,8 +401,8 @@
    "reproduce": "`stowaway verify` (its summary box)"
   },
   "pipeline_tests": {
-   "value": 102,
-   "shown": "102",
+   "value": 113,
+   "shown": "113",
    "claim": "Hashes, the sealed forecast and the checks: Pipeline tests",
    "source": "`pipeline/tests/`",
    "reproduce": "`pytest pipeline/tests --collect-only -q`"

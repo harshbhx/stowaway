@@ -97,6 +97,8 @@ export function Ask() {
   const [answerer, setAnswerer] = useState<string>(PLANNER);
   const chosen = useRef(false);
   const [site, setSite] = useState<{ available: boolean; models: string[] } | null>(null);
+  // the availability check has answered, or waited long enough: a ?q= question is asked once it has
+  const [siteChecked, setSiteChecked] = useState(false);
   const [ownKey, setOwnKey] = useState(false);
   const [key, setKey] = useState(readKey);
   const [remember, setRemember] = useState(() => readKey() !== "");
@@ -118,10 +120,15 @@ export function Ask() {
 
   // the site's key, if it is set up, makes Claude the default answerer; the visitor's own choice always wins
   useEffect(() => {
+    // React batches these updates, so the question below sees the site and the answerer together
     void siteClaude().then((s) => {
       setSite(s);
       if (s.available && !chosen.current) setAnswerer(s.models[0]);
+      setSiteChecked(true);
     });
+    // a slow check must not hold a linked question for long: the built-in planner answers it, as before
+    const t = setTimeout(() => setSiteChecked(true), 3000);
+    return () => clearTimeout(t);
   }, []);
   // a model the site's key doesn't cover (Opus) falls back to the first one it does
   useEffect(() => {
@@ -194,18 +201,19 @@ export function Ask() {
     }
   }
 
-  // a link can carry a question (?q=): answer it with the built-in planner once the graph is ready
+  // a link can carry a question (?q=): answer it once the graph is ready and the site's Claude check is in,
+  // with Claude when it is available (the selector already says so), otherwise the built-in planner
   useEffect(() => {
     const q = sp.get("q");
-    if (q && info && places && !asked.current) {
+    if (q && info && places && siteChecked && !asked.current) {
       asked.current = true;
-      void ask(q, "planner");
+      void ask(q, mode === "claude" && claudeReady ? "claude" : "planner");
       const next = new URLSearchParams(sp);
       next.delete("q");
       setSp(next, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [info, places]);
+  }, [info, places, siteChecked]);
 
   // follow a new answer down; on arrival, with nothing asked yet, stay at the top so the page's title shows
   useEffect(() => {

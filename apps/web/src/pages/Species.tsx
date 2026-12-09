@@ -28,7 +28,7 @@ import { RoutesTable } from "../ui/app/RoutesTable";
 import { Compare, fromLine, GroupToken, Outcome } from "../ui/app/SpeciesList";
 import { YearControl } from "../ui/controls";
 import { CountryMap, type MapMark } from "../ui/CountryMap";
-import { Layers } from "../ui/icons";
+import { Layers, Pin } from "../ui/icons";
 import { A, Loader } from "../ui/kit";
 import { Guide } from "../ui/pip/Guide";
 import { QueryStrip } from "../ui/query";
@@ -140,6 +140,7 @@ export function Species() {
     ...(reveal?.rows ?? []).map((a) => ({ id: a.id, kind: (top.some((r) => r.id === a.id) ? "hit" : "miss") as MapMark["kind"], label: `${a.name}: arrived ${a.arrived}` })),
   ];
   const named = card ? (card.common ? `the ${card.common}` : card.name) : "this species";
+  const homeName = home.id != null ? places.find((p) => p.id === home.id)?.name : undefined;
   const pick = (id: number) => {
     picked.set(shownKey, id);
     setPickedOne((n) => n + 1);
@@ -184,6 +185,14 @@ export function Species() {
           </>
         ) : "One species, every place: where it is recorded already, and where it is most likely to be recorded next."
       }
+      context={[
+        { icon: "calendar", label: today ? "Today's routes, learned from 2001 to 2010" : `As of the end of ${year}: nothing after it is used` },
+        // the visitor's own place on this species' list: the first thing someone following a species asks
+        !!(card && rows && homeName) && {
+          icon: Pin,
+          label: card.places?.includes(home.id!) ? `Already recorded in ${homeName}` : rankOf.has(home.id!) ? `${homeName}: number ${rankOf.get(home.id!)} of the ${rows.length} places ranked` : `${homeName}: not among the ${rows.length} places ranked`,
+        },
+      ]}
       actions={actions}
       controls={controls}
       panel={{
@@ -215,6 +224,8 @@ export function Species() {
               {today ? "Today's list can't be checked until its ten years have passed. It uses routes learned from 2001 to 2010." : `Ranked with records up to ${year}. Reveal opens the ten years that followed.`}
             </Text>
           </VStack>
+          {/* the caveat sits with the ranking it is about, before the rows, not under twenty of them (DESIGN.md principle 5) */}
+          <Banner status="warning" title="A weaker view than the watch list" description={<>This was not part of the registered test, and it is only a little better than ranking places by how many neighbours already have the species. Routes are pruned for one place's watch list, so arrivals in places with no kept route are missed. <A href="/docs/robustness" color="inherit" hasUnderline>The numbers</A>.</>} />
         </VStack>
 
         {reveal && card && (
@@ -245,7 +256,7 @@ export function Species() {
                   isSelected={selected === r.id}
                   onClick={() => pick(r.id)}
                   align="first-line"
-                  startContent={<Text type="body" color="secondary" hasTabularNumbers>{i + 1}</Text>}
+                  startContent={<span className={i < 3 ? "rank top" : "rank"}>{i + 1}</span>}
                   label={r.name}
                   description={
                     <VStack gap={1}>
@@ -261,7 +272,6 @@ export function Species() {
         )}
 
         <VStack gap={4} padding={4}>
-          <Banner status="warning" title="A weaker view than the watch list" description={<>This was not part of the registered test, and it is only a little better than ranking places by how many neighbours already have the species. Routes are pruned for one place's watch list, so arrivals in places with no kept route are missed. <A href="/docs/robustness" color="inherit" hasUnderline>The numbers</A>.</>} />
           {card && <SeenOne name={card.common ?? card.name} />}
           <QueryStrip result={result} />
           {reveal && <QueryStrip result={reveal.result} />}

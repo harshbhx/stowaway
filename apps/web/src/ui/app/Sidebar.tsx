@@ -94,7 +94,7 @@ function PlaceSwitcher({ onPick }: { onPick: (id: number) => void }) {
         width="100%"
         renderValue={(o) => (
           <span className="place-chip">
-            <span className="place-code" aria-hidden="true">{iso.get(String(o.value)) ?? ""}</span>
+            <span className="place-code" data-code={iso.get(String(o.value)) ?? ""} aria-hidden="true" />
             <span className="place-name">{o.label}</span>
           </span>
         )}

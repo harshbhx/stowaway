@@ -16,7 +16,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ClaudeError, MODELS, runClaude, siteClaude, type Auth, type Message } from "../../agent/claude";
 import { extract, parse } from "../../agent/a2ui";
-import { explainPrompt, wordFor } from "../../agent/explain";
+import { explainPrompt, plainAnswer, plainWord, wordFor } from "../../agent/explain";
 import { Markdown } from "../../agent/Markdown";
 import { localShortlist } from "../../agent/shortlist";
 import type { AgentEvent } from "../../agent/steps";
@@ -167,6 +167,13 @@ export function ExplainDrawer() {
       pip.mood("happy");
       return;
     }
+    // an everyday word ("the") has nothing to explain: no call to Claude
+    const plain = plainWord(q);
+    if (plain) {
+      update(id, (t) => ({ ...t, source: "words", answer: plainAnswer(plain), ms: performance.now() - t0 }));
+      pip.mood("happy");
+      return;
+    }
     const s = site ?? (await siteClaude());
     if (!site) setSite(s);
     const key = ownKey();
@@ -266,7 +273,7 @@ export function ExplainDrawer() {
             <ChatMessage sender="assistant" name="Pip">
               <VStack gap={2}>
                 {here && <Text type="body">{here}</Text>}
-                <Text type="body" color={here ? "secondary" : "primary"}>Select any word on a page and press <b>Ask Pip</b>, or type it below. I explain the words STOWAWAY uses straight away{claudeOn ? "; for anything else I ask Claude, and show every lookup." : "."}</Text>
+                <Text type="body" color={here ? "secondary" : "primary"}>Select any word on a page and press <b>Ask Pip</b> (with the keyboard: select the words, then press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>), or type it below. I explain the words STOWAWAY uses straight away{claudeOn ? "; for anything else I ask Claude, and show every lookup." : "."}</Text>
                 {fresh.length > 0 && (
                   <HStack gap={2} wrap="wrap">
                     {fresh.slice(0, 3).map((s) => <Button key={s} size="sm" variant="secondary" label={s} isDisabled={busy} onClick={() => void explain(s)} />)}

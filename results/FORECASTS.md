@@ -22,6 +22,10 @@ places for comparison (`queries/size_rule.cypher`, `queries/neighbour_rule.cyphe
 In the back-test, 5 to 8 of every 100 top picks were recorded within ten years. Records take years to be
 published, so an honest grading of this file is not possible before the mid-2030s. Most picks will miss.
 
+## A known flaw in the sealed lists
+
+The GBIF key stored for a species (`Taxon.gbif`, from FirstRecords) is sometimes a synonym's key, and GBIF holds almost no occurrence records under a synonym key. Example: *Quercus rubra* is stored as "Quercus borealis" (key 9231809): 0 records in Belgium under that key, 39,017 under the accepted key 2880539. So some species GBIF already holds plenty of records of were not set aside. The live site was corrected on 9 December 2026 (15,575 pairs, 607 species; see `results/gbif-accepted.json`). This file is hashed, so the sealed 2023 lists keep these species as they were: a later "hit" on one of them should be read with that in mind.
+
 ## Check that the file is what the store says
 
 ```sh

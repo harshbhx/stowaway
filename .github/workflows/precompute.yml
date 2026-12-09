@@ -1,0 +1,66 @@
+name: Precompute
+
+# Makes the first screens' answers for every place (apps/web/public/precomputed/, see apps/web/src/lib/precomputed.ts)
+# with the same graph and code as the site, in eight parallel shards, and uploads them as one artifact. It commits
+# nothing: a maintainer downloads the artifact, checks it and commits it. It runs when the generator or the exported
+# graph changes, and on request.
+
+on:
+  push:
+    paths:
+      - apps/web/src/precompute/**
+      - apps/web/scripts/precompute.mts
+      - apps/web/src/lib/precomputed.ts
+      - apps/web/public/graph/manifest.json
+      - .github/workflows/precompute.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    name: Places, share ${{ matrix.shard }} of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compute this share of the places
+        working-directory: apps/web
+        run: node --experimental-strip-types scripts/precompute.mts --shard ${{ matrix.shard }}/8 ${{ matrix.shard == 0 && '--common' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: precomputed-${{ matrix.shard }}
+          path: apps/web/public/precomputed/
+          retention-days: 7
+
+  merge:
+    name: All places, one artifact
+    needs: shard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: precomputed-*
+          path: precomputed
+          merge-multiple: true
+      - name: Every place has its file
+        run: |
+          n=$(ls precomputed | grep -c '^[0-9]*\.json$')
+          echo "$n place files"
+          test -f precomputed/common.json
+          test "$n" -ge 267
+      - uses: actions/upload-artifact@v4
+        with:
+          name: precomputed
+          path: precomputed/
+          retention-days: 14

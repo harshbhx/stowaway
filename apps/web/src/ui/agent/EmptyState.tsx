@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { A } from "../kit";
 import { ArrowRight } from "../icons";
 import { Pip } from "../pip/Pip";
+import { Suggestions } from "./PromptBox";
 import type { Example, ExampleKind } from "./suggest";
 
 function Shape({ kind }: { kind: ExampleKind }) {
@@ -68,12 +69,8 @@ export function EmptyState({ examples, more, records, onAsk, disabled, answerer 
         ))}
       </ol>
       <div className="ask-more">
-        <span className="ask-next-k">Or try</span>
-        <ul>
-          {more.map((q) => (
-            <li key={q}><button type="button" className="ask-chip" disabled={disabled} onClick={() => onAsk(q)}><span>{q}</span></button></li>
-          ))}
-        </ul>
+        <span className="ask-next-k" aria-hidden="true">Or try</span>
+        <Suggestions items={more} onPick={onAsk} disabled={disabled} label="Or try" />
       </div>
       <Text type="supporting" color="secondary">
         Every lookup and answer is kept in this browser's graph: <A href="/trail">open the agent's trail</A>. The same 14 tools run as an MCP server for Claude Desktop, Claude Code or Cursor: <A href="/docs/agents">set it up</A>.

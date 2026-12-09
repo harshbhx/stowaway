@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import type { Place } from "../engine/types";
 
 const cache = new Map<string, Promise<unknown>>();
+/** files that have arrived, so a page opened later draws them in its first frame instead of waiting a turn */
+const arrived = new Map<string, unknown>();
 
 export function fetchJson<T>(name: string): Promise<T> {
   if (!cache.has(name)) {
     cache.set(
       name,
-      fetch(`${import.meta.env.BASE_URL}graph/${name}`).then((r) => {
+      fetch(`${import.meta.env.BASE_URL}graph/${name}`).then(async (r) => {
         if (!r.ok) throw new Error(`${name}: ${r.status}`);
-        return r.json();
+        const v = await r.json();
+        arrived.set(name, v);
+        return v;
       }),
     );
   }
@@ -17,7 +21,7 @@ export function fetchJson<T>(name: string): Promise<T> {
 }
 
 export function useJson<T>(name: string): T | null {
-  const [v, setV] = useState<T | null>(null);
+  const [v, setV] = useState<T | null>(() => (arrived.get(name) as T | undefined) ?? null);
   useEffect(() => {
     let live = true;
     fetchJson<T>(name).then((x) => live && setV(x)).catch(() => {});

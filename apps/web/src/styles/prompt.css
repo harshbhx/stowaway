@@ -1,0 +1,115 @@
+/* The question box (ui/agent/PromptBox.tsx), on the start page (.pbox-hero) and docked on Ask (.pbox-dock), and the
+   start page's example answer (ui/landing/AskExample.tsx). Astryx draws the composer, its input and its buttons; this
+   file gives the box the site's surface (one plane that catches the light on its top edge, a calm accent ring on
+   focus), the chips, and the line under the box. index.html's boot frame copies the start page's sizes (DESIGN.md 7a):
+   change one, change the other. */
+
+/* ---------------------------------------------------------------- the box */
+.pbox { display: grid; gap: 12px; min-width: 0; text-align: start; }
+.pbox .astryx-chat-composer { --_chat-composer-radius: 18px; --_chat-composer-padding: 12px; }
+.pbox-hero .astryx-chat-composer { --_chat-composer-radius: 20px; --_chat-composer-padding: 14px; }
+/* the body: Astryx's elevated plane, drawn in the site's surface ladder with a hairline and the top-edge light */
+.pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) {
+  background-color: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 32px -18px rgb(0 0 0 / 0.7);
+  transition: box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html[data-mode="light"] .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) {
+  background-color: #fff;
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 2px rgb(15 16 17 / 0.05), 0 12px 28px -16px rgb(15 16 17 / 0.18);
+}
+@media (hover: hover) {
+  .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input):hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t3) 45%, var(--line-2)), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 32px -18px rgb(0 0 0 / 0.7); }
+  html[data-mode="light"] .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input):hover { box-shadow: inset 0 0 0 1px #c3c7cd, 0 1px 2px rgb(15 16 17 / 0.05), 0 12px 28px -16px rgb(15 16 17 / 0.18); }
+}
+/* focused: the hairline takes the accent and a soft ring of it, never a glow */
+.pbox .astryx-chat-composer > :has(.astryx-chat-composer-input):focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 70%, transparent), 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 12px 32px -18px rgb(0 0 0 / 0.7);
+}
+html[data-mode="light"] .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input):focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent-2), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent), 0 12px 28px -16px rgb(15 16 17 / 0.18);
+}
+/* the question is set at 16 px, so a phone doesn't zoom in when it is focused; the start page's box opens one line tall
+   and grows as you type, so the fold keeps the globe */
+.pbox .astryx-chat-composer-input > * { font-size: 16px; line-height: 24px; }
+.pbox-hero .astryx-chat-composer-input [role="textbox"] { padding-inline: 2px; }
+.pbox-hero .astryx-chat-composer-input [aria-hidden="true"] { padding-inline: 2px; }
+
+/* the start page's box says who answers in its footer, where Ask's box has its selector */
+.pbox .astryx-chat-composer .pwho { padding-inline: 2px; font-size: 13px; line-height: 18px; color: var(--t3); }
+.pbox .astryx-chat-composer .pkeys { color: var(--t3); }
+
+/* the selectors in the box's footer (who answers, on Ask) read as quiet chips, not as the question */
+.pbox .astryx-selector { color: var(--t2); }
+.pbox .astryx-selector button, .pbox .astryx-selector button * { font-size: 14px; font-weight: 500; color: inherit; }
+.pbox .astryx-selector:hover { color: var(--t1); }
+
+/* send and stop: a round button that lights up once there is a question; while an answer is written it stops it,
+   with a thin arc turning round it */
+.pbox .pbox-send { position: relative; }
+.pbox.is-busy .pbox-send::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 62%, var(--accent-2) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: spin 1.1s linear infinite; }
+
+/* the box's own controls reach 44 px under a finger */
+@media (pointer: coarse) {
+  .pbox .pbox-send { width: 44px; height: 44px; }
+  .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) button,
+  .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) [role="combobox"] { min-height: 44px; }
+  .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) [aria-label][role="button"],
+  .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) button[aria-label] { min-width: 44px; }
+  /* a token's remove button keeps its size in the row; its touch area reaches out around it instead */
+  .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) .astryx-token button { position: relative; min-width: 0; min-height: 0; }
+  .pbox .astryx-token button::after { content: ""; position: absolute; inset: -16px; }
+}
+
+/* ---------------------------------------------------------------- suggestions */
+.pchips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pchips > li { min-width: 0; max-width: 100%; }
+.pchip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 34px; padding: 6px 13px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 13.5px; line-height: 20px; text-align: start; color: var(--t2); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2);
+  cursor: pointer; transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease, transform 120ms ease; }
+.pchip:hover { color: var(--t1); background: var(--s2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t3) 50%, var(--line-2)); }
+.pchip:active { transform: scale(0.985); }
+.pchip:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.pchip:disabled { opacity: 0.5; cursor: not-allowed; }
+.pchip svg { flex: none; color: var(--t3); transition: transform 140ms ease, color 120ms ease; }
+.pchip:hover svg { color: var(--accent-2); transform: translateX(2px); }
+html[data-mode="light"] .pchip { background: #fff; }
+html[data-mode="light"] .pchip:hover { background: var(--s1); }
+@media (pointer: coarse) { .pchip { min-height: 44px; } }
+
+/* ---------------------------------------------------------------- the line under the box */
+.pfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 0; padding-inline: 4px; font-size: 13px; line-height: 20px; color: var(--t3); }
+.pwho { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; text-wrap: pretty; }
+.pwho > i { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); background: var(--t3); }
+.pwho.is-claude > i { background: var(--accent-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.pwho.is-checking > i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--t3); }
+/* the same dot, at the start of Ask's "Who answers" selector */
+.pdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--t3); }
+.pdot.is-claude { background: var(--accent-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.pkeys { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+@media (hover: none), (max-width: 720px) { .pkeys { display: none; } }
+
+/* ---------------------------------------------------------------- the start page: the example under the box */
+/* the example answer: a real component, drawn from saved rows, folded behind one quiet line on every screen */
+.pex { --ask-card: var(--s1); width: 100%; text-align: start; }
+html[data-mode="light"] .pex { --ask-card: #fff; }
+.pex .astryx-collapsible-trigger { min-height: 28px; border-radius: 10px; }
+@media (pointer: coarse) { .pex .astryx-collapsible-trigger { min-height: 44px; } }
+.pex-k { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--t2); }
+.pex-q { margin: 0; padding-inline: 4px; font-size: 13px; line-height: 20px; color: var(--t3); }
+.pex-body { display: grid; gap: 8px; padding-top: 4px; }
+/* in the example, the figure keeps its title, its note (one line) and its view switch, so it sits in one row; the
+   full list, its page and the live question are linked in the line under it instead */
+.pex .viz { animation: none; }
+.pex .viz-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pex .viz-more, .pex .viz-foot, .pex .viz-tools > a { display: none; }
+.pex-src { margin: 0; padding-inline: 4px; font-size: 12.5px; line-height: 18px; color: var(--t3); text-wrap: pretty; }
+.pex-src code { font-family: var(--mono); font-size: 11.5px; padding: 0 4px; border-radius: 4px; color: var(--t2); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pchip, .pchip svg, .pbox .astryx-chat-composer > :has(.astryx-chat-composer-input) { transition: none; }
+  .pbox.is-busy .pbox-send::after { animation: none; background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-2) 60%, transparent); -webkit-mask: none; mask: none; }
+}

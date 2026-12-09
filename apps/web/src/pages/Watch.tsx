@@ -19,15 +19,20 @@ import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine, useEngine } from "../engine/client";
-import type { QueryResult, WatchRow } from "../engine/types";
+import { cacheKey } from "../engine/cache";
+import { engine, useAnswer, useEngine } from "../engine/client";
+import type { QueryResult } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
-import { fetchList, rankList, SHOW, type Evidence } from "../lib/lists";
+import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
+import { provenance } from "../lib/verify";
+import { pageList } from "../lib/views";
+import { precomputedState } from "../lib/precomputed";
 import { sharePath } from "../lib/share-page";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
 import { useHome } from "../lib/place";
 import { countList } from "../lib/pulse";
+import { warmAround } from "../lib/warm";
 import { AppPage } from "../ui/app/AppPage";
 import { FeedbackLink } from "../ui/app/FeedbackLink";
 import { SpeciesList } from "../ui/app/SpeciesList";
@@ -42,19 +47,23 @@ import { WatchDetail } from "../ui/WatchDetail";
 
 type RevealState = { arrived: Map<number, number>; tally: { graph: number; size: number; neighbour: number }; result: QueryResult } | null;
 
+/** The species picked on each list in this visit, so coming back to a list (or to its year or group) keeps it. */
+const picked = new Map<string, number>();
+
 export function Watch() {
   const places = usePlaces();
   const home = useHome();
   const { info } = useEngine();
   const [sp, setSp] = useSearchParams();
   // the visitor's place, today, all species, unless the address says otherwise (shared links keep working)
-  const place = Number(sp.get("place") ?? home.id ?? 80);
-  const year = Number(sp.get("year") ?? 2023);
-  const group = sp.get("group") === "all" || !sp.get("group") ? null : sp.get("group");
-  const fine = sp.get("fine");
+  const ask: ListAsk = {
+    place: Number(sp.get("place") ?? home.id ?? 80),
+    year: Number(sp.get("year") ?? 2023),
+    group: sp.get("group") === "all" || !sp.get("group") ? null : sp.get("group"),
+    fine: sp.get("fine"),
+  };
   const wantReveal = sp.get("reveal") === "1";
   const view = sp.get("view") === "graph" ? "graph" : "board";
-  const today = year === 2023;
   const showToast = useToast();
   const seal = useForecastSeal();
   /** Change one setting. Anything that changes the list also clears a narrower group and a shared reveal. */
@@ -68,47 +77,40 @@ export function Watch() {
     setSp(next, { replace: true });
   };
 
-  const [rows, setRows] = useState<WatchRow[] | null>(null);
-  /** the place the rows are for: after a change of place, the old rows show until the new ones arrive */
-  const [rowsFor, setRowsFor] = useState<number | null>(null);
-  const [result, setResult] = useState<QueryResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
+  // The list on screen. A list asked for before in this visit is drawn at once; otherwise the last one stays
+  // (dimmed, marked busy) until the new one arrives, and the page describes the list it shows.
+  const askKey = cacheKey("watch", ask);
+  const a = useAnswer(
+    // asked at once: a list computed ahead of time shows before the tab's graph is open (lib/views.ts)
+    askKey,
+    () => pageList.get(ask).then((got) => ({ ask, key: askKey, got })),
+    () => {
+      const got = pageList.peek(ask) ?? peekList(ask);
+      return got && { ask, key: askKey, got };
+    },
+  );
+  const shownKey = a.data?.key ?? askKey;
+  const { place, year, group, fine } = a.data?.ask ?? ask;
+  const today = year === 2023;
+  const rows = a.data?.got.rows ?? null;
+  const result = a.data?.got.result ?? null;
+  const seen: Evidence = a.data?.got.seen ?? null;
+  const loading = a.loading;
+  const [actionError, setActionError] = useState<string | null>(null);
+  const error = a.error ?? actionError;
+
   const [sheet, setSheet] = useState(false);
-  const [reveal, setReveal] = useState<RevealState>(null);
+  const [revealed, setReveal] = useState<(NonNullable<RevealState> & { key: string }) | null>(null);
+  const reveal = revealed?.key === shownKey ? revealed : null;
   const [revealing, setRevealing] = useState(false);
-  const [seen, setSeen] = useState<Evidence>(null);
-  const [fines, setFines] = useState<{ fine: string; group: string; species: number }[]>([]);
-
-  useEffect(() => {
-    if (info) engine.query<{ fine: string; group: string; species: number }>("fine_groups", {}).then((r) => setFines(r.rows)).catch(() => {});
-  }, [info]);
-
-  useEffect(() => {
-    if (!info) return;
-    let live = true;
-    setLoading(true);
-    setError(null);
-    setReveal(null);
-    fetchList({ place, year, group, fine })
-      .then(({ rows: got, result: res, seen: ev }) => {
-        if (!live) return;
-        setRows(got);
-        setRowsFor(place);
-        setSeen(ev);
-        setResult(res);
-        setSelected(got.find((x) => !x.possiblyNative && !(ev?.rows.get(x.id)?.records))?.id ?? null);
-        setLoading(false);
-      })
-      .catch((e: Error) => live && (setError(e.message), setLoading(false)));
-    return () => {
-      live = false;
-    };
-  }, [info, place, year, group, fine, today]);
+  const [, setPickedOne] = useState(0);
+  // the finer groups for the selector, asked once the list is on screen so they never hold it up
+  const fines = useAnswer(info && rows ? "fine groups" : null, () => engine.query<{ fine: string; group: string; species: number }>("fine_groups", {}), () => engine.peek("fine_groups", {})).data?.rows ?? [];
 
   const lists = useMemo(() => rankList(rows, seen), [rows, seen]);
   const { ranked, there, natives } = lists;
+  // the species picked on this list before, else the top one that isn't set aside
+  const selected = picked.get(shownKey) ?? rows?.find((x) => !x.possiblyNative && !(seen?.rows.get(x.id)?.records))?.id ?? null;
   const max = ranked[0]?.score ?? 1;
   const target = places?.find((p) => p.id === place);
   /** the place as it reads in a sentence: "the United Kingdom" */
@@ -116,28 +118,35 @@ export function Watch() {
   const sel = rows?.find((r) => r.id === selected) ?? null;
   // the site's pulse counts this place's list, of any year, once it is on screen (lib/pulse.ts: anonymous, once a
   // day per place)
-  const onScreen = !!target && rowsFor === place && !loading && ranked.length > 0;
+  const onScreen = !!target && !loading && ranked.length > 0;
+  // once the list is on screen, what comes next loads in the background
+  const shownOnce = rows !== null;
+  useEffect(() => {
+    if (shownOnce) warmAround(home.id);
+  }, [shownOnce, home.id]);
   useEffect(() => {
     if (onScreen) countList(place);
   }, [onScreen, place]);
 
   async function doReveal() {
+    const key = shownKey;
+    const fine_ = fine ?? null;
     setRevealing(true);
     try {
       const ids = ranked.map((r) => r.id);
       const [rev, size, nb] = await Promise.all([
         engine.query<{ id: number; arrived: number }>("reveal", { place, asOf: year, ids }),
-        engine.query<{ id: number }>("size_rule", { place, asOf: year, limit: SHOW, group, fine }),
-        engine.query<{ id: number }>("neighbour_rule", { place, asOf: year, limit: SHOW, group, fine }),
+        engine.query<{ id: number }>("size_rule", { place, asOf: year, limit: SHOW, group, fine: fine_ }),
+        engine.query<{ id: number }>("neighbour_rule", { place, asOf: year, limit: SHOW, group, fine: fine_ }),
       ]);
       const [revS, revN] = await Promise.all([
         engine.query<{ id: number }>("reveal", { place, asOf: year, ids: size.rows.map((r) => r.id) }),
         engine.query<{ id: number }>("reveal", { place, asOf: year, ids: nb.rows.map((r) => r.id) }),
       ]);
       const arrived = new Map(rev.rows.map((r) => [r.id, r.arrived]));
-      setReveal({ arrived, tally: { graph: arrived.size, size: revS.rows.length, neighbour: revN.rows.length }, result: rev as QueryResult });
+      setReveal({ key, arrived, tally: { graph: arrived.size, size: revS.rows.length, neighbour: revN.rows.length }, result: rev as QueryResult });
     } catch (e) {
-      setError((e as Error).message);
+      setActionError((e as Error).message);
     } finally {
       setRevealing(false);
     }
@@ -149,7 +158,9 @@ export function Watch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantReveal, today, ranked, loading]);
 
-  if (!info || !places) {
+  // no list yet, and none computed ahead of time: the list appears when the tab's graph is open
+  const waitForGraph = !info && !rows && !["pending", "unasked"].includes(precomputedState(ask.place));
+  if (!places || waitForGraph) {
     const name = places?.find((p) => p.id === place)?.name ?? home.place?.name;
     return (
       <AppPage title={<>Expected in {name ? the(name) : "your place"}</>} description="The list appears as soon as Relate has built the graph in this tab.">
@@ -158,7 +169,7 @@ export function Watch() {
     );
   }
 
-  const fineOptions = fines.filter((f) => !group || f.group === group);
+  const fineOptions = fines.filter((f) => !ask.group || f.group === ask.group);
   const what = fine ?? (group ? GROUP_LABEL[group] : "All species");
 
   function exportCsv() {
@@ -183,27 +194,28 @@ export function Watch() {
     }
   }
 
-  const elsewhere = sp.get("place") != null && home.id != null && place !== home.id ? home.place : null;
+  const elsewhere = sp.get("place") != null && home.id != null && ask.place !== home.id ? home.place : null;
   const backHref = (() => {
     const next = new URLSearchParams(sp);
     for (const k of ["place", "fine", "reveal"]) next.delete(k);
     return `/watch${next.size ? `?${next}` : ""}`;
   })();
   const pick = (id: number) => {
-    setSelected(id);
+    picked.set(shownKey, id);
+    setPickedOne((n) => n + 1);
     setSheet(true);
   };
 
   const controls = (
     <Grid columns={{ minWidth: 300 }} gap={4}>
-      <YearControl value={year} onChange={(y) => set({ year: String(y) }, ["fine"])} />
-      <GroupControl value={group} onChange={(g) => set({ group: g ?? "all" })} />
+      <YearControl value={ask.year} onChange={(y) => set({ year: String(y) }, ["fine"])} />
+      <GroupControl value={ask.group} onChange={(g) => set({ group: g ?? "all" })} />
       {fineOptions.length > 1 && (
         <Selector
           label="Narrow to one group"
-          placeholder={`All ${group ? GROUP_LABEL[group].toLowerCase() : "species"}`}
+          placeholder={`All ${ask.group ? GROUP_LABEL[ask.group].toLowerCase() : "species"}`}
           options={fineOptions.map((f) => ({ value: f.fine, label: f.fine, description: `${f.species.toLocaleString()} species` }))}
-          value={fine}
+          value={ask.fine ?? null}
           onChange={(v) => set({ fine: v })}
           hasClear
           hasSearch={fineOptions.length > 8}
@@ -221,18 +233,22 @@ export function Watch() {
           label={reveal ? "Revealed" : `Reveal ${year + 1} to ${year + 10}`}
           icon={<Icon icon={Layers} />}
           isLoading={revealing}
-          isDisabled={!ranked.length || !!reveal}
+          // the list on screen is the last one while the next is on its way: nothing to reveal until it arrives
+          isDisabled={!ranked.length || !!reveal || a.stale}
           onClick={() => { void doReveal(); }}
         />
       )}
-      <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length} onClick={exportCsv} />
+      <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length || a.stale} onClick={exportCsv} />
       <Button label="Copy link" tooltip="Copy a link that reopens this list" icon={<Icon icon={LinkIcon} />} onClick={() => { void copyLink(); }} />
     </>
   );
 
   const selRank = sel ? ranked.findIndex((r) => r.id === sel.id) + 1 : 0;
+  const askedPlace = ask.place !== place ? places.find((p) => p.id === ask.place) : undefined;
   return (
     <AppPage
+      source={provenance(result, seen?.result)}
+      busy={a.stale ? (askedPlace ? `Opening ${the(askedPlace.name)}` : "Ranking the list") : undefined}
       title={<>Expected in {tn}</>}
       description={<>{what} most likely to be recorded {target ? `in ${tn} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.</>}
       actions={actions}
@@ -307,7 +323,14 @@ export function Watch() {
               <SegmentedControlItem value="graph" label="Graph" />
             </SegmentedControl>
           }
-          endContent={<Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : !rows ? "Ranking the list" : `${ranked.length} species`}</Text>}
+          endContent={
+            a.stale ? (
+              // the list below is the last one, kept on screen while the new one is ranked
+              <span className="updating" role="status"><Spinner size="sm" aria-hidden /><Text type="supporting" color="secondary">Updating the list</Text></span>
+            ) : (
+              <Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : !rows ? "Ranking the list" : `${ranked.length} species`}</Text>
+            )
+          }
         />
 
         {view === "graph" && rows ? (

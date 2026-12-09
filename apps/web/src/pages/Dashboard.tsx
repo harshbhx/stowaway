@@ -24,12 +24,14 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { localShortlist } from "../agent/shortlist";
-import { engine } from "../engine/client";
+import { useAnswer } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
 import { the } from "../lib/names";
-import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
+import { SHOW, TODAY } from "../lib/lists";
 import { countList } from "../lib/pulse";
 import { sharePath } from "../lib/share-page";
+import { lastTime, overviewDetails, type RouteIn as RouteRow, type Track } from "../lib/views";
+import { warmAround } from "../lib/warm";
 import { AppPage } from "../ui/app/AppPage";
 import { CountryMap } from "../ui/CountryMap";
 import { Download, LinkIcon, Pin, Route as RouteIcon } from "../ui/icons";
@@ -38,6 +40,7 @@ import { SeenOne } from "../ui/SeenOne";
 import { Guide } from "../ui/pip/Guide";
 import { Pip } from "../ui/pip/Pip";
 import { Term, Tip } from "../ui/Term";
+import { Pending } from "../ui/kit";
 import type { WatchRow } from "../engine/types";
 import { useQuick } from "../ui/QuickBoard";
 import { ShortlistButton } from "../ui/ShortlistButton";
@@ -46,44 +49,15 @@ import { GROUP_NAME, GroupToken } from "../ui/app/SpeciesList";
 import { GROUP_PAINT } from "../ui/paints";
 import { CountUp } from "../fx/CountUp";
 
-interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number }
 /** Routes learned from fewer species than this are mostly prior; the map page shows them on request. */
 const MIN_EVIDENCE = 3;
-interface Track { hits: number; of: number }
 
-/** The parts of the overview that need the graph: today's routes, what is close by, and last time's score. */
-function useDetails(place: number | null, ready: boolean) {
-  const [routes, setRoutes] = useState<RouteRow[] | null>(null);
-  const [near, setNear] = useState<number | null>(null);
-  const [track, setTrack] = useState<Track | null | "none">(null);
-  useEffect(() => {
-    if (!ready || place == null) return;
-    let live = true;
-    setRoutes(null);
-    setNear(null);
-    setTrack(null);
-    (async () => {
-      await engine.routes(TODAY);
-      const [r, n] = await Promise.all([
-        engine.query<RouteRow>("routes_into", { place, asOf: TODAY, limit: 200 }),
-        engine.query<{ id: number }>("near_border", { place, asOf: TODAY, km: 800, limit: 2000 }),
-      ]);
-      if (!live) return;
-      setRoutes(r.rows);
-      setNear(n.rows.length);
-      // how the list made with records up to 2000 did over 2001 to 2010
-      await engine.routes(2000);
-      const got = await fetchList({ place, year: 2000, group: null });
-      const { ranked } = rankList(got.rows, got.seen);
-      if (!ranked.length) return live && setTrack("none");
-      const rev = await engine.query<{ id: number }>("reveal", { place, asOf: 2000, ids: ranked.map((x) => x.id) });
-      if (live) setTrack({ hits: rev.rows.length, of: ranked.length });
-    })().catch(() => live && setTrack("none"));
-    return () => {
-      live = false;
-    };
-  }, [place, ready]);
-  return { routes, near, track };
+/** "Last time, here": how the place's list from 2000 did. Asked once the first screen has its answer, so it never
+ *  queues ahead of it; kept on screen (marked busy) while the next place's is on its way. */
+function useTrack(place: number | null, ready: boolean) {
+  const a = useAnswer<Track>(ready && place != null ? String(place) : null, () => lastTime.get(place!), () => (place != null ? lastTime.peek(place) : undefined));
+  const track = a.data == null ? (a.error ? ("none" as const) : null) : "none" in a.data ? ("none" as const) : a.data;
+  return { track, stale: a.stale || (a.data != null && a.data.place !== place) };
 }
 
 /** Where a species would come from, in words: its two strongest routes in, and how many more. */
@@ -128,9 +102,18 @@ function Named({ r }: { r: WatchRow }) {
 }
 
 export function Dashboard() {
-  const q = useQuick();
-  const { info, target, shown, live, places, id } = q;
-  const d = useDetails(id, !!info);
+  const q = useQuick({ details: true });
+  const { target, shown, live, places, id } = q;
+  // the first screen's answer is in (the list, the routes, what is near): then "last time", then the background
+  const first = live && !q.stale;
+  const t = useTrack(id, first);
+  // before the first live answer, the routes and what is near (quick to ask) fill in on their own, ahead of the list
+  const early = useAnswer(!live && q.want != null ? String(q.want) : null, () => overviewDetails.get(q.want!), () => (q.want != null ? overviewDetails.peek(q.want) : undefined));
+  const soon = !live && early.data && early.data.place === id ? early.data : null;
+  const d = { routes: q.details?.routes ?? soon?.routes ?? null, near: q.details?.near ?? soon?.near ?? null, track: t.track };
+  useEffect(() => {
+    if (first) warmAround(id);
+  }, [first, id]);
   const nav = useNavigate();
   const toast = useToast();
   const short = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
@@ -187,6 +170,8 @@ export function Dashboard() {
 
   return (
     <AppPage
+      source={q.source}
+      busy={q.stale ? `Opening ${q.asked ? the(q.asked.name) : "the next place"}` : t.stale}
       title={target ? target.name : <Skeleton height={34} width={220} />}
       description={<>What could turn up in {name} next, and where it would come from. Built from every first record up to 2023.</>}
       actions={
@@ -221,7 +206,7 @@ export function Dashboard() {
                   {top.common && <p className="hero-sci"><i>{top.name}</i></p>}
                   {/* the name shows at once, from the sealed forecast; where the list comes from waits for the graph */}
                   {!(d.routes && live) ? (
-                    <VStack gap={2}><Skeleton height={16} width="86%" /><Skeleton height={16} width="64%" index={1} /></VStack>
+                    <VStack gap={2}><Pending height={16} width="86%" /><Pending height={16} width="64%" /></VStack>
                   ) : (
                   <ul className="hero-facts">
                     <li>
@@ -257,7 +242,7 @@ export function Dashboard() {
               <VStack gap={2}>
                 <HStack gap={1} vAlign="center"><Text type="supporting" color="secondary">Last time, here</Text><Tip k="backtest" /></HStack>
                 {d.track == null ? (
-                  <VStack gap={3}><Skeleton height={30} width={100} /><Skeleton height={30} width={200} index={1} /><Skeleton height={16} width="80%" index={2} /></VStack>
+                  <VStack gap={3}><Pending height={30} width={100} /><Pending height={30} width={200} /><Pending height={16} width="80%" /></VStack>
                 ) : d.track === "none" ? (
                   <Text type="body">Too few records here in 2000 to make a list then, so there is nothing to check yet.</Text>
                 ) : (
@@ -276,12 +261,12 @@ export function Dashboard() {
         <Grid columns={{ minWidth: 240, max: 3, repeat: "fit" }} gap={4}>
           {stat(
             <>In the top {shown?.length || 10}</>,
-            shown?.length ? <><CountUp to={shown.length} /> <span className="tile-unit">species</span></> : <Skeleton height={30} width={110} />,
+            shown?.length ? <><CountUp to={shown.length} /> <span className="tile-unit">species</span></> : <Pending height={30} width={110} />,
             shown?.length ? mix(shown) : "",
             shown?.length ? <Mix rows={shown} /> : null,
           )}
-          {stat(<>Biggest <Term k="source">source</Term></>, !d.routes ? <Skeleton height={30} width={140} /> : source && source.moved > 0 ? source.name : "None yet", !d.routes ? "" : source && source.moved > 0 ? `${source.moved} species moved here, 2001 to 2010` : "No single place sent species here in 2001 to 2010")}
-          {stat(<Term k="nearby">Within 800 km</Term>, d.near == null ? <Skeleton height={30} width={80} /> : <CountUp to={d.near} />, "species close by, not yet here")}
+          {stat(<>Biggest <Term k="source">source</Term></>, !d.routes ? <Pending height={30} width={140} /> : source && source.moved > 0 ? source.name : "None yet", !d.routes ? "" : source && source.moved > 0 ? `${source.moved} species moved here, 2001 to 2010` : "No single place sent species here in 2001 to 2010")}
+          {stat(<Term k="nearby">Within 800 km</Term>, d.near == null ? <Pending height={30} width={80} /> : <CountUp to={d.near} />, "species close by, not yet here")}
         </Grid>
 
         <Grid columns={{ minWidth: 380, max: 2, repeat: "fit" }} gap={4}>
@@ -289,10 +274,11 @@ export function Dashboard() {
             <VStack gap={0}>
               <HStack hAlign="between" vAlign="center" padding={4}>
                 <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Top {shown?.length || SHOW / 2} to watch</Heading><Tip k="watchlist" /></HStack>
-                <span className={live ? "live-state on" : "live-state"}>
+                {/* live once the tab's graph has answered (or checked a precomputed answer: lib/verify.ts) */}
+                <span className={live && q.source !== "precomputed" ? "live-state on" : "live-state"}>
                   <HStack gap={1.5} vAlign="center">
-                    <StatusDot variant={live ? "success" : "neutral"} label={live ? "Live" : "Sealed"} />
-                    <Text type="supporting" color="secondary">{live ? "Live from Relate" : "Sealed forecast"}</Text>
+                    <StatusDot variant={live && q.source !== "precomputed" ? "success" : "neutral"} label={!live ? "Sealed" : q.source === "precomputed" ? "Computed" : "Live"} />
+                    <Text type="supporting" color="secondary">{!live ? "Sealed forecast" : q.source === "precomputed" ? "Computed by Relate" : "Live from Relate"}</Text>
                   </HStack>
                 </span>
               </HStack>

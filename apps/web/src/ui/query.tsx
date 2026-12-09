@@ -18,7 +18,7 @@ export function Cypher({ code, title }: { code: string; title?: string }) {
 }
 
 /** What QueryStrip shows: a full result, or the trace of one (its row count instead of its rows). */
-export type QueryLike = Pick<QueryResult, "name" | "query" | "params" | "ms"> & { rows: unknown[] | number };
+export type QueryLike = Pick<QueryResult, "name" | "query" | "params" | "ms" | "precomputed" | "verified"> & { rows: unknown[] | number };
 
 /** Named queries live in queries/; "console" and "cypher" are queries written on the spot. */
 const where = (name: string) => (name === "console" || name === "cypher" ? "Cypher written for this question" : `queries/${name}.cypher`);
@@ -39,7 +39,7 @@ export function QueryStrip({ result, note }: { result: QueryLike | null; note?: 
         onOpenChange={setOpen}
         trigger={
           <HStack gap={3} vAlign="center" wrap="wrap">
-            <StatusDot variant="success" label="Ran in Relate, in this tab" />
+            <StatusDot variant={result.precomputed ? "neutral" : "success"} label={result.precomputed ? "Computed by Relate from the same query; your tab is opening its own copy" : result.verified ? "Checked in Relate, in this tab" : "Ran in Relate, in this tab"} />
             <Text type="code" size="sm">{where(result.name)}</Text>
             <Text type="supporting" color="secondary" hasTabularNumbers>{count} {count === 1 ? "row" : "rows"} in {result.ms.toFixed(0)} ms{note ? `, ${note}` : ""}</Text>
           </HStack>

@@ -32,19 +32,23 @@ export interface QueryResult<R = Record<string, unknown>> {
   rows: R[];
   columns: string[];
   ms: number;
+  /** computed ahead of time by the same query in Node (lib/precomputed.ts), not yet asked in this tab */
+  precomputed?: boolean;
+  /** computed ahead of time, then asked again in this tab and found the same */
+  verified?: boolean;
 }
 
 export interface Stage {
   stage: "manifest" | "open" | "download" | "places" | "species" | "indexes" | "routes" | "ready" | "cached";
   label: string;
   pct: number;
+  /** why this tab builds the graph although the browser keeps one (another tab holds it) */
+  note?: string;
 }
 
 export interface EngineInfo {
   version: string;
   storage: "browser storage (OPFS)" | "memory";
-  nodes: number;
-  relationships: number;
   places: number;
   species: number;
   records: number;
@@ -56,14 +60,15 @@ export interface EngineInfo {
 }
 
 export type ToWorker =
-  | { id: number; type: "init" }
+  | { id: number; type: "init"; /** this browser has kept the graph before */ kept?: boolean }
   | { id: number; type: "routes"; asOf: number }
   | { id: number; type: "genome" }
   | { id: number; type: "seen"; place?: number }
   | { id: number; type: "query"; name: QueryName; params: Params }
   | { id: number; type: "cypher"; text: string; params: Params }
   | { id: number; type: "trail"; op: TrailOp }
-  | { id: number; type: "trail_read"; name: TrailRead; params: Params };
+  | { id: number; type: "trail_read"; name: TrailRead; params: Params }
+  | { id: number; type: "stats" };
 
 export type FromWorker =
   | { id: number; type: "progress"; stage: Stage }

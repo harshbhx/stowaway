@@ -3,12 +3,17 @@
 // reads its answer.
 import { engine } from "../engine/client";
 import type { CloseRouteRow, ClosedRow, Params, QueryName, QueryResult } from "../engine/types";
+import { within } from "./within";
 
 /** What the what-if needs from the engine: the page passes the worker engine, tests a graph built in Node. */
 export interface CloseHost {
   routes(asOf: number): Promise<unknown>;
   query<R = Record<string, unknown>>(name: QueryName, params: Params): Promise<QueryResult<R>>;
 }
+
+/** How long the what-if may take, once the graph and the year's routes are in, before the visitor is told and can
+ *  try again. */
+export const WAIT = 60_000;
 
 /** How many names of the list are compared. */
 export const TOP = 10;
@@ -64,9 +69,14 @@ export interface Closed {
 }
 
 /** Ask Relate what the place's list looks like if nothing could move from `from` into `place`. */
-export async function closeRoute(p: { from: number; place: number; year: number; group: string | null }, host: CloseHost = engine): Promise<Closed> {
+export async function closeRoute(p: { from: number; place: number; year: number; group: string | null }, host: CloseHost = engine, wait = WAIT): Promise<Closed> {
+  // the graph opening and the year's routes loading are waited for (the button says so); the what-if itself has a limit
   await host.routes(p.year);
-  const result = await host.query<CloseRouteRow>("close_route", { from: p.from, place: p.place, asOf: p.year, limit: 60, group: p.group, fine: null });
+  const result = await within(
+    host.query<CloseRouteRow>("close_route", { from: p.from, place: p.place, asOf: p.year, limit: 60, group: p.group, fine: null }),
+    wait,
+    `Relate didn't finish within ${wait / 1000} s: the graph in this tab is still busy with other work. Nothing was changed. Try again in a moment.`,
+  );
   const row = result.rows[0];
   if (!row) throw new Error("No route from that place into this one was learned for that year, so there is nothing to close.");
   return { result, row };

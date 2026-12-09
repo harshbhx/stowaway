@@ -45,11 +45,14 @@
 .graph-line i { display: block; height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 0%, transparent), var(--accent) 40%, var(--accent-2));
   box-shadow: 0 0 10px color-mix(in srgb, var(--accent-2) 70%, transparent); }
 .graph-line.is-done { animation: fade-out 500ms ease 350ms both; }
+/* on a phone the line is the graph's only status: a first visit shows it at once, a little heavier */
+@media (max-width: 1100px) { .graph-line.is-first { height: 3px; margin-bottom: -3px; animation-delay: 0ms; } }
 @keyframes fade-out { to { opacity: 0; } }
 
 /* placeholders that hold a control's exact place while its data loads */
 .picker-wait { display: grid; gap: 4px; }
 .picker-wait-label { font-weight: 600; line-height: 24px; }
+.picker-wait-field { display: block; height: 32px; border: 1px solid var(--line); border-radius: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   .page-wait, .loader-card, .engine.is-ready, .engine-orb, .gbar i::after, .graph-line, .load-steps li::before { animation: none !important; }
@@ -157,6 +160,24 @@ details.more[open] { gap: 12px; }
    full height, so on a desktop the header stays put while the content and the panel scroll. */
 .app-main:has(> .app-page-frame) { height: 100%; }
 .app-page-frame { height: 100%; min-height: 0; }
+/* A page fetching its next answer keeps the last one on screen, a little dimmed, and only once the wait is long
+   enough to notice (a kept answer swaps in at once and never dims). The section's name says what is coming. */
+.page-body > * { transition: opacity 160ms ease; }
+.loader-quiet { display: grid; gap: 8px; }
+/* a part that isn't in yet, on a page that has content: its space, still (ui/kit.tsx Pending) */
+.pending { display: block; max-width: 100%; border-radius: 6px; background: color-mix(in srgb, var(--t3) 10%, transparent); }
+.pending-rows { display: grid; gap: 8px; }
+/* a list being replaced: a quiet note beside it, once the wait is long enough to notice */
+.updating { display: inline-flex; align-items: center; gap: 8px; animation: fade-in 200ms ease 180ms both; }
+@media (prefers-reduced-motion: reduce) { .updating { animation: none; } }
+.page-body[aria-busy="true"] > *, .is-stale > * { opacity: 0.62; transition: opacity 240ms ease 180ms; }
+.page-busy { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-weight: 400; color: var(--t3); animation: fade-in 240ms ease 180ms both; }
+.page-source { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; font-weight: 400; color: var(--t3); }
+.page-source.is-checked { color: var(--arrived, var(--t3)); animation: fade-in 300ms ease both; }
+.page-busy::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .page-busy, .page-source { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; font-weight: 400; color: var(--t3); }
+.page-source.is-checked { color: var(--arrived, var(--t3)); animation: fade-in 300ms ease both; }
+.page-busy::before { animation: none; } .page-body > *, .page-body[aria-busy="true"] > *, .is-stale > * { transition: none; } }
 .compare { width: 112px; }
 @media (max-width: 640px) { .compare { width: 64px; } }
 .sp-name { overflow-wrap: anywhere; }

@@ -1,12 +1,16 @@
 // A number that counts up once, when it first scrolls into view.
 // Pattern: React Bits "Count Up" (a spring on a motion value, started by useInView). Rewritten for this
 // project: fixed decimals, a suffix, and the final value always present for screen readers.
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { OpenedBefore } from "../ui/app/AppPage";
 
 export function CountUp({ to, from = 0, decimals = 0, suffix = "", duration = 1.4, delay = 0 }: { to: number; from?: number; decimals?: number; suffix?: string; duration?: number; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
+  // a page opened again in this visit shows its figures as they are, like reduced motion
+  const still = useReducedMotion();
+  const again = useContext(OpenedBefore);
+  const reduce = still || again;
   const value = useMotionValue(from);
   const spring = useSpring(value, { damping: 20 + 40 / duration, stiffness: 100 / duration });
   const inView = useInView(ref, { once: true });

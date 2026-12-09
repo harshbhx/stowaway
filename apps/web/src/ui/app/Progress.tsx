@@ -1,11 +1,13 @@
 // How the graph's first opening reads on screen. One story, told in three places that never move the page:
 // the graph card in the sidebar (the full status, for screen readers too), a thin line along the top of the
 // page (for phones, where the sidebar is a drawer), and a ring around Pip (pip/Companion.tsx). Numbers ease
-// toward the worker's progress instead of jumping, and a quick reopen from browser storage shows nothing at all.
+// toward the worker's progress instead of jumping. A reopen from browser storage (a later visit, a reload) tells
+// none of it: only the top line, and only if the opening takes long enough to notice.
 import { useEffect, useRef, useState } from "react";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Text } from "@astryxdesign/core/Text";
-import { building, useEngine, useEngineStatus } from "../../engine/client";
+import { building, engine, useEngine, useEngineStatus } from "../../engine/client";
 import type { Stage } from "../../engine/types";
 
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,7 +25,8 @@ export function useTween(target: number, ms = 250): number {
     let raf = 0;
     let t = performance.now();
     const step = (at: number) => {
-      const k = 1 - Math.pow(0.4, (at - t) / ms);
+      // a frame's time can be earlier than the moment the effect ran: never step backwards (that read "-208%")
+      const k = 1 - Math.pow(0.4, Math.max(0, at - t) / ms);
       t = at;
       now.current += (target - now.current) * k;
       if (Math.abs(target - now.current) < 0.05) now.current = target;
@@ -40,9 +43,14 @@ export function useTween(target: number, ms = 250): number {
  *  between the downloads and the build ("Opening browser storage") doesn't flip the words or hide the steps. */
 let sawFirst = false;
 export function isFirstVisit(s: Stage): boolean {
-  if (building(s.stage) || s.label.startsWith("Downloading")) sawFirst = true;
+  // a browser that has opened the graph before is reopening it (its downloads come from the cache), unless the
+  // graph turns out to need building again
+  if (building(s.stage) || (!engine.kept && s.label.startsWith("Downloading"))) sawFirst = true;
   return sawFirst;
 }
+
+/** The graph is being reopened from browser storage: nothing about it is shown but the top line. */
+export const isReopen = (s: Stage) => engine.kept && !isFirstVisit(s) && !s.note;
 
 /** What the graph is doing, in two or three words. */
 export function stageTitle(s: Stage["stage"], label: string): string {
@@ -52,13 +60,14 @@ export function stageTitle(s: Stage["stage"], label: string): string {
   return sawFirst && s === "open" ? "Building the graph" : "Opening the graph";
 }
 
-/** A progress bar: a track and a fill that glides. Determinate once there is a number, a sweep before. */
-export function Bar({ value, label, tone = "accent" }: { value: number | null; label: string; tone?: "accent" | "arrived" }) {
+/** A bar: a track and a fill that glides. As a progress bar (the default) it is determinate once there is a number,
+ *  a sweep before; as a meter it shows a measure, such as a score against number 1, and is never read as loading. */
+export function Bar({ value, label, tone = "accent", meter = false }: { value: number | null; label: string; tone?: "accent" | "arrived"; meter?: boolean }) {
   const v = useTween(value ?? 0);
   return (
     <div
       className={`gbar tone-${tone}${value == null ? " is-sweep" : ""}`}
-      role="progressbar"
+      role={meter ? "meter" : "progressbar"}
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -75,12 +84,14 @@ export function EngineCard({ rail = false }: { rail?: boolean }) {
   const { info, stage, error } = useEngine();
   const pct = Math.round(stage.pct * 100);
   const shown = useTween(info ? 100 : pct);
-  const first = isFirstVisit(stage);
-  const title = error ? "The graph could not start" : info ? "Graph ready" : stageTitle(stage.stage, stage.label);
+  // a tab building its own copy because another tab holds the kept graph is not a first visit
+  const first = isFirstVisit(stage) && !stage.note;
+  const quiet = !info && !error && isReopen(stage);
+  const title = error ? "The graph could not start" : info ? "Graph ready" : quiet ? "Opening the graph" : stageTitle(stage.stage, stage.label);
   const state = error ? "is-error" : info ? "is-ready" : "is-busy";
   if (rail) {
     return (
-      <Tooltip placement="end" content={info ? `Graph ready, ${info.records.toLocaleString("en")} first records` : error ? title : `${title}, ${Math.round(shown)}%`} hasHoverIndication={false}>
+      <Tooltip placement="end" content={info ? `Graph ready, ${info.records.toLocaleString("en")} first records` : error || quiet ? title : `${title}, ${Math.round(shown)}%`} hasHoverIndication={false}>
         <div role="status" aria-live="polite" className={`engine is-rail ${state}`}>
           <span className="engine-orb" aria-hidden="true" />
           <span className="visually-hidden">{title}</span>
@@ -105,16 +116,18 @@ export function EngineCard({ rail = false }: { rail?: boolean }) {
       <div className="engine-top">
         <span className="engine-orb" aria-hidden="true" />
         <Text weight="semibold">{title}</Text>
-        {!error && <span className="engine-pct" aria-hidden="true">{Math.round(shown)}%</span>}
+        {!error && !quiet && <span className="engine-pct" aria-hidden="true">{Math.round(shown)}%</span>}
       </div>
       {error ? (
         <Text type="supporting">{error}</Text>
+      ) : quiet ? (
+        <Text type="supporting">Opening the graph your browser keeps.</Text>
       ) : (
         <>
           <Bar value={stage.stage === "manifest" && stage.pct < 0.01 ? null : pct} label={stage.label} />
           {/* the step in progress changes many times a second: shown, but kept out of the live region's speech */}
           <span className="engine-step" aria-hidden="true">{stage.label}</span>
-          <Text type="supporting">{first ? "First visit only: the records become a graph in your browser. The lists already show the sealed forecast." : "Opening the graph your browser keeps."}</Text>
+          <Text type="supporting">{stage.note ?? (first ? "First visit only: the records become a graph in your browser. The lists already show the sealed forecast." : "Opening the graph your browser keeps.")}</Text>
         </>
       )}
     </div>
@@ -125,15 +138,19 @@ export function EngineCard({ rail = false }: { rail?: boolean }) {
  *  Not a live region (the drawer's card is), only a picture with a name. */
 export function EngineDot() {
   const { info, stage, error } = useEngineStatus();
-  if (info || error || stage.pct <= 0) return null;
+  // a reopen from browser storage shows only the top line
+  if (info || error || stage.pct <= 0 || isReopen(stage)) return null;
   const pct = Math.round(stage.pct * 100);
   return <span className="engine-dot" role="img" aria-label={`Opening the graph, ${pct}%`} style={{ ["--p" as string]: `${pct}%` }} />;
 }
 
 /** A hairline along the top of the page while the graph opens: no words, no layout, gone when it is ready.
- *  It waits a moment before it shows, so a quick reopen from browser storage never flashes it. */
+ *  It waits a moment before it shows, so a quick reopen from browser storage never flashes it. On a phone, where
+ *  the graph card is in the closed menu, it is the graph's status: it sits under the top bar, shows at once on a
+ *  first visit, and says what it is to screen readers. */
 export function ProgressLine() {
   const { info, stage, error } = useEngine();
+  const narrow = useMediaQuery("(max-width: 1100px)");
   // after the graph is ready, a page can still be loading a year's routes into it: the line shows that too
   const busy = !info || stage.stage === "routes";
   const [gone, setGone] = useState(!busy);
@@ -144,10 +161,14 @@ export function ProgressLine() {
     return () => clearTimeout(t);
   }, [busy]);
   if (gone || error) return null;
+  const first = !info && !isReopen(stage);
   return (
-    <div className={`graph-line${busy ? "" : " is-done"}${info && busy ? " is-sweep" : ""}`} aria-hidden="true">
-      <i style={{ transform: `scaleX(${v / 100})` }} />
-    </div>
+    <>
+      <div className={`graph-line${busy ? "" : " is-done"}${info && busy ? " is-sweep" : ""}${first ? " is-first" : ""}`} aria-hidden="true">
+        <i style={{ transform: `scaleX(${v / 100})` }} />
+      </div>
+      {narrow && !info && <span className="visually-hidden" role="status">{first ? `${stageTitle(stage.stage, stage.label)}, first visit only` : "Opening the graph your browser keeps"}</span>}
+    </>
   );
 }
 
@@ -155,5 +176,12 @@ export function ProgressLine() {
  *  not started here), ready or failed. */
 export function useOpening(): number | null {
   const { info, stage, error } = useEngineStatus();
-  return info || error || stage.pct <= 0 ? null : stage.pct;
+  return info || error || stage.pct <= 0 || isReopen(stage) ? null : stage.pct;
+}
+
+/** What the graph is doing, in words. Only this redraws as the graph builds, not the page around it. */
+export function StageText({ lower = false }: { lower?: boolean }) {
+  const { info, stage } = useEngineStatus();
+  const t = info ? "Asking the graph" : isReopen(stage) ? "Opening the graph your browser keeps" : stage.label;
+  return <>{lower ? t.toLowerCase() : t}</>;
 }

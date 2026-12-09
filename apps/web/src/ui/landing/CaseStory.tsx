@@ -10,8 +10,9 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine, useEngine } from "../../engine/client";
-import type { WatchRow } from "../../engine/types";
+import { useAnswer, useEngineInfo } from "../../engine/client";
+import { StageText } from "../app/Progress";
+import { spainStory } from "../../lib/views";
 import { Compare, Outcome, SpeciesName, fromLine } from "../app/SpeciesList";
 import { A } from "../kit";
 
@@ -22,31 +23,14 @@ const BY = 2010;
 const SHOW = 5;
 const LIST = `/watch?place=${SPAIN}&year=${CUT}&group=insects`;
 
-/** Spain's insect list from the 2000 capsule and what was recorded by 2010. `go` holds it back until the visitor's
- *  own list has its live answer, so the hero's routes come first. */
-function useCase(go: boolean) {
-  const { info, stage } = useEngine();
-  const [rows, setRows] = useState<WatchRow[] | null>(null);
-  const [arrived, setArrived] = useState<Map<number, number> | null>(null);
-  const [ms, setMs] = useState(0);
-  useEffect(() => {
-    if (!info || !go) return;
-    let live = true;
-    (async () => {
-      await engine.routes(CUT);
-      const wl = await engine.query<WatchRow>("watchlist", { place: SPAIN, asOf: CUT, limit: 20, group: "insects", fine: null });
-      const top = wl.rows.filter((r) => !r.possiblyNative).slice(0, SHOW);
-      const rev = await engine.query<{ id: number; arrived: number }>("reveal", { place: SPAIN, asOf: CUT, ids: top.map((r) => r.id) });
-      if (!live) return;
-      setRows(top);
-      setArrived(new Map(rev.rows.map((r) => [r.id, r.arrived])));
-      setMs(wl.ms + rev.ms);
-    })().catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [info, go]);
-  return { info, stage, rows, arrived, ms };
+/** Spain's insect list from the 2000 capsule and what was recorded by 2010: computed ahead of time with the same
+ *  queries (public/precomputed/story.json), so it never waits on the tab's graph; asked live only if that file is
+ *  missing. */
+function useCase() {
+  const info = useEngineInfo();
+  // kept for the visit (lib/views.ts): back on the start page, the story is drawn at once
+  const a = useAnswer("spain", () => spainStory.get(SHOW), () => spainStory.peek(SHOW));
+  return { info, rows: a.data?.rows ?? null, arrived: a.data?.arrived ?? null, ms: a.data?.ms ?? 0, precomputed: !!a.data?.precomputed };
 }
 
 /** Which passage is in view. Still (the last one, the whole story) with reduced motion or without an observer. */
@@ -92,8 +76,13 @@ function useYear(target: number, still: boolean) {
 const missLine = (n: number) =>
   n === 0 ? "" : `The other ${n} ${n === 1 ? "was" : "were"} not, and ${n === 1 ? "it stays" : "they stay"} on the board.`;
 
-export function CaseStory({ go, places }: { go: boolean; /** how many places the full test graded, from the scorecard */ places?: number }) {
-  const { info, stage, rows, arrived, ms } = useCase(go);
+export function CaseStory({ places }: { /** how many places the full test graded, from the scorecard */ places?: number }) {
+  const { rows, arrived, ms, precomputed } = useCase();
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
   const first = rows?.[0] ?? null;
   const name = first ? first.common ?? first.name : "Asian tiger mosquito";
   const firstYear = first && arrived ? arrived.get(first.id) ?? null : null;
@@ -159,7 +148,7 @@ export function CaseStory({ go, places }: { go: boolean; /** how many places the
             <div className="case-head">
               <VStack gap={0.5}>
                 <Text as="h3" type="label" weight="semibold" id="case-h">Spain's insect list, made in {CUT}</Text>
-                <span className="case-sub"><Text type="supporting">{first ? `The ${rows!.length} insects ranked highest, then what Spain recorded by ${BY}` : info ? "Asking the graph" : stage.label}</Text></span>
+                <span className="case-sub"><Text type="supporting">{first ? `The ${rows!.length} insects ranked highest, then what Spain recorded by ${BY}` : !late ? "\u00a0" : <StageText />}</Text></span>
               </VStack>
               <span className="case-open"><Button size="sm" label="Open this list" href={LIST} /></span>
             </div>
@@ -176,7 +165,9 @@ export function CaseStory({ go, places }: { go: boolean; /** how many places the
             </div>
             <div className="case-list" aria-live="polite">
               {!rows || !arrived ? (
-                <VStack gap={2}>{Array.from({ length: SHOW }, (_, i) => <Skeleton key={i} height={44} index={i} />)}</VStack>
+                // the story made ahead of time arrives within a moment: until then a still space of the list's
+                // height; placeholders only if it is late (no file, so the tab's graph is asked)
+                late ? <VStack gap={2}>{Array.from({ length: SHOW }, (_, i) => <Skeleton key={i} height={44} index={i} />)}</VStack> : <div className="case-wait" style={{ height: SHOW * 52 }} />
               ) : (
                 <List hasDividers density="compact" edge="flush">
                   {rows.map((r, i) => (
@@ -205,7 +196,7 @@ export function CaseStory({ go, places }: { go: boolean; /** how many places the
             </div>
             {rows && (
               <figcaption className="case-foot">
-                <Text type="supporting">Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>reveal.cypher</code>, {ms.toFixed(0)} ms.<span className="case-open-link"> <A href={LIST}>Open this list</A></span></Text>
+                <Text type="supporting">{precomputed ? <>Computed by Relate with <code>watchlist.cypher</code> and <code>reveal.cypher</code>, the queries this tab runs on its own copy of the graph.</> : <>Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>reveal.cypher</code>, {ms.toFixed(0)} ms.</>}<span className="case-open-link"> <A href={LIST}>Open this list</A></span></Text>
               </figcaption>
             )}
           </figure>

@@ -1,0 +1,17 @@
+---
+title: What STOWAWAY does not claim
+description: Nine things a result here does not say, each with where the evidence is shown.
+---
+
+Short and checkable. Each line says where the evidence is.
+
+- **A pick is not a forecast that the species will arrive, establish or do harm.** In the back-test a hit means one thing: the species was first recorded in that place within ten years of the list. The test says nothing about whether it established or what it did ([Results](/docs/results), [impact count](https://github.com/harshbhx/stowaway/blob/main/results/IMPACT.md)).
+- **Most picks miss.** At best about 8 of every 100 top picks were hits, against 0.44 and 0.34 by chance in the two test years ([Results](/docs/results)).
+- **The routes are not observed transport.** A route is learned from species that were in one place and were later first recorded in another. FirstRecords does not record how a species travelled, and its pathway column is blank in most rows ([The model](/docs/model), [Data gaps](/docs/data-gaps)).
+- **Recording effort differs by country.** Places that survey more record more, so the model partly learns where people look, and many places have very few first records ([Data gaps](/docs/data-gaps), [Limits](/docs/limits)).
+- **It was tested on 30 places, mostly European.** 17 of the 30 are in Europe, and in the two African places the graph loses to a simple rule in both test years ([Robustness](/docs/robustness)).
+- **The sealed forecasts cannot be graded yet.** They cover 2024 to 2033, so grading waits for a later FirstRecords release, not before the mid-2030s ([Sealed forecasts](/docs/forecasts)).
+- **An early GBIF signal is not a confirmation.** It is a record dated 2024 or later in that country, and the sealed lists are not graded by it ([Early signals](/docs/live-signals)).
+- **The exploratory results are not part of the registered claim.** The stress tests, the ablation, the "beyond the obvious" split, the official-list check and the agent test were defined after the registered test and cannot make it stronger. In the agent test the forecast questions are graded against STOWAWAY's own ranking, so they show an agent can use the routes, not that the routes are right ([Robustness](/docs/robustness), [Ablation](/docs/ablation), [Official watch lists](/docs/official-lists), [Agent test](/docs/agent-test)).
+- **Recent years are thin.** First records fall away after 2010, partly because they are published years late, so the 2010 and today lists lean on older routes ([Data gaps](/docs/data-gaps)).
+- **It is a research tool, not advice.** Surveillance decisions belong to the agencies responsible for them ([Limits](/docs/limits)).

@@ -32,7 +32,7 @@ export function Watching({ pulse, places }: { pulse: Pulse | null; places: Place
               description={r.place.subregion}
               endContent={
                 <span className="watch-count">
-                  <span className="compare"><Bar value={Math.max(3, Math.round((r.n / max) * 100))} label={`${r.n} lists opened`} /></span>
+                  <span className="compare"><Bar meter value={Math.max(3, Math.round((r.n / max) * 100))} label={`${r.n} lists opened`} /></span>
                   <Text type="supporting">{r.n.toLocaleString("en")} {r.n === 1 ? "list" : "lists"}</Text>
                 </span>
               }

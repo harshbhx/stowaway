@@ -81,6 +81,8 @@ export interface SeenFile {
   evidence: { source: string; kind: string; url: string; fetchedAt: string; minRecords: number; citation: string } | null;
   /** [taxon index, region index, GBIF occurrence records in that place's country] */
   rows: [number, number, number][];
+  /** the same, for pairs the store's synonym GBIF key missed (results/gbif-accepted.json); not loaded into the graph */
+  corrected?: [number, number, number][];
   checked: number[];
   scoped: number[];
 }
@@ -158,19 +160,29 @@ export function routesLoaded(exec: Exec, asOf: number): boolean {
   return Boolean(r.rows[0]?.loaded);
 }
 
-export function loadRoutes(exec: Exec, file: RoutesFile, groups: string[], onProgress: (done: number, of: number) => void = () => {}): number {
+/** The statements that load a routes file, one batch each, the last marking the capsule loaded. loadRoutes runs
+ *  them in a row; the worker pauses between them, so a page's question never waits behind a whole capsule. */
+export function routeBatches(file: RoutesFile, groups: string[]): [string, Record<string, unknown>][] {
+  const out: [string, Record<string, unknown>][] = [];
   for (let i = 0; i < file.routes.length; i += 8000) {
-    onProgress(i, file.routes.length);
-    must(
-      exec,
+    out.push([
       `MATCH (r:Region) WITH r ORDER BY r.idx WITH collect(r) AS regs
        UNWIND $rows AS e
        WITH regs[e[0]] AS a, regs[e[1]] AS b, e
        CREATE (a)-[:ROUTE {asOf: $T, group: $groups[e[2]], q: e[3], moved: e[4], eligible: e[5]}]->(b)`,
       { rows: file.routes.slice(i, i + 8000), T: file.asOf, groups },
-    );
+    ]);
   }
-  must(exec, "MATCH (c:Capsule {year: $T}) SET c.routesLoaded = true", { T: file.asOf });
+  out.push(["MATCH (c:Capsule {year: $T}) SET c.routesLoaded = true", { T: file.asOf }]);
+  return out;
+}
+
+export function loadRoutes(exec: Exec, file: RoutesFile, groups: string[], onProgress: (done: number, of: number) => void = () => {}): number {
+  const batches = routeBatches(file, groups);
+  batches.forEach(([q, p], i) => {
+    if (i < batches.length - 1) onProgress(i * 8000, file.routes.length);
+    must(exec, q, p);
+  });
   return file.routes.length;
 }
 

@@ -38,7 +38,7 @@ export function Island() {
     state === "error" ? <>Relate could not start</>
     : state === "loading" ? <>Loading the graph {Math.round(stage.pct * 100)}%</>
     : state === "query" ? <><code>{last!.name}.cypher</code> {last!.rows.length} rows in {last!.ms.toFixed(0)} ms</>
-    : <>Relate {info!.version}, {info!.nodes.toLocaleString()} nodes</>;
+    : <>Relate {info!.version}, {info!.records.toLocaleString()} first records</>;
   const key = state === "query" ? `q${last!.name}${last!.ms}` : state === "loading" ? "loading" : state;
 
   useLayoutEffect(() => {

@@ -1,7 +1,11 @@
 // What an answer is made of, as the page shows it: the steps (tool calls) in order, each with the
 // Relate queries it ran, then the answer. Both answer modes report through the same events.
 import { TOOL } from "./registry";
+import { within } from "../lib/within";
 import { ToolError, type ToolContext, type ToolResult, type TraceQuery } from "./tools";
+
+/** How long one lookup may take before the answer stops with a plain line (lib/within.ts). */
+export const TOOL_WAIT = 60_000;
 
 export interface Step {
   id: string;
@@ -40,7 +44,7 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
   const t0 = performance.now();
   try {
     if (!tool) throw new ToolError(`there is no tool called ${name}`);
-    const r = await tool.run(input, ctx);
+    const r = await within(tool.run(input, ctx), TOOL_WAIT, `Relate didn't answer within ${TOOL_WAIT / 1000} s: the graph in this tab is still busy (opening, or loading a year's routes). Ask again in a moment.`);
     emit({ type: "step", step: { ...step, status: "done", queries: r.queries, output: r.output, ms: performance.now() - t0 } });
     ctx.trail?.call({ name, title: step.title, kind: step.kind, input, ok: true, queries: r.queries, output: r.output });
     return r;

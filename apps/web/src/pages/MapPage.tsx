@@ -17,32 +17,31 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine, useEngine } from "../engine/client";
+import { useAnswer, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
 import { revealPicked } from "../lib/reveal";
 import { the } from "../lib/names";
-import { fewRecords, LIST_LEN, sourceRoutes, type ListSourceRow } from "../lib/listSources";
+import { fewRecords, sourceRoutes, type ListSourceRow } from "../lib/listSources";
 import { AppPage } from "../ui/app/AppPage";
 import { CloseRoute } from "../ui/app/CloseRoute";
 import { GroupToken } from "../ui/app/SpeciesList";
 import { CountryMap } from "../ui/CountryMap";
 import { GroupControl, YearControl } from "../ui/controls";
-import { A } from "../ui/kit";
+import { A, Pending, PendingRows } from "../ui/kit";
 import { in100 } from "../ui/PerHundred";
 import { Guide } from "../ui/pip/Guide";
 import { Term, Tip } from "../ui/Term";
 import { QueryStrip } from "../ui/query";
 import { REPO } from "../ui/Shell";
+import { listSources, mapView, type MapRoute as RouteRow } from "../lib/views";
+import { warmAround } from "../lib/warm";
+import { provenance } from "../lib/verify";
 
-interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number; lat: number; lon: number }
-interface NearRow { id: number; name: string; group: string; km: number; near: string[] }
-interface HubRow { id: number; name: string; subregion: string; moved: number; reach: number }
 /** Routes learned from fewer species than this are mostly prior, so the list hides them unless asked. */
 const MIN_EVIDENCE = 3;
 
@@ -51,8 +50,8 @@ export function MapPage() {
   const home = useHome();
   const places = home.places;
   const [sp, setSp] = useSearchParams();
-  const place = Number(sp.get("place") ?? home.id ?? 0) || null;
-  const year = Number(sp.get("year") ?? 2023);
+  const wantPlace = Number(sp.get("place") ?? home.id ?? 0) || null;
+  const wantYear = Number(sp.get("year") ?? 2023);
   const group = sp.get("group") ?? "all";
   const from = sp.get("from") ? Number(sp.get("from")) : null;
   const set = (k: string, v: string | null) => {
@@ -61,49 +60,35 @@ export function MapPage() {
     else n.set(k, v);
     setSp(n, { replace: true });
   };
-  const [routes, setRoutes] = useState<QueryResult<RouteRow> | null>(null);
-  const [near, setNear] = useState<QueryResult<NearRow> | null>(null);
-  const [hubs, setHubs] = useState<QueryResult<HubRow> | null>(null);
   const [showThin, setShowThin] = useState(false);
   const [sort, setSort] = useState<"list" | "moved" | "q">("list");
-  const [sources, setSources] = useState<QueryResult<ListSourceRow> | null>(null);
   const [allArcs, setAllArcs] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
+  // The routes on screen (lib/views.ts): kept for the visit, so a place or year seen before draws at once; a new one
+  // keeps the last map up (dimmed, marked busy) until its routes arrive, and the page describes the map it shows.
+  const ask = wantPlace == null ? null : { place: wantPlace, year: wantYear };
+  // asked at once: routes computed ahead of time show before the tab's graph is open (lib/views.ts)
+  const a = useAnswer(ask ? `${ask.place} ${ask.year}` : null, () => mapView.get(ask!), () => (ask ? mapView.peek(ask) : undefined));
+  const place = a.data?.place ?? wantPlace;
+  const year = a.data?.year ?? wantYear;
+  const routes = a.data?.routes ?? null;
+  const near = a.data?.near ?? null;
+  const hubs = a.data?.hubs ?? null;
+  const error = a.error;
+  const firstShown = routes != null;
   useEffect(() => {
-    if (!info || place == null) return;
-    let live = true;
-    setError(null);
-    setRoutes(null);
-    setNear(null);
-    engine
-      .routes(year)
-      .then(() => Promise.all([
-        engine.query<RouteRow>("routes_into", { place, asOf: year, limit: 400 }),
-        engine.query<NearRow>("near_border", { place, asOf: year, km: 800, limit: 10 }),
-        engine.query<HubRow>("hubs", { asOf: year, group: null, limit: 12 }),
-      ]))
-      .then(([r, n, h]) => live && (setRoutes(r), setNear(n), setHubs(h)))
-      .catch((e: Error) => live && setError(e.message));
-    return () => {
-      live = false;
-    };
-  }, [info, place, year]);
+    if (firstShown) warmAround(home.id);
+  }, [firstShown, home.id]);
 
-  // where the watch list comes from: each place's share of the list's score, so the map explains the list
-  useEffect(() => {
-    if (!info || place == null) return;
-    let live = true;
-    setSources(null);
-    engine
-      .routes(year)
-      .then(() => engine.query<ListSourceRow>("list_sources", { place, asOf: year, limit: LIST_LEN, group: group === "all" ? null : group }))
-      .then((r) => live && setSources(r))
-      .catch(() => live && setSources({ name: "list_sources", query: "", params: {}, rows: [], columns: [], ms: 0 }));
-    return () => {
-      live = false;
-    };
-  }, [info, place, year, group]);
+  // where the watch list comes from: each place's share of the list's score, so the map explains the list. Kept for
+  // the visit (lib/views.ts); until this place's shares are in, the map and list show its routes instead
+  const srcAsk = place == null ? null : { place, year, group: group === "all" ? null : group };
+  const src = useAnswer(
+    info && srcAsk ? `${srcAsk.place} ${srcAsk.year} ${srcAsk.group}` : null,
+    () => listSources.get(srcAsk!).catch((): QueryResult<ListSourceRow> => ({ name: "list_sources", query: "", params: {}, rows: [], columns: [], ms: 0 })),
+    () => (srcAsk ? listSources.peek(srcAsk) : undefined),
+  );
+  const sources = src.stale ? null : src.data;
 
   const target = places?.find((p) => p.id === place);
   const name = target ? the(target.name) : "this place";
@@ -115,7 +100,7 @@ export function MapPage() {
   }, [rows, showThin]);
   const thin = rows.filter((r) => r.eligible < MIN_EVIDENCE).length;
   // the list: by the number of species that came (what most people mean by "biggest"), or by strength
-  const bySource = sort === "list";
+  const bySource = sort === "list" && !!sources;
   const mapRoutes = useMemo(() => (bySource ? sourceRoutes(sources?.rows ?? []) : best.map((r) => ({ from: r.id, q: r.q }))), [bySource, sources, best]);
   const listed = useMemo(() => {
     if (bySource) return (sources?.rows ?? []).filter((s) => s.contribution > 0).map((s) => ({ id: s.id, name: s.name, group: "all", q: s.contribution, moved: s.species, eligible: s.moves, lat: s.lat, lon: s.lon }));
@@ -180,8 +165,8 @@ export function MapPage() {
             <SegmentedControlItem value="q" label="Strongest" />
           </SegmentedControl>
         </HStack>
-        {!routes || (bySource && !sources) ? (
-          <VStack gap={2}>{Array.from({ length: 7 }, (_, i) => <Skeleton key={i} height={30} index={i} />)}</VStack>
+        {!routes ? (
+          <PendingRows rows={7} height={30} note={info ? `Learning the routes into ${name}` : "The routes appear here once the graph in this tab is open."} />
         ) : listed.length === 0 ? (
           <EmptyState title="No routes" description={`No routes into ${name} for this year and group.`} isCompact />
         ) : (
@@ -212,15 +197,18 @@ export function MapPage() {
     </VStack>
   );
 
+  const askedPlace = wantPlace !== place ? places?.find((p) => p.id === wantPlace) : undefined;
   return (
     <AppPage
+      source={provenance(routes as unknown as QueryResult)}
+      busy={a.stale ? (askedPlace ? `Opening ${the(askedPlace.name)}` : `Loading ${wantYear === 2023 ? "today's" : `the ${wantYear}`} routes`) : undefined}
       title={<>Where could new species reach {target ? name : "your place"} from?</>}
       description={bySource
         ? <>The darker a country, the more it adds to the watch list for {name}: its species that are not in {name} yet, weighed by how strong each route in was in the ten years {learnFrom} to {learnTo}. Tap a country to see what moved.</>
         : <>Single routes: the darker a country, the larger the share of its species that turned up in {name} in the ten years {learnFrom} to {learnTo}. Few records make a route noisy.</>}
       controls={
         <Grid columns={{ minWidth: 300 }} gap={4}>
-          <YearControl value={year} onChange={(y) => set("year", String(y))} />
+          <YearControl value={wantYear} onChange={(y) => set("year", String(y))} />
           <GroupControl value={group === "all" ? null : group} onChange={(g) => set("group", g)} />
         </Grid>
       }
@@ -242,8 +230,8 @@ export function MapPage() {
               wheel="always"
               label={`Map of the routes into ${name}${listed.length ? `. ${bySource ? "The list comes mostly" : sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
             />
-            {(!routes || (bySource && !sources)) && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
-            {!info && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
+            {!routes && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
+            {!info && !routes && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
           </div>
         </Card>
         <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
@@ -256,7 +244,7 @@ export function MapPage() {
             <VStack gap={3}>
               <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Already within 800 km</Heading><Tip k="nearby" /></HStack>
               {!near ? (
-                <VStack gap={2}>{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={26} index={i} />)}</VStack>
+                <PendingRows rows={5} height={26} />
               ) : near.rows.length === 0 ? (
                 <Text type="body" color="secondary">Nothing recorded within 800 km that isn't already here.</Text>
               ) : (
@@ -270,7 +258,7 @@ export function MapPage() {
             <VStack gap={3}>
               <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Stepping-stone places, {learnFrom} to {learnTo}</Heading><Tip k="hub" /></HStack>
               <Text type="supporting" color="secondary">The places the world's new species most often came through on their way somewhere else. A description of the past, not a warning: the early-warning effect held for 2000 but not for 1990 (<A href={`${REPO}/blob/main/results/HUBS.md`}>the check</A>).</Text>
-              {!hubs ? <Skeleton height={120} /> : (
+              {!hubs ? <Pending height={120} /> : (
                 <List hasDividers>
                   {hubs.rows.slice(0, 8).map((h, i) => (
                     <ListItem

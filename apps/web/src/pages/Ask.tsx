@@ -13,6 +13,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Text } from "@astryxdesign/core/Text";
 import { engine, useEngine } from "../engine/client";
 import { extract, parse } from "../agent/a2ui";
+import { isReopen } from "../ui/app/Progress";
 import { ClaudeError, MODELS, runClaude, siteClaude, type Auth, type Message } from "../agent/claude";
 import { runPlanner } from "../agent/planner";
 import { localShortlist } from "../agent/shortlist";
@@ -245,7 +246,7 @@ export function Ask() {
   };
 
   const off = !info || !places || busy || (claudeNow && !claudeReady);
-  const status = !info ? `Loading the graph: ${stage.label}` : busy ? "Answering. Press Escape or Stop to stop." : claudeNow && !claudeReady ? "Add your Anthropic API key above to ask Claude, or pick the built-in planner." : "";
+  const status = !info ? (isReopen(stage) ? "Opening the graph your browser keeps." : `Loading the graph: ${stage.label}`) : busy ? "Answering. Press Escape or Stop to stop." : claudeNow && !claudeReady ? "Add your Anthropic API key above to ask Claude, or pick the built-in planner." : "";
   const answererLabel = claudeNow ? models.find((m) => m.id === answerer)?.label ?? "Claude" : "The built-in planner";
 
   return (

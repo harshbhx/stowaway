@@ -8,7 +8,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine, useEngine } from "../engine/client";
+import { engine, useAnswer, useEngine } from "../engine/client";
 import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult } from "../engine/types";
 import { useJson, usePlaces } from "../lib/data";
@@ -37,6 +37,8 @@ const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown
 
 export function Engine() {
   const { info } = useEngine();
+  // counted here, when this page asks: counting walks the whole graph
+  const size = useAnswer(info ? "size" : null, () => engine.stats()).data;
   const build = useJson<{ sha256: string; builtAt: string; counts: Record<string, number> }>("manifest.json");
   const [results, setResults] = useState<Record<string, QueryResult | string>>({});
   // "Run it in the engine room" from an agent's lookup (ui/agent/engineLink.ts): its Cypher with the parameters written
@@ -114,8 +116,8 @@ export function Engine() {
         <section aria-label="The graph in this tab" style={{ display: "grid", gap: 16 }}>
           <Stats
             items={[
-              { to: info.nodes, label: "nodes when the graph opened" },
-              { to: info.relationships, label: "relationships when the graph opened" },
+              { to: size?.nodes ?? 0, label: "nodes in the graph now" },
+              { to: size?.relationships ?? 0, label: "relationships in the graph now" },
               { to: info.loadMs / 1000, decimals: 1, suffix: " s", label: info.fromCache ? "to open from browser storage" : "to build from the export" },
               { value: info.storage === "memory" ? "memory" : "OPFS", label: info.storage === "memory" ? "this tab only: storage was unavailable" : "browser storage, kept between visits" },
             ]}

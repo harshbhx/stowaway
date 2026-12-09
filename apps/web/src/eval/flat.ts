@@ -37,7 +37,7 @@ export function loadFlatTables(graphDir: string): FlatTables {
     place: places[r].name,
     year,
   }));
-  const gbif_records = seen.rows.map(([t, r, n]) => ({ species_id: species[t].species_id, species: species[t].name, place_id: places[r].place_id, place: places[r].name, occurrences: n }));
+  const gbif_records = [...seen.rows, ...(seen.corrected ?? [])].map(([t, r, n]) => ({ species_id: species[t].species_id, species: species[t].name, place_id: places[r].place_id, place: places[r].name, occurrences: n }));
   return { places, species, first_records, gbif_records };
 }
 

@@ -1,0 +1,24 @@
+---
+title: Data gaps and a spot check
+description: What FirstRecords and the learned routes cannot tell, counted, and 30 of the back-test's hits traced to their source rows.
+---
+
+Two exploratory pages, both written by the pipeline from the committed data. Neither changes the registered test. For what a result does not claim, see [What STOWAWAY does not claim](/docs/not-claimed).
+
+## What the data cannot tell
+
+`stowaway gaps` writes [`results/GAPS.md`](https://github.com/harshbhx/stowaway/blob/main/results/GAPS.md) and [`results/gaps.json`](https://github.com/harshbhx/stowaway/blob/main/results/gaps.json). Every number in it is computed from the data and the route model; none is typed in. It counts:
+
+- places with very few first records, and how many have fewer than 10 and fewer than 50;
+- how first records thin out after 2010, year by year;
+- species without a taxonomic group, without a GBIF match, or recorded in one place only;
+- how many learned routes rest on fewer than three observed moves, for each capsule year, and how many places have no route backed by an observed move;
+- what the cleaning step drops from the raw table, what it keeps although FirstRecords marks it uncertain, and how much of the data a few sources supply.
+
+It ends with a short list of what the data cannot support, such as a rate of arrival, lists for thinly recorded places and anything about how species travel.
+
+## A traced spot check
+
+`stowaway spotcheck` writes [`results/SPOT-CHECK.md`](https://github.com/harshbhx/stowaway/blob/main/results/SPOT-CHECK.md) and [`results/spot-check.json`](https://github.com/harshbhx/stowaway/blob/main/results/spot-check.json). It draws 30 of the registered back-test's graph hits at random with a fixed seed, so the same command draws the same sample, and traces each to its FirstRecords row: the first-record year, the place and year as the source wrote them, FirstRecords' confidence, and the source it cites.
+
+Checked by the pipeline: each hit is on the place's top-100 list at the rank shown, was first recorded there in the ten years after the list year, and has a FirstRecords row with that year. Left for a person: that the cited source says what FirstRecords says, that a first record is a first arrival, and that the place is the one meant. The page says so, and that thirty hits are too few to estimate an error rate.

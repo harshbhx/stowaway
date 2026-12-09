@@ -14,7 +14,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Link, type LinkProps } from "@astryxdesign/core/Link";
 import { useEngine } from "../engine/client";
 import { Pip } from "./pip/Pip";
-import { Bar, isFirstVisit, useTween } from "./app/Progress";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Bar, isFirstVisit, isReopen, useTween } from "./app/Progress";
 
 /** An inline link that takes the size and weight of the sentence it sits in. */
 export function A(props: LinkProps) {
@@ -143,9 +144,35 @@ const STEPS: [string[], string][] = [
 
 /** The first visit: Relate builds the graph in this tab. Each step ticks off as it finishes and the bar glides,
  *  so the wait reads as progress. A reopen from browser storage shows just the bar. */
+/** A part of a page that has content around it but isn't in yet: it keeps the exact space of what comes, still
+ *  and quiet (no shimmer), so the page doesn't look like it is loading again. Placeholders that shimmer are for a
+ *  page's very first frame only. */
+export function Pending({ height, width = "100%" }: { height: number; width?: number | string }) {
+  return <span className="pending" aria-hidden="true" style={{ height, width }} />;
+}
+
+/** Several pending rows, for a list that isn't in yet. */
+export function PendingRows({ rows, height, note }: { rows: number; height: number; note?: string }) {
+  return (
+    <div className="pending-rows">
+      {note && <Text type="supporting" color="secondary">{note}</Text>}
+      {Array.from({ length: rows }, (_, i) => <Pending key={i} height={height} />)}
+    </div>
+  );
+}
+
 export function Loader({ title = "Getting the records ready" }: { title?: string }) {
   const { stage, error } = useEngine();
-  const first = isFirstVisit(stage);
+  // a tab building its own copy because another tab holds the kept graph is not a first visit: no first-visit steps
+  const first = isFirstVisit(stage) && !stage.note;
+  // reopening the graph a browser keeps takes a moment, not a story: the page's outline, and the top line
+  if (!error && isReopen(stage)) {
+    return (
+      <div className="loader-quiet" role="status" aria-label={title}>
+        {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={64} index={i} />)}
+      </div>
+    );
+  }
   const at = STEPS.findIndex(([s]) => s.includes(stage.stage));
   const pct = Math.round(stage.pct * 100);
   return (
@@ -153,7 +180,7 @@ export function Loader({ title = "Getting the records ready" }: { title?: string
       <div className="loader-pip"><Pip mood={error ? "concerned" : "searching"} size={72} /></div>
       <VStack gap={1} hAlign="center">
         <Heading level={2}>{error ? "Relate could not start" : title}</Heading>
-        {!error && <Text type="supporting">{first ? "First visit only. Next time it opens in a few seconds." : "Opening the graph your browser keeps."}</Text>}
+        {!error && <Text type="supporting">{stage.note ?? (first ? "First visit only. Next time it opens in a few seconds." : "Opening the graph your browser keeps.")}</Text>}
       </VStack>
       {error ? (
         <Note tone="caution" title="The graph engine failed">{error}</Note>

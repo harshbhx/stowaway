@@ -27,3 +27,7 @@ Every signal is early and thin, with few records so far. The numbers change dail
 [`.github/workflows/live-score.yml`](https://github.com/harshbhx/stowaway/blob/main/.github/workflows/live-score.yml) runs at 04:17 UTC each day, and on request. It installs the pipeline, runs `stowaway score-live`, checks that only `results/LIVE-SCORE.md` and `results/live-score.json` changed, and commits them to `main` with `[skip ci]`, so CI and the deploy are not triggered by it and the site picks the new numbers up at its next ordinary deploy. It fails, with no commit, if GBIF errors exceed 5% of requests or the call cap is reached. It never writes `results/forecasts-2023.json`, and it uses no secret. It talks only to GBIF, never to the site.
 
 Results: [`results/LIVE-SCORE.md`](https://github.com/harshbhx/stowaway/blob/main/results/LIVE-SCORE.md) and [`results/live-score.json`](https://github.com/harshbhx/stowaway/blob/main/results/live-score.json). Re-run it yourself with `stowaway score-live` (it calls GBIF).
+
+<Callout title="What this does not claim">
+An early GBIF record is not a confirmation, and the sealed lists are not graded by it. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+</Callout>

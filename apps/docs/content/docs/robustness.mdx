@@ -1,6 +1,6 @@
 ---
 title: Robustness
-description: Stress tests on the registered result. Other settings, uncertainty, shuffled routes, ablations, and where it fails.
+description: We tried to break the registered result. 75 other settings, uncertainty over places, shuffled routes, more places, and where it still fails.
 ---
 
 <Callout type="info" title="Exploratory, not pre-registered">
@@ -80,8 +80,12 @@ Turned around, the graph is only a little better than a simple rule, and in 2000
 
 ## Reproduce
 
-```sh
+```sh title="Terminal"
 stowaway robustness   # about 3 minutes; writes results/robustness.json and results/ROBUSTNESS.md
 ```
 
 The random seed is fixed (20261203), so the numbers come out the same. `stowaway ablate` re-runs the one-at-a-time removals in [What earns the result](/docs/ablation).
+
+<Callout title="What this does not claim">
+These checks were defined after the registered test. They can show whether the registered claim is fragile; they can't make it stronger. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+</Callout>

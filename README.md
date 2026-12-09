@@ -196,6 +196,11 @@ Relate is the engine here, not a store on the side. Relate learns the routes in 
 
 ### Where the data lives
 
+The store is committed as built, so you can open it without building anything: `data/stowaway.rl`, four sealed capsules in `data/capsules/`, and `data/BUILD.json` with every count and hash.
+
+<details>
+<summary><b>Every data file, and two commands that count what is in the store</b></summary>
+
 The persistent store is committed as built, so you can open it without building anything:
 
 | Path | What it holds |
@@ -211,6 +216,8 @@ relate -d data/stowaway.rl --read-only "MATCH (n) RETURN labels(n)[0] AS label, 
 relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, count(*) AS n ORDER BY n DESC"
 ```
 
+</details>
+
 ### The graph model
 
 ```mermaid
@@ -221,6 +228,9 @@ graph LR
   B -- "IN" --> S["(:Subregion)<br/>12"]
   S -- "IN" --> C["(:Continent)<br/>7"]
 ```
+
+<details>
+<summary><b>Every node and relationship with its count, what the capsules leave out, and a correction to the GBIF check (9 December 2026)</b></summary>
 
 | | |
 | --- | --- |
@@ -237,6 +247,8 @@ graph LR
 
 Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only: no `SEEN_IN`, no `Evidence`, no common names, because a present-day record or a famous name could hint at what happened next ([D11](docs/DECISIONS.md)). The full property list is in [the docs](https://stowaway.byharsh.cv/docs/relate).
 
+</details>
+
 ### Routes are learned in Cypher, inside Relate
 
 ```
@@ -250,6 +262,9 @@ Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only:
 
    where `w` is 1 if the species reached place `a` in the last 20 years and 0.3 if it has been there longer.
 3. **Explain it.** Every name on the list carries its routes: which places it is already in, how strong each route is, and since when.
+
+<details>
+<summary><b>The four learning files, and a worked example: Spain's insects as of 2000</b></summary>
 
 The learning is four Cypher files, run by [`learn_relate.py`](pipeline/stowaway/learn_relate.py) once per capsule (20.9 to 34.5 seconds each, [`BUILD.json`](data/BUILD.json)):
 
@@ -278,9 +293,14 @@ The mosquito's five routes have strengths 0.119 (Barbados, there since 1993), 0.
 
 <sub>The Relate graph behind Spain's list, drawn as the query's own pattern: `(:Taxon)-[:RECORDED_IN]->(:Region)-[:ROUTE]->(:Region {Spain})`. [Open it live](https://stowaway.byharsh.cv/watch?place=80&year=2000&view=graph).</sub>
 
+</details>
+
 ### The key queries
 
 Every query is a file in [`queries/`](queries), used unchanged by the pipeline, the site, the agent, the MCP server and the tests. The site imports them at build time ([`graph.ts`](apps/web/src/engine/graph.ts)); nothing on the site queries the graph any other way.
+
+<details>
+<summary><b>Every query, what it answers and the Relate features it uses, and the watch-list query in full</b></summary>
 
 | Query | What it answers | Relate features |
 | --- | --- | --- |
@@ -300,8 +320,7 @@ Every query is a file in [`queries/`](queries), used unchanged by the pipeline, 
 
 The rest ([`species_card`](queries/species_card.cypher), [`species_path`](queries/species_path.cypher), [`arrivals_of`](queries/arrivals_of.cypher), [`fine_groups`](queries/fine_groups.cypher), [`capsule_info`](queries/capsule_info.cypher)) fill in the species pages and the app's labels. All are listed with their parameters in [the docs](https://stowaway.byharsh.cv/docs/queries).
 
-<details>
-<summary><b>The watch-list query, in full</b></summary>
+**The watch-list query, in full**
 
 ```cypher
 MATCH (b:Region {id: $place})<-[rt:ROUTE {asOf: $asOf}]-(a:Region)<-[r:RECORDED_IN]-(t:Taxon)
@@ -332,6 +351,9 @@ The sum of logs is the product in the score formula; `via` is the list of routes
 
 The live site has no database server. [`worker.ts`](apps/web/src/engine/worker.ts) starts `@relate/relate-wasm` 1.5.0 in a dedicated web worker and every page asks it.
 
+<details>
+<summary><b>How the tab builds, keeps and checks the graph, and how fast</b></summary>
+
 - **First visit:** the worker reads the export ([`apps/web/public/graph/`](apps/web/public/graph)) and replays it into Relate with batched `UNWIND … CREATE` statements, then builds the full-text, vector and point indexes. Relate and the first records download in parallel, and the progress counts their real bytes.
 - **Every visit after:** the graph opens from browser storage (OPFS) in a few seconds. It is reused only if its `Meta` node carries this export's SHA-256; anything else, including a store left half-built by a visit that closed mid-build, is reset and rebuilt (a browser test leaves at that moment).
 - **Only what is needed:** a capsule's routes load the first time its year is opened; GBIF evidence loads one country at a time.
@@ -341,9 +363,14 @@ The live site has no database server. [`worker.ts`](apps/web/src/engine/worker.t
 
 The [engine room](https://stowaway.byharsh.cv/engine) shows the live schema, every query (runnable) and a read-only Cypher console on this graph; `isReadOnly` in [`graph.ts`](apps/web/src/engine/graph.ts) keeps it read-only.
 
+</details>
+
 ### Sealed capsules
 
 A capsule is the graph cut at the end of one year: records up to that year, the routes learned from the decade before, and nothing after. It is how STOWAWAY stops the model, an agent or a judge from peeking at the answer.
+
+<details>
+<summary><b>The four capsules, how the back-test uses them, and how to hand one to an agent</b></summary>
 
 | File | Records up to | Routes learned from | Graded against | Role |
 | --- | --- | --- | --- | --- |
@@ -359,11 +386,16 @@ relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN
 relate serve --mcp stdio --database data/capsules/2000.rl --read-only
 ```
 
+</details>
+
 ### An agent whose 14 tools are Relate queries
 
 The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened. Its 14 tools are defined once, in [`registry.ts`](apps/web/src/agent/registry.ts) (reads in [`tools.ts`](apps/web/src/agent/tools.ts), actions in [`actions.ts`](apps/web/src/agent/actions.ts)), and used by the built-in planner, by Claude on the site and by the MCP server, so the three can't drift apart ([D29](docs/DECISIONS.md)).
 
 ![Ask STOWAWAY with the built-in planner, no key: asked why the Asian tiger mosquito is on Spain's list in 2000, it runs four lookups one after another (find_species, run_cypher, watch_list, route_evidence) and then answers that it is number 1 of the insects, recorded in 23 places, 5 of them with a route into Spain](docs/media/gif/agent.gif)
+
+<details>
+<summary><b>The 14 tools, the two answerers, the MCP server, the agent-ready site and how it is tested</b></summary>
 
 | Tool | Kind | What it does | Relate queries |
 | --- | --- | --- | --- |
@@ -387,8 +419,7 @@ The hackathon's theme is agents that understand how data connects. STOWAWAY's ag
 
 **Tested three ways:** the tools, planner and trail on the real graph ([`agent.test.ts`](apps/web/src/agent/agent.test.ts), [`trail.test.ts`](apps/web/src/agent/trail.test.ts)), Claude's tool loop in a real browser against a stubbed API ([`ask.spec.ts`](apps/web/e2e/ask.spec.ts)), and the MCP server through a real MCP client ([`mcp.test.ts`](apps/web/src/mcp/mcp.test.ts)). The site's Claude route is tested against a stubbed Anthropic API ([`site-claude.test.ts`](apps/web/src/agent/site-claude.test.ts)), and [`spec.test.ts`](apps/web/src/agent/spec.test.ts) keeps the prompt and tools it sends identical to the agent's source.
 
-<details>
-<summary><b>Screenshots: Ask STOWAWAY and Ask Pip</b></summary>
+**Screenshots: Ask STOWAWAY and Ask Pip**
 
 ![Ask STOWAWAY: why the Asian tiger mosquito is on Spain's insect list in 2000. Above the answer, the trace of the four lookups it made (find_species, run_cypher, watch_list, route_evidence), each a Relate call that opens onto its Cypher; then the answer with the route counts behind it, and the question box with who answers](docs/media/ask.png)
 
@@ -413,6 +444,9 @@ graph LR
   A -- "BASED_ON" --> C
 ```
 
+<details>
+<summary><b>The rules the trail keeps, and where it is read back</b></summary>
+
 | Rule | How |
 | --- | --- |
 | A call is stored once, with its time | `(session, seq)` is a `NODE KEY`; `HAS_CALL.ts` must exist and be an `INTEGER` (relationship-property constraints, [`schema.cypher`](queries/trail/schema.cypher)) |
@@ -423,8 +457,7 @@ graph LR
 
 Under each answer, **Kept in the graph** draws that answer's trail as [`answer_graph.cypher`](queries/trail/answer_graph.cypher) reads it back. [The agent's trail](https://stowaway.byharsh.cv/trail) lists every answer, then answers the recipe's audit question per tool ([`by_tool.cypher`](queries/trail/by_tool.cypher)) and the places and species looked at most ([`most_touched.cypher`](queries/trail/most_touched.cypher)). The MCP server keeps a trail in its own graph too, one session per run.
 
-<details>
-<summary><b>Screenshot: an answer's trail, read back from the graph</b></summary>
+**Screenshot: an answer's trail, read back from the graph**
 
 ![An answer's trail, read back from the graph under the answer on the Ask page: the answer on the left, the four numbered lookups it was based on, and the places and species they touched. Pointing at lookup 3, Rank the watch list, lights the places and species it touched, from Spain to the Asian tiger mosquito](docs/media/trail.png)
 
@@ -463,6 +496,11 @@ pandas cleans the raw CSV before loading, and GBIF's counts arrive as a CSV. Eve
 
 Building the sealed forecasts in parallel, every worker process hung forever at 0% CPU, with no error. We traced it to Relate's load pool: after a process has loaded a store on several threads, a child made with `fork()` inherits the channels to those threads but not the threads, so the child's own `connect` waits for workers that don't exist. It affects Python's `multiprocessing` and `ProcessPoolExecutor` on Linux.
 
+We reported it with the cause and a diff as [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227), and the Relate team merged the fix as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December 2026.
+
+<details>
+<summary><b>Found, fixed, reported, merged upstream, and the workaround</b></summary>
+
 | | |
 | --- | --- |
 | **Found** | Reduced to a 15-line script; `gdb` on the stuck child pointed into `relate_core::load_pool` |
@@ -470,6 +508,8 @@ Building the sealed forecasts in parallel, every worker process hung forever at 
 | **Reported** | [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227), with the cause, a workaround and the diff |
 | **Merged upstream** | [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410), merged by the Relate team on 8 December 2026: the pool records which process spawned its workers and starts fresh ones after a fork, with the regression test `load_pool_runs_in_a_forked_child`. Our issue #1227 is closed as completed. Our branch [`fix/load-pool-after-fork`](https://github.com/harshbhx/relate/tree/fix/load-pool-after-fork) and the [fork's README](https://github.com/harshbhx/relate#relate-with-a-fix-for-hangs-after-fork) tell the whole story |
 | **Workaround** | Set `RELATE_LOAD_THREADS=1` in the child before it connects, or use the `spawn` start method. STOWAWAY builds with `spawn`. Notes and the diff in [`docs/upstream/`](docs/upstream) |
+
+</details>
 
 ## Results
 
@@ -495,6 +535,11 @@ The pass rule was fixed in advance: at least 1.5 times the size rule and 1.25 ti
 
 These were defined after the test, so they are exploratory ([`results/ROBUSTNESS.md`](results/ROBUSTNESS.md)). They can't make the result stronger than the registered claim; they show whether it is fragile.
 
+In short: all 75 of 75 other settings pass, with worst margins of 1.79 and 1.45 against bars of 1.5 and 1.25; routes pointed from random places score 3.96 and 2.67, the level of the simple rules; and in the two African places the graph loses to a simple rule.
+
+<details>
+<summary><b>Eight questions we asked of the result, and more: AUC, what each part adds, the reverse question</b></summary>
+
 | Question | Answer |
 | --- | --- |
 | Does the pass depend on the settings carried over from a prototype? | No: 75 of 75 other settings pass. Worst margins 1.79 and 1.45 against bars of 1.5 and 1.25 |
@@ -506,8 +551,7 @@ These were defined after the test, so they are exploratory ([`results/ROBUSTNESS
 | Are "stepping-stone" places a forecast? | No: species new in a top-10 place spread 0.72 times as far as others in 1990 and 1.30 times in 2000, so the site shows them as description only ([`results/HUBS.md`](results/HUBS.md)) |
 | Where does it fail? | 17 of the 30 scored places are in Europe. In the two African places the graph loses to a simple rule in both years |
 
-<details>
-<summary><b>More: ranking the whole list (AUC), what each part adds, and the reverse question</b></summary>
+**More: ranking the whole list (AUC), what each part adds, and the reverse question**
 
 **Across the whole candidate list** the neighbour rule is about as good as the graph. The graph's advantage is at the top of the list, which is what a watch list is for, and that is the metric fixed in advance.
 
@@ -537,6 +581,11 @@ These were defined after the test, so they are exploratory ([`results/ROBUSTNESS
 
 ### What earns the result, and what it would have caught
 
+Exploratory and post-hoc. Taking out the routes, or pointing them from the wrong places, costs more than half the hits; the smaller parts each cost a little.
+
+<details>
+<summary><b>Each ingredient removed in turn, and what the lists would have caught</b></summary>
+
 Exploratory and post-hoc, defined after the registered test; it changes nothing in it. [`stowaway ablate`](results/ABLATION.md) re-runs the same test (30 places, top 100, hits per 100 picks) with one ingredient of the route model removed at a time (7 seconds):
 
 | Removed | 1990 | 2000 |
@@ -551,7 +600,14 @@ Exploratory and post-hoc, defined after the registered test; it changes nothing 
 
 Taking out the routes, or pointing them from the wrong places, costs more than half the hits; the smaller parts each cost a little. [`stowaway impact`](results/IMPACT.md) counts what the same lists would have caught: 411 place-and-species pairs (245 in 1990, 166 in 2000), 288 distinct species, such as the sycamore lace bug, first on Portugal's 1990 list and first recorded there in 1994 ([`results/impact.json`](results/impact.json) has every one).
 
+</details>
+
 ### Beyond the obvious
+
+Exploratory and post-hoc. Most of the graph's picks, and most of its hits, are not on the neighbour rule's list, and they do as well as the obvious ones.
+
+<details>
+<summary><b>Picks the neighbour rule also has, and picks it doesn't, with examples</b></summary>
 
 Exploratory and post-hoc, defined after the registered test; it changes nothing in it. A reviewer who looked at Germany's top five noted that the species are already in the surrounding countries, so a Germany record is not surprising. [`stowaway beyond`](results/BEYOND.md) asks what the graph adds beyond that. In the registered back-test (30 places, 1990 and 2000) it splits each place's top 100 into picks the neighbour rule (species already in the most places of the same world region) also has in its top 100, and picks it does not. Hits are graded as registered; each cell is hits per 100 picks (hits/picks), pooled over both years:
 
@@ -563,9 +619,18 @@ Exploratory and post-hoc, defined after the registered test; it changes nothing 
 
 Most of the graph's picks, and most of its hits (323 of 411), are not on the neighbour rule's list, and they do as well as the obvious ones. In the top 20 the same holds (9.7 for graph only, 98/1,014, against 10.2 for obvious, 19/186 and 3.3 for neighbour only). The obvious part is small, so its rate is the less certain one; the sample is 30 places in each of two years, 17 of them in Europe. Examples of graph-only hits: the sycamore lace bug (*Corythucha ciliata*) first on Portugal's 1990 list, recorded there in 1994; *Dorypteryx domestica* on Hungary's 1990 list, recorded in 1993; the western corn rootworm (*Diabrotica virgifera virgifera*) in the Czech Republic, listed in 2000 and recorded in 2002.
 
+</details>
+
 ### Which groups the lists favour
 
+Exploratory. The back-test lists lean towards insects, birds and fishes and away from plants, which are over half of what arrived.
+
+<details>
+<summary><b>The make-up of the lists against what arrived, in the world and in Europe</b></summary>
+
 Same exploratory status. FirstRecords gives every species a taxonomic group but not whether it is a pest, so this is about groups, not pests. In the back-test the graph's top 100 is 24% insects, 22% vascular plants, 18% birds and 17% fishes, while what actually arrived in the same places was 19% insects and 53% vascular plants (Europe alone: 35% insects and 15% plants against 22% and 48%). So the back-test lists lean towards insects, birds and fishes and away from plants, and the plant picks are the graph's strongest relative to the neighbour rule in Europe (9.7 against 2.2 hits per 100). Germany's sealed top 20 is 18 insects, one fungus and one mollusc; the data cannot say which of those are plant pests. The record of what actually arrived in Germany in 2014 to 2023 is 25 records, mostly marine invertebrates and algae (one vascular plant, no insects), and in Europe 11% insects and 25% plants, so recent arrivals are not dominated by plant pests in this data, and a decade that thin cannot confirm or refute the lists. Full tables, with counts, are in [`results/BEYOND.md`](results/BEYOND.md).
+
+</details>
 
 ### Sealed forecasts
 
@@ -573,7 +638,14 @@ Same exploratory status. FirstRecords gives every species a taxonomic group but 
 
 ### Early signals since sealing, checked daily
 
+Early and thin, and not the grading: on the first run (9 December 2026), 256 of 12,904 sealed picks had a GBIF record in that country dated 2024 or later and none before.
+
+<details>
+<summary><b>How the daily check works, and the first run's signals</b></summary>
+
 A daily job (kept outside this repository, so the repository stays frozen at the submission) asks GBIF whether the species on the sealed forecast (made from records up to 2023) have started turning up where we said: a record in that country dated 2024 or later, and none before. The snapshot committed in `results/` is from the submission, on its first run (9 December 2026), when **256 of 12,904 sealed picks** had such a signal, among them the Asian tiger mosquito in the United Arab Emirates (first on its insect list; first GBIF record March 2026), the eastern mosquitofish in Belgium and the Alexandrine parakeet in Hungary (both first on their lists). Every signal is early and thin (fewer than ten records so far), and a GBIF record is a signal, not a confirmed first record: the sealed lists are graded properly in the 2030s, and nothing here changes them. [`results/LIVE-SCORE.md`](results/LIVE-SCORE.md) lists every signal in that snapshot with a GBIF link and the trend. The daily update is on the live site's [judges](https://stowaway.byharsh.cv/judges) and [scorecard](https://stowaway.byharsh.cv/scorecard) pages (the route `/api/live-score`); `stowaway score-live` re-runs the check, and the "Live score" workflow can refresh the snapshot by hand through a normal pull request.
+
+</details>
 
 ### Checked against official watch lists
 
@@ -589,6 +661,11 @@ On EPPO's plant-pest lists the graph does better than both rules; on the EU list
 
 ### An agent with the graph's tools, and without them
 
+Exploratory, run once: Claude Sonnet 5.5 passed 24 of 24 officer questions with STOWAWAY's 13 graph tools, 15 with the same records as flat tables, and 3 with no tools.
+
+<details>
+<summary><b>The three arms by question type, cost and time, and how to read it</b></summary>
+
 Exploratory, run once on 9 December 2026. Claude Sonnet 5.5 answered 24 questions an officer might ask, with gold answers computed from the graph and graded automatically, three ways, with the same prompt ([`results/AGENT-EVAL.md`](results/AGENT-EVAL.md); `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` re-runs it on your own key, about $1.50):
 
 | Claude with | Passed | Forecast questions (9) | Connected records (7) | Single records (8) | Cost | Median time |
@@ -598,6 +675,8 @@ Exploratory, run once on 9 December 2026. Claude Sonnet 5.5 answered 24 question
 | No tools | 3/24 | 0/9 | 0/7 | 3/8 | $0.18 | 5.9 s |
 
 Read it fairly: on lookups, flat tables get there too, at four times the cost and twice the time. The forecast questions (watch lists, where a species goes next, a what-if) need the learned routes, which only the graph has; their gold answers are STOWAWAY's own ranking, so they show an agent can use the routes, not that the routes are right. Whether they are right is the registered test above. The questions and grading are ours, and it ran once.
+
+</details>
 
 ### Read with care
 
@@ -670,6 +749,9 @@ flowchart LR
   RM --> CL
 ```
 
+<details>
+<summary><b>Every part, and the two server routes: what each sends, keeps and refuses</b></summary>
+
 | Part | Language | Where | What it does |
 | --- | --- | --- | --- |
 | Pipeline | Python 3.10+, `relate-db` 1.5.0 | [`pipeline/`](pipeline) | Downloads and cleans the data, builds the stores, learns routes in Cypher, runs the back-test and the stress tests, seals the forecast, exports for the browser, and `stowaway verify` |
@@ -686,6 +768,8 @@ flowchart LR
 **The answer cache.** On the site's key, /api/claude keeps each successful reply from Anthropic in Cloudflare KV for 7 days, under the SHA-256 of the exact request (the model, the messages and the site's prompt and tools). The same question with the same lookups, such as a suggested question, is then answered at once from the cache, without spending the key or the rate limit. Nothing is logged, and with your own key nothing goes through the site or its cache.
 
 **The pulse.** A second Worker route, /api/pulse, keeps a few anonymous counts for the current week in Cloudflare KV: how many lists were opened, the five places whose lists were opened most, and how many questions Claude answered on the site's key, and how many of those came from the cache. Only place ids and counts are stored: no IP, user agent, question or id. Counts are batched and written to one key a week, so a few can be lost when two writes meet: they are a floor, not an exact tally. The start page shows them; the browser's side is [`pulse.ts`](apps/web/src/lib/pulse.ts), the Worker's is in [`apps/web/worker/`](apps/web/worker).
+
+</details>
 
 ### What leaves your tab
 
@@ -743,6 +827,9 @@ pip install -e pipeline
 stowaway verify
 ```
 
+<details>
+<summary><b>What it prints, and what each check compares</b></summary>
+
 The virtual environment matters on recent macOS (Homebrew Python) and Debian or Ubuntu, which refuse a system-wide `pip install`. It prints a short header, then the 16 checks grouped by what they prove, each with the numbers it compared and its time, then a summary. Colour and tick marks appear only in a terminal that shows them; piped output stays plain ASCII, as here (`stowaway verify --json` prints the same results as JSON). It looks like this:
 
 ```text
@@ -788,11 +875,18 @@ Verdict  the registered pass rule applied to those numbers
 
 The checks: the SHA-256 of the pre-registration, of the five stores and of the sealed forecast; each capsule's latest record; and, for 1990 and 2000, `watchlist.cypher` on the sealed capsule for each of the 30 registered places, graded with `reveal.cypher` on the full store, then the verdict under the rule in PREREG.md ([`verify.py`](pipeline/stowaway/verify.py)). It exits 0 when every check holds and 1 otherwise; a failed check prints what it expected, what it found and a hint.
 
+</details>
+
 ### Open it in a Codespace
 
 [Open STOWAWAY in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1). The container installs what CI installs: the pipeline with Relate 1.5.0, the latest Relate CLI, pnpm and the site's packages. When its terminal says *STOWAWAY is ready*, everything on this page works in it, and `pnpm dev` opens the site on a forwarded port. CI builds the same container and runs `stowaway verify` and the unit tests inside it ([`.devcontainer/`](.devcontainer), [`devcontainer.yml`](.github/workflows/devcontainer.yml)).
 
 ### Query the committed graph with the Relate CLI
+
+Every command reads the committed file with the same `.cypher` files the site uses; more in [CLI recipes](https://stowaway.byharsh.cv/docs/cli).
+
+<details>
+<summary><b>Install the CLI, then a watch list, a species search and a sealed capsule</b></summary>
 
 The installer is a shell script, so on Windows use WSL or the Codespace for this part. The commands read query files with `$(cat …)`, which needs bash or zsh.
 
@@ -813,6 +907,8 @@ relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN
 ```
 
 Relate requires every parameter a query names, so pass `null` rather than leaving one out. Place ids: Spain 80, France 86, United Kingdom 91, India 118, Japan 132, New Zealand 188, United States 256. More in [CLI recipes](https://stowaway.byharsh.cv/docs/cli), including the HTTP and Bolt servers.
+
+</details>
 
 ### Run the site and docs
 
@@ -846,6 +942,9 @@ node apps/web/dist-mcp/main.js --help                                # what CI r
 claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"      # Claude Code (bash, zsh or PowerShell)
 ```
 
+<details>
+<summary><b>Claude Desktop and Cursor, the server's options, and a sealed past graph for a blind agent</b></summary>
+
 For **Claude Desktop** (`claude_desktop_config.json`) or **Cursor** (`.cursor/mcp.json`), use the block in [`agent/stowaway.mcp.json`](agent/stowaway.mcp.json) with the absolute path to `main.js`. On Windows, write the path with forward slashes or doubled backslashes, for example `"C:/path/to/stowaway/apps/web/dist-mcp/main.js"`.
 
 ```json
@@ -863,7 +962,14 @@ Options: `--graph-dir DIR` (default `apps/web/public/graph`), `--shortlist FILE`
 
 **A sealed past graph, for an agent that must not see the future:** `relate serve --mcp stdio --database data/capsules/2000.rl --read-only`. The config is in [`agent/mcp.json`](agent/mcp.json) and the brief in [`agent/PROMPT.md`](agent/PROMPT.md). Keep it apart from the STOWAWAY server, which holds today's graph. The servers, recipes and grader are tested; the blinded agent run hasn't happened yet ([`agent/README.md`](agent/README.md)).
 
+</details>
+
 ### Rebuild everything from the source data
+
+About 15 minutes with Python 3.10+ and the Relate CLI: `stowaway all`. A rebuild writes new store files, so their hashes change; the numbers should not.
+
+<details>
+<summary><b>The commands, and what a rebuild changes</b></summary>
 
 Python 3.10+, with the Relate CLI on your PATH (it compacts the stores). About 15 minutes, most of it downloading and building.
 
@@ -876,7 +982,14 @@ stowaway forecasts      # re-derive every sealed list, about 10 minutes
 
 A rebuild writes new store files, so their SHA-256 change; the numbers should not. CI's manual rebuild job runs `stowaway all` and checks the verdict is still PASS ([`ci.yml`](.github/workflows/ci.yml)). `git checkout -- data results` puts the committed files back.
 
+</details>
+
 ### Run the tests
+
+`pytest pipeline/tests`, `pnpm test` and `pnpm --filter @stowaway/web e2e`, the same as CI on every pull request.
+
+<details>
+<summary><b>Pipeline, unit and browser tests, as CI runs them</b></summary>
 
 ```sh
 pip install -e "pipeline[dev]" && pytest pipeline/tests        # the pipeline, the stores and stowaway verify
@@ -887,6 +1000,8 @@ pnpm --filter @stowaway/web e2e                                 # every page in 
 ```
 
 The browser tests run against `vite preview`, which only uses a real Anthropic key with `STOWAWAY_SITE_KEY=1`, so they never spend one.
+
+</details>
 
 ## For judges
 
@@ -907,6 +1022,9 @@ The browser tests run against `vite preview`, which only uses a real Anthropic k
 
 ## What's in this repository
 
+<details>
+<summary><b>Every top-level folder</b></summary>
+
 | Path | What |
 | --- | --- |
 | [`data/`](data) | The full graph (`stowaway.rl`), the sealed capsules, `BUILD.json` with every hash, and cached GBIF counts |
@@ -922,6 +1040,8 @@ The browser tests run against `vite preview`, which only uses a real Anthropic k
 | [`docs/`](docs) | Requirements, pre-registration, decisions, research log, red team, one file per feature in `issues/`, upstream notes |
 | [`.devcontainer/`](.devcontainer) | The GitHub Codespaces container, set up as CI sets things up |
 
+</details>
+
 ## Statement of tools used
 
 - **Relate 1.5.0** (Neo4j): the CLI (queries, `relate clone`, `relate serve` for MCP, HTTP and Bolt, the agent skill), `relate-db` for Python, `@relate/relate-wasm` in the browser and in the MCP server, and Relate's MCP server. The features used are listed [above](#every-relate-feature-in-use).
@@ -933,6 +1053,11 @@ The browser tests run against `vite preview`, which only uses a real Anthropic k
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product calls Claude only when a visitor asks Claude on the Ask page or in Ask Pip.
 
 ## How it was built and checked
+
+Pipeline, unit and browser tests in CI on every pull request; every page checked with axe (WCAG 2.0 to 2.2, A and AA) in dark and light, on a desktop and a phone; the pre-registration, the decisions log and ten rounds of red-teaming in [`docs/`](docs).
+
+<details>
+<summary><b>Tests, accessibility, design, and the project's own records</b></summary>
 
 | | |
 | --- | --- |
@@ -946,6 +1071,8 @@ The browser tests run against `vite preview`, which only uses a real Anthropic k
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every decision that shapes the project, one line each, with what was turned down |
 | [`docs/issues/`](docs/issues) | One file per feature or fix; each became an issue and a pull request. The [product audit](docs/issues/040-product-audit.md) swept every screen in dark, light and on a phone |
 | [Research it builds on](https://stowaway.byharsh.cv/docs/research) | Hubs, bridgeheads, emerging species: what the literature says and where STOWAWAY agrees or falls short |
+
+</details>
 
 ## Cite, licence and credits
 

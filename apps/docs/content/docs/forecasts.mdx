@@ -7,7 +7,7 @@ A back-test looks backwards. This file looks forwards.
 
 [`results/forecasts-2023.json`](https://github.com/harshbhx/stowaway/blob/main/results/forecasts-2023.json) holds 1,068 lists (18,319 picks): the top 20 species STOWAWAY expects to be first recorded in each place in 2024 to 2033: for all species together and for plants, insects and everything else. It was sealed on 3 December 2026. Its SHA-256 is:
 
-```
+```text title="SHA-256 of results/forecasts-2023.json"
 33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5
 ```
 
@@ -38,7 +38,7 @@ First records take years to be published. In the back-test, 5 to 8 of every 100 
 
 ## Check it yourself
 
-```sh
+```sh title="Terminal"
 sha256sum results/forecasts-2023.json       # must print the hash above
 pytest pipeline/tests/test_forecasts.py     # re-derives a sample of lists from the store
 stowaway forecasts                          # re-derives every list (about 10 minutes)
@@ -47,3 +47,7 @@ stowaway forecasts                          # re-derives every list (about 10 mi
 ## Early signals
 
 A daily job asks GBIF whether these picks have started turning up. It is early, thin and not the grading: see [Early signals](/docs/live-signals).
+
+<Callout title="What this does not claim">
+The sealed forecasts can't be graded yet: that waits for a later FirstRecords release, not before the mid-2030s. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+</Callout>

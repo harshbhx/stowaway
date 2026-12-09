@@ -1,6 +1,6 @@
 ---
 title: How the model works
-description: Routes between places, learned from the past, combined into a score with its reasons attached.
+description: How a route is learned from the ten years before, and how a species' routes combine into its score, with a worked example.
 ---
 
 ## Inputs
@@ -15,7 +15,7 @@ A **capsule** is the graph as known at the end of a year T: records up to T, rou
 
 For each taxon group (plants, insects, everything else) and each pair of places *a → b*:
 
-```text
+```text title="Route strength, per group and capsule"
 eligible(a, b) = species in a and not in b at the end of T − 10
 moved(a, b)    = of those, the ones first recorded in b from T − 9 to T
 q(a, b)        = (moved + 20 × q_all(a, b)) / (eligible + 20)
@@ -29,7 +29,7 @@ The pseudo-count of 20 pulls small samples towards the all-species route `q_all`
 
 A species' score in place *b* combines every kept route from a place it is already in:
 
-```text
+```text title="A species' score in place b"
 score(t, b) = 1 − Π over places a that already have t of (1 − q(a, b)) ^ w(t, a)
               + 0.000001 × spread(t)
 ```
@@ -50,14 +50,14 @@ Spain, insects, as of 2000. The top species is *Aedes albopictus*, the Asian tig
 
 All five arrivals are after 1980, so every weight is 1:
 
-```text
+```text title="The Asian tiger mosquito, Spain, 2000"
 1 − (0.881 × 0.894 × 0.901 × 0.905 × 0.909) = 0.416
 ```
 
 It was first recorded in Spain in 2004.
 
 <Callout type="warn" title="Read the routes with care">
-The Barbados → Spain insect route rests on 1 species out of 2 that could have moved. Its q of 0.119 is mostly the smoothing pulling a raw 0.5 towards the average. Small places produce routes that look precise but are thin. The [Routes page](/routes) shows `moved` and `eligible` for every route.
+The Barbados → Spain insect route rests on 1 species out of 2 that could have moved. Its q of 0.119 is mostly the smoothing pulling a raw 0.5 towards the average. Small places produce routes that look precise but are thin. The [map of routes](https://stowaway.byharsh.cv/map) says each route in sentences, with how many species moved out of how many could have.
 </Callout>
 
 ## "Possibly native here"
@@ -70,3 +70,7 @@ A species recorded in at least 5 places, first recorded anywhere 50 or more year
 - **Neighbour rule:** rank by the number of places in the same world sub-region that already have it.
 
 Both are also Cypher queries: `queries/size_rule.cypher` and `queries/neighbour_rule.cypher`.
+
+<Callout title="What this does not claim">
+A route is learned from records, not observed transport: FirstRecords does not say how a species travelled, and places that survey more record more. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+</Callout>

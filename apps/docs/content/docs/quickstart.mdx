@@ -1,43 +1,76 @@
 ---
 title: Quickstart
-description: Run STOWAWAY three ways, from a click to an agent.
+description: Run STOWAWAY yourself. Open the site with nothing to install, re-run the registered test in about a minute, query the committed graph with the Relate CLI, or hand it to an agent.
 ---
 
-## 1. Open the site
+Pick the row that fits; each section below has the commands.
 
-Go to the live site and open **Watch list**. Pick a country, a year and a species group, then press **Reveal**. The first visit downloads Relate (7.3 MB) and the first records (2.7 MB) at the same time and builds the graph in a worker; about 9 seconds on a laptop. Your browser keeps it, so the next visit is quicker.
+| You want to | Do this | Needs |
+| --- | --- | --- |
+| [Use it](#open-the-site) | Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv) | A browser |
+| [Check the result](#check-the-result) | `stowaway verify` | Python 3.10 or later |
+| [Skip every install](#or-open-it-in-a-codespace) | Open a Codespace | A GitHub account |
+| [Query the graph](#query-the-committed-file-with-the-relate-cli) | `relate -d data/stowaway.rl …` | The Relate CLI 1.5.0 |
+| [Give an agent the graph](#give-an-agent-the-graph) | `relate serve --mcp stdio …`, or STOWAWAY's own MCP server | The Relate CLI, or Node 22.18+ and pnpm |
+| [Rebuild everything](#rebuild-everything-from-source) | `stowaway all` | Python 3.10+, the Relate CLI and a network; Node 22.18+ and pnpm for the site |
 
-The records and everything you do stay in the tab. The only things sent are which place's list you open (anonymously, at most once a day per place) and any question you ask Claude, which runs on the site's key. There is no login and no API key to bring.
+## Open the site
 
-## Or open it in GitHub Codespaces
+Go to [the live site](https://stowaway.byharsh.cv) and open **Watch list**. Pick a country, a year and a species group, then press **Reveal**. The first visit downloads Relate (7.3 MB) and the first records (2.7 MB) at the same time and builds the graph in a worker; about 9 seconds on a laptop. Your browser keeps it, so the next visit is quicker.
 
-[Open STOWAWAY in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) and skip the installs below. The container sets up what CI sets up: the pipeline with Relate 1.5.0, the latest Relate CLI, pnpm and the site's packages. When its terminal says *STOWAWAY is ready*, run any command on this page, or:
+The records and everything you do stay in the tab. The only things sent are which place's list you open (anonymously, at most once a day per place) and any question you ask Claude. There is no login. [Privacy and the server routes](/docs/privacy) has the details.
 
-```sh
-stowaway verify   # the registered test, re-run in Relate, and every published hash (about a minute)
+## Check the result
+
+`stowaway verify` re-runs the registered test in Relate from the committed files and checks every published hash: 16 checks, no download, nothing written.
+
+```sh tab="macOS and Linux"
+git clone https://github.com/harshbhx/stowaway && cd stowaway
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e pipeline
+stowaway verify
+```
+
+```powershell tab="Windows (PowerShell)"
+git clone https://github.com/harshbhx/stowaway; cd stowaway
+python -m venv .venv; .venv\Scripts\Activate.ps1
+pip install -e pipeline
+stowaway verify
+```
+
+It ends with *16 of 16 checks hold* and *Verdict PASS, reproduced*. The full expected output is on [For judges](/docs/judges#check-the-result-stowaway-verify).
+
+## Or open it in a Codespace
+
+[Open STOWAWAY in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) and skip the installs on this page. The container sets up what CI sets up: the pipeline with Relate 1.5.0, the latest Relate CLI, pnpm and the site's packages. When its terminal says *STOWAWAY is ready*, run any command here, or:
+
+```sh title="Codespace terminal"
+stowaway verify   # the registered test, re-run in Relate, and every published hash
 pnpm dev          # the site, on a forwarded port that opens in your browser
 ```
 
 CI builds the same container and runs `stowaway verify` and the unit tests inside it. It is in `.devcontainer/`, so any editor that opens dev containers can use it too.
 
-## 2. Query the committed file with the Relate CLI
+## Query the committed file with the Relate CLI
 
 <Steps>
 <Step>
 
 ### Install Relate
 
-```sh
+```sh title="Terminal"
 curl -sSfL https://relatedb.ai/install.sh | bash
 relate --version   # Relate v1.5.0
 ```
 
+On Windows, use WSL or the Codespace.
+
 </Step>
 <Step>
 
-### Clone the repo
+### Clone the repository
 
-```sh
+```sh title="Terminal"
 git clone https://github.com/harshbhx/stowaway
 cd stowaway
 ```
@@ -47,16 +80,16 @@ cd stowaway
 
 ### Ask the graph
 
-The Asian tiger mosquito in Spain:
+The Asian tiger mosquito's first records, oldest first:
 
-```sh
+```sh title="Terminal"
 relate -d data/stowaway.rl --param name="Aedes albopictus" \
   "MATCH (t:Taxon {name: \$name})-[r:RECORDED_IN]->(p:Region) RETURN p.name, r.year ORDER BY r.year LIMIT 10"
 ```
 
-Spain's insect watch list as of 2000, using the same file the site uses:
+Spain's insect watch list as of 2000, with the same query file the site uses:
 
-```sh
+```sh title="Terminal"
 relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 --param group=insects --param fine=null \
   "$(cat queries/watchlist.cypher)"
 ```
@@ -64,20 +97,22 @@ relate -d data/stowaway.rl --param place=80 --param asOf=2000 --param limit=10 -
 </Step>
 </Steps>
 
-More in [CLI recipes](/docs/cli).
+More in [CLI recipes](/docs/cli); every query file is on [Queries](/docs/queries).
 
-## 3. Give an agent the graph
+## Give an agent the graph
 
-```sh
+Relate's own MCP server, read-only on a sealed capsule, gives an agent a graph that knows nothing after 2000:
+
+```sh title="Terminal"
 relate skill install --agent claude-code
 relate serve --mcp stdio --database data/capsules/2000.rl --read-only
 ```
 
-See [Agents](/docs/agents) for the MCP config, the forecasting prompt and the shared ledger.
+STOWAWAY's own MCP server lends the site's 14 tools to Claude Desktop, Cursor or Claude Code: `pnpm install && pnpm build:mcp`, then point the client at `node apps/web/dist-mcp/main.js`. [Agents](/docs/agents) has the config, the forecasting prompt and the shared ledger.
 
 ## Rebuild everything from source
 
-```sh
+```sh title="Terminal"
 python -m venv .venv && . .venv/bin/activate
 pip install -e "pipeline[dev]"
 stowaway all          # download, build the stores, run the back-test, export for the browser
@@ -85,3 +120,7 @@ pnpm install && pnpm build
 ```
 
 `stowaway build` takes about a minute and checks the dataset's checksums; `stowaway evaluate` takes about two.
+
+<Callout type="warn" title="Rebuilding changes the hashes">
+`stowaway build` writes new stores, so their SHA-256 no longer match the published ones. To check the published result, run `stowaway verify` on the committed files instead.
+</Callout>

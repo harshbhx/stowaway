@@ -1,5 +1,5 @@
 import localFont from 'next/font/local';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Provider } from '@/components/provider';
 import './global.css';
 
@@ -14,9 +14,20 @@ const text = localFont({
 const mono = localFont({ src: './fonts/GeistMono-Latin-Variable.woff2', variable: '--font-mono', weight: '100 900' });
 
 export const metadata: Metadata = {
+  // social cards and canonical links resolve on the live site, not on whatever host built the export
+  metadataBase: new URL('https://stowaway.byharsh.cv'),
   title: { template: '%s | STOWAWAY docs', default: 'STOWAWAY docs' },
-  description: 'How STOWAWAY uses Relate to rank which invasive species reaches a country next, and how it grades itself.',
+  description: 'How STOWAWAY uses Relate to rank which foreign species reaches a country next, and how it grades itself.',
   icons: { icon: '/favicon.svg' },
+  openGraph: { siteName: 'STOWAWAY', type: 'website' },
+  twitter: { card: 'summary_large_image' },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#010102' },
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+  ],
 };
 
 export default function Layout({ children }: LayoutProps<'/'>) {

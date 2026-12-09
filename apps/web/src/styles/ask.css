@@ -289,3 +289,12 @@ button.viz-src:focus-visible { outline: 2px solid var(--accent-2); outline-offse
   .vw-line { animation: none; stroke-dashoffset: 0; }
   .ask-chip, .ask-chip svg, .step-run svg, .ask-ex-tools svg { transition: none; }
 }
+
+/* While the graph opens the example cards are disabled. Astryx dims the whole card to half opacity, which drops the
+   text below AA contrast: keep the text at full strength and show "not yet" with the cursor and a quieter drawing. */
+.ask-ex .astryx-card { opacity: 1 !important; }
+.ask-ex .astryx-card:has(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+.ask-ex .astryx-card:has(:disabled, [aria-disabled="true"]) .ask-ex-shape { opacity: 0.5; }
+/* the same for the question box while it waits for the graph: Astryx dims it to 60%, which drops its placeholder below AA */
+.ask-dock .astryx-chat-composer, .ask-dock .astryx-chat-composer-input { opacity: 1 !important; }
+.ask-dock .astryx-chat-composer-input [aria-hidden="true"] { color: var(--t3); }

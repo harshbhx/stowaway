@@ -130,7 +130,7 @@ export function Bulletin() {
                 ) : <p className="bl-note">No routes into {tn} are strong enough to name.</p>}
               </section>
               <section aria-labelledby="b-signals">
-                <h2 id="b-signals">Early signals for {tn}</h2>
+                <h2 id="b-signals">Early signals for {tn}{group && today ? ", all groups" : ""}</h2>
                 {!today ? (
                   <p className="bl-note">Early signals are kept for today's list only.</p>
                 ) : signals === undefined ? (

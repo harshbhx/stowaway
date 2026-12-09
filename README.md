@@ -537,6 +537,10 @@ Taking out the routes, or pointing them from the wrong places, costs more than h
 
 [`results/forecasts-2023.json`](results/forecasts-2023.json) holds today's top 20 for every place and group, 1,068 lists (18,319 picks), for 2024 to 2033. It was committed with its SHA-256, `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5`, and carries no timestamps, so the same store always produces the same bytes. It can't be graded before the mid-2030s; the point is that nobody, including us, can change it before then. [How to check and grade it](results/FORECASTS.md).
 
+### Early signals since sealing, checked daily
+
+A GitHub job asks GBIF every day whether the species on the sealed forecast (made from records up to 2023) have started turning up where we said: a record in that country dated 2024 or later, and none before. On its first run (9 December 2026), **256 of 12,904 sealed picks** had such a signal, among them the Asian tiger mosquito in the United Arab Emirates (first on its insect list; first GBIF record March 2026), the eastern mosquitofish in Belgium and the Alexandrine parakeet in Hungary (both first on their lists). Every signal is early and thin (fewer than ten records so far), and a GBIF record is a signal, not a confirmed first record: the sealed lists are graded properly in the 2030s, and nothing here changes them. [`results/LIVE-SCORE.md`](results/LIVE-SCORE.md) lists every signal with a GBIF link and the trend; `stowaway score-live` re-runs it.
+
 ### Checked against official watch lists
 
 <!-- validation headline -->

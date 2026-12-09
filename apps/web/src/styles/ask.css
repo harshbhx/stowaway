@@ -200,17 +200,7 @@ button.viz-src:focus-visible { outline: 2px solid var(--accent-2); outline-offse
 .ask-failed { display: grid; gap: 8px; }
 .ask-next, .ask-more { display: grid; gap: 8px; padding-top: 4px; }
 .ask-next-k { font-size: 12.5px; line-height: 16px; font-weight: 500; color: var(--t3); }
-.ask-next ul, .ask-more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.ask-next li, .ask-more li { min-width: 0; max-width: 100%; }
-/* a suggestion: Astryx's buttons truncate a long label, and a question has to be read whole */
-.ask-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 7px 12px; border: 0; border-radius: 12px; font: inherit; font-size: 13.5px; line-height: 18px; text-align: start;
-  color: var(--t2); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease; }
-.ask-chip:hover { color: var(--t1); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line-2); }
-.ask-chip:active { transform: scale(0.985); }
-.ask-chip:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.ask-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-.ask-chip svg { flex: none; color: var(--accent-2); transition: transform 140ms ease; }
-.ask-chip:hover svg { transform: translateX(2px); }
+/* the suggestions themselves are the question box's chips (ui/agent/PromptBox.tsx, styles/prompt.css) */
 
 /* ---------------------------------------------------------------- before anything is asked */
 .ask-hello { display: grid; gap: 22px; padding: 4px 0 8px; container-type: inline-size; }
@@ -241,14 +231,13 @@ button.viz-src:focus-visible { outline: 2px solid var(--accent-2); outline-offse
 /* ---------------------------------------------------------------- the question box, docked */
 .ask-dock { position: sticky; bottom: 0; z-index: 5; width: min(800px, 100%); margin-inline: auto; padding: 14px 20px calc(10px + env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--s1) 24px); }
+.ask-dock .pbox { gap: 8px; }
 .ask-dock-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .ask-key { display: grid; gap: 8px; padding: 2px 2px 6px; }
-.ask-dock-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 8px 4px 0; }
-.ask-status { flex-basis: 100%; font-size: 13px; line-height: 18px; color: var(--t2); }
+.ask-dock-foot { display: grid; gap: 2px; }
+.ask-status { font-size: 13px; line-height: 18px; color: var(--t2); padding-inline: 4px; }
 .ask-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ask-scope { flex: 1 1 320px; margin: 0; font-size: 12.5px; line-height: 18px; color: var(--t3); }
-.ask-keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--t3); white-space: nowrap; }
-@media (hover: none), (max-width: 720px) { .ask-keys { display: none; } }
+.ask-dock .pfoot { font-size: 12.5px; line-height: 18px; }
 
 /* Pip sits above the docked box wherever the two would meet */
 @media (min-width: 721px) { .pip-companion.on-ask { bottom: calc(176px + env(safe-area-inset-bottom)); } .pip-companion.on-ask .pip-say { max-width: 172px; } }
@@ -287,7 +276,7 @@ button.viz-src:focus-visible { outline: 2px solid var(--accent-2); outline-offse
   .shimmer { animation: none; -webkit-mask-image: none; mask-image: none; }
   .ask-turn, .viz, .viz-wait, .ask-answer .ask-md > *, .vbar-track i, .ask-wait-long, .step.is-running { animation: none; }
   .vw-line { animation: none; stroke-dashoffset: 0; }
-  .ask-chip, .ask-chip svg, .step-run svg, .ask-ex-tools svg { transition: none; }
+  .step-run svg, .ask-ex-tools svg { transition: none; }
 }
 
 /* While the graph opens the example cards are disabled. Astryx dims the whole card to half opacity, which drops the

@@ -20,6 +20,7 @@ import { Pip } from "../pip/Pip";
 import type { PipMood } from "../pip/pipSvg";
 import { REPO } from "../Shell";
 import { AnswerTrail } from "../Trail";
+import { Suggestions } from "./PromptBox";
 import { Trace, type TraceItem } from "./Trace";
 import { AnswerVisuals } from "./Visuals";
 
@@ -169,11 +170,7 @@ export function TurnView({ turn, latest, onAgain, next, onAsk }: { turn: Turn; l
           {latest && next && next.length > 0 && onAsk && (
             <section className="ask-next" aria-label="Ask next">
               <span className="ask-next-k">Ask next</span>
-              <ul>
-                {next.map((q) => (
-                  <li key={q}><button type="button" className="ask-chip" onClick={() => onAsk(q)}><span>{q}</span><Icon icon={ArrowRight} size="xsm" color="inherit" /></button></li>
-                ))}
-              </ul>
+              <Suggestions items={next} onPick={onAsk} arrow />
             </section>
           )}
         </div>

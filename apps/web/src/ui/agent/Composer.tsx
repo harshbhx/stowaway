@@ -1,10 +1,12 @@
-// The question box on Ask, docked at the foot of the conversation: the question, who answers (the built-in planner or a
-// Claude model), the visitor's place (added to a question that names none, and easy to take off), settings for whose
+// The question box on Ask, docked at the foot of the conversation: the same box as the start page's
+// (ui/agent/PromptBox.tsx), with what Ask adds to it. In the box: who answers (the built-in planner or a Claude model,
+// with its dot), the visitor's place (added to a question that names none, and easy to take off), settings for whose
 // key pays, dictation, and send or stop. The visitor's own key sits in the box's drawer whenever it is the one in use.
-// Under it, the keys that work here and the agent's limits.
+// Under it: what the agent is doing, who answers and on whose key, the agent's limits, and the keys that work here.
 import type { Ref } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { ChatComposer, ChatComposerInput, ChatDictationButton, useChatDictation, type ChatComposerInputHandle } from "@astryxdesign/core/Chat";
+import { ChatDictationButton, useChatDictation, type ChatComposerInputHandle } from "@astryxdesign/core/Chat";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Kbd } from "@astryxdesign/core/Kbd";
@@ -16,6 +18,8 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { KeyIcon, Pin } from "../icons";
+import { answererOnAsk } from "./prompt";
+import { Answerer, PromptBox } from "./PromptBox";
 
 export const PLANNER = "planner";
 
@@ -52,7 +56,11 @@ export function Composer(p: ComposerProps) {
   const dictation = useChatDictation({ onTranscript: (t, final) => final && p.onChange(p.value.trim() ? `${p.value.trim()} ${t}` : t) });
   const claude = p.answerer !== PLANNER;
   const keyOk = /^sk-ant-/.test(p.apiKey.trim());
-  const placeholder = "Ask the graph a question";
+  const model = claude ? (p.models.find((m) => m.id === p.answerer)?.label ?? "Claude") : null;
+  const who = answererOnAsk(model, p.siteOn);
+  // on a phone the names are shortened so who answers and the place fit in one row beside the buttons
+  const narrow = useMediaQuery("(max-width: 480px)");
+  const short = (label: string) => (narrow ? label.replace(/^Claude /, "") : label);
   const settings = (
     <VStack gap={3}>
       <Text type="body" weight="semibold">Who pays for Claude</Text>
@@ -69,14 +77,17 @@ export function Composer(p: ComposerProps) {
   );
   return (
     <div className="ask-dock">
-      <ChatComposer
+      <PromptBox
+        size="dock"
         value={p.value}
         onChange={p.onChange}
         onSubmit={p.onSubmit}
         onStop={p.onStop}
-        isStopShown={p.busy}
-        isDisabled={p.disabled}
-        placeholder={placeholder}
+        busy={p.busy}
+        disabled={p.disabled}
+        label="Your question"
+        placeholder="Ask about a place, a species or a past list"
+        inputRef={p.inputRef}
         drawer={
           claude && !p.siteOn ? (
             <div className="ask-key">
@@ -86,8 +97,7 @@ export function Composer(p: ComposerProps) {
             </div>
           ) : undefined
         }
-        input={<ChatComposerInput handleRef={p.inputRef} label="Your question" value={p.value} onChange={p.onChange} onSubmit={p.onSubmit} isDisabled={p.disabled} placeholder={placeholder} maxRows={6} />}
-        footerActions={
+        tools={
           <div className="ask-dock-left">
             <Selector
               label="Who answers"
@@ -95,9 +105,10 @@ export function Composer(p: ComposerProps) {
               size="sm"
               variant="ghost"
               placement="above"
+              startIcon={<i className={`pdot${claude ? " is-claude" : ""}`} aria-hidden="true" />}
               value={p.answerer}
               onChange={p.onAnswerer}
-              options={[{ value: PLANNER, label: "Built-in planner", description: "no key, no model" }, ...p.models.map((m) => ({ value: m.id, label: m.label, description: p.siteOn ? `${m.note}, on the site's key` : `${m.note}, with your key` }))]}
+              options={[{ value: PLANNER, label: narrow ? "Planner" : "Built-in planner", description: "no key, no model" }, ...p.models.map((m) => ({ value: m.id, label: short(m.label), description: p.siteOn ? `${m.note}, on the site's key` : `${m.note}, with your key` }))]}
             />
             {p.place && (p.placeOn ? (
               <Token size="sm" label={p.place} icon={<Icon icon={Pin} size="xsm" />} description="Your place, added to a question that names none" onRemove={() => p.onPlaceOn(false)} />
@@ -106,7 +117,7 @@ export function Composer(p: ComposerProps) {
             ))}
           </div>
         }
-        sendActions={
+        actions={
           <>
             <Popover label="Who pays for Claude" content={settings} placement="above" alignment="end" width={340} padding={4}>
               <IconButton label="Who pays for Claude" tooltip="Who pays for Claude" variant="ghost" size="sm" icon={<Icon icon={KeyIcon} />} />
@@ -114,12 +125,15 @@ export function Composer(p: ComposerProps) {
             <ChatDictationButton dictation={dictation} size="sm" label="Ask by voice" />
           </>
         }
-      />
-      <div className="ask-dock-foot">
-        <div role="status" className="ask-status">{p.status}</div>
-        <p className="ask-scope">Answers come only from the records and can be wrong: check the lookups.</p>
-        <span className="ask-keys" aria-hidden="true"><Kbd keys="Enter" /> ask <Kbd keys="Shift+Enter" /> new line <Kbd keys="/" /> focus{p.busy && <> <Kbd keys="Esc" /> stop</>}</span>
-      </div>
+      >
+        <div className="ask-dock-foot">
+          <div role="status" className="ask-status">{p.status}</div>
+          <p className="pfoot">
+            <Answerer tone={who.tone}>{who.text}. <span className="ask-scope">It can be wrong: check the lookups.</span></Answerer>
+            <span className="pkeys" aria-hidden="true">{p.busy ? <><Kbd keys="Esc" /> stop</> : <><Kbd keys="Shift+Enter" /> new line <Kbd keys="/" /> focus</>}</span>
+          </p>
+        </div>
+      </PromptBox>
     </div>
   );
 }

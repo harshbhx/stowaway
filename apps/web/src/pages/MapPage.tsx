@@ -25,6 +25,7 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
+import { revealPicked } from "../lib/reveal";
 import { the } from "../lib/names";
 import { fewRecords, LIST_LEN, sourceRoutes, type ListSourceRow } from "../lib/listSources";
 import { AppPage } from "../ui/app/AppPage";
@@ -237,7 +238,7 @@ export function MapPage() {
               target={place}
               routes={mapRoutes}
               arcs={allArcs ? mapRoutes.length : 10}
-              onPick={(id) => (id === place ? set("from", null) : set("from", String(id)))}
+              onPick={(id) => { if (id === place) return set("from", null); set("from", String(id)); revealPicked(); }}
               wheel="always"
               label={`Map of the routes into ${name}${listed.length ? `. ${bySource ? "The list comes mostly" : sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
             />

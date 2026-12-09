@@ -511,6 +511,22 @@ These were defined after the test, so they are exploratory ([`results/ROBUSTNESS
 
 </details>
 
+### What earns the result, and what it would have caught
+
+Exploratory and post-hoc, defined after the registered test; it changes nothing in it. [`stowaway ablate`](results/ABLATION.md) re-runs the same test (30 places, top 100, hits per 100 picks) with one ingredient of the route model removed at a time (7 seconds):
+
+| Removed | 1990 | 2000 |
+| --- | ---: | ---: |
+| Nothing (the registered model) | 8.17 | 5.53 |
+| All routes (this is the size rule) | 3.47 | 2.07 |
+| Which place a route comes from (shuffled) | 3.96 | 2.67 |
+| Combining routes (strongest single route only) | 6.83 | 5.00 |
+| Species group (one set of routes) | 7.00 | 5.17 |
+| Recency weighting | 7.40 | 4.73 |
+| Smoothing by record counts | 7.73 | 4.63 |
+
+Taking out the routes, or pointing them from the wrong places, costs more than half the hits; the smaller parts each cost a little. [`stowaway impact`](results/IMPACT.md) counts what the same lists would have caught: 411 place-and-species pairs (245 in 1990, 166 in 2000), 288 distinct species, such as the sycamore lace bug, first on Portugal's 1990 list and first recorded there in 1994 ([`results/impact.json`](results/impact.json) has every one).
+
 ### Sealed forecasts
 
 [`results/forecasts-2023.json`](results/forecasts-2023.json) holds today's top 20 for every place and group, 1,068 lists (18,319 picks), for 2024 to 2033. It was committed with its SHA-256, `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5`, and carries no timestamps, so the same store always produces the same bytes. It can't be graded before the mid-2030s; the point is that nobody, including us, can change it before then. [How to check and grade it](results/FORECASTS.md).

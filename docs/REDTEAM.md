@@ -128,7 +128,7 @@ Harsh: make the agent take actions, make the site agent-ready (llms.txt, MCP ser
 | A17 | Med | Answers from a model are text a page might render as HTML | Answers render through a small markdown-to-React renderer; links only to the site or http(s); nothing is injected as HTML | fixed |
 | B16 | Med | The landing page's first answer took about 20 seconds on a first visit | The sealed forecast answers in under a second, then the live answer replaces it and the page says whether they match (they do). D34 | fixed |
 | B17 | Med | Loading GBIF evidence took about 10 seconds before any Today list | Evidence loads one country at a time, without ever creating a row twice. D36 | fixed |
-| C16 | Med | "One command to verify" was promised in the PRD but didn't exist | `stowaway verify`: 16 checks, the registered test re-run in Relate from committed files, 30 seconds. D35 | fixed |
+| C16 | Med | "One command to verify" was promised in the PRD but didn't exist | `stowaway verify`: 16 checks, the registered test re-run in Relate from committed files, about a minute (30 seconds at first). D35 | fixed |
 | C17 | Low | Agents reading the site had only the docs' llms.txt | llms.txt now lists the views and their URL parameters, the MCP setup and the data files; AGENTS.md briefs coding agents | fixed |
 | A18 | Med | Claude mode can't be tested end to end without a real key | Its tool loop is tested in a real browser against a stubbed Anthropic API (tool calls, results, actions, errors); a live run belongs in the demo video, as the rules ask | accepted |
 

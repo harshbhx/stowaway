@@ -3,7 +3,7 @@
 // page (for phones, where the sidebar is a drawer), and a ring around Pip (pip/Companion.tsx). Numbers ease
 // toward the worker's progress instead of jumping, and a quick reopen from browser storage shows nothing at all.
 import { useEffect, useRef, useState } from "react";
-import { Card } from "@astryxdesign/core/Card";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { Text } from "@astryxdesign/core/Text";
 import { building, useEngine, useEngineStatus } from "../../engine/client";
 import type { Stage } from "../../engine/types";
@@ -69,40 +69,65 @@ export function Bar({ value, label, tone = "accent" }: { value: number | null; l
   );
 }
 
-/** The graph card at the foot of the sidebar: the whole status, and the page's one live region for it. */
-export function EngineCard() {
+/** The graph's status at the foot of the sidebar, and the page's one live region for it. It is a card while the
+ *  graph opens (the whole story), one quiet line once it is ready, and a dot on the collapsed rail. */
+export function EngineCard({ rail = false }: { rail?: boolean }) {
   const { info, stage, error } = useEngine();
   const pct = Math.round(stage.pct * 100);
   const shown = useTween(info ? 100 : pct);
   const first = isFirstVisit(stage);
-  return (
-    <Card variant="muted" padding={3}>
-      <div role="status" aria-live="polite" className={`engine ${error ? "is-error" : info ? "is-ready" : "is-busy"}`}>
-        <div className="engine-top">
+  const title = error ? "The graph could not start" : info ? "Graph ready" : stageTitle(stage.stage, stage.label);
+  const state = error ? "is-error" : info ? "is-ready" : "is-busy";
+  if (rail) {
+    return (
+      <Tooltip placement="end" content={info ? `Graph ready, ${info.records.toLocaleString("en")} first records` : error ? title : `${title}, ${Math.round(shown)}%`} hasHoverIndication={false}>
+        <div role="status" aria-live="polite" className={`engine is-rail ${state}`}>
           <span className="engine-orb" aria-hidden="true" />
-          <Text weight="semibold">{error ? "The graph could not start" : info ? "Graph ready" : stageTitle(stage.stage, stage.label)}</Text>
-          {!info && !error && <span className="engine-pct" aria-hidden="true">{Math.round(shown)}%</span>}
+          <span className="visually-hidden">{title}</span>
         </div>
-        {error ? (
-          <Text type="supporting">{error}</Text>
-        ) : info ? (
-          <>
-            <Text type="supporting">
-              Relate {info.version}, {info.records.toLocaleString("en")} first records, in this tab. {info.fromCache ? "Opened" : "Built"} in {(info.loadMs / 1000).toFixed(1)} s.
-            </Text>
-            {stage.stage === "routes" && <span className="engine-step engine-more" aria-hidden="true">{stage.label}</span>}
-          </>
-        ) : (
-          <>
-            <Bar value={stage.stage === "manifest" && stage.pct < 0.01 ? null : pct} label={stage.label} />
-            {/* the step in progress changes many times a second: shown, but kept out of the live region's speech */}
-            <span className="engine-step" aria-hidden="true">{stage.label}</span>
-            <Text type="supporting">{first ? "First visit only: the records become a graph in your browser. The lists already show the sealed forecast." : "Opening the graph your browser keeps."}</Text>
-          </>
-        )}
+      </Tooltip>
+    );
+  }
+  if (info && !error) {
+    const line = `Graph ready, ${info.fromCache ? "opened" : "built"} in ${(info.loadMs / 1000).toFixed(1)} s`;
+    return (
+      <Tooltip placement="above" alignment="start" content={`Relate ${info.version}, ${info.records.toLocaleString("en")} first records, in this tab.`} hasHoverIndication={false}>
+        <div role="status" aria-live="polite" className={`engine is-line ${state}`}>
+          <span className="engine-orb" aria-hidden="true" />
+          <Text type="supporting">{line}</Text>
+          {stage.stage === "routes" && <span className="engine-step engine-more" aria-hidden="true">{stage.label}</span>}
+        </div>
+      </Tooltip>
+    );
+  }
+  return (
+    <div role="status" aria-live="polite" className={`engine ${state}`}>
+      <div className="engine-top">
+        <span className="engine-orb" aria-hidden="true" />
+        <Text weight="semibold">{title}</Text>
+        {!error && <span className="engine-pct" aria-hidden="true">{Math.round(shown)}%</span>}
       </div>
-    </Card>
+      {error ? (
+        <Text type="supporting">{error}</Text>
+      ) : (
+        <>
+          <Bar value={stage.stage === "manifest" && stage.pct < 0.01 ? null : pct} label={stage.label} />
+          {/* the step in progress changes many times a second: shown, but kept out of the live region's speech */}
+          <span className="engine-step" aria-hidden="true">{stage.label}</span>
+          <Text type="supporting">{first ? "First visit only: the records become a graph in your browser. The lists already show the sealed forecast." : "Opening the graph your browser keeps."}</Text>
+        </>
+      )}
+    </div>
   );
+}
+
+/** The graph's progress as a dot, for the phone's top bar while the graph opens: nothing once it is ready.
+ *  Not a live region (the drawer's card is), only a picture with a name. */
+export function EngineDot() {
+  const { info, stage, error } = useEngineStatus();
+  if (info || error || stage.pct <= 0) return null;
+  const pct = Math.round(stage.pct * 100);
+  return <span className="engine-dot" role="img" aria-label={`Opening the graph, ${pct}%`} style={{ ["--p" as string]: `${pct}%` }} />;
 }
 
 /** A hairline along the top of the page while the graph opens: no words, no layout, gone when it is ready.

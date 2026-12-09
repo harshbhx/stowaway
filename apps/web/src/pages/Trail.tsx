@@ -19,7 +19,7 @@ import { TRAIL_WRITES, type TrailAnswerRow } from "../engine/trail";
 import { longDate } from "../lib/data";
 import { plural } from "../lib/names";
 import { AppPage } from "../ui/app/AppPage";
-import { Chat, Trail as TrailIcon } from "../ui/icons";
+import { Chat, Lock, Trail as TrailIcon } from "../ui/icons";
 import { A, Loader, Note } from "../ui/kit";
 import { Pip } from "../ui/pip/Pip";
 import { Cypher, QueryStrip } from "../ui/query";
@@ -59,6 +59,10 @@ export function Trail() {
     <AppPage
       title="The agent's trail"
       description="Every lookup the agent made in this browser, and every answer, kept in the Relate graph beside the records and read back here with Cypher. It stays between visits; Claude can read it, and only you can clear it."
+      context={[
+        { icon: Lock, label: "Only in this browser" },
+        !!info && !!summary.result && !empty && { icon: TrailIcon, label: `${plural(n.Answer ?? 0, "answer")} and ${plural(n.ToolCall ?? 0, "lookup")} kept` },
+      ]}
       actions={<><Button label="Ask a question" icon={<Icon icon={Chat} size="sm" />} href="/ask" /><ClearButton isDisabled={empty} /></>}
     >
       {!info || !summary.result ? (

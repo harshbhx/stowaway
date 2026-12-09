@@ -3,6 +3,8 @@
 // landing page's quick answer and the agent, so all three show the same list.
 import { engine } from "../engine/client";
 import type { Params, QueryName, QueryResult, SeenRow, WatchRow } from "../engine/types";
+// Correction layer (pipeline/stowaway/gbif_accepted.py): pairs the stored GBIF key missed because it was a synonym.
+import correction from "../../../../results/gbif-accepted.json";
 
 /** What a list needs from the engine. The page passes the worker engine; tests pass a graph built in Node. */
 export interface ListHost {
@@ -14,7 +16,12 @@ export interface ListHost {
 export const TODAY = 2023;
 export const SHOW = 20;
 
-export type Evidence = { rows: Map<number, SeenRow>; result: QueryResult } | null;
+export type Evidence = { rows: Map<number, SeenRow>; result: QueryResult; place?: number } | null;
+
+/** "place:taxon" -> GBIF records under the accepted key, for pairs the corrected check sets aside. */
+const corrected = new Map<string, number>(
+  Object.entries(correction.setAside as Record<string, number[]>).flatMap(([p, ids]) => ids.map((id, i) => [`${p}:${id}`, (correction.records as Record<string, number[]>)[p][i]] as [string, number])),
+);
 
 export interface FetchedList {
   rows: WatchRow[];
@@ -31,7 +38,9 @@ export async function fetchList(p: { place: number; year: number; group: string 
   if (today) {
     await host.seen(p.place);
     const s = await host.query<SeenRow>("seen_in", { place: p.place, ids: r.rows.map((x) => x.id) });
-    seen = { rows: new Map(s.rows.map((x) => [x.id, x])), result: s as unknown as QueryResult };
+    const rows = new Map(s.rows.map((x) => [x.id, x]));
+    for (const x of s.rows) if (!x.records && corrected.has(`${p.place}:${x.id}`)) rows.set(x.id, { ...x, records: corrected.get(`${p.place}:${x.id}`)! });
+    seen = { rows, result: s as unknown as QueryResult, place: p.place };
   }
   return { rows: r.rows, result: r as unknown as QueryResult, seen };
 }
@@ -45,8 +54,8 @@ export interface RankedList {
   natives: WatchRow[];
 }
 
-export function rankList(rows: WatchRow[] | null, seen: Evidence, show = SHOW): RankedList {
-  const isThere = (r: WatchRow) => (seen?.rows.get(r.id)?.records ?? 0) > 0;
+export function rankList(rows: WatchRow[] | null, seen: Evidence, show = SHOW, place = seen?.place): RankedList {
+  const isThere = (r: WatchRow) => (seen?.rows.get(r.id)?.records ?? 0) > 0 || (seen !== null && corrected.has(`${place}:${r.id}`));
   const all = (rows ?? []).filter((r) => !r.possiblyNative);
   const ranked = all.filter((r) => !isThere(r)).slice(0, show);
   const cut = ranked.length ? all.findIndex((r) => r.id === ranked[ranked.length - 1].id) : all.length;

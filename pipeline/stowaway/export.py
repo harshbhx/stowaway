@@ -20,6 +20,7 @@ import shutil
 import relate
 
 from . import config as C
+from . import gbif_accepted
 
 
 def _land_path() -> str:
@@ -94,9 +95,14 @@ def run() -> None:
     ev = q("MATCH (e:Evidence) RETURN e.source AS source, e.kind AS kind, e.url AS url, e.fetchedAt AS fetchedAt, "
            "e.minRecords AS minRecords, e.citation AS citation")
     scoped = {r["id"] for r in q("MATCH (r:Region) WHERE r.gbifScope IS NOT NULL RETURN r.id AS id")}
+    # correction layer: pairs the store's synonym GBIF keys missed (results/gbif-accepted.json); the store itself is unchanged
+    # kept apart from "rows" (which is the store's SEEN_IN, checked against the parity fixtures); read by lists.ts and the flat tables
+    have = {(s["t"], s["r"]) for s in seen}
+    corrected = sorted([tix[t], rix[r], n] for t, r, n in gbif_accepted.pairs() if (t, r) not in have)
     (out / "seen.json").write_text(json.dumps({
         "evidence": ev[0] if ev else None,
         "rows": sorted([tix[s["t"]], rix[s["r"]], int(s["n"])] for s in seen),
+        "corrected": corrected,
         "checked": [tix[t["id"]] for t in taxa if t["checked"]],
         "scoped": sorted(rix[i] for i in scoped),
     }, separators=(",", ":")))

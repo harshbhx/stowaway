@@ -81,6 +81,8 @@ export interface SeenFile {
   evidence: { source: string; kind: string; url: string; fetchedAt: string; minRecords: number; citation: string } | null;
   /** [taxon index, region index, GBIF occurrence records in that place's country] */
   rows: [number, number, number][];
+  /** the same, for pairs the store's synonym GBIF key missed (results/gbif-accepted.json); not loaded into the graph */
+  corrected?: [number, number, number][];
   checked: number[];
   scoped: number[];
 }

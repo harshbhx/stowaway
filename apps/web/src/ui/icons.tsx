@@ -45,4 +45,3 @@ export const Trail = make("M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7v5l3.5 2");
 export const Printer =make("M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z");
 export const PanelLeft = make("M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9.5 4v16");
 export const KeyIcon = make("M14.5 4a5.5 5.5 0 1 1-5.2 7.3L3 17.6V21h3.4v-2.2h2.2v-2.2h2.2l1.3-1.3A5.5 5.5 0 0 1 14.5 4zM16.5 8.5h.01");
-export const Sparkle = make("M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5");

@@ -82,6 +82,7 @@ def _phrases() -> list[tuple[str, tuple[str | None, ...]]]:
         (rf"{N} of {N} checks hold", ("verify_checks", "verify_checks")),
         (rf"(?<![\d.,]){N} checks\b", ("verify_checks",)),
         (rf"{N} pipeline tests", ("pipeline_tests",)),
+        (rf"^\| Pipeline(?: tests)? \| {N} \|", ("pipeline_tests",)),  # a table row of test counts
     ]
     for T in YEARS:
         P += [
@@ -139,10 +140,33 @@ def published_hashes() -> set[str]:
     return {sha("docs/PREREG.md"), sha("results/forecasts-2023.json"), *build["sha256"].values()}
 
 
+IGNORE = "facts-ignore"
+
+
+def ignored_lines(text: str) -> set[int]:
+    """Lines a `facts-ignore` marker (an HTML or MDX comment giving its reason) says are not this project's numbers: the
+    marker's own line and the block right after it (from the next non-blank line to the next blank one), for a table
+    or a sentence that quotes someone else's figures, or uses a year that reads like a count."""
+    lines = text.split("\n")
+    out: set[int] = set()
+    for i, l in enumerate(lines):
+        if IGNORE not in l:
+            continue
+        out.add(i + 1)
+        j = i + 1
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        while j < len(lines) and lines[j].strip():
+            out.add(j + 1)
+            j += 1
+    return out
+
+
 def scan(text: str, facts: dict, name: str, hashes: set[str] | None = None) -> list[Stated]:
     """Every place the text states a fact, and whether it states it right."""
     line = lambda pos: text.count("\n", 0, pos) + 1  # noqa: E731
     out: dict[tuple, Stated] = {}
+    skip = ignored_lines(text)
     for rx, keys in PHRASES:
         for m in rx.finditer(text):
             for i, key in enumerate(keys, 1):
@@ -150,7 +174,8 @@ def scan(text: str, facts: dict, name: str, hashes: set[str] | None = None) -> l
                 if key is None or got is None:
                     continue
                 st = Stated(name, line(m.start(i)), key, got, same(got, facts[key]["value"]), facts[key]["shown"])
-                out.setdefault((st.line, key, got), st)
+                if st.line not in skip:
+                    out.setdefault((st.line, key, got), st)
     if hashes is not None:
         for m in HASH64.finditer(text):
             st = Stated(name, line(m.start()), "sha256", m.group(), m.group() in hashes, "one of the published hashes")

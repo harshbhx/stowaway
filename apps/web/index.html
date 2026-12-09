@@ -115,6 +115,10 @@
       .b-field .b-lab { margin-top: 0; }
       .b-btn { width: 150px; height: 36px; border-radius: 12px !important; }
       .b-small { font-size: 13px; line-height: 20px; color: var(--t3); }
+      /* the way into the agent under the picker (src/ui/landing/AskBar.tsx): its label and one 36 px field */
+      .b-ask { width: min(540px, 100%); margin-top: -8px; text-align: left; }
+      .b-ask .b-lab { margin-top: 0; }
+      .b-in { margin-top: 4px; height: 36px; border-radius: 12px !important; }
       .b-stage { position: relative; width: min(1120px, 100%); aspect-ratio: 16 / 9; margin: 16px auto 0;
         -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); }
       .b-stage::before { content: ""; position: absolute; inset: 0 -20% -40%; background: radial-gradient(780px 460px at 50% 40%, rgb(94 106 210 / 0.15), transparent 70%); }
@@ -188,6 +192,7 @@
           <p class="b-h">Which foreign species could turn up in your country next?</p>
           <p class="b-lede">STOWAWAY learns the routes species travel from 79,621 first records, and lists the ones most likely to be found there next.</p>
           <div class="b-pick"><div class="b-field"><p class="b-lab">Your country or island</p><i class="b-sel"></i></div><i class="b-btn"></i></div>
+          <div class="b-ask"><p class="b-lab">Or ask the agent about your country</p><i class="b-in"></i></div>
           <p class="b-small">Free. No account. The graph runs in this browser tab.</p>
         </div>
         <div class="b-stage"><i class="b-globe"></i></div>

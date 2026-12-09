@@ -4,7 +4,8 @@
 import { TODAY } from "../lib/lists";
 import { plural, the } from "../lib/names";
 import { CAPSULES } from "./tools";
-import { runTool, type Emit } from "./steps";
+import { surfaceFor } from "./a2ui";
+import { runTool, type Emit, type Step } from "./steps";
 import type { ToolContext } from "./tools";
 
 export interface PlaceName {
@@ -35,7 +36,7 @@ const ALIASES: [string, string][] = [
 
 const STOP = new Set(
   `a an the and or of in on at to for from into by with as is are was were be been being will would should could can may might do does did
-   what which who whom why how where when whose this that these those it its it's i me my we our you your they them their there here
+   what which who whom why how where when whose this that these those it its it's i me my we us our you your they them their there here
    show tell give list lists watchlist watch next season seasons year years today now currently current present soon coming come arrive arrives
    arriving arrival arrivals turn turns up spread spreads spreading go goes going reach reaches reached get gets likely most top ten five 5 10 20
    species invasive invasives foreign alien aliens pest pests threat threats risk risks new expect expected look looking out place places
@@ -236,12 +237,20 @@ const HELP =
 /** Answer a question with the built-in plan. Returns the answer's text (also emitted). */
 export async function runPlanner(question: string, places: PlaceName[], ctx: ToolContext, emit: Emit): Promise<string> {
   const it = parse(question, places);
+  // the steps as they finish, so the answer's components can be built from them, as Claude's are from its calls
+  const steps = new Map<string, Step>();
+  const watch: Emit = (e) => {
+    if (e.type === "step") steps.set(e.step.id, e.step);
+    emit(e);
+  };
   const text =
-    it.kind === "place" ? await placeAnswer(ctx, emit, it)
-    : it.kind === "check" ? await checkAnswer(ctx, emit, it)
-    : it.kind === "why" ? await whyAnswer(ctx, emit, it)
-    : it.kind === "species" ? await speciesAnswer(ctx, emit, it)
+    it.kind === "place" ? await placeAnswer(ctx, watch, it)
+    : it.kind === "check" ? await checkAnswer(ctx, watch, it)
+    : it.kind === "why" ? await whyAnswer(ctx, watch, it)
+    : it.kind === "species" ? await speciesAnswer(ctx, watch, it)
     : HELP;
+  const ui = surfaceFor([...steps.values()]);
+  if (ui) emit({ type: "ui", message: ui });
   emit({ type: "answer", text });
   return text;
 }

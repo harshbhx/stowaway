@@ -43,8 +43,6 @@ export interface Stage {
 export interface EngineInfo {
   version: string;
   storage: "browser storage (OPFS)" | "memory";
-  nodes: number;
-  relationships: number;
   places: number;
   species: number;
   records: number;
@@ -56,14 +54,15 @@ export interface EngineInfo {
 }
 
 export type ToWorker =
-  | { id: number; type: "init" }
+  | { id: number; type: "init"; /** this browser has kept the graph before */ kept?: boolean }
   | { id: number; type: "routes"; asOf: number }
   | { id: number; type: "genome" }
   | { id: number; type: "seen"; place?: number }
   | { id: number; type: "query"; name: QueryName; params: Params }
   | { id: number; type: "cypher"; text: string; params: Params }
   | { id: number; type: "trail"; op: TrailOp }
-  | { id: number; type: "trail_read"; name: TrailRead; params: Params };
+  | { id: number; type: "trail_read"; name: TrailRead; params: Params }
+  | { id: number; type: "stats" };
 
 export type FromWorker =
   | { id: number; type: "progress"; stage: Stage }

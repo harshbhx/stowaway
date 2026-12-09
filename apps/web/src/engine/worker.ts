@@ -2,7 +2,7 @@
 // Relate runs here, in a dedicated worker, so the page never blocks and OPFS storage is allowed.
 import init, { RelateDb } from "@relate/relate-wasm";
 import wasmUrl from "@relate/relate-wasm/relate_bg.wasm?url";
-import { QUERIES, loadCore, loadRoutes, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, seenLoadedFor, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
+import { QUERIES, loadCore, loadRoutes, routeBatches, must, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, seenLoadedFor, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
 import { readTrail, trailWriter, type TrailOp } from "./trail";
 import type { EngineInfo, FromWorker, Stage, ToWorker } from "./types";
 
@@ -56,7 +56,7 @@ async function counted(url: string, seen: (bytes: number) => void, signal?: Abor
 
 const MB = (n: number) => (n / 1e6).toFixed(1);
 
-async function boot(id: number): Promise<EngineInfo> {
+async function boot(id: number, kept = false): Promise<EngineInfo> {
   const t0 = performance.now();
   progress(id, "manifest", "Starting Relate in this tab", 0.01);
   // A first visit downloads Relate (the wasm) and the first records. Both start at once; if the browser already
@@ -92,12 +92,22 @@ async function boot(id: number): Promise<EngineInfo> {
   const name = `opfs://stowaway-${manifest.sha256.slice(0, 16)}-v${LOADER}`;
   let storage: EngineInfo["storage"] = "browser storage (OPFS)";
   progress(id, "open", "Opening browser storage", Math.max(0.02, floor));
-  try {
-    db = await RelateDb.open(name);
-  } catch {
-    // OPFS missing (private window, older browser) or another tab holds the store
-    db = new RelateDb();
-    storage = "memory";
+  // A reload can start before the page it replaces has let go of the store. When this browser has kept the graph
+  // before, wait a moment for it (up to 3 s) rather than building the whole graph again in memory.
+  for (let tries = 0; ; tries++) {
+    try {
+      db = await RelateDb.open(name);
+      break;
+    } catch {
+      if (kept && tries < 12) {
+        await new Promise((go) => setTimeout(go, 250));
+        continue;
+      }
+      // OPFS missing (private window, older browser) or another tab holds the store
+      db = new RelateDb();
+      storage = "memory";
+      break;
+    }
   }
   exec = (q, p) => JSON.parse(db!.execute(q, p ? JSON.stringify(p) : null));
   let fromCache = false;
@@ -140,12 +150,11 @@ async function boot(id: number): Promise<EngineInfo> {
       // loaded on demand instead
     }
   }
-  const s = stats(exec);
+  // the graph's size is counted when a page asks for it (the engine room), not here: counting walks the whole
+  // graph, and the first page's answer shouldn't wait for it
   info = {
     version: "1.5.0",
     storage,
-    nodes: s.nodes,
-    relationships: s.relationships,
     places: manifest.counts.places,
     species: manifest.counts.species,
     records: manifest.counts.records,
@@ -159,25 +168,29 @@ async function boot(id: number): Promise<EngineInfo> {
   return info;
 }
 
-function ensureRoutes(id: number, asOf: number): Promise<number> {
-  if (!routeLoads.has(asOf)) routeLoads.set(asOf, loadRoutesOnce(id, asOf).catch((e) => {
+function ensureRoutes(asOf: number): Promise<number> {
+  if (!routeLoads.has(asOf)) routeLoads.set(asOf, loadRoutesOnce(asOf).catch((e) => {
     routeLoads.delete(asOf);
     throw e;
   }));
   return routeLoads.get(asOf)!;
 }
 
-async function loadRoutesOnce(id: number, asOf: number): Promise<number> {
+/** Let the worker take the next message: a page's question asked during a load runs between two batches. */
+const pause = () => new Promise((go) => setTimeout(go, 0));
+
+/** A capsule's routes, after the graph is open. Nothing is said about it here: the page side knows whether a page
+ *  is waiting on them (engine/client.ts) or they are loading in the background. */
+async function loadRoutesOnce(asOf: number): Promise<number> {
   if (routesLoaded(exec, asOf)) return 0;
-  progress(id, "routes", `Loading ${asOf === 2023 ? "today's" : `the ${asOf}`} routes`, 0.4);
   const early = routeFiles.get(asOf);
   routeFiles.delete(asOf);
   const file = (await early?.catch(() => null)) ?? (await json<RoutesFile>(`routes-${asOf}.json`));
-  const n = loadRoutes(exec, file, groups);
-  const s = stats(exec);
-  if (info) Object.assign(info, s);
-  progress(id, "ready", "Ready", 1);
-  return n;
+  for (const [q, p] of routeBatches(file, groups)) {
+    await pause();
+    must(exec, q, p);
+  }
+  return file.routes.length;
 }
 
 function run(name: string, query: string, params: Record<string, unknown>) {
@@ -192,13 +205,13 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
   const m = e.data;
   try {
     if (m.type === "init") {
-      ready ??= boot(m.id);
+      ready ??= boot(m.id, m.kept);
       post({ id: m.id, type: "ok", result: await ready });
       return;
     }
     await (ready ??= boot(m.id));
     if (m.type === "routes") {
-      post({ id: m.id, type: "ok", result: await ensureRoutes(m.id, m.asOf) });
+      post({ id: m.id, type: "ok", result: await ensureRoutes(m.asOf) });
     } else if (m.type === "genome") {
       genomeLoad ??= (async () => {
         if (!genomeLoaded(exec)) loadGenome(exec, await json<GenomeFile>("genome.json"));
@@ -217,7 +230,6 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
           throw e;
         });
         loadSeen(exec, await seenFile, place === undefined ? undefined : [place]);
-        if (info) Object.assign(info, stats(exec));
       });
       seenChain = job.catch(() => {});
       await job;
@@ -230,6 +242,8 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
     } else if (m.type === "trail") {
       writeTrail ??= trailWriter(exec);
       post({ id: m.id, type: "ok", result: writeTrail(m.op) });
+    } else if (m.type === "stats") {
+      post({ id: m.id, type: "ok", result: stats(exec) });
     } else if (m.type === "trail_read") {
       post({ id: m.id, type: "ok", result: readTrail(exec, m.name, m.params) });
     }

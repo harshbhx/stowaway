@@ -1,6 +1,7 @@
 // One place's watch list, as every page asks for it: the ranked rows, and for Today's list the GBIF
 // evidence used to set aside species already recorded in that country. Shared by the watch list, the
 // landing page's quick answer and the agent, so all three show the same list.
+import { keep } from "../engine/cache";
 import { engine } from "../engine/client";
 import type { Params, QueryName, QueryResult, SeenRow, WatchRow } from "../engine/types";
 // Correction layer (pipeline/stowaway/gbif_accepted.py): pairs the stored GBIF key missed because it was a synonym.
@@ -29,8 +30,15 @@ export interface FetchedList {
   seen: Evidence;
 }
 
+export interface ListAsk {
+  place: number;
+  year: number;
+  group: string | null;
+  fine?: string | null;
+}
+
 /** Ask Relate for a place's list. Today's list asks for more rows: some turn out to be in the country already, per GBIF. */
-export async function fetchList(p: { place: number; year: number; group: string | null; fine?: string | null }, host: ListHost = engine): Promise<FetchedList> {
+async function ask(p: ListAsk, host: ListHost): Promise<FetchedList> {
   const today = p.year === TODAY;
   await host.routes(p.year);
   const r = await host.query<WatchRow>("watchlist", { place: p.place, asOf: p.year, limit: today ? 140 : 60, group: p.group, fine: p.fine ?? null });
@@ -44,6 +52,17 @@ export async function fetchList(p: { place: number; year: number; group: string 
   }
   return { rows: r.rows, result: r as unknown as QueryResult, seen };
 }
+
+// In the page, a list asked for once in a visit is kept: going back to a place, a year or a group is instant.
+const kept = keep<ListAsk, FetchedList>("list", (p) => ask(p, engine));
+const norm = (p: ListAsk): ListAsk => ({ place: p.place, year: p.year, group: p.group, fine: p.fine ?? null });
+
+export function fetchList(p: ListAsk, host: ListHost = engine): Promise<FetchedList> {
+  return host === engine ? kept.get(norm(p)) : ask(p, host);
+}
+
+/** A list already fetched in this visit, without asking: lets a page draw it in its first frame. */
+export const peekList = (p: ListAsk): FetchedList | undefined => kept.peek(norm(p));
 
 export interface RankedList {
   /** the list itself: not possibly native, not already recorded in the country */

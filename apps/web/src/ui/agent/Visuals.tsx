@@ -184,8 +184,8 @@ function StatRowViz({ r, ctx }: { r: Extract<Resolved, { kind: "StatRow" }>; ctx
       <dl className="vstats">
         {r.stats.map((s) => (
           <div key={s.label} className="vstat">
-            <dd>{Number.isInteger(s.value) ? s.value.toLocaleString("en") : s.value.toFixed(3)}</dd>
             <dt>{s.label}</dt>
+            <dd>{Number.isInteger(s.value) ? s.value.toLocaleString("en") : s.value.toFixed(3)}</dd>
           </div>
         ))}
       </dl>

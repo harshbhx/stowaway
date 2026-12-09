@@ -249,7 +249,7 @@ export function Ask() {
   return (
     <AppPage
       title="Ask STOWAWAY"
-      description="Ask in your own words. The agent looks it up in the graph in this tab, shows every lookup with the Cypher it ran, and draws what it found. It can act too: run a what-if, keep a shortlist, prepare a CSV."
+      description="Ask in your own words. The agent looks it up in the graph in this tab, shows each lookup with its Cypher, and draws what it found."
       actions={
         <>
           {turns.length > 0 && !busy && <Button size="sm" label="Start over" onClick={startOver} />}

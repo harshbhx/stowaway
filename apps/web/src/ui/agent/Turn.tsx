@@ -9,6 +9,7 @@ import { ChatMessage, ChatMessageBubble } from "@astryxdesign/core/Chat";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { MODELS } from "../../agent/claude";
 import { Markdown } from "../../agent/Markdown";
 import type { Offer } from "../../agent/tools";
@@ -120,6 +121,8 @@ function Waiting({ turn }: { turn: Turn }) {
 
 export function TurnView({ turn, latest, onAgain, next, onAsk }: { turn: Turn; latest: boolean; onAgain?: (t: Turn) => void; next?: string[]; onAsk?: (q: string) => void }) {
   const [reveal, setReveal] = useState<{ id: string; n: number } | null>(null);
+  // on a phone the reply takes the full width: Pip moves from a column of its own to beside the name
+  const narrow = useMediaQuery("(max-width: 720px)");
   const running = turn.answer === null && !turn.error;
   const steps = turn.items.filter((i) => i.type === "step").length;
   const stepRunning = turn.items.some((i) => i.type === "step" && i.step.status === "running");
@@ -133,7 +136,11 @@ export function TurnView({ turn, latest, onAgain, next, onAsk }: { turn: Turn; l
           {turn.place && <span className="ask-q-place"><Icon icon={Pin} size="xsm" color="inherit" />Asked about {turn.place.name}, your place</span>}
         </div>
       </ChatMessage>
-      <ChatMessage sender="assistant" name="STOWAWAY" avatar={<Pip mood={faceFor(turn, latest)} size={36} className={running ? "ask-avatar pip-alive pip-busy" : latest ? "ask-avatar pip-alive" : "ask-avatar"} />}>
+      <ChatMessage
+        sender="assistant"
+        name={narrow ? <span className="ask-name"><Pip mood={faceFor(turn, latest)} size={24} className={running ? "pip-alive pip-busy" : undefined} />STOWAWAY</span> : "STOWAWAY"}
+        avatar={narrow ? undefined : <Pip mood={faceFor(turn, latest)} size={36} className={running ? "ask-avatar pip-alive pip-busy" : latest ? "ask-avatar pip-alive" : "ask-avatar"} />}
+      >
         <div className="ask-reply">
           <Trace items={turn.items} running={running} ms={turn.ms} since={turn.started} reader={reader} reveal={reveal} />
           <AnswerVisuals items={turn.items} ui={turn.ui} answered={turn.answer !== null} onReveal={show} />

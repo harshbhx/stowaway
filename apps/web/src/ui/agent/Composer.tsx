@@ -52,7 +52,7 @@ export function Composer(p: ComposerProps) {
   const dictation = useChatDictation({ onTranscript: (t, final) => final && p.onChange(p.value.trim() ? `${p.value.trim()} ${t}` : t) });
   const claude = p.answerer !== PLANNER;
   const keyOk = /^sk-ant-/.test(p.apiKey.trim());
-  const placeholder = p.place && p.placeOn ? `Ask about ${p.place}, a species or a year` : "Ask about a place, a species or a year";
+  const placeholder = "Ask the graph a question";
   const settings = (
     <VStack gap={3}>
       <Text type="body" weight="semibold">Who pays for Claude</Text>
@@ -117,7 +117,7 @@ export function Composer(p: ComposerProps) {
       />
       <div className="ask-dock-foot">
         <div role="status" className="ask-status">{p.status}</div>
-        <p className="ask-scope">Answers come only from STOWAWAY's records and can be wrong: check the lookups shown with each.</p>
+        <p className="ask-scope">Answers come only from the records and can be wrong: check the lookups.</p>
         <span className="ask-keys" aria-hidden="true"><Kbd keys="Enter" /> ask <Kbd keys="Shift+Enter" /> new line <Kbd keys="/" /> focus{p.busy && <> <Kbd keys="Esc" /> stop</>}</span>
       </div>
     </div>

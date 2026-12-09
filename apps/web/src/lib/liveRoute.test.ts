@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { handleLive, LIVE_KEY, liveAnswer, slimLive, type Live } from "./live";
-import { memoryKV } from "./pulse";
+import { handleLive, LIVE_KEY, liveAnswer, slimLive, type Live } from "../../worker/live";
+import { memoryKV } from "../../worker/pulse";
 
 const sig = (placeName: string, rank: number, list = "overall", firstDate = "2026-03-02") => ({
   placeName, scientific: "Aedes albopictus", common: "Asian tiger mosquito", rank, list, firstDate, gbifSearch: "https://www.gbif.org/occurrence/search?taxon_key=1",

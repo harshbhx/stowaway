@@ -45,9 +45,9 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 
 ![Hits per 100 picks as of 1990 and as of 2000. Routes learned in Relate: 8.17 and 5.53. Neighbour rule: 3.93 and 2.83. Size rule: 3.47 and 2.07. Shuffled routes: 3.96 and 2.67. Pre-registered test, passed.](docs/media/graph-vs-no-graph.png)
 
-- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. [Results](results/AGENT-EVAL.md), with every answer and its cost.
+- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. Read it with its limits: we wrote the questions and the grading, on the forecast questions the gold answer is STOWAWAY's own ranking (so they test whether an agent can use the routes, not whether the routes are right), and it ran once. [Results and caveats](results/AGENT-EVAL.md#caveats), with every answer and its cost.
 - **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
-- **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)).
+- **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)). We reported four more, each with a reproduction run on GitHub Actions and the line in Relate's source it comes from ([all five](#everything-we-reported-to-relate)).
 
 ## Try it on the live site
 
@@ -100,7 +100,7 @@ Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen
 
 > "This is indeed an impressive visualisation tool."
 
-He found that the map highlighted countries that were not real source regions; that is fixed. And he added his view, in his words: predicting routes between continents "likely requires more information than first records only", and the approach can only be judged against held-out data. We ran that check, and it supports him: in the back-test, picks whose strongest route starts on the same continent as the place were recorded there 10.0 times in 100, picks whose strongest route comes from another continent 3.8 times in 100, about what the simple neighbour rule gets. [Limits](https://stowaway.byharsh.cv/docs/limits) has the numbers, and the lists now mark such picks.
+He found that the map highlighted countries that were not real source regions; that is fixed. And he added his view, in his words: predicting routes between continents "likely requires more information than first records only", and the approach can only be judged against held-out data. We ran that check, and it supports him: in the back-test, picks whose strongest route starts on the same continent as the place were recorded there 10.0 times in 100, picks whose strongest route comes from another continent 3.8 times in 100, about what the simple neighbour rule gets. [Limits](https://stowaway.byharsh.cv/docs/limits) has the numbers.
 
 ## What it does
 
@@ -215,7 +215,7 @@ The persistent store is committed as built, so you can open it without building 
 | [`data/capsules/1980.rl`, `1990.rl`, `2000.rl`, `2010.rl`](data/capsules) | Four sealed single-file stores, each holding records up to its year and nothing after it; open them with `--read-only` |
 | [`data/BUILD.json`](data/BUILD.json) | The node and relationship counts and the SHA-256 of every store, which `stowaway verify` checks |
 | [`data/gbif/`](data/gbif) | Cached GBIF occurrence counts by country, and common names, so a rebuild needs no network |
-| [`apps/web/public/graph/`](apps/web/public/graph) | The export the website loads; your browser rebuilds the same graph from it in Relate's WebAssembly build and keeps it in the tab's private storage (OPFS) for the next visit |
+| [`apps/web/public/graph/`](apps/web/public/graph) | The export the website loads; your browser rebuilds the same graph from it in Relate's WebAssembly build and keeps it in the tab's private storage (OPFS) for the next visit. Relate 1.6.0's WebAssembly build can't open a `.rl` file directly; the Relate team has landed `RelateDb.openBundle` for the next release ([relatedb/relate#1382](https://github.com/relatedb/relate/issues/1382), where we added this project as a use case), which would let the browser open `data/stowaway.rl` itself |
 
 <!-- runnable -->
 ```sh
@@ -251,6 +251,8 @@ graph LR
 | `-[:IN]->` 279 | a place in its world region, and a region in its continent |
 
 **Correction (9 December 2026).** The GBIF key stored for a species (`Taxon.gbif`, from FirstRecords) is sometimes a synonym's key, and GBIF holds almost no occurrence records under a synonym key. Example: *Quercus rubra* is stored as "Quercus borealis" (key 9231809): 0 records in Belgium under that key, 39,017 under the accepted key 2880539. So some species GBIF already holds plenty of records of were not set aside. As of 9 December 2026 the live lists are corrected: `stowaway gbif-accepted` resolves each of the 4,697 checked species' key to its accepted key (638 were synonyms) and re-asks GBIF for the country counts of those keys. 15,575 (species, country) pairs, 607 species, now count as already recorded at the same threshold of 10 records. The result is the committed [`results/gbif-accepted.json`](results/gbif-accepted.json); Today's lists, the agent's tools, the CSV and the export apply it on top of `SEEN_IN`. `data/stowaway.rl` and its hashes are unchanged. The sealed 2023 forecast is hashed and was not changed: it still lists these species as they were, so a later "hit" on one of them should be read with that in mind.
+
+**A second check (suggested by Tim Adriaens).** Today's lists also set aside a species that is on the country's GRIIS checklist of introduced species (published on GBIF by ISSG), because a checklist can hold species GBIF has no record of. `stowaway griis` maps 232 of the 307 checklists to our places and writes [`results/griis.json`](results/griis.json): 48,888 (species, place) pairs among the species that can be on a Today list, 19,775 of them not already set aside by GBIF. The sealed forecast is unchanged. See [Data](https://stowaway.byharsh.cv/docs/data).
 
 Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only: no `SEEN_IN`, no `Evidence`, no common names, because a present-day record or a famous name could hint at what happened next ([D11](docs/DECISIONS.md)). The full property list is in [the docs](https://stowaway.byharsh.cv/docs/relate).
 
@@ -522,6 +524,20 @@ We reported it with the cause and a diff as [relatedb/relate#1227](https://githu
 | **Workaround** | Set `RELATE_LOAD_THREADS=1` in the child before it connects, or use the `spawn` start method. STOWAWAY builds with `spawn`. Notes and the diff in [`docs/upstream/`](docs/upstream) |
 
 </details>
+
+### Everything we reported to Relate
+
+Each report has a script that reproduces it on GitHub Actions, the line in Relate's source it comes from, and a search for duplicates first.
+
+| Issue | What we found | Where it stands |
+| --- | --- | --- |
+| [#1227](https://github.com/relatedb/relate/issues/1227) | A process forked after a store has loaded hangs forever in its first `connect` | Fixed: the Relate team merged [#1410](https://github.com/relatedb/relate/pull/1410) on 8 December |
+| [#1449](https://github.com/relatedb/relate/issues/1449) | `EXPLAIN` and `PROFILE` show a POINT index seek as a `NodeByLabelScan`, with notices that don't apply | Fixed on Relate's `main` by [#1511](https://github.com/relatedb/relate/pull/1511) on 9 December, not yet in a release; we re-ran the reproduction on `main` to confirm it, which turned up #1580 |
+| [#1567](https://github.com/relatedb/relate/issues/1567) | Relate 1.6 converts a 1.5.0 store on a writable open that commits nothing, so 1.5.0 can no longer read it | The Relate team agreed that a session that commits nothing shouldn't rewrite a store; a change needs a new ADR first, which they are tracking, and they will use our branch and test as input (no release promised yet). STOWAWAY opens its stores read-only, and `stowaway verify` explains a converted store |
+| [#1580](https://github.com/relatedb/relate/issues/1580) | Since 1.6.0, `PROFILE` of a `count()` over an index seek reports the seek's rows as 1, with an estimation-miss notice that doesn't apply | Reported on 10 December, with [a fix and its test](https://github.com/harshbhx/relate/commit/f388c0a04a775e4d3d66ca70c53f92276230e6c9) ready on our fork |
+| [#1581](https://github.com/relatedb/relate/issues/1581) | The CLI's `--param` turns an integer below the 64-bit minimum into a FLOAT, while one above the maximum is refused | Reported on 10 December, with [a fix and its test](https://github.com/harshbhx/relate/commit/a8dd38848c055d589783732ae093ceed6f53f13b) ready on our fork |
+
+Earlier in the hackathon, while learning Relate, we also reported [#437](https://github.com/relatedb/relate/issues/437), a guide that used a search score without declaring it (fixed in [#510](https://github.com/relatedb/relate/pull/510)), and [#438](https://github.com/relatedb/relate/issues/438), `SHORTEST k` with `->+` never returning (fixed in [#401](https://github.com/relatedb/relate/pull/401) and [#439](https://github.com/relatedb/relate/pull/439)). That makes seven reports, four of them already fixed by the Relate team.
 
 ## Results
 

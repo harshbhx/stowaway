@@ -30,6 +30,9 @@ import { Cypher, QueryStrip } from "../ui/query";
 import { GraphQueries } from "../ui/graph/GraphQueries";
 import { ResultView } from "../ui/graph/ResultView";
 
+/** After this long, the console says the query is still running and how to start again. */
+const SLOW_MS = 15_000;
+
 const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown>; needs?: number; genome?: boolean; seen?: boolean }[] = [
   { name: "watchlist", title: "Watch list: Spain, insects, as of 2000", params: { place: 80, asOf: 2000, limit: 10, group: "insects", fine: null }, needs: 2000 },
   { name: "reveal", title: "Reveal: which of these arrived 2001 to 2010", params: { place: 80, asOf: 2000, ids: [] }, needs: 2000 },
@@ -86,6 +89,8 @@ export function Engine() {
   const [planFirst, setPlanFirst] = useState(false);
   const [consoleResult, setConsoleResult] = useState<QueryResult | null>(null);
   const [consoleError, setConsoleError] = useState<string | null>(null);
+  // Relate's browser build can't stop a statement once it runs (relatedb/relate#1393): after a while, say so and offer a way out
+  const [consoleSlow, setConsoleSlow] = useState(false);
   const places = usePlaces();
   const [gPlace, setGPlace] = useState(80);
   const [gYear, setGYear] = useState(2000);
@@ -152,11 +157,16 @@ export function Engine() {
 
   async function runConsole(query = text) {
     setConsoleError(null);
+    setConsoleSlow(false);
+    const slow = window.setTimeout(() => setConsoleSlow(true), SLOW_MS);
     try {
       setConsoleResult((await engine.cypher(query)) as QueryResult);
     } catch (e) {
       setConsoleResult(null);
       setConsoleError((e as Error).message);
+    } finally {
+      window.clearTimeout(slow);
+      setConsoleSlow(false);
     }
   }
 
@@ -263,6 +273,12 @@ export function Engine() {
             <TextArea label="Cypher query" isLabelHidden rows={6} hasSpellCheck={false} value={text} onChange={(v) => setText(v)} />
           </div>
           <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={() => { setPlanFirst(false); void runConsole(); }} /></div>
+          {consoleSlow && (
+            <Note tone="caution" title={`Still running after ${SLOW_MS / 1000} seconds`}>
+              Relate's browser build can't stop a query once it has started (<A href="https://github.com/relatedb/relate/issues/1393">relatedb/relate#1393</A>), so this one keeps the graph busy and other pages wait for it. A query that walks every path without a limit can take minutes here. To start again, reload the page: the graph {info.storage === "memory" ? "is rebuilt from the export" : "reopens from this browser's storage in a few seconds"}.{" "}
+              <Button size="sm" label="Reload the page" onClick={() => window.location.reload()} />
+            </Note>
+          )}
           {consoleError && <Note tone="caution" title="Relate refused or failed">{consoleError}</Note>}
           {consoleResult && <><ResultView result={consoleResult} initial={planFirst ? "plan" : undefined} /><QueryStrip result={consoleResult} runnable={false} /></>}
         </section>

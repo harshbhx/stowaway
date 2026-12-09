@@ -1,4 +1,5 @@
 import type { SeenRow, WatchRow } from "../engine/types";
+import { GBIF_CHECKED_LABEL, griisChecklist } from "./lists";
 
 const cell = (v: unknown) => {
   const s = v == null ? "" : String(v);
@@ -9,12 +10,16 @@ const cell = (v: unknown) => {
 export function watchListCsv(o: {
   place: string; asOf: string; group: string; rows: WatchRow[]; url: string;
   arrived?: Map<number, number> | null; windowEnd?: number; seen?: Map<number, SeenRow> | null;
+  /** the place, to name its GRIIS checklist in the header (today's lists only) */
+  placeId?: number;
 }): string {
+  const griis = o.seen && o.placeId !== undefined ? griisChecklist(o.placeId) : null;
   const head = [
     `# STOWAWAY watch list: ${o.group} likely to be first recorded in ${o.place}, as of ${o.asOf}`,
     `# ${o.url}`,
     "# First records: FirstRecords v4.0 (Seebens & Renard Truong 2026), doi:10.5281/zenodo.18759840, CC BY 4.0",
-    ...(o.seen ? ["# gbif_records_in_country: GBIF occurrence records for the country, https://www.gbif.org"] : []),
+    ...(o.seen ? [`# gbif_records_in_country: GBIF occurrence records for the country, https://www.gbif.org, checked ${GBIF_CHECKED_LABEL}. Species with 10 or more are left out of this list as already present.`] : []),
+    ...(griis ? [`# Species on the country's GRIIS checklist are left out too: ${griis.title}, ${griis.url}${griis.doi ? `, doi:${griis.doi}` : ""}`] : []),
     "# A research tool, not advice. Limits: https://stowaway.byharsh.cv/docs/limits",
   ];
   const cols = ["rank", "scientific_name", "common_name", "group", "score", "places_recorded_in", "first_recorded", "strongest_routes", "gbif_key",

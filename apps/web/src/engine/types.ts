@@ -110,6 +110,8 @@ export interface SeenRow {
   checked: boolean;
   records: number;
   scope: string | null;
+  /** on the place's GRIIS checklist (results/griis.json), set by lib/lists.ts; not from the graph */
+  griis?: boolean;
 }
 
 export interface SpeciesCard {

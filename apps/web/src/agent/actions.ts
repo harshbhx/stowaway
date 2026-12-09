@@ -127,7 +127,7 @@ export const ACTION_TOOLS: ToolDef[] = [
       const name = pl.rows[0]?.name ?? String(place);
       const what = g ? g[0].toUpperCase() + g.slice(1) : "All species";
       const url = `${baseUrl}/watch?place=${place}&year=${year}&group=${g ?? "all"}`;
-      const text = watchListCsv({ place: name, asOf: year === TODAY ? "today" : String(year), group: what, rows: ranked, url, seen: got.seen?.rows });
+      const text = watchListCsv({ place: name, asOf: year === TODAY ? "today" : String(year), group: what, rows: ranked, url, seen: got.seen?.rows, placeId: place });
       const filename = `stowaway-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${year}-${(g ?? "all")}.csv`;
       offer?.({ kind: "download", label: `Save ${name}'s list as CSV`, filename, text });
       return { output: { filename, rows: ranked.length, ...(offer ? { offered_to_the_person: true } : { csv: text }) }, queries };

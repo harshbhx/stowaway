@@ -87,7 +87,7 @@ export function useQuick({ details = false }: { details?: boolean } = {}) {
   /** the list was computed ahead of time and not yet checked in this tab, or has been checked (lib/verify.ts) */
   const source = a.data ? provenance(a.data.list.result, a.data.list.seen?.result) : null;
   const agrees = live && sealed !== null && rows.length === sealed.length && rows.every((r, i) => r.id === sealed[i].id);
-  /** sealed picks the corrected GBIF check sets aside here; when only they differ, the rest still match in order */
+  /** sealed picks the later checks (corrected GBIF check, GRIIS checklist) set aside here; when only they differ, the rest still match in order */
   const fixed = useMemo(() => (live && sealed && id !== null ? sealed.filter((r) => setAsideByFix(id, r.id)).length : 0), [live, sealed, id]);
   const agreesButFixed =
     live && sealed !== null && id !== null && !agrees && fixed > 0 && (() => {
@@ -158,7 +158,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
                     <div role="status">
                       <Text type="supporting" color="secondary">
                         {live ? (
-                          <>{source === "precomputed" ? <>Computed by Relate from the same queries (watchlist.cypher and seen_in.cypher); your tab is opening its own copy of the graph to check it.</> : source === "verified" ? <>Checked in this tab: Relate in your browser gives the same answer, no server involved.</> : <>Asked of Relate in this tab: watchlist.cypher and seen_in.cypher answered in {ms.toFixed(0)} ms, no server involved.</>}{quick && (agrees ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}.</> : agreesButFixed ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}, apart from {fixed === 1 ? "1 species" : `${fixed} species`} a later fix to the GBIF check found already recorded here.</> : <> Differs from the forecast sealed on {longDate(quick.sealedOn)}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
+                          <>{source === "precomputed" ? <>Computed by Relate from the same queries (watchlist.cypher and seen_in.cypher); your tab is opening its own copy of the graph to check it.</> : source === "verified" ? <>Checked in this tab: Relate in your browser gives the same answer, no server involved.</> : <>Asked of Relate in this tab: watchlist.cypher and seen_in.cypher answered in {ms.toFixed(0)} ms, no server involved.</>}{quick && (agrees ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}.</> : agreesButFixed ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}, apart from {fixed === 1 ? "1 species" : `${fixed} species`} that later checks (a fix to the GBIF check, and the GRIIS checklist) found already recorded here.</> : <> Differs from the forecast sealed on {longDate(quick.sealedOn)}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
                         ) : (
                           <>This is the forecast we sealed on {quick ? longDate(quick.sealedOn) : "3 December 2026"}. Your browser is reading the records now (<StageText lower />); the live answer, with where each would come from, replaces it in a moment.</>
                         )}

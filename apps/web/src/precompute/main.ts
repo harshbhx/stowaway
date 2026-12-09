@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { nodeHost } from "../engine/nodeHost";
 import type { Place } from "../engine/types";
 import { YEARS } from "../lib/data";
-import { fetchList, GBIF_MIN_RECORDS, TODAY } from "../lib/lists";
+import { CHECKS, fetchList, GBIF_MIN_RECORDS, TODAY } from "../lib/lists";
 import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactSources, compactTrack, FORMAT, GROUPS, listKey, type CommonFile, type PlaceFile, type StoryFile } from "../lib/precomputed";
 import { computeDetails, computeHubs, computeLastTime, computeListSources, computeMap, computeReveal, computeRules, computeStory, type Names } from "../lib/views";
 
@@ -78,7 +78,7 @@ export async function main(o: Options): Promise<void> {
 
   for (const [n, place] of ids.entries()) {
     const t = performance.now();
-    const file: PlaceFile = { v: FORMAT, sha: manifest.sha256, place, species: {}, lists: {}, details: { routes: [], near: 0, ms: 0 }, lastTime: { none: true }, maps: {} };
+    const file: PlaceFile = { v: FORMAT, sha: manifest.sha256, checks: CHECKS, place, species: {}, lists: {}, details: { routes: [], near: 0, ms: 0 }, lastTime: { none: true }, maps: {} };
     let y2000 = null;
     // the species' names the rules' lists need, from the lists' own rows first (species_card for the rest)
     const known = new Map<number, Names>();

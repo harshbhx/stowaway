@@ -422,3 +422,7 @@ html[data-mode="light"] .cmap-legend .sw.step { background: color-mix(in srgb, v
 .live-card { min-height: 300px; }
 .live-list { list-style: decimal; margin: 0; padding-inline-start: 1.4em; display: grid; gap: 16px; }
 .live-list li::marker { color: var(--astryx-color-text-secondary, currentColor); }
+
+/* the "On GRIIS <country>" badge links to the checklist on GBIF */
+.griis-link { display: inline-flex; text-decoration: none; border-radius: 6px; }
+.griis-link:hover { filter: brightness(1.15); }

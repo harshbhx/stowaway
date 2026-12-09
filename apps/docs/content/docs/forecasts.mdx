@@ -26,7 +26,7 @@ The file names the store it was made from by its SHA-256, and carries no timesta
 
 ## A known flaw
 
-The GBIF key stored for a species (`Taxon.gbif`, from FirstRecords) is sometimes a synonym's key, and GBIF holds almost no occurrence records under a synonym key. Example: *Quercus rubra* is stored as "Quercus borealis" (key 9231809): 0 records in Belgium under that key, 39,017 under the accepted key 2880539. So some species GBIF already holds plenty of records of were not set aside. The live lists were corrected on 9 December 2026 (15,575 pairs, 607 species; see [Data](/docs/data)). The sealed file is hashed, so it keeps these species as they were: a later "hit" on one of them should be read with that in mind.
+The GBIF key stored for a species (`Taxon.gbif`, from FirstRecords) is sometimes a synonym's key, and GBIF holds almost no occurrence records under a synonym key. Example: *Quercus rubra* is stored as "Quercus borealis" (key 9231809): 0 records in Belgium under that key, 39,017 under the accepted key 2880539. So some species GBIF already holds plenty of records of were not set aside. The live lists were corrected on 9 December 2026 (15,575 pairs, 607 species; see [Data](/docs/data)). The sealed file is hashed, so it keeps these species as they were: a later "hit" on one of them should be read with that in mind. The same holds for the GRIIS checklist check added after the seal (it sets aside 19,775 more pairs on Today's lists; see [Data](/docs/data)): the sealed lists do not use it.
 
 ## How to grade it
 

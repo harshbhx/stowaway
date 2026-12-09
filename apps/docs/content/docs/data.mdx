@@ -59,6 +59,19 @@ As of 9 December 2026 the live lists are corrected: `stowaway gbif-accepted` res
 
 The sealed 2023 forecast is hashed and was not changed: it still lists these species as they were, so a later "hit" on one of them should be read with that in mind.
 
+### A second check: GRIIS country checklists
+
+Suggested by Tim Adriaens, who maintains Belgium's checklist. GBIF occurrence counts only see species someone has recorded. A national checklist of introduced species can hold many that have no GBIF record at all, so the count check misses them. The [Global Register of Introduced and Invasive Species](https://www.griis.org) (GRIIS, from the Invasive Species Specialist Group, ISSG) publishes one checklist per country or territory, and each is a dataset on GBIF (for Belgium, [6d9e952f-948c-4483-9807-575348147c7e](https://www.gbif.org/dataset/6d9e952f-948c-4483-9807-575348147c7e), doi:10.15468/xoidmd).
+
+`stowaway griis` finds the ISSG checklists on the GBIF registry (307 country and territory checklists on 9 December 2026), maps each to our places by name, reads the usages of each (GBIF species API by `datasetKey`, matched on the backbone `nubKey`) and matches them to our species by accepted GBIF key, the same keys the correction above resolves. A species on the country's checklist is set aside as already present, like one with 10 or more GBIF records, and its row says "On GRIIS Belgium", linked to the checklist. Species on a place's list can have both badges.
+
+- **Mapped:** 232 of the 307 checklists map to one of our places whole. The other 75 are islands, atolls and protected areas inside a place (the Marshall atolls, each Canary island, Tonga's island groups), a territory we have no place for (South Sudan, Saint Barthelemy, Rapa Nui, the French southern territories) or the North Sea. They are listed in `results/griis.json` under `unmapped` and are not guessed. Where a checklist is of a place we list separately from its country (Hawaii, Alaska, the Azores, Madeira, Galapagos), it applies to that place only.
+- **Numbers:** among the 4,697 species that can be on a Today list, 48,888 (species, place) pairs are on a checklist, 3,941 species in at least one place. GBIF's check already set aside 29,113 of those pairs; GRIIS adds 19,775. Belgium's checklist lists 1,134 of the 4,697, of which 213 were not set aside before, among them *Anoplophora chinensis* and *Anoplophora glabripennis*. Species on GBIF but not on the checklist stay set aside by the GBIF check, and the reverse.
+- **Today only.** Like the GBIF check, it never touches the sealed 2023 forecast, the hashed store, the capsules or the back-test. The result is the committed `results/griis.json`, applied by the site, the agent's tools, the CSV and the precompute on top of the GBIF check. Raw responses are cached under `data/raw/griis/`.
+- **Limits.** A checklist is expert-curated and uneven in size and age. Sub-species usages are matched through their binomial when it is unambiguous (1,733 pairs). A species whose backbone key is a synonym of the checklist's name can be missed, and a checklist can list a species as introduced that has since died out locally.
+
+The GBIF badge on a list says when GBIF was asked: "GBIF: none in Belgium on 2 Dec 2026", "GBIF: 39,017 records in Belgium on 2 Dec 2026".
+
 ## Common names
 
 FirstRecords has scientific names only. English common names come from GBIF's vernacular-name lists: the name most sources agree on, skipping lists and bracketed notes, with 13 hand-checked overrides for the species the site shows first. They are in the full store as `Taxon.common` and in its full-text index, so "tiger mosquito" finds *Aedes albopictus*. The model never reads them, and sealed capsules don't carry them.

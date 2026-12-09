@@ -15,7 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useAnswer } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { PlaceRow } from "../lib/data";
-import { fewNote } from "../lib/lists";
+import { fewNote, griisChecklist, onGriis } from "../lib/lists";
 import { the } from "../lib/names";
 import { RoutesTable } from "./app/RoutesTable";
 import { GroupToken } from "./app/SpeciesList";
@@ -103,6 +103,7 @@ export function WatchDetail({ row, rank, places, place, year, group, few }: {
           <MetadataListItem label="Group"><GroupToken group={row.group} fine={row.fine} /></MetadataListItem>
           <MetadataListItem label="Recorded in">{row.spread} {row.spread === 1 ? "place" : "places"} by {year === 2023 ? "today" : year}</MetadataListItem>
           <MetadataListItem label="First record">{row.firstSeen}</MetadataListItem>
+          {year === 2023 && onGriis(place, row.id) && griisChecklist(place) ? <MetadataListItem label="GRIIS"><a href={griisChecklist(place)!.url} target="_blank" rel="noreferrer">On the {placeName} GRIIS checklist</a>, so it counts as already present.</MetadataListItem> : null}
           {few ? <MetadataListItem label="GBIF"><span className="gbif-few">{fewNote(few)}</span></MetadataListItem> : null}
         </MetadataList>
         <HStack gap={2} wrap="wrap">

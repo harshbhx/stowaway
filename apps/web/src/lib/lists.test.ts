@@ -57,3 +57,41 @@ describe("fetchList with the correction", () => {
     expect(rankList(got.rows, got.seen).there.map((r) => r.id)).toEqual([id]);
   });
 });
+
+// The GRIIS check (results/griis.json): a species on the country's GRIIS checklist is set aside like 10 or more GBIF records.
+import griis from "../../../../results/griis.json";
+import { GBIF_CHECKED_LABEL, dayLabel, griisChecklist, onGriis, setAsideByFix } from "./lists";
+
+const gp = griis.places as unknown as Record<string, { ids: number[]; dataset: string }>;
+const gplace = Number(Object.keys(gp).find((p) => gp[p].ids.length > 2));
+const gid = gp[String(gplace)].ids[0];
+const nogriis = Number(Object.keys(gp).find((p) => !gp[p].ids.includes(gid)));
+
+describe("rankList with the GRIIS checklist", () => {
+  it("sets a species aside when the place's checklist lists it, with no GBIF records at all", () => {
+    const seen = ev(gplace, [{ id: gid, gbifKey: "1", checked: true, records: 0, scope: "country" }]);
+    const got = rankList([row(1000000), row(gid), row(1000001)], seen, 20);
+    expect(got.ranked.map((r) => r.id)).toEqual([1000000, 1000001]);
+    expect(got.there.map((r) => r.id)).toEqual([gid]);
+  });
+  it("leaves it on the list of a place whose checklist does not list it, and on lists with no evidence (not Today's)", () => {
+    expect(onGriis(nogriis, gid)).toBe(false);
+    expect(rankList([row(gid)], ev(nogriis), 20).ranked.map((r) => r.id)).toEqual([gid]);
+    expect(rankList([row(gid)], null, 20, gplace).ranked.map((r) => r.id)).toEqual([gid]);
+  });
+  it("marks the evidence row and counts as one of the later checks the sealed forecast lacks", async () => {
+    const host: ListHost = {
+      routes: async () => true,
+      seen: async () => true,
+      query: (async (name: string) => ({ rows: name === "watchlist" ? [row(gid)] : [{ id: gid, gbifKey: "1", checked: true, records: 0, scope: "country" }], ms: 0 })) as unknown as ListHost["query"],
+    };
+    const got = await fetchList({ place: gplace, year: 2023, group: null }, host);
+    expect(got.seen?.rows.get(gid)?.griis).toBe(true);
+    expect(setAsideByFix(gplace, gid)).toBe(true);
+    expect(griisChecklist(gplace)?.url).toBe(`https://www.gbif.org/dataset/${gp[String(gplace)].dataset}`);
+  });
+  it("says when GBIF was asked", () => {
+    expect(dayLabel("2026-12-02T22:23:31+00:00")).toBe("2 Dec 2026");
+    expect(GBIF_CHECKED_LABEL).toBe("2 Dec 2026");
+  });
+});

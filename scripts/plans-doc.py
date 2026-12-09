@@ -86,7 +86,7 @@ def render() -> str:
     parts += [
         "## One known quirk",
         "",
-        "A query that filters on a point (the \"near the border\" query, `queries/near_border.cypher`) uses a POINT index, and Relate can report that seek as a `NodeByLabelScan`, with notices that do not apply. This is a known upstream issue, [relatedb/relate#1449](https://github.com/relatedb/relate/issues/1449). The Plan view shows what Relate reports and says so beside it; the regression test does not count it as a scan.",
+        "A query that filters on a point (the \"near the border\" query, `queries/near_border.cypher`) uses a POINT index, and Relate can report that seek as a `NodeByLabelScan`, with notices that do not apply. We reported it as [relatedb/relate#1449](https://github.com/relatedb/relate/issues/1449); the Relate team fixed it on `main` in [#1511](https://github.com/relatedb/relate/pull/1511) on 9 December, which is not yet in a release, and STOWAWAY pins 1.5.0. The Plan view shows what Relate reports and says so beside it; the regression test does not count it as a scan.",
         "",
     ]
     return "\n".join(parts)

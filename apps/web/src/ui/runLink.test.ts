@@ -16,7 +16,9 @@ describe("runItHref", () => {
     const text = cypherOf(href);
     expect(text).toContain("{id: 80}");
     expect(text).toContain("'insects'");
-    expect(text).not.toMatch(/\$place|\$asOf|\$group/);
+    // the code has every value written in; its comments still name the parameters they document
+    expect(text.replace(/\/\/[^\n]*/g, "")).not.toMatch(/\$place|\$asOf|\$group/);
+    expect(text).toMatch(/\/\/.*\$place/);
   });
 
   it("keeps a list of ids as numbers", () => {

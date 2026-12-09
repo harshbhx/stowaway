@@ -14,10 +14,11 @@ export function literal(v: unknown): string {
   return "null";
 }
 
-/** The query with each $parameter it was run with written in, leaving string literals as they are. */
+/** The query with each $parameter it was run with written in, leaving string literals and comments as they are (a
+ *  comment that names $place keeps saying $place, so "Params: $place (Region.id)" still reads as documentation). */
 export function withParams(query: string, params: Record<string, unknown>): string {
-  return query.replace(/('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|\$([A-Za-z_][A-Za-z0-9_]*)/g, (m, str: string | undefined, name: string | undefined) =>
-    str ? str : name && Object.prototype.hasOwnProperty.call(params, name) ? literal(params[name]) : m,
+  return query.replace(/('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|\$([A-Za-z_][A-Za-z0-9_]*)/g, (m, kept: string | undefined, name: string | undefined) =>
+    kept ? kept : name && Object.prototype.hasOwnProperty.call(params, name) ? literal(params[name]) : m,
   );
 }
 

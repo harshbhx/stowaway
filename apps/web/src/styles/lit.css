@@ -130,3 +130,5 @@ html[data-mode="light"] .next-card .astryx-card { background-image: radial-gradi
 .short-page { max-width: 920px; }
 /* the judges' page head is centred, like the start page's fold: so is its context */
 .page-head.center .page-context { justify-content: center; }
+/* the engine room's console opens from a link (#console): its heading clears the sticky top bar */
+h2#console { scroll-margin-top: 72px; }

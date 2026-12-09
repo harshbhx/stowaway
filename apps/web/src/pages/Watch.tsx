@@ -34,7 +34,6 @@ import { provenance } from "../lib/verify";
 import { fewGbifRecords, pageList, revealView, ruleLists } from "../lib/views";
 import { precomputedState } from "../lib/precomputed";
 import { sharePath } from "../lib/share-page";
-import { OTHER_CONTINENT_NOTE, routeFromAnotherContinent } from "../lib/continent";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
 import { useHome } from "../lib/place";
@@ -129,7 +128,6 @@ export function Watch() {
   const selected = picked.get(shownKey) ?? rows?.find((x) => !x.possiblyNative && !(seen?.rows.get(x.id)?.records) && !seen?.rows.get(x.id)?.griis)?.id ?? null;
   const max = ranked[0]?.score ?? 1;
   const target = places?.find((p) => p.id === place);
-  const placeById = useMemo(() => new Map((places ?? []).map((p) => [p.id, p])), [places]);
   useFeedLink(target?.id, target?.name);
   /** the place as it reads in a sentence: "the United Kingdom" */
   const tn = target ? the(target.name) : "this place";
@@ -412,12 +410,7 @@ export function Watch() {
               country={tn}
               place={place}
               few={few}
-              tags={(r) => (
-                <>
-                  {onlyRoutes?.has(r.id) && <Token size="sm" color="gray" label="Only the routes" description={`Not in the neighbour rule's top ${SHOW}`} />}
-                  {routeFromAnotherContinent(r.via, ask.year, placeById.get(ask.place), placeById) && <Token size="sm" color="gray" label="Route from another continent" description={OTHER_CONTINENT_NOTE} />}
-                </>
-              )}
+              tags={onlyRoutes ? (r) => onlyRoutes.has(r.id) && <Token size="sm" color="gray" label="Only the routes" description={`Not in the neighbour rule's top ${SHOW}`} /> : undefined}
             />
           </div>
         )}

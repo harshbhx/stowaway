@@ -85,6 +85,56 @@ jobs:
           path: apps/web/test-results
           retention-days: 7
 
+  cold-start:
+    # What README.md and JUDGE.md tell a judge to type, on clean runners with no secrets: a fresh virtual
+    # environment, `pip install -e pipeline` (no dev extras, no Relate CLI), `stowaway verify`, then its output
+    # compared with the one JUDGE.md shows. Python 3.10 is the oldest the README promises. On Windows it also
+    # builds the site with `pnpm install` and `pnpm build`; the web job above builds it on Linux.
+    name: A judge's first run, from a fresh clone (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10", site: false }
+          - { os: macos-latest, python: "3.12", site: false }
+          - { os: windows-latest, python: "3.13", site: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the pipeline and run stowaway verify, as the README says for macOS and Linux
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python3 -m venv .venv && . .venv/bin/activate
+          pip install -e pipeline
+          stowaway verify | tee verify.log
+      - name: Install the pipeline and run stowaway verify, as the README says for Windows (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m venv .venv; .venv\Scripts\Activate.ps1
+          pip install -e pipeline
+          stowaway verify | Tee-Object -FilePath verify.log
+      - name: It printed what JUDGE.md says it prints
+        shell: bash
+        run: |
+          if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          "$py" -m stowaway.facts --verify-log verify.log
+      - if: matrix.site
+        uses: pnpm/action-setup@v4
+      - if: matrix.site
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the site and docs, as the README says
+        if: matrix.site
+        run: pnpm install --frozen-lockfile && pnpm build
+
   rebuild:
     name: Rebuild from source and re-run the test
     if: github.event_name == 'workflow_dispatch'

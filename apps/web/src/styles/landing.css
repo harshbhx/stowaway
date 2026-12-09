@@ -1,0 +1,215 @@
+/* The start page (pages/Landing.tsx, ui/landing/). The same tokens and rules as the rest of the site: the surface
+   ladder, hairlines, one accent, one soft light. Hand-made CSS only for what Astryx has no part for: the fold's globe
+   and its stage, the story's board and clock, the squares, the route drawing. index.html's boot frame copies the
+   fold's numbers (DESIGN.md section 7a): change the fold here, change it there. */
+
+/* ---------------------------------------------------------------- the fold */
+/* the words centred over a globe that rises from the foot of the screen, cropped by it */
+.lhero { position: relative; isolation: isolate; padding-top: clamp(40px, 8vh, 96px); text-align: center; }
+/* one soft light, where the routes come in */
+.lhero::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -52px; height: 1100px; pointer-events: none;
+  background: radial-gradient(780px 460px at 50% 70%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%); }
+html[data-mode="light"] .lhero::before { background: radial-gradient(780px 460px at 50% 70%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%); }
+.lhero-copy { position: relative; z-index: 2; display: grid; justify-items: center; gap: 24px; }
+.lhero-copy h1 { max-width: 15.5em; text-wrap: balance; }
+.lhero-copy .lede { max-width: 36em; text-wrap: balance; }
+.hero-proof { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--t2); text-decoration: none; transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hero-proof svg { color: var(--arrived); }
+.hero-proof:hover { color: var(--t1); }
+.hero-proof:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.hero-proof.is-wait { width: 250px; height: 20px; }
+.hero-proof:not(.is-wait) { animation: fade-in 500ms ease both; }
+/* the picker and its button share one line of fixed width, so a longer place name never moves the picker */
+.hero-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; width: min(540px, 100%); margin-top: 8px; text-align: left; }
+@media (max-width: 560px) {
+  .hero-pick { grid-template-columns: minmax(0, 1fr); }
+  .hero-pick > button { width: 100%; }
+}
+
+.lhero-stage { position: relative; width: min(1120px, 100%); aspect-ratio: 16 / 9; margin: 16px auto 0; }
+/* the globe fades out at the foot of the stage, and a route lifted high above it fades before the stage's top edge */
+.lhero-globe { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); }
+/* a finger that moves up and down scrolls the page; sideways, it turns the globe */
+.lhero .globe { touch-action: pan-y; }
+@media (max-width: 720px) { .lhero-stage { aspect-ratio: 5 / 4; } }
+
+/* Pip, in its crate on the globe's rim, and its one hello */
+.hero-pip { position: absolute; z-index: 1; left: clamp(0px, 7%, 96px); top: 30%; display: flex; align-items: flex-end; gap: 4px; text-align: left; }
+.pip-bubble { position: relative; max-width: 260px; margin-bottom: 64px; padding: 12px 40px 12px 16px; border-radius: var(--r-lg); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.pip-bubble p { margin: 0; font-size: 14px; line-height: 20px; color: var(--t2); }
+.pip-bubble b { color: var(--t1); font-weight: 560; }
+.pip-bubble::before { content: ""; position: absolute; left: -6px; bottom: 16px; width: 12px; height: 12px; background: var(--s1); box-shadow: inset 1px -1px 0 var(--line-2); transform: rotate(45deg); }
+.pip-bubble-close { position: absolute; top: 6px; right: 6px; }
+
+/* this week's count, only when there is one */
+.hero-pulse { position: absolute; z-index: 1; right: clamp(0px, 6%, 80px); top: 34%; display: flex; gap: 10px; align-items: flex-start; max-width: 250px; padding: 10px 14px; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--s1) 90%, transparent); box-shadow: inset 0 0 0 1px var(--line-2); text-align: left; animation: fade-in 500ms ease both; }
+.hero-pulse-text { display: grid; gap: 2px; }
+.hero-pulse-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent-2); animation: orb 1.8s ease-out infinite; }
+
+@media (max-width: 720px) {
+  .hero-pip { left: 0; top: 34%; }
+  .hero-pip .pip { width: 84px !important; height: 84px !important; }
+  .pip-bubble { max-width: 200px; margin-bottom: 44px; }
+  .hero-pulse { right: 0; top: auto; bottom: 18%; max-width: 220px; }
+}
+
+/* ---------------------------------------------------------------- sections below the fold */
+.lpage { isolation: isolate; }
+.lpage > * { scroll-margin-top: 72px; }
+/* each section rises in as it arrives (fx/reveal.ts) */
+[data-reveal] { transition: opacity 400ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-reveal="wait"] { opacity: 0; transform: translateY(24px); }
+
+/* ---------------------------------------------------------------- the hook: one list, ten years later */
+.lstory { display: grid; gap: clamp(24px, 3vw, 40px); }
+.lstory-head { display: grid; gap: 12px; max-width: 780px; }
+.lstory-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.lstory-steps { display: grid; padding-block: 4vh 16vh; }
+.lstory-step { min-height: 52vh; display: grid; align-content: center; }
+.lstory-text { display: grid; gap: 12px; max-width: 30em; padding-left: 20px; box-shadow: inset 1px 0 0 var(--line); transition: box-shadow 300ms var(--ease); }
+.lstory-step h3 { color: var(--t3); transition: color 300ms var(--ease); }
+.lstory-step[data-on] .lstory-text { box-shadow: inset 2px 0 0 var(--accent-2); }
+.lstory-step[data-on] h3 { color: var(--t1); }
+.lstory-pin { position: sticky; top: max(76px, calc(50vh - 310px)); }
+
+/* the board: the list as the graph made it, and a clock that runs from the cut to the end of the ten years */
+.case { margin: 0; display: grid; border-radius: var(--r-xl); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 0.045); overflow: hidden; }
+html[data-mode="light"] .case { box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(15 16 17 / 0.04), 0 10px 24px -14px rgb(15 16 17 / 0.14); }
+.case-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 20px 8px; }
+.case-clock { display: grid; gap: 2px; padding: 4px 20px 16px; border-bottom: 1px solid var(--line); }
+.case-cap { font-size: 13px; line-height: 18px; color: var(--t3); }
+.case-year { font-size: clamp(48px, 5.4vw, 76px); line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--t1); transition: color 300ms var(--ease); }
+.case-year.is-out { color: var(--arrived); }
+.case-track { position: relative; display: block; height: 34px; margin-top: 12px; }
+.case-track::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; border-radius: 2px; background: var(--line); }
+.case-fill { position: absolute; left: 0; right: 0; top: 8px; height: 2px; border-radius: 2px; background: var(--t3); transform-origin: 0 50%; transform: scaleX(var(--to, 0)); transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.case-tick { position: absolute; top: 5px; left: calc(var(--x) * 100% - 0.5px); width: 1px; height: 8px; background: var(--line-2); }
+.case-dot { position: absolute; top: 3px; left: calc(var(--x) * 100%); width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--arrived); box-shadow: 0 0 0 3px var(--s1);
+  transform: scale(0); transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.case-y0, .case-y1 { position: absolute; top: 16px; font-size: 12px; line-height: 16px; color: var(--t3); font-variant-numeric: tabular-nums; }
+.case-y0 { left: 0; }
+.case-y1 { right: 0; }
+.lstory[data-step="2"] .case-dot.is-first, .lstory[data-step="3"] .case-dot { transform: scale(1); }
+.case-list { padding: 4px 20px; min-height: 300px; }
+.case-list li { border-radius: var(--r-md); transition: background-color 300ms var(--ease); }
+.case-from { display: block; opacity: 0; transition: opacity 300ms var(--ease); }
+.lstory:not([data-step="0"]) .case-from { opacity: 1; }
+.lstory[data-step="1"] .case-list li:first-child, .lstory[data-step="2"] .case-list li:first-child { background: var(--row-on); }
+/* each row's end holds its bar and its outcome in one place: the bar until the years are opened, then the outcome */
+.case-end { display: grid; justify-items: end; align-items: center; min-width: 156px; }
+.case-end > * { grid-area: 1 / 1; transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
+.case-end .outcome { opacity: 0; transform: translateY(4px); }
+.lstory[data-step="2"] .case-list li:first-child .outcome, .lstory[data-step="3"] .case-end .outcome { opacity: 1; transform: none; }
+.lstory[data-step="2"] .case-list li:first-child .compare, .lstory[data-step="3"] .case-end .compare { opacity: 0; }
+.case-foot { padding: 12px 20px 16px; border-top: 1px solid var(--line); }
+.case-foot code { font-family: var(--mono); font-size: 0.92em; color: var(--t2); }
+.case-open-link { display: none; }
+
+/* a phone: the board stays at the top, the passages pass under it */
+@media (max-width: 959px) {
+  .lstory-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .lstory-pin { order: -1; top: 52px; z-index: 3; padding-bottom: 12px; background: var(--canvas); box-shadow: 0 14px 14px -6px var(--canvas); }
+  .lstory-steps { padding-block: 16px 30vh; }
+  .lstory-step { min-height: 46vh; align-content: start; padding-top: 20px; }
+  .lstory-text { padding-left: 16px; }
+  /* a compact board, so the passages have room under it */
+  .case-sub, .case-sci, .case-open { display: none; }
+  .case-open-link { display: inline; }
+  .case-head { padding-bottom: 4px; }
+  .case-head { padding-inline: 16px; }
+  .case-clock { padding-inline: 16px; }
+  .case-list { padding-inline: 12px; min-height: 0; }
+  .case-year { font-size: 40px; }
+  .case-track { margin-top: 8px; }
+  .case-from { display: none; }
+  .case-end { min-width: 0; }
+}
+@media (max-width: 959px) and (max-height: 700px) {
+  .lstory-pin { position: static; }
+  .lstory-step { min-height: 0; padding-block: 16px; }
+}
+/* still: the whole story at once, nothing pinned */
+.lstory[data-still] .lstory-pin { position: static; }
+.lstory[data-still] .lstory-steps { padding-block: 0; gap: 20px; }
+.lstory[data-still] .lstory-step { min-height: 0; }
+.lstory[data-still] .lstory-step h3 { color: var(--t1); }
+
+/* ---------------------------------------------------------------- the graph against no graph, counted */
+/* a lifted band, edge to edge, so the proof reads as its own chapter */
+.lproof { position: relative; display: grid; gap: clamp(28px, 3vw, 40px); }
+.lproof::before { content: ""; position: absolute; z-index: -1; top: -56px; bottom: -56px; left: calc(50% - 50vw); right: calc(50% - 50vw); pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--s1) 85%, transparent) 14%, color-mix(in srgb, var(--s1) 85%, transparent) 86%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); grid-template-areas: "years years" "with without"; gap: 28px clamp(32px, 5vw, 72px); }
+.vs-years { grid-area: years; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.vs-with { grid-area: with; display: grid; gap: 18px; align-content: start; }
+.vs-without { grid-area: without; display: grid; gap: 18px; align-content: start; padding-left: clamp(32px, 5vw, 72px); box-shadow: inset 1px 0 0 var(--line); }
+.vs-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.vs-with .per100-grid { max-width: 260px; gap: 4px; }
+.vs-with .per100 figcaption .num { font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em; color: var(--t1); }
+.vs-rules .per100 figcaption .num { font-size: 20px; line-height: 28px; font-weight: 560; letter-spacing: -0.01em; color: var(--t2); }
+.vs-wait { grid-column: 1 / -1; height: 320px; }
+@media (max-width: 860px) {
+  .vs { grid-template-columns: minmax(0, 1fr); grid-template-areas: "years" "with" "without"; }
+  .vs-without { padding: 24px 0 0; box-shadow: inset 0 1px 0 var(--line); }
+}
+@media (max-width: 640px) {
+  .vs-rules { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .vs-rules .per100 { grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; }
+  .vs-rules .per100-grid { gap: 2px; }
+}
+
+/* ---------------------------------------------------------------- how a species reaches your list */
+.lhow { display: grid; gap: clamp(24px, 3vw, 36px); }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
+.how-steps li { display: grid; gap: 8px; align-content: start; justify-items: center; text-align: center; }
+.how-steps li > * { max-width: 34ch; }
+.how-pip { display: grid; place-items: end center; height: 80px; }
+.how-figure { margin: 0; display: grid; gap: 16px; padding: clamp(16px, 2.4vw, 28px); border-radius: var(--r-xl); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 0.045); }
+html[data-mode="light"] .how-figure { box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(15 16 17 / 0.04), 0 10px 24px -14px rgb(15 16 17 / 0.14); }
+.routes-draw { display: block; width: 100%; height: auto; overflow: visible; }
+.rd-rec, .rd-route { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms); }
+.rd-rec { stroke-width: 1.8; opacity: 0.75; }
+.rd-route { stroke: var(--globe-arc); opacity: 0.85; }
+.lhow[data-reveal="wait"] .rd-rec, .lhow[data-reveal="wait"] .rd-route { stroke-dashoffset: 1; }
+.rd-species circle { stroke: var(--s1); stroke-width: 3; }
+.rd-place rect { fill: var(--s2); stroke: var(--line-2); stroke-width: 1.4; }
+.rd-target circle { fill: var(--accent); stroke: var(--accent-soft); stroke-width: 10; }
+.rd-name { font-size: 17px; font-weight: 560; fill: var(--t1); }
+.rd-name.sci { font-style: italic; }
+.rd-pname { font-size: 15px; fill: var(--t1); paint-order: stroke; stroke: var(--s1); stroke-width: 5px; stroke-linejoin: round; }
+.rd-sub { font-size: 13px; fill: var(--t3); font-variant-numeric: tabular-nums; }
+.routes-draw.is-wait .rd-rec, .routes-draw.is-wait .rd-route { stroke: var(--line-2) !important; opacity: 0.7; }
+.routes-draw.is-wait .rd-target circle { fill: var(--s3); stroke: none; }
+.how-pattern code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 719px) {
+  .how-steps { grid-template-columns: minmax(0, 1fr); }
+  .how-steps li { grid-template-columns: 64px minmax(0, 1fr); column-gap: 16px; row-gap: 4px; justify-items: start; text-align: left; }
+  .how-pip { grid-row: span 2; height: auto; place-items: start; }
+  .how-pip .pip { width: 64px !important; height: 64px !important; }
+  .rd-name { font-size: 19px; }
+  .rd-pname { font-size: 17px; }
+  .rd-sub { font-size: 15px; }
+}
+
+/* ---------------------------------------------------------------- what other visitors are watching */
+.lwatch { display: grid; gap: 24px; }
+.watch-count { display: flex; align-items: center; gap: 12px; }
+.watch-count .compare { width: 160px; }
+@media (max-width: 640px) { .watch-count .compare { width: 64px; } }
+
+/* ---------------------------------------------------------------- questions, and the way in */
+.lfaq { display: grid; gap: 24px; }
+.faq-list { max-width: 760px; width: 100%; display: grid; }
+.faq-a { max-width: 64ch; }
+.lclose .astryx-card { position: relative; overflow: hidden; isolation: isolate;
+  background-image: radial-gradient(640px 280px at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent); }
+html[data-mode="light"] .lclose .astryx-card { background-image: radial-gradient(640px 280px at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-proof, .hero-pulse, .hero-pulse-dot { animation: none !important; }
+  [data-reveal] { transition: none; opacity: 1; transform: none; }
+  .lstory *, .rd-rec, .rd-route { transition: none !important; }
+  .rd-rec, .rd-route { stroke-dashoffset: 0 !important; }
+}

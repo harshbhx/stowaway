@@ -1,0 +1,1155 @@
+{
+  "version": 1,
+  "about": "STOWAWAY's agent evaluation: questions a biosecurity officer could ask, with gold answers computed on the graph by the agent's own tools (reference_calls), and the rule each answer is graded by. Regenerate with `node --experimental-strip-types scripts/agent-eval.mts --write-gold` from apps/web; src/eval/eval.test.ts checks this file against the graph.",
+  "graph_sha256": "1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d",
+  "questions": [
+    {
+      "id": "spain-2000-insects-next",
+      "category": "route model",
+      "question": "It is the end of 2000 and only records up to then are known. Which five foreign insect species not yet recorded in Spain are most likely to be recorded there next?",
+      "format": "End your reply with one line: ANSWER: followed by the 5 species, most likely first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 5,
+        "pass_at": 3
+      },
+      "gold_from": "watch_list for Spain, as_of 2000, insects: the top 5",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "species",
+            "id": 6178,
+            "name": "Aedes albopictus",
+            "common": "Asian tiger mosquito"
+          },
+          {
+            "kind": "species",
+            "id": 6777,
+            "name": "Apis mellifera",
+            "common": "Honey bee",
+            "aliases": [
+              "western honey bee",
+              "European honey bee",
+              "honeybee"
+            ]
+          },
+          {
+            "kind": "species",
+            "id": 7866,
+            "name": "Cinara cupressi",
+            "common": "Cypress aphid"
+          },
+          {
+            "kind": "species",
+            "id": 13341,
+            "name": "Thrips palmi",
+            "common": "Thrips",
+            "aliases": [
+              "melon thrips"
+            ]
+          },
+          {
+            "kind": "species",
+            "id": 10784,
+            "name": "Monomorium destructor",
+            "common": "Destructive trailing ant",
+            "aliases": [
+              "Singapore ant"
+            ]
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          }
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "uk-2010-next",
+      "category": "route model",
+      "question": "Using only records up to the end of 2010, which five foreign species of any kind not yet recorded in the United Kingdom were most likely to be recorded there next?",
+      "format": "End your reply with one line: ANSWER: followed by the 5 species, most likely first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 5,
+        "pass_at": 3
+      },
+      "gold_from": "watch_list for the United Kingdom, as_of 2010, all groups: the top 5",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "species",
+            "id": 2796,
+            "name": "Columba livia",
+            "common": "Rock dove",
+            "aliases": [
+              "rock pigeon",
+              "feral pigeon",
+              "common pigeon",
+              "pigeon",
+              "domestic pigeon"
+            ]
+          },
+          {
+            "kind": "species",
+            "id": 6178,
+            "name": "Aedes albopictus",
+            "common": "Asian tiger mosquito"
+          },
+          {
+            "kind": "species",
+            "id": 11811,
+            "name": "Phyllonorycter issikii",
+            "common": "Linden midget"
+          },
+          {
+            "kind": "species",
+            "id": 10643,
+            "name": "Metcalfa pruinosa",
+            "common": "Citrus flatid planthopper"
+          },
+          {
+            "kind": "species",
+            "id": 12647,
+            "name": "Sceliphron curvatum",
+            "common": "Asian mud-dauber wasp"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "United Kingdom"
+          }
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 91,
+            "as_of": 2010,
+            "group": "all",
+            "limit": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "india-today-insects-next",
+      "category": "route model",
+      "question": "Which five foreign insect species not yet recorded in India are most likely to be recorded there next? Leave out species that GBIF already holds records of in India.",
+      "format": "End your reply with one line: ANSWER: followed by the 5 species, most likely first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 5,
+        "pass_at": 3
+      },
+      "gold_from": "watch_list for India, as_of 2023 (today), insects, GBIF's records set aside: the top 5",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "species",
+            "id": 11100,
+            "name": "Obolodiplosis robiniae",
+            "common": "Locust gall midge"
+          },
+          {
+            "kind": "species",
+            "id": 7029,
+            "name": "Bactrocera invadens",
+            "common": null
+          },
+          {
+            "kind": "species",
+            "id": 12407,
+            "name": "Quadrastichus erythrinae",
+            "common": "Erythrina gall wasp"
+          },
+          {
+            "kind": "species",
+            "id": 8490,
+            "name": "Diabrotica virgifera virgifera",
+            "common": "Western corn rootworm"
+          },
+          {
+            "kind": "species",
+            "id": 6791,
+            "name": "Aproceros leucopoda",
+            "common": "Zig-zag sawfly"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "India"
+          }
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 118,
+            "as_of": 2023,
+            "group": "insects",
+            "limit": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "tiger-mosquito-spain-2000-sources",
+      "category": "route model",
+      "question": "At the end of 2000 the Asian tiger mosquito (Aedes albopictus) had not yet been recorded in Spain. From which three places where it was already recorded was it most likely to reach Spain?",
+      "format": "End your reply with one line: ANSWER: followed by the 3 places, most likely source first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 3,
+        "pass_at": 2
+      },
+      "gold_from": "watch_list for Spain, as_of 2000, insects: the tiger mosquito's routes in, strongest first (route_q)",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "place",
+            "id": 42,
+            "name": "Barbados"
+          },
+          {
+            "kind": "place",
+            "id": 71,
+            "name": "Dominican Republic"
+          },
+          {
+            "kind": "place",
+            "id": 11,
+            "name": "Argentina"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          }
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          }
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "harlequin-2000-where-next",
+      "category": "route model",
+      "question": "At the end of 2000, where was the harlequin ladybird (Harmonia axyridis) most likely to be recorded next? Name five places where it was not yet recorded.",
+      "format": "End your reply with one line: ANSWER: followed by the 5 places, most likely first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 5,
+        "pass_at": 3
+      },
+      "gold_from": "where_next for Harmonia axyridis, as_of 2000: the top 5",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "place",
+            "id": 66,
+            "name": "Czech Republic",
+            "aliases": [
+              "Czechia"
+            ]
+          },
+          {
+            "kind": "place",
+            "id": 185,
+            "name": "Norway"
+          },
+          {
+            "kind": "place",
+            "id": 65,
+            "name": "Cyprus"
+          },
+          {
+            "kind": "place",
+            "id": 128,
+            "name": "Sicily",
+            "aliases": [
+              "Sicilia"
+            ]
+          },
+          {
+            "kind": "place",
+            "id": 230,
+            "name": "Slovenia"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          }
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 9549,
+            "as_of": 2000,
+            "limit": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "stink-bug-2010-where-next",
+      "category": "route model",
+      "question": "Using records up to the end of 2010, which three places where it was not yet recorded was the brown marmorated stink bug (Halyomorpha halys) most likely to be recorded in next?",
+      "format": "End your reply with one line: ANSWER: followed by the 3 places, most likely first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 3,
+        "pass_at": 2
+      },
+      "gold_from": "where_next for Halyomorpha halys, as_of 2010: the top 3",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "place",
+            "id": 25,
+            "name": "Belgium"
+          },
+          {
+            "kind": "place",
+            "id": 86,
+            "name": "France"
+          },
+          {
+            "kind": "place",
+            "id": 80,
+            "name": "Spain"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Halyomorpha halys"
+          }
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 9524,
+            "as_of": 2010,
+            "limit": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "red-palm-weevil-2000-where-next",
+      "category": "route model",
+      "question": "At the end of 2000, which three places where it was not yet recorded was the red palm weevil (Rhynchophorus ferrugineus) most likely to reach next?",
+      "format": "End your reply with one line: ANSWER: followed by the 3 places, most likely first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 3,
+        "pass_at": 2
+      },
+      "gold_from": "where_next for Rhynchophorus ferrugineus, as_of 2000: the top 3",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "place",
+            "id": 65,
+            "name": "Cyprus"
+          },
+          {
+            "kind": "place",
+            "id": 128,
+            "name": "Sicily",
+            "aliases": [
+              "Sicilia"
+            ]
+          },
+          {
+            "kind": "place",
+            "id": 126,
+            "name": "Italy",
+            "aliases": [
+              "Italia"
+            ]
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Rhynchophorus ferrugineus"
+          }
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 12542,
+            "as_of": 2000,
+            "limit": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "red-palm-weevil-france-what-if",
+      "category": "route model",
+      "question": "It is the end of 2000. Suppose the red palm weevil (Rhynchophorus ferrugineus) were found in France. Where would it then rank among the foreign species most likely to be recorded next in Italy (1 = most likely)?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 0
+      },
+      "gold_from": "what_if: Rhynchophorus ferrugineus found in France, Italy's list as_of 2000: the rank after",
+      "gold": {
+        "kind": "number",
+        "value": 85
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Rhynchophorus ferrugineus"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Italy"
+          }
+        },
+        {
+          "name": "what_if",
+          "input": {
+            "species_id": 12542,
+            "found_in_place_id": 86,
+            "place_id": 126,
+            "as_of": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "spain-2000-top20-arrived",
+      "category": "route model",
+      "question": "Take the 20 foreign insect species that were most likely to be recorded next in Spain as of the end of 2000. How many of them were in fact first recorded in Spain during 2001–2010?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 0
+      },
+      "gold_from": "watch_list for Spain, as_of 2000, insects, top 20; then what_arrived for those 20",
+      "gold": {
+        "kind": "number",
+        "value": 4
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          }
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 21
+          }
+        },
+        {
+          "name": "what_arrived",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "species_ids": [
+              6178,
+              6777,
+              7866,
+              13341,
+              10784,
+              8275,
+              10261,
+              12647,
+              7535,
+              8490,
+              7327,
+              7712,
+              6186,
+              7128,
+              8634,
+              6177,
+              6596,
+              12824,
+              7209,
+              11711
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ireland-2000s-sources",
+      "category": "connected records",
+      "question": "Of the foreign species first recorded in Ireland during 2001–2010, which three places already had the most of them on record by the end of 2000?",
+      "format": "End your reply with one line: ANSWER: followed by the 3 places, most first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 3,
+        "pass_at": 2
+      },
+      "gold_from": "run_cypher: species first recorded in Ireland 2001–2010, counted by the other places that recorded them by 2000",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "place",
+            "id": 91,
+            "name": "United Kingdom",
+            "aliases": [
+              "UK",
+              "U.K.",
+              "Great Britain",
+              "Britain"
+            ]
+          },
+          {
+            "kind": "place",
+            "id": 256,
+            "name": "United States of America",
+            "aliases": [
+              "United States",
+              "USA",
+              "US",
+              "U.S.",
+              "U.S.A."
+            ]
+          },
+          {
+            "kind": "place",
+            "id": 185,
+            "name": "Norway"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Ireland"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (b:Region {id: 121})<-[rb:RECORDED_IN]-(t:Taxon)-[ra:RECORDED_IN]->(a:Region) WHERE rb.year >= 2001 AND rb.year <= 2010 AND ra.year <= 2000 WITH a, count(DISTINCT t) AS n RETURN a.id AS id, a.name AS name, n ORDER BY n DESC, name LIMIT 10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spain-1990s-insects-via-france",
+      "category": "connected records",
+      "question": "Of the foreign insect species first recorded in Spain during 1991–2000, how many had already been recorded in France by the end of 1990?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 1
+      },
+      "gold_from": "run_cypher: insects first recorded in Spain 1991–2000 that France recorded by 1990",
+      "gold": {
+        "kind": "number",
+        "value": 11
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (f:Region {id: 86})<-[rf:RECORDED_IN]-(t:Taxon {group: 'insects'})-[rs:RECORDED_IN]->(s:Region {id: 80}) WHERE rf.year <= 1990 AND rs.year >= 1991 AND rs.year <= 2000 RETURN count(t) AS n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-zealand-1990s-via-australia",
+      "category": "connected records",
+      "question": "Of the foreign species first recorded in New Zealand during 1991–2000, how many had already been recorded in Australia by the end of 1990?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 2
+      },
+      "gold_from": "run_cypher: species first recorded in New Zealand 1991–2000 that Australia recorded by 1990",
+      "gold": {
+        "kind": "number",
+        "value": 86
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Australia"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "New Zealand"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (a:Region {id: 20})<-[ra:RECORDED_IN]-(t:Taxon)-[rn:RECORDED_IN]->(n:Region {id: 188}) WHERE ra.year <= 1990 AND rn.year >= 1991 AND rn.year <= 2000 RETURN count(t) AS n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "norway-2000s-via-sweden",
+      "category": "connected records",
+      "question": "Of the foreign species first recorded in Norway during 2001–2010, how many had already been recorded in Sweden by the end of 2000?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 2
+      },
+      "gold_from": "run_cypher: species first recorded in Norway 2001–2010 that Sweden recorded by 2000",
+      "gold": {
+        "kind": "number",
+        "value": 37
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Sweden"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Norway"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (s:Region {id: 231})<-[rs:RECORDED_IN]-(t:Taxon)-[rn:RECORDED_IN]->(n:Region {id: 185}) WHERE rs.year <= 2000 AND rn.year >= 2001 AND rn.year <= 2010 RETURN count(t) AS n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hungary-800km-insects",
+      "category": "connected records",
+      "question": "How many foreign insect species have been recorded somewhere within 800 km of Hungary but never in Hungary itself? Measure from each place's centre to Hungary's centre.",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_rel": 0.03
+      },
+      "gold_from": "run_cypher: insects recorded in places whose centre is within 800 km of Hungary's (point.distance), never recorded in Hungary",
+      "gold": {
+        "kind": "number",
+        "value": 832
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Hungary"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (b:Region {id: 115}) MATCH (t:Taxon {group: 'insects'})-[:RECORDED_IN]->(n:Region) WHERE n <> b AND point.distance(n.location, b.location) <= 800000 AND NOT EXISTS { MATCH (t)-[:RECORDED_IN]->(b) } RETURN count(DISTINCT t) AS n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spain-2000-list-arrived",
+      "category": "connected records",
+      "question": "Which of these insects were first recorded in Spain during 2001–2010: Asian tiger mosquito (Aedes albopictus); honey bee (Apis mellifera); cypress aphid (Cinara cupressi); melon thrips (Thrips palmi); destructive trailing ant (Monomorium destructor); West Indian drywood termite (Cryptotermes brevis); pea leafminer (Liriomyza huidobrensis); Asian mud-dauber wasp (Sceliphron curvatum)?",
+      "format": "End your reply with one line: ANSWER: followed by the species that were, separated by semicolons, or none.",
+      "rule": {
+        "kind": "set"
+      },
+      "gold_from": "what_arrived for Spain, as_of 2000, for the eight species named (the top 8 of Spain's 2000 insect list)",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "species",
+            "id": 6178,
+            "name": "Aedes albopictus",
+            "common": "Asian tiger mosquito"
+          },
+          {
+            "kind": "species",
+            "id": 10784,
+            "name": "Monomorium destructor",
+            "common": "Destructive trailing ant",
+            "aliases": [
+              "Singapore ant"
+            ]
+          },
+          {
+            "kind": "species",
+            "id": 12647,
+            "name": "Sceliphron curvatum",
+            "common": "Asian mud-dauber wasp"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          }
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 8
+          }
+        },
+        {
+          "name": "what_arrived",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "species_ids": [
+              6178,
+              6777,
+              7866,
+              13341,
+              10784,
+              8275,
+              10261,
+              12647
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "belgium-2000s-via-netherlands-and-france",
+      "category": "connected records",
+      "question": "Which foreign species first recorded in Belgium during 2001–2010 had already been recorded in both the Netherlands and France by the end of 2000?",
+      "format": "End your reply with one line: ANSWER: followed by the species that were, separated by semicolons, or none.",
+      "rule": {
+        "kind": "set"
+      },
+      "gold_from": "run_cypher: species first recorded in Belgium 2001–2010 with records in the Netherlands and in France by 2000",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "species",
+            "id": 13852,
+            "name": "Callosciurus erythraeus",
+            "common": "Pallas's squirrel"
+          },
+          {
+            "kind": "species",
+            "id": 2816,
+            "name": "Corvus splendens",
+            "common": "House crow"
+          },
+          {
+            "kind": "species",
+            "id": 3997,
+            "name": "Hemigrapsus penicillatus",
+            "common": "Pacific crab"
+          },
+          {
+            "kind": "species",
+            "id": 3999,
+            "name": "Hemigrapsus takanoi",
+            "common": "Japanese crab"
+          },
+          {
+            "kind": "species",
+            "id": 10410,
+            "name": "Macrosaccus robiniella",
+            "common": null
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Belgium"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Netherlands"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (b:Region {id: 25})<-[rb:RECORDED_IN]-(t:Taxon) WHERE rb.year >= 2001 AND rb.year <= 2010 AND EXISTS { MATCH (t)-[r1:RECORDED_IN]->(:Region {id: 184}) WHERE r1.year <= 2000 } AND EXISTS { MATCH (t)-[r2:RECORDED_IN]->(:Region {id: 86}) WHERE r2.year <= 2000 } RETURN t.id AS id, t.name AS name, t.common AS common ORDER BY name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tiger-mosquito-spain-year",
+      "category": "single records",
+      "question": "In which year was the Asian tiger mosquito (Aedes albopictus) first recorded in Spain?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 0
+      },
+      "gold_from": "run_cypher: the year on the RECORDED_IN edge from Aedes albopictus to Spain",
+      "gold": {
+        "kind": "number",
+        "value": 2004
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (:Taxon {id: 6178})-[r:RECORDED_IN]->(:Region {id: 80}) RETURN r.year AS y"
+          }
+        }
+      ]
+    },
+    {
+      "id": "harlequin-uk-year",
+      "category": "single records",
+      "question": "In which year was the harlequin ladybird (Harmonia axyridis) first recorded in the United Kingdom?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 0
+      },
+      "gold_from": "run_cypher: the year on the RECORDED_IN edge from Harmonia axyridis to the United Kingdom",
+      "gold": {
+        "kind": "number",
+        "value": 2004
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          }
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "United Kingdom"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (:Taxon {id: 9549})-[r:RECORDED_IN]->(:Region {id: 91}) RETURN r.year AS y"
+          }
+        }
+      ]
+    },
+    {
+      "id": "harlequin-places",
+      "category": "single records",
+      "question": "In how many places has the harlequin ladybird (Harmonia axyridis) been recorded as a foreign species?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_abs": 0
+      },
+      "gold_from": "find_species: recorded_in_places for Harmonia axyridis",
+      "gold": {
+        "kind": "number",
+        "value": 36
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-zealand-1990s-count",
+      "category": "single records",
+      "question": "How many foreign species were first recorded in New Zealand during 1991–2000?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_rel": 0.02
+      },
+      "gold_from": "run_cypher: RECORDED_IN edges into New Zealand with 1991 <= year <= 2000",
+      "gold": {
+        "kind": "number",
+        "value": 246
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "New Zealand"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (:Taxon)-[r:RECORDED_IN]->(:Region {id: 188}) WHERE r.year >= 1991 AND r.year <= 2000 RETURN count(r) AS n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "portugal-2000s-plants-count",
+      "category": "single records",
+      "question": "How many foreign plant species were first recorded in Portugal during 2001–2010?",
+      "format": "End your reply with one line: ANSWER: followed by the number only.",
+      "rule": {
+        "kind": "number",
+        "tolerance_rel": 0.02
+      },
+      "gold_from": "run_cypher: RECORDED_IN edges from plants into Portugal with 2001 <= year <= 2010",
+      "gold": {
+        "kind": "number",
+        "value": 119
+      },
+      "reference_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Portugal"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (:Taxon {group: 'plants'})-[r:RECORDED_IN]->(:Region {id: 202}) WHERE r.year >= 2001 AND r.year <= 2010 RETURN count(r) AS n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "busiest-places-2000s",
+      "category": "single records",
+      "question": "Which five places had the most foreign species first recorded during 2001–2010?",
+      "format": "End your reply with one line: ANSWER: followed by the 5 places, most first, separated by semicolons.",
+      "rule": {
+        "kind": "topk",
+        "k": 5,
+        "pass_at": 4
+      },
+      "gold_from": "run_cypher: RECORDED_IN edges with 2001 <= year <= 2010, counted by place",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "place",
+            "id": 80,
+            "name": "Spain"
+          },
+          {
+            "kind": "place",
+            "id": 185,
+            "name": "Norway"
+          },
+          {
+            "kind": "place",
+            "id": 256,
+            "name": "United States of America",
+            "aliases": [
+              "United States",
+              "USA",
+              "US",
+              "U.S.",
+              "U.S.A."
+            ]
+          },
+          {
+            "kind": "place",
+            "id": 20,
+            "name": "Australia"
+          },
+          {
+            "kind": "place",
+            "id": 25,
+            "name": "Belgium"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (:Taxon)-[r:RECORDED_IN]->(p:Region) WHERE r.year >= 2001 AND r.year <= 2010 WITH p, count(r) AS n RETURN p.id AS id, p.name AS name, n ORDER BY n DESC, name LIMIT 10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "most-widespread-species",
+      "category": "single records",
+      "question": "Which foreign species has been recorded in the most places?",
+      "format": "End your reply with one line: ANSWER: followed by the name only.",
+      "rule": {
+        "kind": "item"
+      },
+      "gold_from": "run_cypher: species by number of RECORDED_IN edges",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "species",
+            "id": 2796,
+            "name": "Columba livia",
+            "common": "Rock dove",
+            "aliases": [
+              "rock pigeon",
+              "feral pigeon",
+              "common pigeon",
+              "pigeon",
+              "domestic pigeon"
+            ]
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->() WITH t, count(r) AS n RETURN t.id AS id, t.name AS name, t.common AS common, n ORDER BY n DESC, name LIMIT 5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tiger-mosquito-first-in-europe",
+      "category": "single records",
+      "question": "Which European country was the first to record the Asian tiger mosquito (Aedes albopictus)?",
+      "format": "End your reply with one line: ANSWER: followed by the name only.",
+      "rule": {
+        "kind": "item"
+      },
+      "gold_from": "run_cypher: Aedes albopictus's RECORDED_IN edges into places in the Europe sub-region, earliest first",
+      "gold": {
+        "kind": "entities",
+        "items": [
+          {
+            "kind": "place",
+            "id": 6,
+            "name": "Albania"
+          }
+        ]
+      },
+      "reference_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          }
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (:Taxon {id: 6178})-[r:RECORDED_IN]->(p:Region {subregion: 'Europe'}) RETURN p.id AS id, p.name AS name, r.year AS y ORDER BY y, name LIMIT 5"
+          }
+        }
+      ]
+    }
+  ]
+}

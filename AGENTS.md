@@ -14,7 +14,7 @@ A Relate graph of first records of foreign species, a model that learns routes b
 | `pipeline/` | Python: download, clean, build the stores, learn routes, back-test, stress-test, export, `stowaway verify` |
 | `data/` | The stores (`stowaway.rl`, `capsules/*.rl`) and `BUILD.json` with their SHA-256 |
 | `results/` | The scorecard, stress tests, exploratory checks and the sealed forecasts |
-| `apps/web/` | The site (React, Vite, Astryx). `src/engine/` runs Relate in a worker; `src/agent/` is the agent; `src/mcp/` the MCP server; `worker/` the site's one server route, `/api/claude` |
+| `apps/web/` | The site (React, Vite, Astryx). `src/engine/` runs Relate in a worker; `src/agent/` is the agent; `src/mcp/` the MCP server; `worker/` the site's two server routes, `/api/claude` and `/api/pulse` |
 | `apps/docs/` | The docs (Fumadocs, Next.js), merged into the site at `/docs` |
 | `brand/` | The mark, fonts and tokens; `brand/tools/build_brand.py` generates them |
 | `video/` | The demo film (Remotion, its own install): footage filmed from the built site, numbers from one file, one render per scene |
@@ -26,13 +26,14 @@ A Relate graph of first records of foreign species, a model that learns routes b
 pnpm install
 pnpm dev                                   # site on :5173
 pnpm test                                  # unit tests (vitest): parity, agent, MCP, contrast
-pnpm --filter @stowaway/web e2e            # 64 browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
+pnpm --filter @stowaway/web e2e            # the browser tests + axe, dark and light, desktop and phone (needs a build: pnpm build)
 pnpm --filter @stowaway/web screenshots    # retake docs/media/*.png from the build
 pnpm --filter @stowaway/web cards          # redraw the share cards (public/og/) after the sealed forecast or the brand changes
 (cd video && npm install && npm run build)  # the demo film; video/README.md says how to change one scene
 pnpm build:mcp                             # the MCP server, apps/web/dist-mcp/main.js
 pip install -e "pipeline[dev]" && pytest pipeline/tests
 stowaway verify                            # the published result, from committed files, in ~30 s
+stowaway validate                          # exploratory: the lists against EU and EPPO watch lists (results/VALIDATION.md)
 ```
 
 ## Rules that keep the result honest
@@ -52,6 +53,6 @@ stowaway verify                            # the published result, from committe
 - Accessibility: every page passes axe at WCAG 2.2 AA in the e2e suite; keep it that way.
 - Files under ~400 lines; one canonical helper per job (`lib/lists.ts` is the one place a watch list is fetched and ranked; `the()` in `lib/names.ts` puts "the" before a place name in a sentence; `longDate` in `lib/data.ts` writes a date out).
 - The browser graph lives in OPFS. `engine/worker.ts` reuses it only when its Meta node matches the export's SHA-256; anything else is reset and rebuilt, so a half-built store from a visit that left early can't break later visits (an e2e test covers it).
-- The site has one server route, `/api/claude` (`apps/web/worker/claude.ts`, routed by `worker/index.ts`; config in `wrangler.jsonc`), so visitors can ask Claude on the site's key. Everything else is static files, and the graph and every tool run in the tab. Don't add routes, and don't widen this one: it sends only the site's own system prompt and tools, same-origin, to two models, with size caps and rate limits, and logs nothing. Its prompt and tools are `apps/web/worker/agent-spec.json`, generated from the agent's source by `src/agent/spec.test.ts`: when a tool or the `SYSTEM` prompt changes, regenerate it with `pnpm --filter @stowaway/web exec vitest run src/agent/spec.test.ts -u`.
+- The site has two server routes (`apps/web/worker/`, routed by `worker/index.ts`; config in `wrangler.jsonc`): `/api/claude` (`worker/claude.ts`), so visitors can ask Claude on the site's key, and `/api/pulse` (`worker/pulse.ts`), a few anonymous weekly counts. Everything else is static files, and the records, the graph and every tool stay in the tab. Don't add routes, and don't widen these two. `/api/claude` sends only the site's own system prompt and tools, same-origin, to two models, with size caps and rate limits, logs nothing, and caches a 200 reply for 7 days in KV under the SHA-256 of the exact upstream body. `/api/pulse` takes exactly `{kind:"list", place}` for a place in the graph, same-origin and rate-limited, and stores counts and place ids, never an IP, a user agent, a question or an id; the page sends a count only once a day per place, and never under Global Privacy Control or Do Not Track (`src/lib/pulse.ts`, called by the overview and the watch list only). KV (binding `PULSE`) allows about 1,000 writes a day and one write a second per key, with no atomic increment: counts are batched per isolate and written as one weekly read-modify-write, so they are a floor; keep it that way. In development, `vite.config.ts` serves both routes from the same code, with KV in memory. Its prompt and tools are `apps/web/worker/agent-spec.json`, generated from the agent's source by `src/agent/spec.test.ts`: when a tool or the `SYSTEM` prompt changes, regenerate it with `pnpm --filter @stowaway/web exec vitest run src/agent/spec.test.ts -u`.
 - A shared list's link preview is a static page per place (`/s/<id>`, written by `scripts/share-pages.mjs` from `public/og/index.json`; `lib/share-page.ts`), not a Worker that rewrites pages.
 - Commits: one logical change each, conventional subjects, authored as the maintainer. No AI co-author trailers.

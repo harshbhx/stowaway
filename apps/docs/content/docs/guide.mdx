@@ -3,7 +3,7 @@ title: User guide
 description: How to use STOWAWAY, step by step, with no technical background. What each screen shows, how to read a list and the map, and what the numbers mean.
 ---
 
-STOWAWAY answers one question: **which foreign insects, plants, animals and diseases are most likely to be found in your country next?** It gives you a short list, shows where each species would come from, and tells you how often its lists were right in the past. You don't need an account, and nothing you do leaves your browser unless you ask Claude a question.
+STOWAWAY answers one question: **which foreign insects, plants, animals and diseases are most likely to be found in your country next?** It gives you a short list, shows where each species would come from, and tells you how often its lists were right in the past. You don't need an account. The records and everything you do stay in your browser; the only things sent are which place's list you opened (anonymously, at most once a day per place, and never if your browser sends Global Privacy Control or Do Not Track) and any question you ask Claude.
 
 <Pip mood="idle" crate caption="Pip, the guide. Beetles like Pip cross the world hidden in cargo, the way many species on a watch list did." />
 
@@ -124,7 +124,7 @@ Above each answer, under **What it looked up in the records**, a line such as *L
 | --- | --- | --- |
 | Needs | Nothing | Nothing on this site (it uses the site's key); or your own Anthropic key, if you switch on **Use my own Anthropic key** in the side panel |
 | Handles | The common questions above | Any question about the graph, and actions such as a what-if |
-| Where your question goes | Nowhere: it stays in your browser | To Anthropic, through the site's one server route, which keeps no record; or straight from your browser with your own key |
+| Where your question goes | Nowhere: it stays in your browser | To Anthropic, through the site's server route, which logs nothing and caches the answer for 7 days so a repeat is answered at once; or straight from your browser with your own key |
 
 If Claude can't answer on the site's key, the page says so and the built-in planner answers instead.
 
@@ -152,7 +152,7 @@ The full list, the same one the site's (i) tips use, is on [Words we use](/docs/
 
 ## Privacy and accessibility
 
-Everything is computed in your browser tab: there is no account and no analytics. The one exception is Claude: when you ask Claude, on the Ask page or in Ask Pip, your question and the short results of its lookups go to Anthropic, through the site's one server route, which keeps no record (or straight from your browser, if you use your own key). The lists, the map, the built-in planner and the word list never leave your tab. The site works with a keyboard and a screen reader, on a desktop and a phone, passes automated WCAG 2.2 AA checks in dark and light mode (switch with the sun or moon button), and respects your system's reduced-motion setting.
+Everything is computed in your browser tab: there is no account and no analytics script. Two things leave it. When you open a place's list, on the overview or the watch list, the site counts which place it was, anonymously: at most once a day per place, with no id, and not at all if your browser sends Global Privacy Control or Do Not Track. Only the counts are kept, by week. And when you ask Claude, on the Ask page or in Ask Pip, your question and the short results of its lookups go to Anthropic through the site's server route, which logs nothing; questions asked on the site's key and Claude's answers are cached for 7 days, so a repeat is answered at once. With your own key they go straight from your browser to Anthropic, and nothing is cached. The records, the lists, the map, the built-in planner and the word list never leave your tab. The site works with a keyboard and a screen reader, on a desktop and a phone, passes automated WCAG 2.2 AA checks in dark and light mode (switch with the sun or moon button), and respects your system's reduced-motion setting.
 
 ## Something not working?
 

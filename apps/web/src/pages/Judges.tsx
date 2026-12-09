@@ -30,9 +30,9 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
   {
     n: "functionality", title: "Functionality", weight: "25",
     points: [
-      "Live at stowaway.byharsh.cv, no account, no key: the graph is built in your tab and kept in browser storage. The one server route lets Claude answer on the site's key.",
+      "Live at stowaway.byharsh.cv, no account, no key: the graph is built in your tab and kept in browser storage. Two small server routes: one lets Claude answer on the site's key, the other keeps anonymous weekly counts of the lists opened.",
       "Overview, map, watch lists with Reveal, species, Ask, shortlist, CSV, a printed briefing and share links, built from the Astryx design system end to end and usable on a phone.",
-      "31 pipeline tests, 126 unit tests, 64 browser tests checked with axe in both colour modes and at phone width, all in CI.",
+      "Pipeline, unit and browser tests, the browser ones checked with axe in both colour modes and at phone width, all in CI; JUDGE.md in the repo has the current counts.",
     ],
     links: [["/dashboard", "Open the app"], [`${REPO}/actions`, "CI runs"]],
   },
@@ -66,7 +66,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
 ];
 
 const FIRST: [string, string, ("agents" | "verdict")?][] = [
-  ["LLM features", "Claude answers on the Ask page with nothing to set up: it runs on the site's key, through one server route that sends only the site's own prompt and tools. The default model is Claude Sonnet 5.5 (Haiku 5.5 can be chosen; Opus 5.5 with your own key, which goes only to api.anthropic.com). Ask Pip explains any word on any page of the app. The built-in planner needs no model at all."],
+  ["LLM features", "Claude answers on the Ask page with nothing to set up: it runs on the site's key, through a server route that sends only the site's own prompt and tools, and answers a repeated question at once from a 7-day cache. The default model is Claude Sonnet 5.5 (Haiku 5.5 can be chosen; Opus 5.5 with your own key, which goes only to api.anthropic.com). Ask Pip explains any word on any page of the app. The built-in planner needs no model at all."],
   ["Where to look first", "The overview for your country, then a watch list from 2000 with Reveal pressed: the green marks are species that really arrived in the ten years after the list was made."],
   ["Agents", "The same 13 tools run as an MCP server for Claude Code, Claude Desktop or Cursor, and the site publishes llms.txt.", "agents"],
   ["Honesty", "The test was registered before it ran. It passed; most picks still miss, and the site shows the misses.", "verdict"],
@@ -94,7 +94,7 @@ export function Judges() {
 
       <div className="wrap page">
         <section className="section" aria-labelledby="check">
-          <SiteHead split id="check" title="Check the result in 30 seconds">One command re-runs the registered test in Relate from the committed files and checks every published hash: the stores, the sealed capsules, the pre-registration and the sealed forecast. Python 3.10 or later, nothing to download.</SiteHead>
+          <SiteHead split id="check" title="Check the result in about a minute">One command re-runs the registered test in Relate from the committed files and checks every published hash: the stores, the sealed capsules, the pre-registration and the sealed forecast. Python 3.10 or later, nothing to download.</SiteHead>
           <CodeBlock language="bash" title="Terminal" width="100%" code={`git clone ${REPO} && cd stowaway\npip install -e pipeline && stowaway verify`} />
           <Grid columns={{ minWidth: 240 }} gap={4}>
             {FIRST.map(([title, body, extra]) => (

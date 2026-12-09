@@ -1,5 +1,5 @@
 // Claude as the agent. With the person's own Anthropic API key the browser calls the Messages API directly;
-// with the site's key it calls /api/claude, the site's one server route, which adds the key (worker/claude.ts).
+// with the site's key it calls /api/claude, the site's server route for Claude, which adds the key (worker/claude.ts).
 // Either way every tool Claude asks for runs on the Relate graph in this tab, and only the tool's compact
 // result goes back to the model.
 import { runTool, type Emit } from "./steps";

@@ -112,7 +112,7 @@ function SiteFooter() {
         </div>
         <div className="footer-credits">
           <Text type="supporting">First records: <A href="https://doi.org/10.5281/zenodo.18759840">FirstRecords v4.0</A>, CC BY 4.0. Present-day evidence and common names: <A href="https://www.gbif.org">GBIF</A>. Maps: Natural Earth.</Text>
-          <Text type="supporting"><A href="https://relatedb.ai">Relate</A> 1.5.0 runs in this tab; nothing you do here leaves it.</Text>
+          <Text type="supporting"><A href="https://relatedb.ai">Relate</A> 1.5.0 runs in this tab, and the records and what you do stay in it, apart from a question you ask Claude and an anonymous count of the lists opened.</Text>
         </div>
       </div>
     </footer>

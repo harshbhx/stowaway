@@ -1,6 +1,7 @@
 {
-  // The site and the docs as static files on Cloudflare Workers, from one folder, plus one server route,
-  // /api/claude, which lets a visitor ask Claude with the site's key (apps/web/worker/claude.ts).
+  // The site and the docs as static files on Cloudflare Workers, from one folder, plus two server routes:
+  // /api/claude, which lets a visitor ask Claude with the site's key (apps/web/worker/claude.ts), and /api/pulse,
+  // anonymous weekly counts of opened lists (apps/web/worker/pulse.ts).
   // pnpm build && npx wrangler deploy
   // The key is a Worker secret, set once and kept across deploys: npx wrangler secret put ANTHROPIC_API_KEY
   "name": "stowaway",
@@ -19,6 +20,9 @@
     { "name": "ASK_VISITOR", "namespace_id": "4401", "simple": { "limit": 20, "period": 60 } },
     { "name": "ASK_SITE", "namespace_id": "4402", "simple": { "limit": 240, "period": 60 } }
   ],
+  // The pulse (worker/pulse.ts): a few public, anonymous weekly counts, and the cache of Claude's answers on the
+  // site's key. Namespace "stowaway-pulse", created with `wrangler kv namespace create stowaway-pulse`.
+  "kv_namespaces": [{ "binding": "PULSE", "id": "b26b84aaa13f4ec5ad6fef742b7e28e1" }],
   "observability": { "enabled": false },
   "routes": [{ "pattern": "stowaway.byharsh.cv", "custom_domain": true }]
 }

@@ -52,11 +52,11 @@
       @keyframes boot-sweep { from { background-position: 100vw 0; } to { background-position: -100vw 0; } }
       .b-brand { display: flex; align-items: center; gap: 8px; height: 32px; padding-inline: 8px; font-weight: 600; font-size: 16px; letter-spacing: 0.01em; }
       .b-brand svg { width: 26px; height: 24px; flex: none; }
-      .b-app, .b-site, .b-hero, .b-fw, .b-page { display: none; }
+      .b-app, .b-site, .b-hero, .b-stage, .b-page { display: none; }
       html[data-boot="app"] .b-app { display: grid; }
       html[data-boot="home"] .b-site, html[data-boot="site"] .b-site { display: block; }
       html[data-boot="home"] .b-hero { display: grid; }
-      html[data-boot="home"] .b-fw { display: block; }
+      html[data-boot="home"] .b-stage { display: block; }
       html[data-boot="site"] .b-page { display: grid; }
 
       /* the app: sidebar and page */
@@ -105,23 +105,23 @@
       @media (max-width: 560px) { .b-cta { display: none; } }
       @media (max-width: 720px) { .b-top { height: 48px; } }
       .b-wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 32px); }
-      .b-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; padding-top: clamp(40px, 6vw, 80px); }
-      .b-copy { display: grid; gap: 24px; justify-items: start; max-width: 640px; }
+      /* the start page's fold (src/styles/landing.css): the words centred, then the globe rising from the foot of the
+         screen, with the same light where the routes come in */
+      .b-hero { justify-items: center; gap: 24px; text-align: center; padding-top: clamp(40px, 8vh, 96px); }
       .b-proof { width: 250px; height: 14px; margin-block: 3px; }
-      .b-h { font-size: clamp(36px, 4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; }
-      .b-lede { max-width: 510px; font-size: 18px; line-height: 28px; color: var(--t3); }
-      .b-pick { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-      .b-field { width: min(320px, 80vw); }
+      .b-h { max-width: 15.5em; font-size: clamp(36px, 4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+      .b-lede { max-width: 540px; font-size: 18px; line-height: 28px; color: var(--t3); text-wrap: balance; }
+      .b-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; width: min(540px, 100%); margin-top: 8px; text-align: left; }
       .b-field .b-lab { margin-top: 0; }
-      .b-btn { width: 220px; height: 36px; border-radius: 12px !important; }
+      .b-btn { width: 150px; height: 36px; border-radius: 12px !important; }
       .b-small { font-size: 13px; line-height: 20px; color: var(--t3); }
-      .b-stage { position: relative; width: 100%; max-width: 600px; aspect-ratio: 1; justify-self: end; }
-      .boot .b-globe { position: absolute; inset: 9%; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ln); background: radial-gradient(circle at 50% 38%, var(--k1), transparent 72%); }
-      .b-fw { margin-top: clamp(24px, 4vw, 48px); }
-      .b-frame { height: 360px; border-radius: 18px !important; box-shadow: inset 0 0 0 1px var(--ln); background: var(--s1) !important; animation: none !important; padding: 20px; }
-      .b-frame::before, .b-frame::after { content: ""; display: block; height: 20px; width: 220px; border-radius: 8px; background: var(--k1); }
-      .b-frame::after { margin-top: 14px; height: 14px; width: 62%; }
-      @media (max-width: 960px) { .b-hero { grid-template-columns: minmax(0, 1fr); } .b-stage { justify-self: center; max-width: 480px; } }
+      .b-stage { position: relative; width: min(1120px, 100%); aspect-ratio: 16 / 9; margin: 16px auto 0;
+        -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 50%, transparent 97%); }
+      .b-stage::before { content: ""; position: absolute; inset: 0 -20% -40%; background: radial-gradient(780px 460px at 50% 40%, rgb(94 106 210 / 0.15), transparent 70%); }
+      html[data-mode="light"] .b-stage::before { background: radial-gradient(780px 460px at 50% 40%, rgb(94 106 210 / 0.08), transparent 70%); }
+      .boot .b-globe { position: absolute; left: 4%; top: 0; width: 92%; aspect-ratio: 1; margin-top: 4%; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ln); background: radial-gradient(circle at 50% 24%, var(--k1), transparent 60%); }
+      @media (max-width: 720px) { .b-stage { aspect-ratio: 5 / 4; } }
+      @media (max-width: 560px) { .b-pick { grid-template-columns: minmax(0, 1fr); } .b-btn { width: 100%; } }
       @media (pointer: coarse) { .b-lede { font-size: 19px; } .b-small { font-size: 14px; } .b-brand, .boot { font-size: 16px; } }
       .b-page { gap: 14px; padding-top: clamp(40px, 5vw, 64px); }
       .b-page i:nth-child(1) { width: min(520px, 80%); height: 40px; }
@@ -184,16 +184,13 @@
           </div>
         </div>
         <div class="b-hero b-wrap">
-          <div class="b-copy">
-            <i class="b-proof"></i>
-            <p class="b-h">Which foreign species could turn up in your country next?</p>
-            <p class="b-lede">Plants, insects, fish, fungi and more cross borders with trade and travel. STOWAWAY learns their routes from 79,621 records and lists the ones most likely to be found in your country next, with where each would come from.</p>
-            <div class="b-pick"><div class="b-field"><p class="b-lab">Your country or island</p><i class="b-sel"></i></div><i class="b-btn"></i></div>
-            <p class="b-small">Free. No account. It all runs in this browser tab.</p>
-          </div>
-          <div class="b-stage"><i class="b-globe"></i></div>
+          <i class="b-proof"></i>
+          <p class="b-h">Which foreign species could turn up in your country next?</p>
+          <p class="b-lede">STOWAWAY learns the routes species travel from 79,621 first records, and lists the ones most likely to be found there next.</p>
+          <div class="b-pick"><div class="b-field"><p class="b-lab">Your country or island</p><i class="b-sel"></i></div><i class="b-btn"></i></div>
+          <p class="b-small">Free. No account. The graph runs in this browser tab.</p>
         </div>
-        <div class="b-fw b-wrap"><i class="b-frame"></i></div>
+        <div class="b-stage"><i class="b-globe"></i></div>
         <div class="b-page b-wrap"><i></i><i></i><i></i><i></i></div>
       </div>
       <p class="b-slow">Still opening. On a slow connection the first visit takes a little longer.</p>

@@ -1,0 +1,795 @@
+list,eppocode,organism_prefname,main_type_taxo,yr_add,yr_trans,yr_del
+A1,PSDMAC,Acidovorax citrulli,Bacteria,2014,,
+A1,ACLRGL,Acleris gloverana,Insecta,1975,,
+A1,ACLRVA,Acleris variana,Insecta,1975,,
+A1,AGRLAX,Agrilus anxius,Insecta,2011,,
+A1,ALECWO,Aleurocanthus woglumi,Insecta,1975,1988,
+A1,PYDV00,Alphanucleorhabdovirus tuberosum,Viruses and viroids,1975,,
+A1,ALTEMA,Alternaria mali,Fungi,1996,,
+A1,ANSTFR,Anastrepha fraterculus,Insecta,1975,,
+A1,ANSTLU,Anastrepha ludens,Insecta,1975,,
+A1,ANSTOB,Anastrepha obliqua,Insecta,1975,,
+A1,ANSTSU,Anastrepha suspensa,Insecta,1995,,
+A1,CRSPAN,Anisogramma anomala,Fungi,1995,,
+A1,ANTHBI,Anthonomus bisignifer,Insecta,1995,,
+A1,ANTHEU,Anthonomus eugenii,Insecta,1995,,
+A1,ANTHGR,Anthonomus grandis,Insecta,1975,,
+A1,ANTHSI,Anthonomus signatus,Insecta,1987,,
+A1,DIBOMO,Apiosporina morbosa,Fungi,1975,,
+A1,APRICI,Apriona cinerea,Insecta,2013,,
+A1,APRIGE,Apriona germari,Insecta,2013,,
+A1,APRIJA,Apriona rugicollis,Insecta,2013,,
+A1,AREAB,Arceuthobium abietinum,Plantae,1975,,
+A1,AREAM,Arceuthobium americanum,Plantae,1975,,
+A1,ARECP,Arceuthobium campylopodum,Plantae,1975,,
+A1,AREDO,Arceuthobium douglasii,Plantae,1975,,
+A1,ARELA,Arceuthobium laricis,Plantae,1975,,
+A1,AREMI,Arceuthobium minutissimum,Plantae,1975,,
+A1,AREOC,Arceuthobium occidentale,Plantae,1975,,
+A1,AREPU,Arceuthobium pusillum,Plantae,1975,,
+A1,ARETS,Arceuthobium tsugense,Plantae,1975,,
+A1,AREVA,Arceuthobium vaginatum,Plantae,1975,,
+A1,AREVC,Arceuthobium vaginatum subsp. cryptopodum,Plantae,1975,,
+A1,ATRPPC,Atropellis pinicola,Fungi,1975,,
+A1,ATRPPP,Atropellis piniphila,Fungi,1975,,
+A1,PARZCO,Bactericera cockerelli,Insecta,2012,,
+A1,BCTRCB,Bactrocera carambolae,Insecta,1995,,
+A1,BCTRCR,Bactrocera caryeae,Insecta,1995,,
+A1,DACUDO,Bactrocera dorsalis,Insecta,1975,,
+A1,BCTRKA,Bactrocera kandiensis,Insecta,1995,,
+A1,DACULA,Bactrocera latifrons,Insecta,2017,,
+A1,DACUCT,Bactrocera minax,Insecta,1975,,
+A1,BCTROC,Bactrocera occipitalis,Insecta,1995,,
+A1,BCTRPY,Bactrocera pyrifoliae,Insecta,1995,,
+A1,DACUTR,Bactrocera tryoni,Insecta,1975,,
+A1,DACUTS,Bactrocera tsuneonis,Insecta,1975,,
+A1,CMBV00,Badnavirus tessellocitri,Viruses and viroids,1997,,
+A1,BGYMV0,Begomovirus birdi,Viruses and viroids,2005,,
+A1,BGMV00,Begomovirus costai,Viruses and viroids,1995,,
+A1,TOMOV0,Begomovirus solanumvariati,Viruses and viroids,1995,,
+A1,CERAFA,Bretziella fagacearum,Fungi,1975,,
+A1,LIBEAF,'Candidatus Liberibacter africanus',Bacteria,1984,,
+A1,LIBEAM,'Candidatus Liberibacter americanus',Bacteria,2005,,
+A1,LIBEAS,'Candidatus Liberibacter asiaticus',Bacteria,1984,,
+A1,LIBEPS,'Candidatus Liberibacter solanacearum',Bacteria,2012,,
+A1,PHYPAE,'Candidatus Phytoplasma americanum',Bacteria,1978,,
+A1,PHYPCT,'Candidatus Phytoplasma cocostanzaniae’,Bacteria,1985,,
+A1,PHYPPL,‘Candidatus Phytoplasma palmicola’,Bacteria,1985,,
+A1,PHYPPH,'Candidatus Phytoplasma phoenicium',Bacteria,2017,,
+A1,PHYPPN,'Candidatus Phytoplasma pruni',Bacteria,1981,,
+A1,CERTRO,Ceratitis rosa,Insecta,1992,,
+A1,CRTZBR,Ceratothripoides brunneus,Insecta,2017,,
+A1,CRTZCL,Ceratothripoides claratris,Insecta,2017,,
+A1,CRLV00,Cheravirus avii,Viruses and viroids,1978,,
+A1,PHECPI,Chionaspis pinifoliae,Insecta,2022,,
+A1,HELIVI,Chloridea virescens,Insecta,2024,,
+A1,ARCHCO,Choristoneura conflictana,Insecta,1995,,
+A1,CHONFU,Choristoneura fumiferana,Insecta,1995,,
+A1,ARCHOC,Choristoneura occidentalis occidentalis,Insecta,1995,,
+A1,CHONRO,Choristoneura rosaceana,Insecta,1995,,
+A1,CHRBFE,Chrysobothris femorata,Insecta,2021,,
+A1,CHRBMA,Chrysobothris mali,Insecta,2021,,
+A1,CHMYAR,Chrysomyxa arctostaphyli,Fungi,1975,,
+A1,CSB000,Citrus blight agent,Viruses and viroids,1996,,
+A1,CILV00,Citrus leprosis disease,Viruses and viroids,1997,,
+A1,CORBNE,Clavibacter nebraskensis,Bacteria,2026,,
+A1,CCCVD0,Cocadviroid cadangi,Viruses and viroids,1994,,
+A1,APMOV0,Comovirus andesense,Viruses and viroids,1978,,
+A1,INONWE,Coniferiporia weirii,Fungi,1975,,
+A1,CONHNE,Conotrachelus nenuphar,Insecta,1975,,
+A1,CDTJU,Cortaderia jubata,Plantae,2018,,
+A1,PYVV00,Crinivirus flavisolani,Viruses and viroids,1975,,
+A1,LIYV00,Crinivirus lactucaflavi,Viruses and viroids,1995,,
+A1,CRONCL,Cronartium coleosporioides,Fungi,1975,,
+A1,CRONCO,Cronartium comandrae,Fungi,1975,,
+A1,CRONCP,Cronartium comptoniae,Fungi,1975,,
+A1,CRONFU,Cronartium fusiforme,Fungi,1975,,
+A1,CRONHI,Cronartium himalayense,Fungi,1975,,
+A1,CRONQU,Cronartium quercuum,Fungi,1975,,
+A1,DENCAD,Dendroctonus adjunctus,Insecta,1975,,
+A1,DENCBR,Dendroctonus brevicomis,Insecta,1975,,
+A1,DENCFR,Dendroctonus frontalis,Insecta,1975,,
+A1,DENCPO,Dendroctonus ponderosae,Insecta,1975,,
+A1,DENCPS,Dendroctonus pseudotsugae,Insecta,1975,,
+A1,DENCRU,Dendroctonus rufipennis,Insecta,1975,,
+A1,DENCVA,Dendroctonus valens,Insecta,2022,,
+A1,DIABLO,Diabrotica barberi,Insecta,1995,,
+A1,DIABSC,Diabrotica speciosa,Insecta,2002,,
+A1,DIABUH,Diabrotica undecimpunctata howardi,Insecta,1998,,
+A1,DIABUN,Diabrotica undecimpunctata undecimpunctata,Insecta,1998,,
+A1,DIABVZ,Diabrotica virgifera zeae,Insecta,1996,,
+A1,DIAACI,Diaphorina citri,Insecta,1975,,
+A1,DRYOCN,Dryocoetes confusus,Insecta,1992,,
+A1,RRV000,Emaravirus rosae,Viruses and viroids,2018,,
+A1,EPIXSU,Epitrix subcrinita,Insecta,2010,,
+A1,EPIXTU,Epitrix tuberis,Insecta,1987,,
+A1,EPOCCA,Euphranta canadensis,Insecta,1992,,
+A1,RHACJA,Euphranta japonica,Insecta,1992,,
+A1,ANMLOR,Exomala orientalis,Insecta,1975,,
+A1,GNAHSU,Gnathotrichus sulcatus,Insecta,1992,,
+A1,GONPGI,Gonipterus gibberus,Insecta,1975,1998,
+A1,GRBAV0,Grablovirus vitis,Viruses and viroids,2022,,
+A1,LASPPA,Grapholita packardi,Insecta,1995,,
+A1,LASPPR,Grapholita prunivora,Insecta,1975,,
+A1,ECDYAU,Gymnandrosoma aurantianum,Insecta,2020,,
+A1,GYMNCL,Gymnosporangium clavipes,Fungi,1975,,
+A1,GYMNGL,Gymnosporangium globosum,Fungi,1975,,
+A1,GYMNJV,Gymnosporangium juniperi-virginianae,Fungi,1975,,
+A1,GYMNYA,Gymnosporangium yamadae,Fungi,1975,,
+A1,RAFFLA,Harringtonia lauricola,Fungi,2026,,
+A1,HELIZE,Helicoverpa zea,Insecta,1994,,
+A1,HETRAR,Heteronychus arator,Insecta,1999,,
+A1,HOMLTR,Homalodisca vitripennis,Insecta,2006,,
+A1,APLPV0,Ilarvirus APLPV,Viruses and viroids,1975,,
+A1,IPSXCA,Ips calligraphus,Insecta,1975,,
+A1,IPSXCO,Ips confusus,Insecta,1975,,
+A1,IPSXGR,Ips grandicollis,Insecta,1975,,
+A1,IPSXLE,Ips lecontei,Insecta,1975,,
+A1,IPSXPI,Ips pini,Insecta,1975,,
+A1,IPSXPL,Ips plastographus,Insecta,1975,,
+A1,GNORLY,Keiferia lycopersicella,Insecta,2012,,
+A1,LESCU,Lespedeza cuneata,Plantae,2018,,
+A1,LEUIAF,Leucinodes africensis,Insecta,2015,,
+A1,LEUIOR,Leucinodes orbonalis,Insecta,2012,,
+A1,LEUIPS,Leucinodes pseudorbonalis,Insecta,2015,,
+A1,LEUIRI,Leucinodes rimavallis,Insecta,2015,,
+A1,LIMOCF,Limonius californicus,Insecta,2002,,
+A1,HYROBO,Listronotus bonariensis,Insecta,1987,,
+A1,LITYCR,Litylenchus crenatae,Nematoda,2026,,
+A1,LYCMDE,Lycorma delicatula,Insecta,2016,,
+A1,LYFJA,Lygodium japonicum,Plantae,2018,,
+A1,MALAAM,Malacosoma americanum,Insecta,1996,,
+A1,MALADI,Malacosoma disstria,Insecta,1995,,
+A1,MARGPR,Margarodes prieskaensis,Insecta,1995,,
+A1,MARGVI,Margarodes vitis,Insecta,1995,,
+A1,MARGVR,Margarodes vredendalensis,Insecta,1995,,
+A1,MELMFA,Melampsora farlowii,Fungi,1975,,
+A1,MELNCO,Melanotus communis,Insecta,2002,,
+A1,MELGET,Meloidogyne ethiopica,Nematoda,2023,,
+A1,METAHE,Metamasius hemipterus,Insecta,2009,,
+A1,MONCAL,Monochamus alternatus,Insecta,1987,,
+A1,MONCCA,Monochamus carolinensis,Insecta,1987,,
+A1,MONCMC,Monochamus maculosus,Insecta,1987,,
+A1,MONCMR,Monochamus marmorator,Insecta,1987,,
+A1,MONCNI,Monochamus nitens,Insecta,1987,,
+A1,MONCNO,Monochamus notatus,Insecta,1987,,
+A1,MONCOB,Monochamus obtusus,Insecta,1987,,
+A1,MONCST,Monochamus scutellatus,Insecta,1987,,
+A1,MONCTI,Monochamus titillator,Insecta,1987,,
+A1,MYCOLL,Mycodiella laricis-leptolepidis,Fungi,1975,,
+A1,NACOBA,Nacobbus aberrans sensu lato,Nematoda,1981,,
+A1,GRAGLE,Naupactus leucoloma,Insecta,1998,,
+A1,NAUPXA,Naupactus xanthographus,Insecta,2020,,
+A1,AMAZMA,Nemorimyza maculosa,Insecta,1984,,
+A1,MALLRA,Neocerambyx raddei,Insecta,2018,,
+A1,NEOLEL,Neoleucinodes elegantalis,Insecta,2014,,
+A1,BLMOV0,Nepovirus myrtilli,Viruses and viroids,1994,2021,
+A1,PRMV00,Nepovirus persicae,Viruses and viroids,1995,,
+A1,PBRSV0,Nepovirus solani,Viruses and viroids,1978,,
+A1,OEMOHI,Oemona hirta,Insecta,2013,,
+A1,OLIGPD,Oligonychus perditus,Acari,1995,,
+A1,SIROCJ,Ophiognomonia clavigignenti-juglandacearum,Fungi,2005,,
+A1,HEMELE,Orgyia leucostigma,Insecta,2021,,
+A1,ORGYPS,Orgyia pseudotsugata,Insecta,1995,,
+A1,CSNV00,Orthotospovirus chrysanthinecrocaulis,Viruses and viroids,2003,,
+A1,WMSMOV,Orthotospovirus citrullomaculosi,Viruses and viroids,1998,,
+A1,PHYP56,Palm lethal yellowing type syndromes,Bacteria,1985,,
+A1,PHYP30,Peach rosette phytoplasma,Bacteria,1981,,
+A1,PHYP29,Peach yellows phytoplasma,Bacteria,1981,,
+A1,PHYCFR,Phyllocoptes fructiphilus,Acari,2018,,
+A1,GUIGCI,Phyllosticta citricarpa,Fungi,1994,,
+A1,PHYSSL,Phyllosticta solitaria,Fungi,1975,,
+A1,PHMPOM,Phymatotrichopsis omnivora,Fungi,1975,,
+A1,PISONE,Pissodes nemorensis,Insecta,1975,,
+A1,PISOST,Pissodes strobi,Insecta,1975,,
+A1,PISOTE,Pissodes terminalis,Insecta,1975,,
+A1,POMACA,Pomacea canaliculata,Gastropoda,2018,,
+A1,PDMV00,Potato deforming mosaic virus (Argentina),Viruses and viroids,1992,,
+A1,PYV000,Potato yellowing virus,Viruses and viroids,1995,,
+A1,PREMLA,Premnotrypes latithorax,Insecta,1981,,
+A1,PREMSU,Premnotrypes suturicallus,Insecta,1981,,
+A1,PREMVO,Premnotrypes vorax,Insecta,1981,,
+A1,PRDILO,Prodiplosis longifila,Insecta,2017,,
+A1,CERCAN,Pseudocercospora angolensis,Fungi,2001,,
+A1,CERSPD,Pseudocercospora pini-densiflorae,Fungi,1975,,
+A1,PSDPMI,Pseudopityophthorus minutissimus,Insecta,1987,,
+A1,PSDPPR,Pseudopityophthorus pruinosus,Insecta,1987,,
+A1,PUCCPT,Puccinia pittieriana,Fungi,1984,,
+A1,RADOCI,Radopholus similis citrus race,Nematoda,1986,,
+A1,RALSSY,Ralstonia syzygii,Bacteria,2017,,
+A1,RLCV00,Raspberry leaf curl virus,Viruses and viroids,1975,,
+A1,RESSCI,Resseliella citrifrugis,Insecta,2025,,
+A1,RHAGFA,Rhagoletis fausta,Insecta,1975,,
+A1,RHAGIN,Rhagoletis indifferens,Insecta,1975,,
+A1,RHAGME,Rhagoletis mendax,Insecta,1975,,
+A1,RHAGPO,Rhagoletis pomonella,Insecta,1975,,
+A1,RHYCPA,Rhynchophorus palmarum,Insecta,2005,,
+A1,SAPECN,Saperda candida,Insecta,2010,,
+A1,SCITAU,Scirtothrips aurantii,Insecta,1995,,
+A1,SEPTLM,Septoria malagutii,Fungi,1981,,
+A1,MYCOPP,Sphaerulina musiva,Fungi,1975,,
+A1,PRODER,Spodoptera eridania,Insecta,1994,,
+A1,PRODLI,Spodoptera litura,Insecta,1975,,
+A1,PRODOR,Spodoptera ornithogalli,Insecta,2023,,
+A1,PRODPR,Spodoptera praefica,Insecta,2023,,
+A1,PHOMAN,Stagonosporopsis andigena,Fungi,1981,,
+A1,STGSCR,Stagonosporopsis crystalliniformis,Fungi,2020,,
+A1,GNOMUL,Stegophora ulmea,Fungi,2003,,
+A1,DIPDMC,Stenocarpella macrospora,Fungi,1975,2026,
+A1,CRYPMA,Sternochetus mangiferae,Insecta,1997,,
+A1,PVT000,Tepovirus tafsolani,Viruses and viroids,1978,,
+A1,TETRME,Tetranychus mexicanus,Acari,2023,,
+A1,THPHSO,Thecaphora solani,Fungi,1975,,
+A1,THRIPL,Thrips palmi,Insecta,1988,,
+A1,NEOVIN,Tilletia indica,Fungi,1975,,
+A1,TSVP00,Tobacco streak ilarvirus potato strain,Viruses and viroids,1992,,
+A1,SAQSE,Triadica sebifera,Plantae,2018,,
+A1,PCMV00,Trichovirus persicae,Viruses and viroids,1998,,
+A1,APLV00,Tymovirus latandigenum,Viruses and viroids,1978,,
+A1,APMMV0,Tymovirus mosandigenum,Viruses and viroids,2015,,
+A1,UNASCI,Unaspis citri,Insecta,1995,,
+A1,XANTAU,Xanthomonas citri pv. aurantifolii,Bacteria,2016,,
+A1,XANTCI,Xanthomonas citri pv. citri,Bacteria,1975,,
+A1,XANTAA,Xanthomonas euvesicatoria pv. allii,Bacteria,2009,,
+A1,XANTOR,Xanthomonas oryzae pv. oryzae,Bacteria,1975,,
+A1,XANTTO,Xanthomonas oryzae pv. oryzicola,Bacteria,1975,,
+A1,XIPHAA,Xiphinema americanum sensu stricto,Nematoda,1981,,
+A1,XIPHBC,Xiphinema bricolense,Nematoda,1981,,
+A1,XIPHCA,Xiphinema californicum,Nematoda,1981,,
+A1,XYLBGR,Xyleborus glabratus,Insecta,2026,,
+A1,XYLOPY,Xylotrechus pyrrhoderus,Insecta,2025,,
+A1,DACUCM,Zeugodacus cucumis,Insecta,1995,,
+A1,DACUCU,Zeugodacus cucurbitae,Insecta,1975,,
+A2,NUMOPI,Acrobasis pirivorella,Insecta,1994,1999,
+A2,ACUPFU,Aculops fuchsiae,Acari,1994,2007,
+A2,EUPAD,Ageratina adenophora,Plantae,2023,,
+A2,AGRLBL,Agrilus bilineatus,Insecta,2019,,
+A2,AGRLFL,Agrilus fleischeri,Insecta,2019,,
+A2,AGRLMA,Agrilus mali,Insecta,2024,,
+A2,AGRLPL,Agrilus planipennis,Insecta,2004,2009,
+A2,ALECSN,Aleurocanthus spiniferus,Insecta,1994,2009,
+A2,ALRPH,Alternanthera philoxeroides,Plantae,2015,,
+A2,AMAPA,Amaranthus palmeri,Plantae,2020,,
+A2,AMATU,Amaranthus tuberculatus,Plantae,2020,,
+A2,FRSCO,Ambrosia confertiflora,Plantae,2018,,
+A2,AMBTR,Ambrosia trifida,Plantae,2019,,
+A2,ANOVI,Andropogon virginicus,Plantae,2018,,
+A2,ANOLCN,Anoplophora chinensis,Insecta,1994,2007,
+A2,ANOLGL,Anoplophora glabripennis,Insecta,1999,2021,
+A2,APLOBE,Aphelenchoides besseyi,Nematoda,1975,,
+A2,TOXOCI,Aphis citricidus,Insecta,1975,2007,
+A2,AROMBU,Aromia bungii,Insecta,2014,2021,
+A2,BACHA,Baccharis halimifolia,Plantae,2013,,
+A2,DACUZO,Bactrocera zonata,Insecta,2002,2015,
+A2,BLCV00,Beet leaf curl virus,Viruses and viroids,1975,,
+A2,TYLCV0,Begomovirus coheni,Viruses and viroids,1993,,
+A2,SLCV00,Begomovirus cucurbitapeponis,Viruses and viroids,1995,2011,
+A2,TOLCND,Begomovirus solanumdelhiense,Viruses and viroids,2022,,
+A2,TYLCSV,Begomovirus solanumflavusardiniaense,Viruses and viroids,2002,,
+A2,BEMITA,Bemisia tabaci,Insecta,1989,,
+A2,BNYVV0,Benyvirus necrobetae,Viruses and viroids,1986,,
+A2,BURSXY,Bursaphelenchus xylophilus,Nematoda,1985,2010,
+A2,CACYMA,Cacyreus marshalli,Insecta,1993,,
+A2,PHYPMA,'Candidatus Phytoplasma mali',Bacteria,1975,,
+A2,PHYPPY,'Candidatus Phytoplasma pyri',Bacteria,1975,,
+A2,PHYPSO,'Candidatus Phytoplasma solani',Bacteria,1975,,
+A2,PHYPUL,'Candidatus Phytoplasma ulmi',Bacteria,1975,2025,
+A2,CRIGR,Cardiospermum grandiflorum,Plantae,2017,,
+A2,BLSCV0,Carlavirus vaccinii,Viruses and viroids,2007,,
+A2,CARSSA,Carposina sasakii,Insecta,1986,1999,
+A2,SVBV00,Caulimovirus venafragariae,Viruses and viroids,1975,,
+A2,CELOR,Celastrus orbiculatus,Plantae,2021,,
+A2,CERTCA,Ceratitis capitata,Insecta,1975,,
+A2,CERAFC,Ceratocystis ficicola,Fungi,2025,,
+A2,CERAFP,Ceratocystis platani,Fungi,1978,,
+A2,SCLECA,Ciborinia camelliae,Fungi,1994,2001,
+A2,CORBIN,Clavibacter insidiosus,Bacteria,1975,,
+A2,CORBMI,Clavibacter michiganensis,Bacteria,1975,,
+A2,CORBSE,Clavibacter sepedonicus,Bacteria,1975,,
+A2,CTV000,Closterovirus tristezae,Viruses and viroids,1975,,
+A2,CBCVD0,Cocadviroid rimocitri,Viruses and viroids,2017,,
+A2,GLOMGO,Colletotrichum gossypii,Fungi,1975,,
+A2,QUADPE,Comstockaspis perniciosa,Insecta,1975,,
+A2,CSBHE,Crassula helmsii,Plantae,2006,,
+A2,TICV00,Crinivirus contagichlorosis,Viruses and viroids,2007,,
+A2,CYSDV0,Crinivirus cucurbitae,Viruses and viroids,2004,,
+A2,TOCV00,Crinivirus tomatichlorosis,Viruses and viroids,2004,,
+A2,DACLPI,Crisicoccus pini,Insecta,2023,,
+A2,CRONKA,Cronartium kamtschaticum,Fungi,1975,1999,
+A2,ENDOPA,Cryphonectria parasitica,Fungi,1975,,
+A2,CORBFL,Curtobacterium flaccumfaciens pv. flaccumfaciens,Bacteria,1975,,
+A2,DACUCI,Dacus ciliatus,Insecta,1975,2015,
+A2,VITEVI,Daktulosphaira vitifoliae,Insecta,1975,,
+A2,DENDSI,Dendrolimus sibiricus,Insecta,2002,,
+A2,DENDSU,Dendrolimus superans,Insecta,2005,,
+A2,DIABVI,Diabrotica virgifera virgifera,Insecta,1994,,
+A2,DIAPVA,Diaporthe vaccinii,Fungi,1995,2010,
+A2,ERWICD,Dickeya dianthicola,Bacteria,1975,,
+A2,DITYDI,Ditylenchus dipsaci,Nematoda,1988,,
+A2,DROSSU,Drosophila suzukii,Insecta,2011,,
+A2,DRYCKU,Dryocosmus kuriphilus,Insecta,2003,,
+A2,EHRCA,Ehrharta calycina,Plantae,2018,,
+A2,EPIXCU,Epitrix cucumeris,Insecta,2001,2011,
+A2,EPIXPP,Epitrix papa,Insecta,2016,,
+A2,ERWIAM,Erwinia amylovora,Bacteria,1975,,
+A2,EPHDV,Euphorbia davidii,Plantae,2025,,
+A2,EUTEOR,Eutetranychus orientalis,Acari,1997,,
+A2,XYLBFO,Euwallacea fornicatus sensu lato,Insecta,2016,,
+A2,FRANOC,Frankliniella occidentalis,Insecta,1988,,
+A2,GIBBCI,Fusarium circinatum,Fungi,2002,2010,
+A2,FUSAEW,Fusarium euwallaceae,Fungi,2016,,
+A2,FUSAFO,Fusarium foetens,Fungi,2007,,
+A2,FUSAAL,Fusarium oxysporum f. sp. albedinis,Fungi,1975,,
+A2,FUSAC4,Fusarium oxysporum f. sp. cubense Tropical race 4,Fungi,2024,,
+A2,ERSHMU,Garella musculana,Insecta,2003,,
+A2,GEOHMO,Geosmithia morbida,Fungi,2015,,
+A2,HETDPA,Globodera pallida,Nematoda,1975,,
+A2,HETDRO,Globodera rostochiensis,Nematoda,1975,,
+A2,GONPSC,Gonipterus scutellatus species complex,Insecta,1975,1984,
+A2,PHYP64,Grapevine flavescence dorée phytoplasma,Bacteria,1975,,
+A2,CYDIIN,Grapholita inopinata,Insecta,1994,1999,
+A2,GYNSP,Gymnocoronis spilanthoides,Plantae,2017,,
+A2,GYMNAS,Gymnosporangium asiaticum,Fungi,1975,1999,
+A2,HKADF,Hakea decurrens subsp. physocarpa,Plantae,2024,,
+A2,HKASE,Hakea sericea,Plantae,2018,,
+A2,HELIAR,Helicoverpa armigera,Insecta,1975,,
+A2,HERPE,Heracleum persicum,Plantae,2009,,
+A2,HERSO,Heracleum sosnowskyi,Plantae,2009,,
+A2,HETEIR,Heterobasidion irregulare,Fungi,2015,,
+A2,HETDGL,Heterodera glycines,Nematoda,1987,2002,
+A2,HUMJA,Humulus scandens,Plantae,2018,,
+A2,HYDRA,Hydrocotyle ranunculoides,Plantae,2005,,
+A2,CVYV00,Ipomovirus cucumisvenaflavi,Viruses and viroids,2003,,
+A2,IPSXHA,Ips hauseri,Insecta,2004,,
+A2,IPSXFA,Ips subelongatus,Insecta,2004,,
+A2,SCIRAC,Lecanosticta acicola,Fungi,1975,1978,
+A2,LEPSUS,Lepidosaphes ussuriensis,Insecta,2003,,
+A2,LPTNDE,Leptinotarsa decemlineata,Insecta,1975,,
+A2,LIRIHU,Liriomyza huidobrensis,Insecta,1984,1992,
+A2,LIRISA,Liriomyza sativae,Insecta,1984,2003,
+A2,LIRITR,Liriomyza trifolii,Insecta,1978,1984,
+A2,LOPLJA,Lopholeucaspis japonica,Insecta,1997,,
+A2,LUDUR,Ludwigia grandiflora,Plantae,2011,,
+A2,LUDPE,Ludwigia peploides,Plantae,2011,,
+A2,LYMAMA,Lymantria mathura,Insecta,2005,,
+A2,PHENHI,Maconellicoccus hirsutus,Insecta,2003,2012,
+A2,MALAPA,Malacosoma parallela,Insecta,2003,,
+A2,PLTPMU,Megaplatypus mutatus,Insecta,2007,,
+A2,MELMME,Melampsora medusae,Fungi,1975,,
+A2,MELGCH,Meloidogyne chitwoodi,Nematoda,1995,,
+A2,MELGMY,Meloidogyne enterolobii,Nematoda,2010,,
+A2,MELGFA,Meloidogyne fallax,Nematoda,1998,,
+A2,MELGGC,Meloidogyne graminicola,Nematoda,2023,,
+A2,MELGLC,Meloidogyne luci,Nematoda,2023,,
+A2,MELGMA,Meloidogyne mali,Nematoda,2017,,
+A2,MCGVI,Microstegium vimineum,Plantae,2015,,
+A2,MONIFC,Monilinia fructicola,Fungi,1984,2004,
+A2,MYPHE,Myriophyllum heterophyllum,Plantae,2015,,
+A2,PRCJU,Neltuma juliflora,Plantae,2018,,
+A2,GUIGLA,Neofusicoccum laricinum,Fungi,1975,1999,
+A2,TORSV0,Nepovirus lycopersici,Viruses and viroids,1975,,
+A2,TRSV00,Nepovirus nicotianae,Viruses and viroids,1995,,
+A2,RPRSV0,Nepovirus rubi,Viruses and viroids,1975,,
+A2,OPOGSC,Opogona sacchari,Insecta,1984,1987,
+A2,INSV00,Orthotospovirus impatiensnecromaculae,Viruses and viroids,1998,,
+A2,TSWV00,Orthotospovirus tomatomaculae,Viruses and viroids,1997,,
+A2,ERWIST,Pantoea stewartii subsp. stewartii,Bacteria,1975,,
+A2,PSDMCA,Paraburkholderia caryophylli,Bacteria,1975,,
+A2,PTNHY,Parthenium hysterophorus,Plantae,2014,,
+A2,PAYSAR,Paysandisia archon,Insecta,2006,,
+A2,POLPF,Persicaria perfoliata,Plantae,2008,,
+A2,PHIACI,Phialophora cinerescens,Fungi,1975,,
+A2,GNORAB,Phthorimaea absoluta,Insecta,2004,2009,
+A2,PHYTFR,Phytophthora fragariae,Chromista,1975,,
+A2,PHYTKE,Phytophthora kernoviae,Chromista,2013,,
+A2,PHYTLA,Phytophthora lateralis,Chromista,2006,2011,
+A2,PHYTRA,Phytophthora ramorum,Chromista,2013,,
+A2,PHYTFU,Phytophthora rubi,Chromista,1991,,
+A2,PIIST,Pistia stratiotes,Plantae,2017,,
+A2,PITOJU,Pityophthorus juglandis,Insecta,2015,,
+A2,PLAAST,Platynota stultana,Insecta,2017,,
+A2,DEUTTR,Plenodomus tracheiphilus,Fungi,1997,,
+A2,POLGPR,Polygraphus proximus,Insecta,2014,,
+A2,POMAIN,Pomacea maculata,Gastropoda,2018,,
+A2,EICCR,Pontederia crassipes,Plantae,2008,,
+A2,POPIJA,Popillia japonica,Insecta,1975,1999,
+A2,PSTVD0,Pospiviroid fusituberis,Viruses and viroids,1975,,
+A2,CSVD00,Pospiviroid impedichrysanthemi,Viruses and viroids,1975,,
+A2,PEPMV0,Potexvirus pepini,Viruses and viroids,2012,,
+A2,PPV000,Potyvirus plumpoxi,Viruses and viroids,1975,,
+A2,PSDMAK,Pseudomonas syringae pv. actinidiae,Bacteria,2012,,
+A2,PSDMPE,Pseudomonas syringae pv. persicae,Bacteria,1981,,
+A2,PUCCHM,Puccinia hemerocallidis,Fungi,2007,,
+A2,PUCCHN,Puccinia horiana,Fungi,1975,,
+A2,THEKMI,Pucciniastrum minimum,Fungi,2017,,
+A2,PUELO,Pueraria montana var. lobata,Plantae,2006,,
+A2,RADOSI,Radopholus similis,Nematoda,1975,,
+A2,RALSPS,Ralstonia pseudosolanacearum,Bacteria,2017,,
+A2,RALSSL,Ralstonia solanacearum,Bacteria,2017,,
+A2,RALSSO,Ralstonia solanacearum species complex,Bacteria,1975,,
+A2,RHAGCI,Rhagoletis cingulata,Insecta,1975,2005,
+A2,RHYCFE,Rhynchophorus ferrugineus,Insecta,2006,,
+A2,RHIOHI,Ripersiella hibisci,Insecta,2001,2025,
+A2,SDV000,Sadwavirus citri,Viruses and viroids,1996,,
+A2,SAVMO,Salvinia molesta,Plantae,2017,,
+A2,SCITCI,Scirtothrips citri,Insecta,1995,2023,
+A2,SCITDO,Scirtothrips dorsalis,Insecta,1995,2004,
+A2,SCOLMO,Scolytus morawitzi,Insecta,2002,,
+A2,SENAN,Senecio angulatus,Plantae,2026,,
+A2,SIRXER,Sirex ermak,Insecta,2004,,
+A2,SOLCA,Solanum carolinense,Plantae,2022,,
+A2,SOLEL,Solanum elaeagnifolium,Plantae,2006,,
+A2,LAPHFR,Spodoptera frugiperda,Insecta,1994,2021,
+A2,SPODLI,Spodoptera littoralis,Insecta,1975,,
+A2,MYCOLG,Stagonosporopsis chrysanthemi,Fungi,1975,,
+A2,DIPDMA,Stenocarpella maydis,Fungi,1975,,
+A2,STRMVI,Strobilomyia viaria,Insecta,2005,,
+A2,SYNCEN,Synchytrium endobioticum,Fungi,1975,,
+A2,TECASO,Tecia solanivora,Insecta,2002,,
+A2,TETREV,Tetranychus evansi,Acari,2008,,
+A2,TETOGR,Tetropium gracilicorne,Insecta,2002,,
+A2,ARGPLE,Thaumatotibia leucotreta,Insecta,2013,,
+A2,TOBRFV,Tobamovirus fructirugosum,Viruses and viroids,2020,,
+A2,TOUMPA,Toumeyella parvicornis,Insecta,2024,,
+A2,HESOCA,Trichoferus campestris,Insecta,2007,,
+A2,TRIZER,Trioza erytreae,Insecta,1975,2012,
+A2,AELSSA,Trirachys sartus,Insecta,2002,,
+A2,TROGGA,Trogoderma granarium,Insecta,1975,,
+A2,VERTDH,Verticillium dahliae hop strains,Fungi,1975,,
+A2,VERTAH,Verticillium nonalfalfae hop strains,Fungi,1975,,
+A2,XANTCY,Xanthomonas arboricola pv. corylina,Bacteria,1978,,
+A2,XANTPR,Xanthomonas arboricola pv. pruni,Bacteria,1975,,
+A2,XANTPN,Xanthomonas axonopodis pv. poinsettiicola,Bacteria,2008,,
+A2,XANTFF,Xanthomonas citri pv. fuscans,Bacteria,2021,,
+A2,XANTEU,Xanthomonas euvesicatoria pv. euvesicatoria,Bacteria,2015,,
+A2,XANTPF,Xanthomonas euvesicatoria pv. perforans,Bacteria,2015,,
+A2,XANTFR,Xanthomonas fragariae,Bacteria,1978,,
+A2,XANTGA,Xanthomonas hortorum pv. gardneri,Bacteria,2015,,
+A2,XANTPD,Xanthomonas phaseoli pv. dieffenbachiae,Bacteria,2018,,
+A2,XANTPH,Xanthomonas phaseoli pv. phaseoli,Bacteria,1975,,
+A2,XANTTR,Xanthomonas translucens pv. translucens,Bacteria,1993,,
+A2,XANTVE,Xanthomonas vesicatoria,Bacteria,1984,,
+A2,XIPHRI,Xiphinema rivesi,Nematoda,1981,1993,
+A2,XYLEFA,Xylella fastidiosa,Bacteria,1981,2017,
+A2,XANTAM,Xylophilus ampelinus,Bacteria,1978,,
+A2,XYLOAL,Xylotrechus altaicus,Insecta,2002,,
+A2,XYLONM,Xylotrechus namanganensis,Insecta,2004,,
+A2,ZIZLA,Zizania latifolia,Plantae,2024,,
+Alert,ACCAU,Acalypha australis,Plantae,2025,,2026
+Alert,EUPRU,Ageratina altissima,Plantae,2025,,
+Alert,AMBGR,Ambrosia grayi,Plantae,2024,,2026
+Alert,EMPOBI,Amrasca biguttula,Insecta,2025,,
+Alert,ANOLHO,Anoplophora horsfieldii,Insecta,2023,,
+Alert,APGDI,Aponogeton distachyos,Plantae,2024,,2026
+Alert,ATHEOR,Atherigona orientalis,Insecta,2023,,
+Alert,PUCCPS,Austropuccinia psidii,Fungi,2024,,
+Alert,BISCRO,Biscogniauxia rosacearum,Fungi,2026,,
+Alert,TOFBV0,Blunervirus solani,Viruses and viroids,2024,,
+Alert,CERCOR,Cercospora janseana,Fungi,2026,,
+Alert,WCLAV1,Coguvirus citrulli,Viruses and viroids,2023,,
+Alert,WCLAV2,Coguvirus henanense,Viruses and viroids,2023,,
+Alert,CRYNCA,Cryphonectria carpinicola,Fungi,2024,,
+Alert,CYLAPU,Cylas puncticollis,Insecta,2026,,
+Alert,DIPBBU,Diplodia bulgarica,Fungi,2026,,
+Alert,ERTNFU,Erthesina fullo,Insecta,2026,,
+Alert,EUTEBA,Eutetranychus banksi,Acari,2024,,
+Alert,EUZOSE,Euzophera semifuneralis,Insecta,2025,,
+Alert,HKASA,Hakea salicifolia,Plantae,2024,,
+Alert,HEYGA,Hedychium gardnerianum,Plantae,2026,,
+Alert,HOTCO,Houttuynia cordata,Plantae,2022,,
+Alert,LAGRVL,Lagria villosa,Insecta,2025,,
+Alert,LONHY,Lonicera acuminata,Plantae,2019,,
+Alert,CNIDFL,Monema flavescens,Insecta,2025,,
+Alert,MYPRU,Myriophyllum rubricaule,Plantae,2024,,
+Alert,PAZTO,Paulownia tomentosa,Plantae,2021,,
+Alert,PHLYCA,Phlyctinus callosus,Insecta,2020,,
+Alert,PHYRMA,Phyllachora maydis,Fungi,2021,,
+Alert,PLLAR,Phyllostachys aurea,Plantae,2025,,
+Alert,PHYLF,Physalis longifolia,Plantae,2026,,
+Alert,POFCO,Pontederia cordata,Plantae,2022,,
+Alert,CSYV00,Potexvirus citriflavivenae,Viruses and viroids,2022,,
+Alert,CHIVMV,Potyvirus capsivenamaculae,Viruses and viroids,2026,,
+Alert,PSSJA,Pseudosasa japonica,Plantae,2020,,
+Alert,PYRIOT,Pyricularia oryzae Triticum lineage,Fungi,2025,,
+Alert,POLMU,Reynoutria multiflora,Plantae,2026,,
+Alert,SAFPA,Sasa palmata,Plantae,2025,,
+Alert,SUACE,Saururus cernuus,Plantae,2023,,
+Alert,SLENRU,Selenothrips rubrocinctus,Insecta,2022,,
+Alert,SENBR,Senecio brasiliensis,Plantae,2023,,
+Alert,SENDE,Senecio deltoideus,Plantae,2026,,
+Alert,SOLMR,Solanum mauritianum,Plantae,2026,,
+Alert,SPZCR,Sporobolus cryptandrus,Plantae,2022,,
+Alert,SPZNE,Sporobolus neglectus,Plantae,2022,,
+Alert,SPZVA,Sporobolus vaginiflorus,Plantae,2022,,
+Alert,TCMLSL,Trachymela sloanei,Insecta,2024,,
+Alert,TRCDAF,Trichoderma afroharzianum,Fungi,2022,,
+Alert,VAIAU,Vallisneria australis,Plantae,2023,,
+Alert,VSD000,Vascular streak dieback agent,Fungi,2024,,
+Alert,XYLOCH,Xylotrechus chinensis,Insecta,2018,,
+Alert (formerly),ACRRU,Acer rufinerve,Plantae,2017,,2019
+Alert (formerly),ACIZJA,Acizzia jamatonica,Insecta,2004,,2006
+Alert (formerly),AGRLGT,Agrilus auroguttatus,Insecta,2013,,2017
+Alert (formerly),AGRLBL,Agrilus bilineatus,Insecta,2018,,2019
+Alert (formerly),AGRLFL,Agrilus fleischeri,Insecta,2018,,2019
+Alert (formerly),AGRLMA,Agrilus mali,Insecta,2020,,2024
+Alert (formerly),GAJPU,Aizoon pubescens,Plantae,2015,,2018
+Alert (formerly),AKEQI,Akebia quinata,Plantae,2008,,2012
+Alert (formerly),ALEDDI,Aleurodicus dispersus,Insecta,2000,,2006
+Alert (formerly),LECOFL,Aleurodicus floccissimus,Insecta,1998,,2003
+Alert (formerly),ALTRTR,Aleurothrixus trachoides,Insecta,2015,,2018
+Alert (formerly),CCRSV0,Alphapartitivirus cerasi,Viruses and viroids,1997,,2001
+Alert (formerly),ALRPH,Alternanthera philoxeroides,Plantae,2007,,2012
+Alert (formerly),ALRSE,Alternanthera sessilis,Plantae,2019,,2020
+Alert (formerly),ALTEAC,Alternaria alternata f. sp. citri,Fungi,1998,,2001
+Alert (formerly),AMAPA,Amaranthus palmeri,Plantae,2014,,2020
+Alert (formerly),APRCLE,Aproceros leucopoda,Insecta,2011,,2015
+Alert (formerly),AJASE,Araujia sericifera,Plantae,2008,,2012
+Alert (formerly),ARBOKA,Arboridia kakogawana,Insecta,2020,,2024
+Alert (formerly),ARTPC,Artemisia princeps,Plantae,2021,,2024
+Alert (formerly),ATHERE,Atherigona reversura,Insecta,2022,,2026
+Alert (formerly),AULSYA,Aulacaspis yasumatsui,Insecta,2001,,2008
+Alert (formerly),PUCCPS,Austropuccinia psidii,Fungi,1998,,2003
+Alert (formerly),BACSP,Baccharis spicata,Plantae,2017,,2019
+Alert (formerly),GRIDAV,Badnavirus decoloratiovitis,Viruses and viroids,2018,,2022
+Alert (formerly),PHYVV0,Begomovirus capsicumhuastecoense,Viruses and viroids,2000,,2001
+Alert (formerly),PEPGMV,Begomovirus capsicummusivi,Viruses and viroids,2000,,2001
+Alert (formerly),WMCSV0,Begomovirus citrulli,Viruses and viroids,2000,,2007
+Alert (formerly),TGMV00,Begomovirus solanumaureimusivi,Viruses and viroids,2000,,2001
+Alert (formerly),TOLCND,Begomovirus solanumdelhiense,Viruses and viroids,2015,,2022
+Alert (formerly),TLCRV0,Begomovirus solanumflavi,Viruses and viroids,2000,,2001
+Alert (formerly),TOYVSV,Begomovirus solanumflavusvenae,Viruses and viroids,2000,,2001
+Alert (formerly),THV000,Begomovirus solanumhavanaense,Viruses and viroids,1998,,2001
+Alert (formerly),TOLCSI,Begomovirus solanumsinaloaense,Viruses and viroids,2000,,2001
+Alert (formerly),TOMOTV,Begomovirus solanumtainoense,Viruses and viroids,1998,,2001
+Alert (formerly),PYMV00,Begomovirus tuberosi,Viruses and viroids,2000,,2003
+Alert (formerly),RSNV00,Benyvirus oryzae,Viruses and viroids,1997,,2002
+Alert (formerly),BIDSU,Bidens subalternans,Plantae,2017,,2020
+Alert (formerly),BLISIN,Blissus insularis,Insecta,2022,,2026
+Alert (formerly),BRNPA,Broussonetia papyrifera,Plantae,2016,,2019
+Alert (formerly),CCPSFU,Cacopsylla fulguralis,Insecta,2002,,2004
+Alert (formerly),CACTCA,Cactoblastis cactorum,Insecta,2003,,2006
+Alert (formerly),CLLLRU,Callidiellum rufipenne,Insecta,1999,,2004
+Alert (formerly),CAOPFL,Callopistria floridensis,Insecta,1998,,2001
+Alert (formerly),CYLDBU,Calonectria pseudonaviculata,Fungi,2004,,2008
+Alert (formerly),LITHOD,Cameraria ohridella,Insecta,1996,,2001
+Alert (formerly),ARSEPH,'Candidatus Arsenophonus phytopathogenicus',Bacteria,2012,,2016
+Alert (formerly),PHYPAU,'Candidatus Phytoplasma australiense',Bacteria,1998,,2004
+Alert (formerly),POTLV0,Carlavirus latensolani,Viruses and viroids,1999,,2003
+Alert (formerly),CCHLO,Cenchrus longispinus,Plantae,2015,,2018
+Alert (formerly),PESSA,Cenchrus setaceus,Plantae,2009,,2012
+Alert (formerly),CERAFC,Ceratocystis ficicola,Fungi,2022,,2025
+Alert (formerly),CERPCE,Ceroplastes ceriferus,Insecta,2002,,2005
+Alert (formerly),PNSTV0,Cheravirus pruni,Viruses and viroids,1998,,2000
+Alert (formerly),HELIVI,Chloridea virescens,Insecta,2023,,2024
+Alert (formerly),CHRBFE,Chrysobothris femorata,Insecta,2019,,2021
+Alert (formerly),CHRXER,Chrysodeixis eriosoma,Insecta,2000,,2007
+Alert (formerly),CISV00,Citrus seed-borne virus,Viruses and viroids,1999,,2001
+Alert (formerly),CORBNE,Clavibacter nebraskensis,Bacteria,2025,,2026
+Alert (formerly),CLAVAF,Claviceps africana,Fungi,1997,,2006
+Alert (formerly),COLSPH,Coleosporium phellodendri,Fungi,1999,,2002
+Alert (formerly),CONTPS,Contarinia pseudotsugae,Insecta,2016,,2019
+Alert (formerly),CRWSR,Cornus sericea,Plantae,2008,,2012
+Alert (formerly),CRTHAR,Corythucha arcuata,Insecta,2001,,2007
+Alert (formerly),ABYV00,Crinivirus abutilonis,Viruses and viroids,1999,,2000
+Alert (formerly),LCV000,Crinivirus lactucachlorosi,Viruses and viroids,1997,,2001
+Alert (formerly),CTNRST,Ctenarytaina spatulata,Insecta,2005,,2008
+Alert (formerly),CORBPO,Curtobacterium poinsettiae,Bacteria,2017,,2021
+Alert (formerly),DPHNPE,Cydalima perspectalis,Insecta,2007,,2011
+Alert (formerly),VALSCE,Cytospora ceratosperma,Fungi,2004,,2008
+Alert (formerly),DASYVA,Dasineura oxycoccana,Insecta,1999,,2001
+Alert (formerly),DPBL00,Date palm brittle leaf agent,Viruses and viroids,2003,,2006
+Alert (formerly),SENMI,Delairea odorata,Plantae,2009,,2012
+Alert (formerly),DENCVA,Dendroctonus valens,Insecta,2019,,2022
+Alert (formerly),DENDSC,Dendrolimus spectabilis,Insecta,1999,,2004
+Alert (formerly),DIOCFR,Diocalandra frumenti,Insecta,2003,,2011
+Alert (formerly),DIPCML,Diplocarpon coronariae,Fungi,2013,,2017
+Alert (formerly),DISCDE,Discula destructiva,Fungi,2003,,2007
+Alert (formerly),RAFFQU,Dryadomyces quercivorus,Fungi,1999,,2008
+Alert (formerly),ECHTAM,Echinothrips americanus,Insecta,1995,,2000
+Alert (formerly),ELASLI,Elasmopalpus lignosellus,Insecta,2019,,2025
+Alert (formerly),WHPV00,Emaravirus tritici,Viruses and viroids,1997,,2002
+Alert (formerly),ENAPRU,Enaphalodes rufulus,Insecta,2008,,2013
+Alert (formerly),ERBVI,Eriochloa villosa,Plantae,2008,,2012
+Alert (formerly),ERWIPY,Erwinia pyrifoliae,Bacteria,1998,,2003
+Alert (formerly),EPHDV,Euphorbia davidii,Plantae,2021,,2024
+Alert (formerly),EPHHL,Euphorbia heterophylla,Plantae,2021,,2024
+Alert (formerly),PLTPPA,Euplatypus parallelus,Insecta,2021,,2025
+Alert (formerly),ETPLPA,Eutypella parasitica,Fungi,2005,,2008
+Alert (formerly),XYLBFO,Euwallacea fornicatus sensu lato,Insecta,2016,,2016
+Alert (formerly),BIKBA,Fallopia baldschuanica,Plantae,2007,,2012
+Alert (formerly),MRCV00,Fijivirus cuartoense,Viruses and viroids,1998,,2001
+Alert (formerly),FIORCO,Fiorinia phantasma,Insecta,2018,,2022
+Alert (formerly),WCHMV0,Furovirus chinense,Viruses and viroids,1999,,2001
+Alert (formerly),FUSAEW,Fusarium euwallaceae,Fungi,2016,,2016
+Alert (formerly),FUSAC4,Fusarium oxysporum f. sp. cubense Tropical race 4,Fungi,2023,,2024
+Alert (formerly),FUSALC,Fusarium oxysporum f. sp. lactucae,Fungi,2009,,2013
+Alert (formerly),GEOHMO,Geosmithia morbida,Fungi,2014,,2015
+Alert (formerly),GLYSBR,Glycaspis brimblecombei,Insecta,2002,,2006
+Alert (formerly),GRBAV0,Grablovirus vitis,Viruses and viroids,2015,,2022
+Alert (formerly),ECDYAU,Gymnandrosoma aurantianum,Insecta,2017,,2020
+Alert (formerly),HALYHA,Halyomorpha halys,Insecta,2008,,2013
+Alert (formerly),RAFFLA,Harringtonia lauricola,Fungi,2014,,2026
+Alert (formerly),HETEIR,Heterobasidion irregulare,Fungi,2013,,2015
+Alert (formerly),HETDEL,Heterodera elachista,Nematoda,2014,,2019
+Alert (formerly),HETDZE,Heterodera zeae,Nematoda,2012,,2015
+Alert (formerly),HYLLI,Hydrilla verticillata,Plantae,2009,,2012
+Alert (formerly),HYGPO,Hygrophila polysperma,Plantae,2010,,2012
+Alert (formerly),CHAAFR,Hymenoscyphus fraxineus,Fungi,2007,,2014
+Alert (formerly),IPAED,Impatiens edgeworthii,Plantae,2015,,2018
+Alert (formerly),LAMBFI,Lambdina fiscellaria,Insecta,2021,,2025
+Alert (formerly),LPCYIN,Leptocybe invasa,Insecta,2006,,2010
+Alert (formerly),LNSV00,Lettuce necrotic spot virus,Viruses and viroids,1999,,2002
+Alert (formerly),LISSOR,Lissorhoptrus oryzophilus,Insecta,2005,,2009
+Alert (formerly),LITYCR,Litylenchus crenatae,Nematoda,2019,2026,
+Alert (formerly),ERWIQU,Lonsdalea quercina,Bacteria,2005,,2007
+Alert (formerly),LYCMDE,Lycorma delicatula,Insecta,2015,,2016
+Alert (formerly),LYGULI,Lygus lineolaris,Insecta,1998,,2008
+Alert (formerly),CSSD00,Marafivirus citri,Viruses and viroids,2003,,2007
+Alert (formerly),MARCHE,Marchalina hellenica,Insecta,2006,,2008
+Alert (formerly),COPSCR,Megacopta cribraria,Insecta,2014,,2018
+Alert (formerly),MELMEU,Melampsora euphorbiae,Fungi,2008,,2012
+Alert (formerly),MELGET,Meloidogyne ethiopica,Nematoda,2017,,2023
+Alert (formerly),MELGLC,Meloidogyne luci,Nematoda,2011,,2023
+Alert (formerly),MCCTAB,Microcephalothrips abdominalis,Insecta,1998,,2001
+Alert (formerly),MCGVI,Microstegium vimineum,Plantae,2008,,2012
+Alert (formerly),MISSI,Miscanthus sinensis,Plantae,2011,,2018
+Alert (formerly),MSPSCB,Monosporascus cannonballus,Fungi,1999,,2001
+Alert (formerly),CARYPA,Myiopardalis pardalina,Insecta,2013,,2020
+Alert (formerly),MYPHE,Myriophyllum heterophyllum,Plantae,2009,,2012
+Alert (formerly),STDNE,Nassella neesiana,Plantae,2009,,2012
+Alert (formerly),STDTN,Nassella tenuissima,Plantae,2009,,2012
+Alert (formerly),STDTR,Nassella trichotoma,Plantae,2009,,2012
+Alert (formerly),NAUPXA,Naupactus xanthographus,Insecta,2018,,2020
+Alert (formerly),PRCCH,Neltuma chilensis,Plantae,2018,,2020
+Alert (formerly),PRCJG,Neltuma glandulosa,Plantae,2018,,2020
+Alert (formerly),PRCJV,Neltuma velutina,Plantae,2018,,2020
+Alert (formerly),MALLRA,Neocerambyx raddei,Insecta,2015,,2018
+Alert (formerly),NEODAB,Neodiprion abietis,Insecta,2017,,2021
+Alert (formerly),NHDTSA,Neohydatothrips samayunkur,Insecta,2001,,2005
+Alert (formerly),NECTMA,Neonectria neomacrospora,Fungi,2021,,2021
+Alert (formerly),PHLLAM,Neophysopella euvitis,Fungi,2002,,2007
+Alert (formerly),NEOTFO,Neotoxoptera formosana,Insecta,2000,,2005
+Alert (formerly),NYSIHU,Nysius huttoni,Insecta,2006,,2010
+Alert (formerly),OIDIPO,Oidium poinsettiae,Fungi,2002,,2004
+Alert (formerly),OLIGPA,Oligonychus perseae,Acari,2003,,2008
+Alert (formerly),OPHOKW,Ophiomyia kwansonis,Insecta,2013,,2016
+Alert (formerly),HEMELE,Orgyia leucostigma,Insecta,2020,,2021
+Alert (formerly),ZLCV00,Orthotospovirus cucurbichlorosis,Viruses and viroids,1999,,2003
+Alert (formerly),IYSV00,Orthotospovirus iridimaculaflavi,Viruses and viroids,1999,,2011
+Alert (formerly),CPTHBI,Paropsisterna bimaculata,Insecta,2010,,2014
+Alert (formerly),PEPMTV,Pepper mild tigré virus,Viruses and viroids,2000,,2001
+Alert (formerly),PEZTKE,Pezothrips kellyanus,Insecta,2004,,2006
+Alert (formerly),PHAEBR,Phaedon brassicae,Insecta,2006,,2010
+Alert (formerly),PHAKPA,Phakopsora pachyrhizi,Fungi,2005,,2009
+Alert (formerly),PHENGO,Phenacoccus gossypii,Insecta,1998,,2001
+Alert (formerly),PHOARE,Phoracantha recurva,Insecta,2003,,2006
+Alert (formerly),PRYCIS,Phyllonorycter issikii,Insecta,2003,,2004
+Alert (formerly),NAPOGY,Phytomyza gymnostoma,Insecta,2005,,2006
+Alert (formerly),PHYTAL,Phytophthora alni subsp. alni,Chromista,1995,,2001
+Alert (formerly),PHYTBM,Phytophthora boehmeriae,Chromista,1998,,2001
+Alert (formerly),PHYTPF,Phytophthora pinifolia,Chromista,2009,,2013
+Alert (formerly),PHYTUV,Phytophthora pluvialis,Chromista,2022,,2026
+Alert (formerly),PHYTQU,Phytophthora quercina,Chromista,2000,,2004
+Alert (formerly),PITOJU,Pityophthorus juglandis,Insecta,2014,,2015
+Alert (formerly),PLASOB,Plasmopara obducens,Chromista,2005,,2008
+Alert (formerly),PLAAFL,Platynota flavedana,Insecta,1998,,2002
+Alert (formerly),PLAAID,Platynota idaeusalis,Insecta,1998,,2002
+Alert (formerly),ACRECU,Plectosphaerella melonis,Fungi,1999,,2001
+Alert (formerly),POCZSH,Pochazia shantungensis,Insecta,2021,,2026
+Alert (formerly),TASVD0,Pospiviroid apicimpeditum,Viruses and viroids,2003,,2017
+Alert (formerly),HVX000,Potexvirus ecshostae,Viruses and viroids,2013,,2017
+Alert (formerly),PSACHI,Psacothea hilaris,Insecta,2008,,2012
+Alert (formerly),PSEYPE,Pseudacysta perseae,Insecta,2015,,2018
+Alert (formerly),IPSXRA,Pseudips mexicanus,Insecta,2024,,2026
+Alert (formerly),PSDMAX,Pseudomonas syringae pv. aesculi,Bacteria,2009,,2014
+Alert (formerly),PUCCDI,Puccinia distincta,Fungi,1998,,2000
+Alert (formerly),PUNCCH,Punctodera chalcoensis,Nematoda,2012,,2015
+Alert (formerly),RAOIIN,Raoiella indica,Acari,2006,,2010
+Alert (formerly),RESSCI,Resseliella citrifrugis,Insecta,2022,,2025
+Alert (formerly),CENRE,Rhaponticum repens,Plantae,2000,,2005
+Alert (formerly),RHIOAM,Rhizoecus americanus,Insecta,1998,,2002
+Alert (formerly),RHYCBI,Rhynchophorus bilineatus,Insecta,1999,,2000
+Alert (formerly),RHYCPH,Rhynchophorus phoenicis,Insecta,1999,,2000
+Alert (formerly),RHYCVU,Rhynchophorus vulneratus,Insecta,1999,,2000
+Alert (formerly),SAPETR,Saperda tridentata,Insecta,2019,,2021
+Alert (formerly),SRNPU,Sarracenia purpurea,Plantae,2021,,2024
+Alert (formerly),SCITPE,Scirtothrips perseae,Insecta,2003,,2007
+Alert (formerly),SCOLSH,Scolytus schevyrewi,Insecta,2005,,2008
+Alert (formerly),SCYPIN,Scyphophorus acupunctatus,Insecta,2002,,2006
+Alert (formerly),SERRUR,Serratia ureilytica,Bacteria,1999,,2002
+Alert (formerly),SEBPU,Sesbania punicea,Plantae,2008,,2012
+Alert (formerly),SINLSI,Singhiella simplex,Insecta,2014,,2018
+Alert (formerly),SIROTS,Sirococcus tsugae,Fungi,2015,,2019
+Alert (formerly),SOLCA,Solanum carolinense,Plantae,2020,,2022
+Alert (formerly),SOONE,Solidago nemoralis,Plantae,2004,,2012
+Alert (formerly),SSSV00,Soybean severe stunt virus,Viruses and viroids,1999,,2002
+Alert (formerly),SPIRKU,Spiroplasma kunkelii,Bacteria,2008,,2012
+Alert (formerly),SYLCV0,Squash yellow leaf curl virus,Viruses and viroids,1998,,2001
+Alert (formerly),STEPPY,Stephanitis pyrioides,Insecta,1998,,2002
+Alert (formerly),STEPTA,Stephanitis takeyai,Insecta,1998,,2004
+Alert (formerly),STRALO,Strauzia longipennis,Insecta,2011,,2019
+Alert (formerly),STRLU,Striga asiatica,Plantae,2000,,2000
+Alert (formerly),STRGE,Striga gesnerioides,Plantae,2000,,2000
+Alert (formerly),STRHE,Striga hermonthica,Plantae,2000,,2000
+Alert (formerly),CONIZU,Teratosphaeria zuluensis,Fungi,2003,,2006
+Alert (formerly),TETLPE,Tetraleurodes perseae,Insecta,2003,,2006
+Alert (formerly),THMCPE,Thaumastocoris peregrinus,Insecta,2012,,2015
+Alert (formerly),THEOJA,Thecodiplosis japonensis,Insecta,1999,,2004
+Alert (formerly),THRIIM,Thrips imaginis,Insecta,2000,,2004
+Alert (formerly),THRIPV,Thrips parvispinus,Insecta,2000,,2001
+Alert (formerly),THRISE,Thrips setosus,Insecta,2014,,2018
+Alert (formerly),TOBRFV,Tobamovirus fructirugosum,Viruses and viroids,2019,,2020
+Alert (formerly),TOMMV0,Tobamovirus maculatessellati,Viruses and viroids,2020,,2024
+Alert (formerly),TODLCV,Tomato dwarf leaf curl virus,Viruses and viroids,2000,,2001
+Alert (formerly),TOTV00,Torradovirus lycopersici,Viruses and viroids,2009,,2013
+Alert (formerly),TOUMPA,Toumeyella parvicornis,Insecta,2021,,2024
+Alert (formerly),TRIAAB,Trialeurodes abutiloneus,Insecta,1998,,2000
+Alert (formerly),TRIARI,Trialeurodes ricini,Insecta,2000,,2006
+Alert (formerly),TRTPO,Trianthema portulacastrum,Plantae,2021,,2023
+Alert (formerly),TPHSLA,Triphragmiopsis laricina,Fungi,1999,,2002
+Alert (formerly),VEEEN,Verbesina encelioides,Plantae,2008,,2012
+Alert (formerly),XANTAF,Xanthomonas arboricola pv. fragariae,Bacteria,2002,,2007
+Alert (formerly),XYLBGR,Xyleborus glabratus,Insecta,2014,,2026
+Alert (formerly),XYLSCO,Xylosandrus compactus,Insecta,2017,,2020
+Alert (formerly),XYLBCR,Xylosandrus crassiusculus,Insecta,2009,,2021
+Alert (formerly),XYLOPY,Xylotrechus pyrrhoderus,Insecta,2023,,2025
+Alert (formerly),ZAPRIN,Zaprionus indianus,Insecta,2016,,2020
+Alert (formerly),ZAPRTU,Zaprionus tuberculatus,Insecta,2016,,2020
+A1/A2 (formerly),ANARLI,Anarsia lineatella,Insecta,1988,,1999
+A1/A2 (formerly),APCF00,Apple chat fruit agent,Viruses and viroids,1975,,1984
+A1/A2 (formerly),COCHHE,Bipolaris maydis,Fungi,1975,,1981
+A1/A2 (formerly),COCHCA,Bipolaris zeicola,Fungi,1975,,1999
+A1/A2 (formerly),PHOMEF,Boeremia foveata,Fungi,1975,,1999
+A1/A2 (formerly),TORTPR,Cacoecimorpha pronubana,Insecta,1975,,2026
+A1/A2 (formerly),PHIAGR,Cadophora gregata,Fungi,1988,,1999
+A1/A2 (formerly),PHYPPR,'Candidatus Phytoplasma prunorum',Bacteria,1981,,1999
+A1/A2 (formerly),BCTV00,Curtovirus betae,Viruses and viroids,1975,,1984
+A1/A2 (formerly),DIAPPC,Diaporthe caulivora,Fungi,1988,,1992
+A1/A2 (formerly),DIAPPH,Diaporthe phaseolorum,Fungi,1988,,1992
+A1/A2 (formerly),DIAPPS,Diaporthe sojae,Fungi,1988,,1992
+A1/A2 (formerly),DITYDE,Ditylenchus destructor,Nematoda,1975,,1984
+A1/A2 (formerly),HYPOMA,Entoleuca mammata,Fungi,1975,,1984
+A1/A2 (formerly),EPIOIO,Epichoristodes acerbella,Insecta,1975,,1999
+A1/A2 (formerly),EPIXSI,Epitrix similaris,Insecta,2010,,2016
+A1/A2 (formerly),ERISLA,Eriosoma lanigerum,Insecta,1975,,1984
+A1/A2 (formerly),LASPMO,Grapholita molesta,Insecta,1988,,1999
+A1/A2 (formerly),LEPGWA,Grosmannia wageneri,Fungi,1991,,2026
+A1/A2 (formerly),GYMNSH,Gymnosporangium shiraianum,Fungi,1975,,1997
+A1/A2 (formerly),HAMALO,Hamaspora longissima,Fungi,1975,,1999
+A1/A2 (formerly),BSMV00,Hordeivirus hordei,Viruses and viroids,1975,,1999
+A1/A2 (formerly),HYLRRU,Hylurgopinus rufipes,Insecta,1975,,1987
+A1/A2 (formerly),HYPHCU,Hyphantria cunea,Insecta,1975,,1999
+A1/A2 (formerly),APMV00,Ilarvirus ApMV,Viruses and viroids,1981,,2004
+A1/A2 (formerly),SNSV00,Ilarvirus SNSV,Viruses and viroids,1981,,2004
+A1/A2 (formerly),IPSXAM,Ips amitinus,Insecta,1975,,1996
+A1/A2 (formerly),LSYAM,Lysichiton americanus,Plantae,2005,,2009
+A1/A2 (formerly),MYCOLN,Mycosphaerella linicola,Fungi,1975,,1999
+A1/A2 (formerly),CLRV00,Nepovirus avii,Viruses and viroids,1981,,2004
+A1/A2 (formerly),CERAPC,Ophiostoma piceae,Fungi,1975,,1991
+A1/A2 (formerly),CERAUL,Ophiostoma ulmi,Fungi,1975,,1991
+A1/A2 (formerly),PRABMY,Parabemisia myricae,Insecta,1986,,1999
+A1/A2 (formerly),PHOASE,Phoracantha semipunctata,Insecta,1975,,1999
+A1/A2 (formerly),PHTOOP,Phthorimaea operculella,Insecta,1975,,1991
+A1/A2 (formerly),PHYTIN,Phytophthora infestans,Chromista,1984,,1987
+A1/A2 (formerly),PHYTMS,Phytophthora sojae,Chromista,1988,,1999
+A1/A2 (formerly),PHAIGR,Pseudocercospora griseola,Fungi,1975,,1999
+A1/A2 (formerly),PSECCO,Pseudococcus comstocki,Insecta,1975,,1988
+A1/A2 (formerly),PSDMPI,Pseudomonas syringae pv. pisi,Bacteria,1975,,1999
+A1/A2 (formerly),PUCCPZ,Puccinia pelargonii-zonalis,Fungi,1975,,1999
+A1/A2 (formerly),RHAGCO,Rhagoletis completa,Insecta,1975,,1996
+A1/A2 (formerly),AGRBRH,Rhizobium rhizogenes,Bacteria,1978,,1984
+A1/A2 (formerly),DIARCH,Rhopalomyia chrysanthemi,Insecta,1975,,1984
+A1/A2 (formerly),CRNRM0,Robigovirus necroavii,Viruses and viroids,1975,,1999
+A1/A2 (formerly),ROW000,Rose wilt agent,Viruses and viroids,1975,,1984
+A1/A2 (formerly),SCOLMU,Scolytus multistriatus,Insecta,1975,,1989
+A1/A2 (formerly),SCOLSC,Scolytus scolytus,Insecta,1975,,1989
+A1/A2 (formerly),STLCV0,Strawberry latent C virus,Viruses and viroids,1977,,2026
+A1/A2 (formerly),SYWB00,Strawberry witches' broom phytoplasma,Bacteria,1977,,2004
+A1/A2 (formerly),TILLCO,Tilletia controversa,Fungi,1975,,1999
+A1/A2 (formerly),UNASYA,Unaspis yanonensis,Insecta,1988,,1999
+A1/A2 (formerly),UROMTV,Uromyces transversalis,Fungi,1975,,1999
+A1/A2 (formerly),XANTDF,Xanthomonas axonopodis pv. dieffenbachiae,Bacteria,1993,2004,2018
+A1/A2 (formerly),XANTAV,Xanthomonas axonopodis pv. vesicatoria (no longer in use),Bacteria,1984,,2015
+A1/A2 (formerly),XANTCM,Xanthomonas euvesicatoria pv. citrumelonis,Bacteria,1993,,2016
+A1/A2 (formerly),XANTHY,Xanthomonas hyacinthi,Bacteria,1975,,1984
+A1/A2 (formerly),XANTPO,Xanthomonas populi,Bacteria,1975,,1999

@@ -6,6 +6,7 @@ import { statSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { ServerResponse } from "node:http";
 import { handleClaude } from "./worker/claude";
+import { Counter, handlePulse, memoryKV } from "./worker/pulse";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -23,30 +24,40 @@ const SIZES = {
   __CORE_BYTES__: bytes(fileURLToPath(new URL("public/graph/core.json", import.meta.url))),
 };
 
-/** /api/claude in local development, from the same code as the live site's Worker (worker/claude.ts). The key is
- *  the ANTHROPIC_API_KEY environment variable: it stays in this Node process and never reaches the browser.
- *  `pnpm dev` uses it when it is set (STOWAWAY_SITE_KEY=0 turns it off); `vite preview`, which the browser tests
- *  run against, only with STOWAWAY_SITE_KEY=1, so tests never spend a real key. */
-function siteClaude(): Plugin {
+/** /api/claude and /api/pulse in local development, from the same code as the live site's Worker (worker/claude.ts,
+ *  worker/pulse.ts). The key is the ANTHROPIC_API_KEY environment variable: it stays in this Node process and never
+ *  reaches the browser. `pnpm dev` uses it when it is set (STOWAWAY_SITE_KEY=0 turns it off); `vite preview`, which
+ *  the browser tests run against, only with STOWAWAY_SITE_KEY=1, so tests never spend a real key. KV is a store in
+ *  this process's memory: the pulse starts at zeros and the cache of answers empty each time the server starts. */
+function siteRoutes(): Plugin {
   let preview = false;
+  const kv = memoryKV();
+  const pulse = new Counter();
+  const later = (work: Promise<unknown>) => void work.catch(() => {});
   const key = () => (preview && process.env.STOWAWAY_SITE_KEY !== "1") || (!preview && process.env.STOWAWAY_SITE_KEY === "0") ? undefined : process.env.ANTHROPIC_API_KEY;
   const handle: Connect.NextHandleFunction = (req, res: ServerResponse, next) => {
-    if (!req.url?.startsWith("/api/claude")) return next();
+    const path = req.url?.split("?")[0];
+    if (path !== "/api/claude" && path !== "/api/pulse") return next();
     void (async () => {
       const chunks: Buffer[] = [];
       for await (const c of req) chunks.push(c as Buffer);
       const headers = new Headers();
       for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
       const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
-      const r = await handleClaude(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers, body }), { ANTHROPIC_API_KEY: key() });
+      const request = new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers, body });
+      const r =
+        path === "/api/pulse"
+          ? await handlePulse(request, { PULSE: kv }, { waitUntil: later, counter: pulse })
+          : await handleClaude(request, { ANTHROPIC_API_KEY: key(), PULSE: kv }, { waitUntil: later, count: (c) => pulse.add(kv, c, later) });
       res.statusCode = r.status;
       r.headers.forEach((v, k) => res.setHeader(k, v));
       res.end(await r.text());
     })().catch(next);
   };
   return {
-    name: "stowaway-site-claude",
-    // the route always answers, as the live Worker does; without a key it says Claude isn't set up (503)
+    name: "stowaway-site-routes",
+    // the routes always answer, as the live Worker does: the pulse with zeros at first; Claude, without a key, says
+    // it isn't set up (503)
     configureServer(server) {
       server.middlewares.use(handle);
     },
@@ -59,7 +70,7 @@ function siteClaude(): Plugin {
 
 // The MCP server is built from the same sources with `vite build --ssr`; it needs none of the site's files.
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), siteClaude()],
+  plugins: [react(), siteRoutes()],
   define: SIZES,
   worker: { format: "es" },
   server: { fs: { allow: [root] } },

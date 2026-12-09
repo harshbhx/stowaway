@@ -38,7 +38,7 @@ A capsule's routes load the first time you pick its year, and only once, even wh
 
 ## Proof that it matches
 
-`apps/web/src/engine/parity.test.ts` rebuilds the browser graph under Node and runs fourteen queries against it. Each must return exactly the rows that `data/stowaway.rl` returns for the same `.cypher` file (recorded by `pipeline/tests/make_fixtures.py`). It also checks that a what-if leaves no sighting behind and that the console refuses writes.
+`apps/web/src/engine/parity.test.ts` rebuilds the browser graph under Node and runs fifteen cases over nine queries against it. Each must return exactly the rows that `data/stowaway.rl` returns for the same `.cypher` file (recorded by `pipeline/tests/make_fixtures.py`). It also checks that a what-if leaves no sighting behind and that the console refuses writes.
 
 ## Speed
 
@@ -52,9 +52,9 @@ Measured in headless Chrome on a laptop-class machine:
 
 The landing page starts the worker immediately, so the graph is usually ready by the time you open the watch list.
 
-## Nothing leaves the tab
+## What leaves the tab
 
-The site makes no request to any server but its own: the fonts are served from the site, there is no analytics script, and every query runs in the worker. The one exception is Claude: when a visitor asks Claude, on the Ask page or in Ask Pip, the question and the compact results of its tools go to Anthropic through the site's one server route, `/api/claude`, which keeps no record (or straight to `api.anthropic.com` with the visitor's own key). See [Agents and MCP](/docs/agents#the-sites-key). End-to-end tests open each page in a real browser and fail on any console error ([`apps/web/e2e/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/e2e)).
+The site makes no request to any server but its own: the fonts are served from the site, there is no analytics script, and every query runs in the worker. The records and everything a visitor does stay in the tab, with two exceptions. When a place's list is opened, on the overview or the watch list, the site counts which place it was, through its route `/api/pulse`: anonymously, at most once a day per place in a browser, and not at all if the browser sends Global Privacy Control or Do Not Track. Only the place id and the counts are kept, by week, in Cloudflare KV; no IP, cookie or id. And when a visitor asks Claude, on the Ask page or in Ask Pip, the question and the compact results of its tools go to Anthropic through the site's route `/api/claude`, which logs nothing; questions asked on the site's key and Claude's answers are cached for 7 days, so a repeat is answered at once. With the visitor's own key they go straight to `api.anthropic.com`, past the site and its cache. See [Agents and MCP](/docs/agents#the-sites-key). End-to-end tests open each page in a real browser and fail on any console error ([`apps/web/e2e/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/e2e)).
 
 ## Tested in a real browser
 

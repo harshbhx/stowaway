@@ -234,7 +234,7 @@ export function Ask() {
           <VStack gap={3}>
             {site?.available && <Switch label="Use my own Anthropic key" value={ownKey} onChange={setOwnKey} size="sm" />}
             {siteOn ? (
-              <Text type="supporting" color="secondary">Claude runs on the site's Anthropic key: nothing to set up. Your question and the compact results of the tools it calls go to Anthropic through the site's one server route, which keeps no record of them. The graph and every tool stay in this tab.</Text>
+              <Text type="supporting" color="secondary">Claude runs on the site's Anthropic key: nothing to set up. Your question and the compact results of the tools it calls go to Anthropic through the site's server route, which logs nothing. Questions and Claude's answers are cached for 7 days, so a repeat is answered at once. The graph and every tool stay in this tab.</Text>
             ) : (
               <>
                 <TextInput label="Anthropic API key" type="password" value={key} onChange={(v) => setKey(v)} placeholder="sk-ant-…" autoComplete="off" hasSpellCheck={false} width="100%" status={key && !keyOk ? { type: "error", message: "Anthropic keys start with sk-ant-" } : undefined} />

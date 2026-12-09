@@ -28,6 +28,7 @@ import { engine } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
 import { the } from "../lib/names";
 import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
+import { countList } from "../lib/pulse";
 import { sharePath } from "../lib/share-page";
 import { AppPage } from "../ui/app/AppPage";
 import { CountryMap } from "../ui/CountryMap";
@@ -149,6 +150,11 @@ export function Dashboard() {
   /** the places the listed species would ride in from, heaviest first (the same routes the start page's globe draws) */
   const fromNames = q.routes.slice(0, 3).map((r) => places?.find((p) => p.id === r.from)?.name).filter((n): n is string => !!n).map(the);
   const mine = short.filter((s) => s.place_id === id);
+  // the site's pulse counts this place's list once it is on screen (lib/pulse.ts: anonymous, once a day per place)
+  const onScreen = target != null && !!shown?.length;
+  useEffect(() => {
+    if (onScreen && target) countList(target.id);
+  }, [onScreen, target]);
 
   const share = async () => {
     if (id == null) return;

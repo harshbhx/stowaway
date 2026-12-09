@@ -1,4 +1,4 @@
-"""stowaway verify | build | evaluate | robustness | forecasts | export | all | gbif"""
+"""stowaway verify | validate | build | evaluate | robustness | forecasts | export | all | gbif"""
 from __future__ import annotations
 
 import argparse
@@ -10,11 +10,19 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["verify", "build", "evaluate", "robustness", "forecasts", "export", "all", "gbif"])
+    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "forecasts", "export", "all", "gbif"])
+    ap.add_argument("--fetch", action="store_true", help="validate: download the official lists again into data/external/ first")
     a = ap.parse_args()
     if a.step == "verify":   # committed files only: no download, no rebuild
         from .verify import main as verify
         verify()
+    if a.step == "validate":  # exploratory, after the registered test: committed files only, unless --fetch
+        if a.fetch:
+            from .official import fetch
+            fetch()
+        from .validate import run as validate
+        validate()
+        return
     from . import data
     t0 = time.time()
     d = data.load()

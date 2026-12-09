@@ -1,4 +1,4 @@
-// The site's one server route (worker/claude.ts): it adds the site's key, sends the site's own prompt and
+// The site's server route for Claude (worker/claude.ts): it adds the site's key, sends the site's own prompt and
 // tools, and refuses everything else. Anthropic is replaced by a stub here; no key is real.
 import { describe, expect, it } from "vitest";
 import { handleClaude, MAX_MESSAGES, SITE_MODELS } from "../../worker/claude";

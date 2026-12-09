@@ -43,7 +43,8 @@ export interface ShortlistItem {
 export interface ShortlistStore {
   list(): ShortlistItem[];
   add(item: ShortlistItem): ShortlistItem[];
-  remove(species_id: number, place_id: number): ShortlistItem[];
+  /** without as_of, every year of that species at that place goes */
+  remove(species_id: number, place_id: number, as_of?: number): ShortlistItem[];
 }
 
 export interface ToolContext {
@@ -68,6 +69,9 @@ export interface ToolDef {
 }
 
 export class ToolError extends Error {}
+
+/** How many of a species' most recently recorded places queries/route_chains.cypher starts from. */
+const SOURCES = 40;
 
 export const CAPSULES = [1980, 1990, 2000, 2010, TODAY] as const;
 export const GROUPS = ["insects", "plants", "other"] as const;
@@ -237,6 +241,59 @@ export const READ_TOOLS: ToolDef[] = [
             subregion: x.subregion,
             score: Number(x.score.toFixed(3)),
             rides_in_from: [...x.via].sort((a, b) => b.q - a.q).slice(0, 3).map((v) => ({ place: v.place, route_q: Number(v.q.toFixed(3)), recorded_there_since: v.since })),
+          })),
+        },
+        queries,
+      };
+    },
+  },
+  {
+    name: "how_it_could_get_here",
+    kind: "read",
+    title: "Trace the routes",
+    description:
+      "How the routes connect a species to a place: the strongest chains of up to three ROUTE hops from places the species is already recorded in to the place, each hop with its route strength, ranked by the product of the strengths. A description of the route graph, not a forecast: the back-test found that places on such chains do not predict where a species goes. Use it for questions like 'How could the brown marmorated stink bug reach Spain?'. as_of picks the graph, as in watch_list.",
+    input_schema: {
+      type: "object",
+      properties: {
+        species_id: { type: "integer" },
+        place_id: { type: "integer", description: "the place the chains end in" },
+        as_of: { type: "integer", enum: [...CAPSULES] },
+        limit: { type: "integer", description: "how many chains, at most 10 (default 5)" },
+      },
+      required: ["species_id", "place_id"],
+    },
+    async run(input, { host }) {
+      const queries: TraceQuery[] = [];
+      const taxon = int(input, "species_id");
+      const place = int(input, "place_id");
+      const year = asOf(input);
+      await host.routes(year);
+      const path = await q<{ id: number; year: number }>(host, "species_path", { id: taxon }, queries);
+      const known = path.rows.filter((x) => x.year <= year);
+      const here = known.find((x) => x.id === place);
+      const r = await q<{ places: string[]; ids: number[]; qs: number[]; hops: number; score: number }>(host, "route_chains", { taxon, place, asOf: year, sources: SOURCES, limit: limit(input, 5, 10) }, queries);
+      const win = await capsule(host, year, queries);
+      return {
+        output: {
+          species_id: taxon,
+          place_id: place,
+          as_of: year,
+          routes_learned_from: [win.routesFrom, win.routesUntil],
+          recorded_in_places: known.length,
+          started_from_places: Math.min(known.length - (here ? 1 : 0), SOURCES),
+          already_recorded_in_place: here ? here.year : null,
+          note: "How the routes connect, a description of the route graph. It is not a forecast that the species will travel this way.",
+          chains: r.rows.map((c, i) => ({
+            rank: i + 1,
+            from: c.places[0],
+            from_place_id: c.ids[0],
+            places: c.places,
+            place_ids: c.ids,
+            hops: c.qs.map((v, k) => ({ from: c.places[k], to: c.places[k + 1], route_q: Number(v.toFixed(4)) })),
+            n_hops: c.hops,
+            direct: c.hops === 1,
+            score: Number(c.score.toPrecision(3)),
           })),
         },
         queries,

@@ -40,3 +40,24 @@ export function wordFor(question: string): WordKey | null {
 export function explainPrompt(question: string, page: string): string {
   return `In plain words, for someone new to STOWAWAY, answer this: ${question}\n\nThey are on the page "${page}". Answer in at most four short sentences. Look something up only if a number or a name is needed, and never invent one.`;
 }
+
+/** Everyday words that have nothing STOWAWAY-specific to explain. Asking a model what "the" means would cost money
+    and say nothing; a word in lib/words.ts is answered from there first (wordFor), and the rest of these here. */
+const PLAIN = new Set(
+  ("a an the and or but nor so yet if then than as of at by for in into on onto to from with without within about over under up down out off " +
+    "is am are was were be been being do does did has have had it its this that these those there here he she they them we you i me my our your " +
+    "not no yes what which who whom whose when where why how all any each some such very can could will would shall should may might must " +
+    "one two also just only more most much many other another same own too").split(" "),
+);
+
+/** The one word a question is about, when the question is just "What does "<word>" mean?" about an everyday word. */
+export function plainWord(question: string): string | null {
+  const quoted = /["“”']([^"“”']+)["“”']/.exec(question)?.[1] ?? question.replace(/^\s*(what\s+(does|is|are)|explain|define)\s+/i, "").replace(/\s+mean\??\s*$/i, "");
+  const w = quoted.toLowerCase().replace(/[^a-z\s'-]/g, "").trim();
+  return w && !/\s/.test(w) && PLAIN.has(w) ? w : null;
+}
+
+/** Pip's answer for an everyday word: said plainly, and no model is asked. */
+export function plainAnswer(word: string): string {
+  return `**"${word}"** is an everyday word, with nothing special about it on this site. Select a word STOWAWAY uses, like route, score or watch list, and I'll explain it.`;
+}

@@ -2,13 +2,13 @@
 
 Two things live here.
 
-**The STOWAWAY MCP server** gives any MCP client the same 13 tools as the site's agent (watch lists, route evidence, what arrived, a what-if inside one Relate transaction, a shortlist, CSV export). Build it with `pnpm build:mcp`, then use `stowaway.mcp.json` (Claude Desktop, Cursor) or `claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"` (Claude Code). The code is `apps/web/src/mcp/`; setup and the tool table are in the docs' [Agents](https://stowaway.byharsh.cv/docs/agents) page.
+**The STOWAWAY MCP server** gives any MCP client the same 14 tools as the site's agent (watch lists, route evidence, what arrived, a what-if inside one Relate transaction, a shortlist, CSV export). Build it with `pnpm build:mcp`, then use `stowaway.mcp.json` (Claude Desktop, Cursor) or `claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"` (Claude Code). The code is `apps/web/src/mcp/`; setup and the tool table are in the docs' [Agents](https://stowaway.byharsh.cv/docs/agents) page.
 
 **A blind forecasting test**: agents forecast from a **sealed capsule** over Relate's own MCP server, write each forecast into a shared ledger, and get graded against what really happened. Keep it apart from the STOWAWAY server, which holds today's graph.
 
 | File | What |
 | --- | --- |
-| `stowaway.mcp.json` | The STOWAWAY MCP server (13 tools on today's graph and the sealed past graphs) |
+| `stowaway.mcp.json` | The STOWAWAY MCP server (14 tools on today's graph and the sealed past graphs) |
 | `mcp.json` | Two MCP servers: the 2000 capsule, read-only (tools: `get_schema`, `read_cypher`), and the writable ledger `results/ledger.rl` (adds `write_cypher`) |
 | `PROMPT.md` | The forecaster brief: five places, ten picks each, six checked query recipes |
 | `check_recipes.py` | Runs every recipe on the capsule and checks the capsule holds no record after 2000 |

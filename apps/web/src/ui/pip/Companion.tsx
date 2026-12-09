@@ -93,6 +93,28 @@ function AskSelection() {
   );
 }
 
+/** The keyboard route to Ask Pip: Alt+Shift+A asks about the words selected on the page, or opens the drawer when none are. */
+const SHORTCUT = "Alt+Shift+A";
+function useShortcut() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === "KeyA") {
+        e.preventDefault();
+        const p = picked();
+        if (p) {
+          pip.explain(`What does "${p.text}" mean?`);
+          window.getSelection()?.removeAllRanges();
+        } else pip.open();
+      } else if (e.key === "Escape" && pip.get().line && !pip.get().open) {
+        // the bubble can be sent away without a mouse
+        pip.hush();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+}
+
 /** On a phone, Pip steps aside while the visitor scrolls down to read, and comes back when they scroll up. */
 function useTucked(): boolean {
   const [tucked, setTucked] = useState(false);
@@ -124,6 +146,7 @@ export function Companion() {
   const ring = useTween(opening == null ? 100 : opening * 100);
   const [shown, setShown] = useState(false);
   const tucked = useTucked();
+  useShortcut();
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // a page says what it is for once per visit, a moment after it opens; a tip follows if the visitor lingers
@@ -159,7 +182,7 @@ export function Companion() {
           </div>
         )}
         {on ? (
-          <button type="button" className={`pip-launch${busy ? " is-busy" : ""}${opening != null ? " is-opening" : ""}`} style={opening != null ? ({ "--p": ring / 100 } as CSSProperties) : undefined} aria-label="Ask Pip what something means" aria-expanded={open} onClick={() => (open ? pip.close() : pip.open())}>
+          <button type="button" className={`pip-launch${busy ? " is-busy" : ""}${opening != null ? " is-opening" : ""}`} style={opening != null ? ({ "--p": ring / 100 } as CSSProperties) : undefined} aria-label="Ask Pip what something means" aria-keyshortcuts={SHORTCUT} title={`Ask Pip (${SHORTCUT})`} aria-expanded={open} onClick={() => (open ? pip.close() : pip.open())}>
             <Pip mood={line?.mood ?? mood} size={56} follow className={busy ? "pip-alive pip-busy" : "pip-alive"} />
           </button>
         ) : (

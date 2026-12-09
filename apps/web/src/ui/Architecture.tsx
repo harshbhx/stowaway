@@ -47,7 +47,7 @@ export function Architecture() {
         <Box x={452} y={372} title="results/" sub="scorecard, sealed forecast" />
 
         <Box x={884} y={52} title="This site" sub="Relate WASM in a worker" tone="out" />
-        <Box x={884} y={146} title="Ask STOWAWAY" sub="13 tools; planner or Claude" tone="out" />
+        <Box x={884} y={146} title="Ask STOWAWAY" sub="14 tools; planner or Claude" tone="out" />
         <Box x={884} y={262} title="MCP server" sub="Claude Code, Desktop, Cursor" tone="out" />
         <Box x={884} y={372} title="Relate CLI and MCP" sub="read-only, on a capsule" tone="out" />
 

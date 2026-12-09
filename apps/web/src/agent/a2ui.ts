@@ -9,7 +9,7 @@
 // plain text. A binding that doesn't resolve, or points at the wrong tool's result, drops that one component.
 //
 // Claude asks for components in its final message, in a fenced ```a2ui block (UI_NOTE, below); the built-in planner
-// builds the same message from its own steps (surfaceFor). The 13 tools are unchanged.
+// builds the same message from its own steps (surfaceFor).
 import type { Step } from "./steps";
 import type { TraceQuery } from "./tools";
 
@@ -33,6 +33,8 @@ export interface ListSpecies {
 export interface ListOut { place_id: number; as_of: number; group: string; routes_learned_from: [number, number]; set_aside_already_recorded_in_country_per_gbif?: number; species: ListSpecies[] }
 export interface NextPlace { rank: number; place_id: number; name: string; subregion: string; score: number; rides_in_from: { place: string; route_q: number; recorded_there_since: number }[] }
 export interface NextOut { species_id: number; as_of: number; places: NextPlace[] }
+export interface Chain { rank: number; from: string; from_place_id: number; places: string[]; place_ids: number[]; hops: { from: string; to: string; route_q: number }[]; n_hops: number; direct: boolean; score: number }
+export interface ChainsOut { species_id: number; place_id: number; as_of: number; routes_learned_from: [number, number]; recorded_in_places: number; started_from_places: number; already_recorded_in_place: number | null; note: string; chains: Chain[] }
 export interface RouteRow { from: string; from_place_id: number; group: string; route_q: number; species_moved: number; species_eligible: number }
 export interface EvidenceOut { place_id: number; as_of: number; learning_decade: [number, number]; routes: RouteRow[] }
 export interface ArrivedOut { place_id: number; as_of: number; window: [number, number]; checked: number; arrived: { species_id: number; first_recorded: number }[] }
@@ -76,6 +78,7 @@ export function pointer(root: unknown, path: string): unknown {
 export type Resolved =
   | { id: string; kind: "WatchList"; call: string; list: ListOut; limit: number; highlight: number | null; outcomes: { arrived: Record<number, number>; window: [number, number] } | null; title: string | null }
   | { id: string; kind: "RouteGraph"; call: string; list: ListOut; title: string | null }
+  | { id: string; kind: "RouteChains"; call: string; out: ChainsOut; species: Named | null; title: string | null }
   | { id: string; kind: "SpeciesMap"; call: string; out: NextOut; species: Named | null; title: string | null }
   | { id: string; kind: "RouteBars"; call: string; out: EvidenceOut; group: string | null; title: string | null }
   | { id: string; kind: "BarChart"; call: string; label: string; value: string; rows: { label: string; value: number }[]; query: string; params: Record<string, unknown>; title: string | null }
@@ -89,6 +92,7 @@ const PROPS: Record<string, Record<string, "bind" | "bind?" | "int?" | "text" | 
   WatchList: { rows: "bind", limit: "int?", highlight: "bind?", outcomes: "bind?", title: "text?" },
   RouteGraph: { rows: "bind", title: "text?" },
   SpeciesMap: { places: "bind", species: "bind?", title: "text?" },
+  RouteChains: { chains: "bind", species: "bind?", title: "text?" },
   BarChart: { rows: "bind", label: "text", value: "text", title: "text?" },
   WhatIf: { result: "bind", species: "bind?", title: "text?" },
   StatRow: { stats: "stats", title: "text?" },
@@ -147,6 +151,15 @@ function resolve(c: Record<string, unknown>, model: DataModel): Resolved | null 
       if (!b || !Array.isArray(b.value) || !b.value.length || !b.value.every((p) => isObj(p) && Number.isInteger(p.place_id) && typeof p.name === "string" && typeof p.score === "number")) return null;
       const s = c.species ? bound(model, c.species as Binding) : null;
       return { id, kind: "SpeciesMap", call: b.call, out: { ...(b.data.output as NextOut), places: b.value as NextPlace[] }, species: s ? named(s.value) : null, title };
+    }
+    case "RouteChains": {
+      const b = bound(model, c.chains as Binding, "how_it_could_get_here");
+      const chainOk = (x: unknown) =>
+        isObj(x) && Number.isInteger(x.rank) && Array.isArray(x.places) && x.places.length >= 2 && x.places.every((n) => typeof n === "string") && Array.isArray(x.hops) && x.hops.length === x.places.length - 1 &&
+        x.hops.every((h) => isObj(h) && typeof h.route_q === "number") && typeof x.score === "number" && typeof x.direct === "boolean";
+      if (!b || !Array.isArray(b.value) || !b.value.length || !b.value.every(chainOk)) return null;
+      const s = c.species ? bound(model, c.species as Binding) : null;
+      return { id, kind: "RouteChains", call: b.call, out: { ...(b.data.output as ChainsOut), chains: b.value as Chain[] }, species: s ? named(s.value) : null, title };
     }
     case "BarChart": {
       const b = bound(model, c.rows as Binding);
@@ -302,6 +315,9 @@ export function surfaceFor(steps: Step[]): Record<string, unknown> | null {
     } else if (s.tool === "where_next" && Array.isArray(o.places) && o.places.length) {
       const sp = asked && (asked.output as { matches: { species_id: number }[] }).matches[0].species_id === o.species_id ? { species: at(callIdOf(asked), "/output/matches/0") } : {};
       components.push({ id, component: "SpeciesMap", places: at(call, "/output/places"), ...sp });
+    } else if (s.tool === "how_it_could_get_here" && Array.isArray(o.chains) && o.chains.length) {
+      const sp = asked && (asked.output as { matches: { species_id: number }[] }).matches[0].species_id === o.species_id ? { species: at(callIdOf(asked), "/output/matches/0") } : {};
+      components.push({ id, component: "RouteChains", chains: at(call, "/output/chains"), ...sp });
     } else if (s.tool === "route_evidence" && Array.isArray(o.routes) && o.routes.length) {
       components.push({ id, component: "BarChart", rows: at(call, "/output/routes"), label: "from", value: "route_q" });
     } else if (s.tool === "what_if" && "before" in o && "after" in o) {
@@ -326,6 +342,7 @@ Components are a flat list with ids; "root" is a Column of child ids, or one com
 - WatchList {rows, limit?, highlight?, outcomes?}: a watch_list's /output/species; highlight binds a species_id (e.g. a find_species /output/matches/0/species_id); outcomes binds a what_arrived /output/arrived for the same place and year.
 - RouteGraph {rows}: the same rows, drawn as the graph behind the list.
 - SpeciesMap {places, species?}: a where_next's /output/places; species binds a find_species match.
+- RouteChains {chains, species?}: a how_it_could_get_here's /output/chains, drawn as chains of places with each hop's strength; species binds a find_species match. Describes how the routes connect, never a forecast.
 - BarChart {rows, label, value, title?}: rows of objects, label and value naming their fields, e.g. a route_evidence's /output/routes with label "from" and value "route_q", or a run_cypher's /output/rows.
 - WhatIf {result, species?}: a what_if's /output.
 - StatRow {stats: [{label, value}]}: each value a binding to a number, or {"@count": path} to count a list.

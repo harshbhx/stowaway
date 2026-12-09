@@ -1,0 +1,3243 @@
+{
+ "note": "Exploratory and post-hoc: defined after the registered test. Numpy twin; same top 100 as Relate.",
+ "years": [
+  1990,
+  2000
+ ],
+ "seed": 20261209,
+ "bootstrap": 10000,
+ "beyond": {
+  "places": {
+   "1990": 30,
+   "2000": 30
+  },
+  "k": {
+   "100": {
+    "years": {
+     "1990": {
+      "obvious": {
+       "picks": 673,
+       "hits": 58,
+       "per100": 8.618127786032689
+      },
+      "graphOnly": {
+       "picks": 2327,
+       "hits": 187,
+       "per100": 8.036097980232059
+      },
+      "neighbourOnly": {
+       "picks": 2327,
+       "hits": 60,
+       "per100": 2.578427159432746
+      },
+      "graphAll": {
+       "picks": 3000,
+       "hits": 245,
+       "per100": 8.166666666666666
+      },
+      "neighbourAll": {
+       "picks": 3000,
+       "hits": 118,
+       "per100": 3.933333333333333
+      },
+      "ci": {
+       "obvious": {
+        "ci": [
+         6.195828187182654,
+         11.11111111111111
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnly": {
+        "ci": [
+         5.913202052926768,
+         10.376227998169792
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourOnly": {
+        "ci": [
+         1.686848605494643,
+         3.573122257801548
+        ],
+        "bootOk": 1.0
+       },
+       "graphAll": {
+        "ci": [
+         6.333333333333333,
+         10.2
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourAll": {
+        "ci": [
+         2.8,
+         5.166666666666667
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnlyMinusNeighbourOnly": {
+        "ci": [
+         3.337695876433157,
+         7.856292407566006
+        ]
+       }
+      },
+      "perPlace": [
+       {
+        "id": 256,
+        "name": "United States of America",
+        "obvious": {
+         "picks": 7,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 93,
+         "hits": 5
+        },
+        "neighbourOnly": {
+         "picks": 93,
+         "hits": 0
+        }
+       },
+       {
+        "id": 20,
+        "name": "Australia",
+        "obvious": {
+         "picks": 35,
+         "hits": 5
+        },
+        "graphOnly": {
+         "picks": 65,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 65,
+         "hits": 2
+        }
+       },
+       {
+        "id": 188,
+        "name": "New Zealand",
+        "obvious": {
+         "picks": 36,
+         "hits": 5
+        },
+        "graphOnly": {
+         "picks": 64,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 64,
+         "hits": 4
+        }
+       },
+       {
+        "id": 91,
+        "name": "United Kingdom",
+        "obvious": {
+         "picks": 33,
+         "hits": 5
+        },
+        "graphOnly": {
+         "picks": 67,
+         "hits": 5
+        },
+        "neighbourOnly": {
+         "picks": 67,
+         "hits": 1
+        }
+       },
+       {
+        "id": 25,
+        "name": "Belgium",
+        "obvious": {
+         "picks": 22,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 78,
+         "hits": 15
+        },
+        "neighbourOnly": {
+         "picks": 78,
+         "hits": 6
+        }
+       },
+       {
+        "id": 185,
+        "name": "Norway",
+        "obvious": {
+         "picks": 53,
+         "hits": 10
+        },
+        "graphOnly": {
+         "picks": 47,
+         "hits": 6
+        },
+        "neighbourOnly": {
+         "picks": 47,
+         "hits": 3
+        }
+       },
+       {
+        "id": 255,
+        "name": "Hawaii",
+        "obvious": {
+         "picks": 35,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 65,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 65,
+         "hits": 2
+        }
+       },
+       {
+        "id": 132,
+        "name": "Japan",
+        "obvious": {
+         "picks": 42,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 58,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 58,
+         "hits": 1
+        }
+       },
+       {
+        "id": 66,
+        "name": "Czech Republic",
+        "obvious": {
+         "picks": 8,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 92,
+         "hits": 12
+        },
+        "neighbourOnly": {
+         "picks": 92,
+         "hits": 4
+        }
+       },
+       {
+        "id": 67,
+        "name": "Germany",
+        "obvious": {
+         "picks": 11,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 89,
+         "hits": 11
+        },
+        "neighbourOnly": {
+         "picks": 89,
+         "hits": 0
+        }
+       },
+       {
+        "id": 273,
+        "name": "South Africa",
+        "obvious": {
+         "picks": 21,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 79,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 79,
+         "hits": 2
+        }
+       },
+       {
+        "id": 231,
+        "name": "Sweden",
+        "obvious": {
+         "picks": 33,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 67,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 67,
+         "hits": 1
+        }
+       },
+       {
+        "id": 48,
+        "name": "Canada",
+        "obvious": {
+         "picks": 20,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 80,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 80,
+         "hits": 0
+        }
+       },
+       {
+        "id": 121,
+        "name": "Ireland",
+        "obvious": {
+         "picks": 52,
+         "hits": 5
+        },
+        "graphOnly": {
+         "picks": 48,
+         "hits": 5
+        },
+        "neighbourOnly": {
+         "picks": 48,
+         "hits": 2
+        }
+       },
+       {
+        "id": 52,
+        "name": "China",
+        "obvious": {
+         "picks": 6,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 94,
+         "hits": 10
+        },
+        "neighbourOnly": {
+         "picks": 94,
+         "hits": 1
+        }
+       },
+       {
+        "id": 86,
+        "name": "France",
+        "obvious": {
+         "picks": 4,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 96,
+         "hits": 15
+        },
+        "neighbourOnly": {
+         "picks": 96,
+         "hits": 0
+        }
+       },
+       {
+        "id": 118,
+        "name": "India",
+        "obvious": {
+         "picks": 30,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 70,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 70,
+         "hits": 2
+        }
+       },
+       {
+        "id": 197,
+        "name": "Poland",
+        "obvious": {
+         "picks": 15,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 85,
+         "hits": 5
+        },
+        "neighbourOnly": {
+         "picks": 85,
+         "hits": 1
+        }
+       },
+       {
+        "id": 200,
+        "name": "Azores",
+        "obvious": {
+         "picks": 10,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 90,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 90,
+         "hits": 0
+        }
+       },
+       {
+        "id": 51,
+        "name": "Chile",
+        "obvious": {
+         "picks": 32,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 68,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 68,
+         "hits": 1
+        }
+       },
+       {
+        "id": 81,
+        "name": "Estonia",
+        "obvious": {
+         "picks": 24,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 76,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 76,
+         "hits": 3
+        }
+       },
+       {
+        "id": 229,
+        "name": "Slovakia",
+        "obvious": {
+         "picks": 36,
+         "hits": 3
+        },
+        "graphOnly": {
+         "picks": 64,
+         "hits": 7
+        },
+        "neighbourOnly": {
+         "picks": 64,
+         "hits": 6
+        }
+       },
+       {
+        "id": 115,
+        "name": "Hungary",
+        "obvious": {
+         "picks": 10,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 90,
+         "hits": 6
+        },
+        "neighbourOnly": {
+         "picks": 90,
+         "hits": 1
+        }
+       },
+       {
+        "id": 22,
+        "name": "Austria",
+        "obvious": {
+         "picks": 12,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 88,
+         "hits": 8
+        },
+        "neighbourOnly": {
+         "picks": 88,
+         "hits": 2
+        }
+       },
+       {
+        "id": 202,
+        "name": "Portugal",
+        "obvious": {
+         "picks": 22,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 78,
+         "hits": 16
+        },
+        "neighbourOnly": {
+         "picks": 78,
+         "hits": 4
+        }
+       },
+       {
+        "id": 70,
+        "name": "Denmark",
+        "obvious": {
+         "picks": 11,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 89,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 89,
+         "hits": 0
+        }
+       },
+       {
+        "id": 159,
+        "name": "Mexico",
+        "obvious": {
+         "picks": 15,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 85,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 85,
+         "hits": 1
+        }
+       },
+       {
+        "id": 126,
+        "name": "Italy",
+        "obvious": {
+         "picks": 8,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 92,
+         "hits": 21
+        },
+        "neighbourOnly": {
+         "picks": 92,
+         "hits": 0
+        }
+       },
+       {
+        "id": 248,
+        "name": "Taiwan",
+        "obvious": {
+         "picks": 18,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 82,
+         "hits": 8
+        },
+        "neighbourOnly": {
+         "picks": 82,
+         "hits": 7
+        }
+       },
+       {
+        "id": 251,
+        "name": "Ukraine",
+        "obvious": {
+         "picks": 12,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 88,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 88,
+         "hits": 3
+        }
+       }
+      ]
+     },
+     "2000": {
+      "obvious": {
+       "picks": 620,
+       "hits": 30,
+       "per100": 4.838709677419355
+      },
+      "graphOnly": {
+       "picks": 2380,
+       "hits": 136,
+       "per100": 5.714285714285714
+      },
+      "neighbourOnly": {
+       "picks": 2380,
+       "hits": 55,
+       "per100": 2.310924369747899
+      },
+      "graphAll": {
+       "picks": 3000,
+       "hits": 166,
+       "per100": 5.533333333333333
+      },
+      "neighbourAll": {
+       "picks": 3000,
+       "hits": 85,
+       "per100": 2.8333333333333335
+      },
+      "ci": {
+       "obvious": {
+        "ci": [
+         2.7153916279347814,
+         7.020231549601174
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnly": {
+        "ci": [
+         3.7550958752080894,
+         7.841630413717496
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourOnly": {
+        "ci": [
+         1.5295515219887306,
+         3.233940754561364
+        ],
+        "bootOk": 1.0
+       },
+       "graphAll": {
+        "ci": [
+         3.7333333333333334,
+         7.5
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourAll": {
+        "ci": [
+         1.9666666666666666,
+         3.8666666666666667
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnlyMinusNeighbourOnly": {
+        "ci": [
+         1.3668498434840157,
+         5.5970306296798835
+        ]
+       }
+      },
+      "perPlace": [
+       {
+        "id": 256,
+        "name": "United States of America",
+        "obvious": {
+         "picks": 18,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 82,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 82,
+         "hits": 0
+        }
+       },
+       {
+        "id": 20,
+        "name": "Australia",
+        "obvious": {
+         "picks": 24,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 76,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 76,
+         "hits": 1
+        }
+       },
+       {
+        "id": 188,
+        "name": "New Zealand",
+        "obvious": {
+         "picks": 36,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 64,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 64,
+         "hits": 1
+        }
+       },
+       {
+        "id": 91,
+        "name": "United Kingdom",
+        "obvious": {
+         "picks": 16,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 84,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 84,
+         "hits": 4
+        }
+       },
+       {
+        "id": 25,
+        "name": "Belgium",
+        "obvious": {
+         "picks": 25,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 75,
+         "hits": 7
+        },
+        "neighbourOnly": {
+         "picks": 75,
+         "hits": 2
+        }
+       },
+       {
+        "id": 185,
+        "name": "Norway",
+        "obvious": {
+         "picks": 46,
+         "hits": 6
+        },
+        "graphOnly": {
+         "picks": 54,
+         "hits": 5
+        },
+        "neighbourOnly": {
+         "picks": 54,
+         "hits": 5
+        }
+       },
+       {
+        "id": 255,
+        "name": "Hawaii",
+        "obvious": {
+         "picks": 19,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 81,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 81,
+         "hits": 3
+        }
+       },
+       {
+        "id": 132,
+        "name": "Japan",
+        "obvious": {
+         "picks": 38,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 62,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 62,
+         "hits": 1
+        }
+       },
+       {
+        "id": 67,
+        "name": "Germany",
+        "obvious": {
+         "picks": 11,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 89,
+         "hits": 13
+        },
+        "neighbourOnly": {
+         "picks": 89,
+         "hits": 0
+        }
+       },
+       {
+        "id": 66,
+        "name": "Czech Republic",
+        "obvious": {
+         "picks": 15,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 85,
+         "hits": 7
+        },
+        "neighbourOnly": {
+         "picks": 85,
+         "hits": 2
+        }
+       },
+       {
+        "id": 273,
+        "name": "South Africa",
+        "obvious": {
+         "picks": 25,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 75,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 75,
+         "hits": 5
+        }
+       },
+       {
+        "id": 231,
+        "name": "Sweden",
+        "obvious": {
+         "picks": 20,
+         "hits": 3
+        },
+        "graphOnly": {
+         "picks": 80,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 80,
+         "hits": 1
+        }
+       },
+       {
+        "id": 121,
+        "name": "Ireland",
+        "obvious": {
+         "picks": 58,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 42,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 42,
+         "hits": 2
+        }
+       },
+       {
+        "id": 48,
+        "name": "Canada",
+        "obvious": {
+         "picks": 12,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 88,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 88,
+         "hits": 0
+        }
+       },
+       {
+        "id": 86,
+        "name": "France",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 99,
+         "hits": 13
+        },
+        "neighbourOnly": {
+         "picks": 99,
+         "hits": 0
+        }
+       },
+       {
+        "id": 52,
+        "name": "China",
+        "obvious": {
+         "picks": 6,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 94,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 94,
+         "hits": 2
+        }
+       },
+       {
+        "id": 200,
+        "name": "Azores",
+        "obvious": {
+         "picks": 13,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 87,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 87,
+         "hits": 4
+        }
+       },
+       {
+        "id": 197,
+        "name": "Poland",
+        "obvious": {
+         "picks": 8,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 92,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 92,
+         "hits": 1
+        }
+       },
+       {
+        "id": 51,
+        "name": "Chile",
+        "obvious": {
+         "picks": 29,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 71,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 71,
+         "hits": 1
+        }
+       },
+       {
+        "id": 202,
+        "name": "Portugal",
+        "obvious": {
+         "picks": 12,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 88,
+         "hits": 13
+        },
+        "neighbourOnly": {
+         "picks": 88,
+         "hits": 2
+        }
+       },
+       {
+        "id": 118,
+        "name": "India",
+        "obvious": {
+         "picks": 31,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 69,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 69,
+         "hits": 1
+        }
+       },
+       {
+        "id": 126,
+        "name": "Italy",
+        "obvious": {
+         "picks": 2,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 98,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 98,
+         "hits": 2
+        }
+       },
+       {
+        "id": 22,
+        "name": "Austria",
+        "obvious": {
+         "picks": 11,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 89,
+         "hits": 6
+        },
+        "neighbourOnly": {
+         "picks": 89,
+         "hits": 0
+        }
+       },
+       {
+        "id": 229,
+        "name": "Slovakia",
+        "obvious": {
+         "picks": 40,
+         "hits": 3
+        },
+        "graphOnly": {
+         "picks": 60,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 60,
+         "hits": 0
+        }
+       },
+       {
+        "id": 81,
+        "name": "Estonia",
+        "obvious": {
+         "picks": 44,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 56,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 56,
+         "hits": 1
+        }
+       },
+       {
+        "id": 70,
+        "name": "Denmark",
+        "obvious": {
+         "picks": 7,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 93,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 93,
+         "hits": 2
+        }
+       },
+       {
+        "id": 115,
+        "name": "Hungary",
+        "obvious": {
+         "picks": 14,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 86,
+         "hits": 5
+        },
+        "neighbourOnly": {
+         "picks": 86,
+         "hits": 0
+        }
+       },
+       {
+        "id": 80,
+        "name": "Spain",
+        "obvious": {
+         "picks": 4,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 96,
+         "hits": 17
+        },
+        "neighbourOnly": {
+         "picks": 96,
+         "hits": 3
+        }
+       },
+       {
+        "id": 248,
+        "name": "Taiwan",
+        "obvious": {
+         "picks": 27,
+         "hits": 4
+        },
+        "graphOnly": {
+         "picks": 73,
+         "hits": 14
+        },
+        "neighbourOnly": {
+         "picks": 73,
+         "hits": 8
+        }
+       },
+       {
+        "id": 159,
+        "name": "Mexico",
+        "obvious": {
+         "picks": 8,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 92,
+         "hits": 6
+        },
+        "neighbourOnly": {
+         "picks": 92,
+         "hits": 1
+        }
+       }
+      ]
+     }
+    },
+    "pooled": {
+     "obvious": {
+      "picks": 1293,
+      "hits": 88,
+      "per100": 6.8058778035576175
+     },
+     "graphOnly": {
+      "picks": 4707,
+      "hits": 323,
+      "per100": 6.86212024644147
+     },
+     "neighbourOnly": {
+      "picks": 4707,
+      "hits": 115,
+      "per100": 2.4431697471850438
+     },
+     "graphAll": {
+      "picks": 6000,
+      "hits": 411,
+      "per100": 6.85
+     },
+     "neighbourAll": {
+      "picks": 6000,
+      "hits": 203,
+      "per100": 3.3833333333333333
+     },
+     "ci": {
+      "obvious": {
+       "ci": [
+        4.999917817225509,
+        8.613257373449645
+       ],
+       "bootOk": 1.0
+      },
+      "graphOnly": {
+       "ci": [
+        5.3496994862359974,
+        8.435824443645371
+       ],
+       "bootOk": 1.0
+      },
+      "neighbourOnly": {
+       "ci": [
+        1.8475994871609474,
+        3.117262406804889
+       ],
+       "bootOk": 1.0
+      },
+      "graphAll": {
+       "ci": [
+        5.483333333333333,
+        8.266666666666667
+       ],
+       "bootOk": 1.0
+      },
+      "neighbourAll": {
+       "ci": [
+        2.6333333333333333,
+        4.216666666666667
+       ],
+       "bootOk": 1.0
+      },
+      "graphOnlyMinusNeighbourOnly": {
+       "ci": [
+        2.877181625283146,
+        6.005333186609283
+       ]
+      }
+     }
+    }
+   },
+   "20": {
+    "years": {
+     "1990": {
+      "obvious": {
+       "picks": 92,
+       "hits": 14,
+       "per100": 15.217391304347826
+      },
+      "graphOnly": {
+       "picks": 508,
+       "hits": 67,
+       "per100": 13.188976377952756
+      },
+      "neighbourOnly": {
+       "picks": 508,
+       "hits": 17,
+       "per100": 3.3464566929133857
+      },
+      "graphAll": {
+       "picks": 600,
+       "hits": 81,
+       "per100": 13.5
+      },
+      "neighbourAll": {
+       "picks": 600,
+       "hits": 31,
+       "per100": 5.166666666666667
+      },
+      "ci": {
+       "obvious": {
+        "ci": [
+         8.620226177233965,
+         22.22222222222222
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnly": {
+        "ci": [
+         9.453731870820162,
+         17.23501175548589
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourOnly": {
+        "ci": [
+         1.8254654228018166,
+         5.063350511791388
+        ],
+        "bootOk": 1.0
+       },
+       "graphAll": {
+        "ci": [
+         10.166666666666666,
+         17.166666666666668
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourAll": {
+        "ci": [
+         3.3333333333333335,
+         7.333333333333333
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnlyMinusNeighbourOnly": {
+        "ci": [
+         5.447470817120623,
+         14.400040567951319
+        ]
+       }
+      },
+      "perPlace": [
+       {
+        "id": 256,
+        "name": "United States of America",
+        "obvious": {
+         "picks": 4,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 16,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 16,
+         "hits": 0
+        }
+       },
+       {
+        "id": 20,
+        "name": "Australia",
+        "obvious": {
+         "picks": 6,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 14,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 14,
+         "hits": 0
+        }
+       },
+       {
+        "id": 188,
+        "name": "New Zealand",
+        "obvious": {
+         "picks": 5,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 15,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 15,
+         "hits": 0
+        }
+       },
+       {
+        "id": 91,
+        "name": "United Kingdom",
+        "obvious": {
+         "picks": 4,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 16,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 16,
+         "hits": 0
+        }
+       },
+       {
+        "id": 25,
+        "name": "Belgium",
+        "obvious": {
+         "picks": 3,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 17,
+         "hits": 5
+        },
+        "neighbourOnly": {
+         "picks": 17,
+         "hits": 0
+        }
+       },
+       {
+        "id": 185,
+        "name": "Norway",
+        "obvious": {
+         "picks": 9,
+         "hits": 3
+        },
+        "graphOnly": {
+         "picks": 11,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 11,
+         "hits": 2
+        }
+       },
+       {
+        "id": 255,
+        "name": "Hawaii",
+        "obvious": {
+         "picks": 6,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 14,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 14,
+         "hits": 1
+        }
+       },
+       {
+        "id": 132,
+        "name": "Japan",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 1
+        }
+       },
+       {
+        "id": 66,
+        "name": "Czech Republic",
+        "obvious": {
+         "picks": 1,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 0
+        }
+       },
+       {
+        "id": 67,
+        "name": "Germany",
+        "obvious": {
+         "picks": 2,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 18,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 18,
+         "hits": 0
+        }
+       },
+       {
+        "id": 273,
+        "name": "South Africa",
+        "obvious": {
+         "picks": 5,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 15,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 15,
+         "hits": 1
+        }
+       },
+       {
+        "id": 231,
+        "name": "Sweden",
+        "obvious": {
+         "picks": 2,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 18,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 18,
+         "hits": 1
+        }
+       },
+       {
+        "id": 48,
+        "name": "Canada",
+        "obvious": {
+         "picks": 5,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 15,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 15,
+         "hits": 1
+        }
+       },
+       {
+        "id": 121,
+        "name": "Ireland",
+        "obvious": {
+         "picks": 7,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 13,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 13,
+         "hits": 0
+        }
+       },
+       {
+        "id": 52,
+        "name": "China",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 86,
+        "name": "France",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 6
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 0
+        }
+       },
+       {
+        "id": 118,
+        "name": "India",
+        "obvious": {
+         "picks": 9,
+         "hits": 2
+        },
+        "graphOnly": {
+         "picks": 11,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 11,
+         "hits": 1
+        }
+       },
+       {
+        "id": 197,
+        "name": "Poland",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 1
+        }
+       },
+       {
+        "id": 200,
+        "name": "Azores",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 51,
+        "name": "Chile",
+        "obvious": {
+         "picks": 6,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 14,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 14,
+         "hits": 0
+        }
+       },
+       {
+        "id": 81,
+        "name": "Estonia",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 1
+        }
+       },
+       {
+        "id": 229,
+        "name": "Slovakia",
+        "obvious": {
+         "picks": 9,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 11,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 11,
+         "hits": 0
+        }
+       },
+       {
+        "id": 115,
+        "name": "Hungary",
+        "obvious": {
+         "picks": 1,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 1
+        }
+       },
+       {
+        "id": 22,
+        "name": "Austria",
+        "obvious": {
+         "picks": 1,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 0
+        }
+       },
+       {
+        "id": 202,
+        "name": "Portugal",
+        "obvious": {
+         "picks": 2,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 18,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 18,
+         "hits": 0
+        }
+       },
+       {
+        "id": 70,
+        "name": "Denmark",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 159,
+        "name": "Mexico",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 126,
+        "name": "Italy",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 8
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 1
+        }
+       },
+       {
+        "id": 248,
+        "name": "Taiwan",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 3
+        }
+       },
+       {
+        "id": 251,
+        "name": "Ukraine",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 2
+        }
+       }
+      ]
+     },
+     "2000": {
+      "obvious": {
+       "picks": 94,
+       "hits": 5,
+       "per100": 5.319148936170213
+      },
+      "graphOnly": {
+       "picks": 506,
+       "hits": 31,
+       "per100": 6.126482213438735
+      },
+      "neighbourOnly": {
+       "picks": 506,
+       "hits": 16,
+       "per100": 3.1620553359683794
+      },
+      "graphAll": {
+       "picks": 600,
+       "hits": 36,
+       "per100": 6.0
+      },
+      "neighbourAll": {
+       "picks": 600,
+       "hits": 21,
+       "per100": 3.5
+      },
+      "ci": {
+       "obvious": {
+        "ci": [
+         1.2820512820512822,
+         10.81081081081081
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnly": {
+        "ci": [
+         3.9603960396039604,
+         8.55028051393484
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourOnly": {
+        "ci": [
+         1.734020675855936,
+         4.7817521393831175
+        ],
+        "bootOk": 1.0
+       },
+       "graphAll": {
+        "ci": [
+         4.0,
+         8.166666666666666
+        ],
+        "bootOk": 1.0
+       },
+       "neighbourAll": {
+        "ci": [
+         2.0,
+         5.166666666666667
+        ],
+        "bootOk": 1.0
+       },
+       "graphOnlyMinusNeighbourOnly": {
+        "ci": [
+         0.19801001839314386,
+         5.928937495812955
+        ]
+       }
+      },
+      "perPlace": [
+       {
+        "id": 256,
+        "name": "United States of America",
+        "obvious": {
+         "picks": 2,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 18,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 18,
+         "hits": 0
+        }
+       },
+       {
+        "id": 20,
+        "name": "Australia",
+        "obvious": {
+         "picks": 6,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 14,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 14,
+         "hits": 1
+        }
+       },
+       {
+        "id": 188,
+        "name": "New Zealand",
+        "obvious": {
+         "picks": 2,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 18,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 18,
+         "hits": 0
+        }
+       },
+       {
+        "id": 91,
+        "name": "United Kingdom",
+        "obvious": {
+         "picks": 4,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 16,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 16,
+         "hits": 2
+        }
+       },
+       {
+        "id": 25,
+        "name": "Belgium",
+        "obvious": {
+         "picks": 5,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 15,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 15,
+         "hits": 2
+        }
+       },
+       {
+        "id": 185,
+        "name": "Norway",
+        "obvious": {
+         "picks": 4,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 16,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 16,
+         "hits": 2
+        }
+       },
+       {
+        "id": 255,
+        "name": "Hawaii",
+        "obvious": {
+         "picks": 4,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 16,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 16,
+         "hits": 0
+        }
+       },
+       {
+        "id": 132,
+        "name": "Japan",
+        "obvious": {
+         "picks": 5,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 15,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 15,
+         "hits": 0
+        }
+       },
+       {
+        "id": 67,
+        "name": "Germany",
+        "obvious": {
+         "picks": 3,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 17,
+         "hits": 4
+        },
+        "neighbourOnly": {
+         "picks": 17,
+         "hits": 0
+        }
+       },
+       {
+        "id": 66,
+        "name": "Czech Republic",
+        "obvious": {
+         "picks": 3,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 17,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 17,
+         "hits": 0
+        }
+       },
+       {
+        "id": 273,
+        "name": "South Africa",
+        "obvious": {
+         "picks": 6,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 14,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 14,
+         "hits": 0
+        }
+       },
+       {
+        "id": 231,
+        "name": "Sweden",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 0
+        }
+       },
+       {
+        "id": 121,
+        "name": "Ireland",
+        "obvious": {
+         "picks": 9,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 11,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 11,
+         "hits": 1
+        }
+       },
+       {
+        "id": 48,
+        "name": "Canada",
+        "obvious": {
+         "picks": 5,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 15,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 15,
+         "hits": 0
+        }
+       },
+       {
+        "id": 86,
+        "name": "France",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 52,
+        "name": "China",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 200,
+        "name": "Azores",
+        "obvious": {
+         "picks": 1,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 1
+        }
+       },
+       {
+        "id": 197,
+        "name": "Poland",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 51,
+        "name": "Chile",
+        "obvious": {
+         "picks": 10,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 10,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 10,
+         "hits": 0
+        }
+       },
+       {
+        "id": 202,
+        "name": "Portugal",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 1
+        }
+       },
+       {
+        "id": 118,
+        "name": "India",
+        "obvious": {
+         "picks": 10,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 10,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 10,
+         "hits": 0
+        }
+       },
+       {
+        "id": 126,
+        "name": "Italy",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 1
+        }
+       },
+       {
+        "id": 22,
+        "name": "Austria",
+        "obvious": {
+         "picks": 2,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 18,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 18,
+         "hits": 0
+        }
+       },
+       {
+        "id": 229,
+        "name": "Slovakia",
+        "obvious": {
+         "picks": 2,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 18,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 18,
+         "hits": 0
+        }
+       },
+       {
+        "id": 81,
+        "name": "Estonia",
+        "obvious": {
+         "picks": 5,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 15,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 15,
+         "hits": 1
+        }
+       },
+       {
+        "id": 70,
+        "name": "Denmark",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 0
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       },
+       {
+        "id": 115,
+        "name": "Hungary",
+        "obvious": {
+         "picks": 3,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 17,
+         "hits": 1
+        },
+        "neighbourOnly": {
+         "picks": 17,
+         "hits": 1
+        }
+       },
+       {
+        "id": 80,
+        "name": "Spain",
+        "obvious": {
+         "picks": 1,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 3
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 1
+        }
+       },
+       {
+        "id": 248,
+        "name": "Taiwan",
+        "obvious": {
+         "picks": 1,
+         "hits": 1
+        },
+        "graphOnly": {
+         "picks": 19,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 19,
+         "hits": 2
+        }
+       },
+       {
+        "id": 159,
+        "name": "Mexico",
+        "obvious": {
+         "picks": 0,
+         "hits": 0
+        },
+        "graphOnly": {
+         "picks": 20,
+         "hits": 2
+        },
+        "neighbourOnly": {
+         "picks": 20,
+         "hits": 0
+        }
+       }
+      ]
+     }
+    },
+    "pooled": {
+     "obvious": {
+      "picks": 186,
+      "hits": 19,
+      "per100": 10.21505376344086
+     },
+     "graphOnly": {
+      "picks": 1014,
+      "hits": 98,
+      "per100": 9.664694280078896
+     },
+     "neighbourOnly": {
+      "picks": 1014,
+      "hits": 33,
+      "per100": 3.2544378698224854
+     },
+     "graphAll": {
+      "picks": 1200,
+      "hits": 117,
+      "per100": 9.75
+     },
+     "neighbourAll": {
+      "picks": 1200,
+      "hits": 52,
+      "per100": 4.333333333333333
+     },
+     "ci": {
+      "obvious": {
+       "ci": [
+        6.060253699788584,
+        15.0
+       ],
+       "bootOk": 1.0
+      },
+      "graphOnly": {
+       "ci": [
+        7.324162428692327,
+        12.190348320377176
+       ],
+       "bootOk": 1.0
+      },
+      "neighbourOnly": {
+       "ci": [
+        2.1904761904761907,
+        4.431633990822954
+       ],
+       "bootOk": 1.0
+      },
+      "graphAll": {
+       "ci": [
+        7.583333333333333,
+        12.083333333333334
+       ],
+       "bootOk": 1.0
+      },
+      "neighbourAll": {
+       "ci": [
+        3.0833333333333335,
+        5.75
+       ],
+       "bootOk": 1.0
+      },
+      "graphOnlyMinusNeighbourOnly": {
+       "ci": [
+        3.6432964230981195,
+        9.266839699965226
+       ]
+      }
+     }
+    }
+   }
+  },
+  "examples": [
+   {
+    "species": "Dorypteryx domestica",
+    "group": "Insects",
+    "place": "France",
+    "listYear": 1990,
+    "firstRecorded": 1998,
+    "graphRank": 1
+   },
+   {
+    "species": "Dorypteryx domestica",
+    "group": "Insects",
+    "place": "Hungary",
+    "listYear": 1990,
+    "firstRecorded": 1993,
+    "graphRank": 1
+   },
+   {
+    "species": "Corythucha ciliata",
+    "group": "Insects",
+    "place": "Portugal",
+    "listYear": 1990,
+    "firstRecorded": 1994,
+    "graphRank": 1
+   },
+   {
+    "species": "Oreochromis urolepis",
+    "group": "Fishes",
+    "place": "China",
+    "listYear": 1990,
+    "firstRecorded": 2000,
+    "graphRank": 2
+   },
+   {
+    "species": "Liposcelis brunnea",
+    "group": "Insects",
+    "place": "France",
+    "listYear": 1990,
+    "firstRecorded": 1998,
+    "graphRank": 2
+   },
+   {
+    "species": "Nematus tibialis",
+    "group": "Insects",
+    "place": "Italy",
+    "listYear": 1990,
+    "firstRecorded": 1995,
+    "graphRank": 2
+   },
+   {
+    "species": "Molothrus bonariensis",
+    "group": "Birds",
+    "place": "Mexico",
+    "listYear": 1990,
+    "firstRecorded": 1996,
+    "graphRank": 2
+   },
+   {
+    "species": "Melanoides tuberculata",
+    "group": "Molluscs",
+    "place": "Ukraine",
+    "listYear": 1990,
+    "firstRecorded": 2000,
+    "graphRank": 2
+   },
+   {
+    "species": "Diabrotica virgifera virgifera",
+    "group": "Insects",
+    "place": "Czech Republic",
+    "listYear": 2000,
+    "firstRecorded": 2002,
+    "graphRank": 2
+   },
+   {
+    "species": "Phyllonorycter issikii",
+    "group": "Insects",
+    "place": "Estonia",
+    "listYear": 2000,
+    "firstRecorded": 2003,
+    "graphRank": 2
+   },
+   {
+    "species": "Melopsittacus undulatus",
+    "group": "Birds",
+    "place": "Mexico",
+    "listYear": 2000,
+    "firstRecorded": 2007,
+    "graphRank": 2
+   },
+   {
+    "species": "Ectopsocus meridionalis",
+    "group": "Insects",
+    "place": "Austria",
+    "listYear": 1990,
+    "firstRecorded": 1995,
+    "graphRank": 3
+   }
+  ],
+  "exampleCount": 98
+ },
+ "groups": {
+  "groups": [
+   "Insects",
+   "Fungi and oomycetes",
+   "Vascular plants",
+   "Mammals",
+   "Birds",
+   "Fishes",
+   "Molluscs",
+   "Crustaceans",
+   "Other aquatic animals and worms",
+   "Algae",
+   "Other"
+  ],
+  "years": {
+   "1990": {
+    "graphPicks": {
+     "Insects": 738,
+     "Fungi and oomycetes": 85,
+     "Vascular plants": 646,
+     "Mammals": 61,
+     "Birds": 389,
+     "Fishes": 621,
+     "Molluscs": 128,
+     "Crustaceans": 133,
+     "Other aquatic animals and worms": 85,
+     "Algae": 27,
+     "Other": 87
+    },
+    "graphHits": {
+     "Insects": 76,
+     "Fungi and oomycetes": 7,
+     "Vascular plants": 57,
+     "Mammals": 5,
+     "Birds": 39,
+     "Fishes": 26,
+     "Molluscs": 10,
+     "Crustaceans": 8,
+     "Other aquatic animals and worms": 11,
+     "Algae": 1,
+     "Other": 5
+    },
+    "neighbourPicks": {
+     "Insects": 212,
+     "Fungi and oomycetes": 13,
+     "Vascular plants": 2114,
+     "Mammals": 85,
+     "Birds": 174,
+     "Fishes": 219,
+     "Molluscs": 50,
+     "Crustaceans": 58,
+     "Other aquatic animals and worms": 38,
+     "Algae": 4,
+     "Other": 33
+    },
+    "neighbourHits": {
+     "Insects": 13,
+     "Fungi and oomycetes": 1,
+     "Vascular plants": 66,
+     "Mammals": 6,
+     "Birds": 10,
+     "Fishes": 6,
+     "Molluscs": 6,
+     "Crustaceans": 4,
+     "Other aquatic animals and worms": 3,
+     "Algae": 0,
+     "Other": 3
+    },
+    "arrivals": {
+     "Insects": 424,
+     "Fungi and oomycetes": 54,
+     "Vascular plants": 1338,
+     "Mammals": 12,
+     "Birds": 184,
+     "Fishes": 89,
+     "Molluscs": 57,
+     "Crustaceans": 92,
+     "Other aquatic animals and worms": 87,
+     "Algae": 37,
+     "Other": 39
+    },
+    "candidates": {
+     "Insects": 99321,
+     "Fungi and oomycetes": 16552,
+     "Vascular plants": 340220,
+     "Mammals": 3481,
+     "Birds": 20762,
+     "Fishes": 16697,
+     "Molluscs": 12555,
+     "Crustaceans": 12464,
+     "Other aquatic animals and worms": 16923,
+     "Algae": 4630,
+     "Other": 25076
+    }
+   },
+   "2000": {
+    "graphPicks": {
+     "Insects": 715,
+     "Fungi and oomycetes": 56,
+     "Vascular plants": 693,
+     "Mammals": 35,
+     "Birds": 710,
+     "Fishes": 370,
+     "Molluscs": 121,
+     "Crustaceans": 107,
+     "Other aquatic animals and worms": 58,
+     "Algae": 48,
+     "Other": 87
+    },
+    "graphHits": {
+     "Insects": 52,
+     "Fungi and oomycetes": 1,
+     "Vascular plants": 30,
+     "Mammals": 1,
+     "Birds": 53,
+     "Fishes": 6,
+     "Molluscs": 5,
+     "Crustaceans": 12,
+     "Other aquatic animals and worms": 1,
+     "Algae": 1,
+     "Other": 4
+    },
+    "neighbourPicks": {
+     "Insects": 284,
+     "Fungi and oomycetes": 18,
+     "Vascular plants": 2032,
+     "Mammals": 81,
+     "Birds": 176,
+     "Fishes": 212,
+     "Molluscs": 49,
+     "Crustaceans": 67,
+     "Other aquatic animals and worms": 38,
+     "Algae": 8,
+     "Other": 35
+    },
+    "neighbourHits": {
+     "Insects": 14,
+     "Fungi and oomycetes": 0,
+     "Vascular plants": 43,
+     "Mammals": 5,
+     "Birds": 6,
+     "Fishes": 5,
+     "Molluscs": 3,
+     "Crustaceans": 5,
+     "Other aquatic animals and worms": 1,
+     "Algae": 0,
+     "Other": 3
+    },
+    "arrivals": {
+     "Insects": 443,
+     "Fungi and oomycetes": 57,
+     "Vascular plants": 1086,
+     "Mammals": 18,
+     "Birds": 179,
+     "Fishes": 58,
+     "Molluscs": 55,
+     "Crustaceans": 66,
+     "Other aquatic animals and worms": 84,
+     "Algae": 29,
+     "Other": 43
+    },
+    "candidates": {
+     "Insects": 114415,
+     "Fungi and oomycetes": 21555,
+     "Vascular plants": 359119,
+     "Mammals": 3623,
+     "Birds": 22978,
+     "Fishes": 19313,
+     "Molluscs": 14878,
+     "Crustaceans": 15518,
+     "Other aquatic animals and worms": 21276,
+     "Algae": 5699,
+     "Other": 31722
+    }
+   }
+  },
+  "pooled": {
+   "graphPicks": {
+    "Insects": 1453,
+    "Fungi and oomycetes": 141,
+    "Vascular plants": 1339,
+    "Mammals": 96,
+    "Birds": 1099,
+    "Fishes": 991,
+    "Molluscs": 249,
+    "Crustaceans": 240,
+    "Other aquatic animals and worms": 143,
+    "Algae": 75,
+    "Other": 174
+   },
+   "graphHits": {
+    "Insects": 128,
+    "Fungi and oomycetes": 8,
+    "Vascular plants": 87,
+    "Mammals": 6,
+    "Birds": 92,
+    "Fishes": 32,
+    "Molluscs": 15,
+    "Crustaceans": 20,
+    "Other aquatic animals and worms": 12,
+    "Algae": 2,
+    "Other": 9
+   },
+   "neighbourPicks": {
+    "Insects": 496,
+    "Fungi and oomycetes": 31,
+    "Vascular plants": 4146,
+    "Mammals": 166,
+    "Birds": 350,
+    "Fishes": 431,
+    "Molluscs": 99,
+    "Crustaceans": 125,
+    "Other aquatic animals and worms": 76,
+    "Algae": 12,
+    "Other": 68
+   },
+   "neighbourHits": {
+    "Insects": 27,
+    "Fungi and oomycetes": 1,
+    "Vascular plants": 109,
+    "Mammals": 11,
+    "Birds": 16,
+    "Fishes": 11,
+    "Molluscs": 9,
+    "Crustaceans": 9,
+    "Other aquatic animals and worms": 4,
+    "Algae": 0,
+    "Other": 6
+   },
+   "arrivals": {
+    "Insects": 867,
+    "Fungi and oomycetes": 111,
+    "Vascular plants": 2424,
+    "Mammals": 30,
+    "Birds": 363,
+    "Fishes": 147,
+    "Molluscs": 112,
+    "Crustaceans": 158,
+    "Other aquatic animals and worms": 171,
+    "Algae": 66,
+    "Other": 82
+   },
+   "candidates": {
+    "Insects": 213736,
+    "Fungi and oomycetes": 38107,
+    "Vascular plants": 699339,
+    "Mammals": 7104,
+    "Birds": 43740,
+    "Fishes": 36010,
+    "Molluscs": 27433,
+    "Crustaceans": 27982,
+    "Other aquatic animals and worms": 38199,
+    "Algae": 10329,
+    "Other": 56798
+   }
+  }
+ },
+ "groupsEurope": {
+  "groups": [
+   "Insects",
+   "Fungi and oomycetes",
+   "Vascular plants",
+   "Mammals",
+   "Birds",
+   "Fishes",
+   "Molluscs",
+   "Crustaceans",
+   "Other aquatic animals and worms",
+   "Algae",
+   "Other"
+  ],
+  "years": {
+   "1990": {
+    "graphPicks": {
+     "Insects": 589,
+     "Fungi and oomycetes": 53,
+     "Vascular plants": 245,
+     "Mammals": 42,
+     "Birds": 190,
+     "Fishes": 300,
+     "Molluscs": 79,
+     "Crustaceans": 72,
+     "Other aquatic animals and worms": 61,
+     "Algae": 17,
+     "Other": 52
+    },
+    "graphHits": {
+     "Insects": 72,
+     "Fungi and oomycetes": 4,
+     "Vascular plants": 32,
+     "Mammals": 5,
+     "Birds": 28,
+     "Fishes": 10,
+     "Molluscs": 6,
+     "Crustaceans": 7,
+     "Other aquatic animals and worms": 10,
+     "Algae": 1,
+     "Other": 4
+    },
+    "neighbourPicks": {
+     "Insects": 156,
+     "Fungi and oomycetes": 2,
+     "Vascular plants": 1219,
+     "Mammals": 50,
+     "Birds": 63,
+     "Fishes": 98,
+     "Molluscs": 25,
+     "Crustaceans": 37,
+     "Other aquatic animals and worms": 24,
+     "Algae": 1,
+     "Other": 25
+    },
+    "neighbourHits": {
+     "Insects": 10,
+     "Fungi and oomycetes": 0,
+     "Vascular plants": 37,
+     "Mammals": 6,
+     "Birds": 7,
+     "Fishes": 1,
+     "Molluscs": 2,
+     "Crustaceans": 4,
+     "Other aquatic animals and worms": 2,
+     "Algae": 0,
+     "Other": 3
+    },
+    "arrivals": {
+     "Insects": 332,
+     "Fungi and oomycetes": 37,
+     "Vascular plants": 720,
+     "Mammals": 9,
+     "Birds": 127,
+     "Fishes": 49,
+     "Molluscs": 42,
+     "Crustaceans": 74,
+     "Other aquatic animals and worms": 63,
+     "Algae": 31,
+     "Other": 20
+    },
+    "candidates": {
+     "Insects": 58052,
+     "Fungi and oomycetes": 9365,
+     "Vascular plants": 203590,
+     "Mammals": 2054,
+     "Birds": 12191,
+     "Fishes": 9894,
+     "Molluscs": 7307,
+     "Crustaceans": 7198,
+     "Other aquatic animals and worms": 9717,
+     "Algae": 2659,
+     "Other": 14265
+    }
+   },
+   "2000": {
+    "graphPicks": {
+     "Insects": 593,
+     "Fungi and oomycetes": 38,
+     "Vascular plants": 273,
+     "Mammals": 17,
+     "Birds": 375,
+     "Fishes": 168,
+     "Molluscs": 68,
+     "Crustaceans": 73,
+     "Other aquatic animals and worms": 27,
+     "Algae": 33,
+     "Other": 35
+    },
+    "graphHits": {
+     "Insects": 48,
+     "Fungi and oomycetes": 1,
+     "Vascular plants": 18,
+     "Mammals": 1,
+     "Birds": 34,
+     "Fishes": 4,
+     "Molluscs": 4,
+     "Crustaceans": 11,
+     "Other aquatic animals and worms": 1,
+     "Algae": 1,
+     "Other": 2
+    },
+    "neighbourPicks": {
+     "Insects": 214,
+     "Fungi and oomycetes": 4,
+     "Vascular plants": 1158,
+     "Mammals": 47,
+     "Birds": 60,
+     "Fishes": 93,
+     "Molluscs": 27,
+     "Crustaceans": 42,
+     "Other aquatic animals and worms": 26,
+     "Algae": 2,
+     "Other": 27
+    },
+    "neighbourHits": {
+     "Insects": 9,
+     "Fungi and oomycetes": 0,
+     "Vascular plants": 15,
+     "Mammals": 5,
+     "Birds": 4,
+     "Fishes": 5,
+     "Molluscs": 3,
+     "Crustaceans": 4,
+     "Other aquatic animals and worms": 0,
+     "Algae": 0,
+     "Other": 3
+    },
+    "arrivals": {
+     "Insects": 314,
+     "Fungi and oomycetes": 46,
+     "Vascular plants": 676,
+     "Mammals": 18,
+     "Birds": 117,
+     "Fishes": 43,
+     "Molluscs": 42,
+     "Crustaceans": 58,
+     "Other aquatic animals and worms": 67,
+     "Algae": 27,
+     "Other": 26
+    },
+    "candidates": {
+     "Insects": 66752,
+     "Fungi and oomycetes": 12206,
+     "Vascular plants": 215142,
+     "Mammals": 2141,
+     "Birds": 13500,
+     "Fishes": 11430,
+     "Molluscs": 8667,
+     "Crustaceans": 8989,
+     "Other aquatic animals and worms": 12188,
+     "Algae": 3261,
+     "Other": 18057
+    }
+   }
+  },
+  "pooled": {
+   "graphPicks": {
+    "Insects": 1182,
+    "Fungi and oomycetes": 91,
+    "Vascular plants": 518,
+    "Mammals": 59,
+    "Birds": 565,
+    "Fishes": 468,
+    "Molluscs": 147,
+    "Crustaceans": 145,
+    "Other aquatic animals and worms": 88,
+    "Algae": 50,
+    "Other": 87
+   },
+   "graphHits": {
+    "Insects": 120,
+    "Fungi and oomycetes": 5,
+    "Vascular plants": 50,
+    "Mammals": 6,
+    "Birds": 62,
+    "Fishes": 14,
+    "Molluscs": 10,
+    "Crustaceans": 18,
+    "Other aquatic animals and worms": 11,
+    "Algae": 2,
+    "Other": 6
+   },
+   "neighbourPicks": {
+    "Insects": 370,
+    "Fungi and oomycetes": 6,
+    "Vascular plants": 2377,
+    "Mammals": 97,
+    "Birds": 123,
+    "Fishes": 191,
+    "Molluscs": 52,
+    "Crustaceans": 79,
+    "Other aquatic animals and worms": 50,
+    "Algae": 3,
+    "Other": 52
+   },
+   "neighbourHits": {
+    "Insects": 19,
+    "Fungi and oomycetes": 0,
+    "Vascular plants": 52,
+    "Mammals": 11,
+    "Birds": 11,
+    "Fishes": 6,
+    "Molluscs": 5,
+    "Crustaceans": 8,
+    "Other aquatic animals and worms": 2,
+    "Algae": 0,
+    "Other": 6
+   },
+   "arrivals": {
+    "Insects": 646,
+    "Fungi and oomycetes": 83,
+    "Vascular plants": 1396,
+    "Mammals": 27,
+    "Birds": 244,
+    "Fishes": 92,
+    "Molluscs": 84,
+    "Crustaceans": 132,
+    "Other aquatic animals and worms": 130,
+    "Algae": 58,
+    "Other": 46
+   },
+   "candidates": {
+    "Insects": 124804,
+    "Fungi and oomycetes": 21571,
+    "Vascular plants": 418732,
+    "Mammals": 4195,
+    "Birds": 25691,
+    "Fishes": 21324,
+    "Molluscs": 15974,
+    "Crustaceans": 16187,
+    "Other aquatic animals and worms": 21905,
+    "Algae": 5920,
+    "Other": 32322
+   }
+  }
+ },
+ "today": {
+  "germany": {
+   "id": 67,
+   "top20": [
+    {
+     "species": "Scaphoideus titanus",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.443326
+    },
+    {
+     "species": "Acizzia jamatonica",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.400698
+    },
+    {
+     "species": "Mycosphaerella pini",
+     "group": "Fungi",
+     "fine": "Fungi and oomycetes",
+     "score": 0.233541
+    },
+    {
+     "species": "Paysandisia archon",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.214175
+    },
+    {
+     "species": "Platygaster robiniae",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.213047
+    },
+    {
+     "species": "Prociphilus fraxinifolii",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.165545
+    },
+    {
+     "species": "Vryburgia brevicruris",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.162396
+    },
+    {
+     "species": "Hyphantria cunea",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.155534
+    },
+    {
+     "species": "Stephanitis pyrioides",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.152457
+    },
+    {
+     "species": "Rapana venosa",
+     "group": "Molluscs",
+     "fine": "Molluscs",
+     "score": 0.151709
+    },
+    {
+     "species": "Drepanaphis acerifoliae",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.134344
+    },
+    {
+     "species": "Melanaphis bambusae",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.130779
+    },
+    {
+     "species": "Myzocallis walshii",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.129996
+    },
+    {
+     "species": "Daktulosphaira vitifoliae",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.129591
+    },
+    {
+     "species": "Acharia stimulea",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.127094
+    },
+    {
+     "species": "Callidiellum rufipennis",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.126532
+    },
+    {
+     "species": "Aleurocanthus spiniferus",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.123569
+    },
+    {
+     "species": "Phyllocnistis vitegenella",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.123444
+    },
+    {
+     "species": "Carpophilus pilosellus",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.116225
+    },
+    {
+     "species": "Pentarthrum huttoni",
+     "group": "Insects",
+     "fine": "Insects",
+     "score": 0.115503
+    }
+   ],
+   "top20Groups": {
+    "Insects": 18,
+    "Fungi and oomycetes": 1,
+    "Vascular plants": 0,
+    "Mammals": 0,
+    "Birds": 0,
+    "Fishes": 0,
+    "Molluscs": 1,
+    "Crustaceans": 0,
+    "Other aquatic animals and worms": 0,
+    "Algae": 0,
+    "Other": 0
+   }
+  },
+  "subregion": {
+   "name": "Europe",
+   "places": 55
+  },
+  "decades": {
+   "1994-2003": {
+    "germany": {
+     "Insects": 43,
+     "Fungi and oomycetes": 9,
+     "Vascular plants": 12,
+     "Mammals": 3,
+     "Birds": 41,
+     "Fishes": 9,
+     "Molluscs": 5,
+     "Crustaceans": 13,
+     "Other aquatic animals and worms": 5,
+     "Algae": 2,
+     "Other": 13
+    },
+    "germanyN": 155,
+    "subregion": {
+     "Insects": 926,
+     "Fungi and oomycetes": 179,
+     "Vascular plants": 1313,
+     "Mammals": 34,
+     "Birds": 320,
+     "Fishes": 126,
+     "Molluscs": 105,
+     "Crustaceans": 178,
+     "Other aquatic animals and worms": 156,
+     "Algae": 56,
+     "Other": 153
+    },
+    "subregionN": 3546
+   },
+   "2004-2013": {
+    "germany": {
+     "Insects": 29,
+     "Fungi and oomycetes": 3,
+     "Vascular plants": 10,
+     "Mammals": 0,
+     "Birds": 0,
+     "Fishes": 2,
+     "Molluscs": 1,
+     "Crustaceans": 18,
+     "Other aquatic animals and worms": 11,
+     "Algae": 3,
+     "Other": 7
+    },
+    "germanyN": 84,
+    "subregion": {
+     "Insects": 681,
+     "Fungi and oomycetes": 142,
+     "Vascular plants": 856,
+     "Mammals": 24,
+     "Birds": 120,
+     "Fishes": 111,
+     "Molluscs": 86,
+     "Crustaceans": 158,
+     "Other aquatic animals and worms": 160,
+     "Algae": 56,
+     "Other": 98
+    },
+    "subregionN": 2492
+   },
+   "2014-2023": {
+    "germany": {
+     "Insects": 0,
+     "Fungi and oomycetes": 1,
+     "Vascular plants": 1,
+     "Mammals": 0,
+     "Birds": 0,
+     "Fishes": 0,
+     "Molluscs": 3,
+     "Crustaceans": 5,
+     "Other aquatic animals and worms": 10,
+     "Algae": 4,
+     "Other": 1
+    },
+    "germanyN": 25,
+    "subregion": {
+     "Insects": 44,
+     "Fungi and oomycetes": 9,
+     "Vascular plants": 96,
+     "Mammals": 3,
+     "Birds": 10,
+     "Fishes": 39,
+     "Molluscs": 38,
+     "Crustaceans": 53,
+     "Other aquatic animals and worms": 59,
+     "Algae": 18,
+     "Other": 16
+    },
+    "subregionN": 385
+   }
+  },
+  "allLists": {
+   "picks": 5340,
+   "groups": {
+    "Insects": 1011,
+    "Fungi and oomycetes": 204,
+    "Vascular plants": 639,
+    "Mammals": 122,
+    "Birds": 1892,
+    "Fishes": 823,
+    "Molluscs": 118,
+    "Crustaceans": 185,
+    "Other aquatic animals and worms": 130,
+    "Algae": 21,
+    "Other": 195
+   }
+  },
+  "window": [
+   2014,
+   2023
+  ]
+ },
+ "seconds": 12.0
+}

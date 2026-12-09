@@ -1,0 +1,46 @@
+---
+title: Beyond the obvious
+description: What the graph adds over "already in the neighbouring countries", and whether the lists favour some groups of species.
+---
+
+<Callout type="info" title="Exploratory and post-hoc">
+Both checks on this page were defined after the registered test ran. They are not part of the pre-registration and change nothing in it: the test, its settings, `docs/PREREG.md` and every hashed file in `results/` are untouched.
+</Callout>
+
+They answer two questions a reviewer raised after reading Germany's top five: the species all have recent records in Germany (usually casual ones), which is not surprising because they are already established in the surrounding countries, and the algorithm seems to prefer plant pests.
+
+## Beyond the obvious
+
+The neighbour rule scores a species by how many places in the same world region already have it, which is "already established in the surrounding countries". In the registered back-test (the graph as known at the end of 1990 and of 2000, the 30 places with the most records, graded on first records in the next ten years) each place's top 100 is split into picks the neighbour rule's top 100 also holds (**obvious**) and picks it does not (**graph only**); the neighbour rule's own picks the graph lacks are **neighbour only**. Each cell is hits per 100 picks, with hits/picks:
+
+| Top 100 | 1990 | 2000 | Pooled | 95% interval (over places) |
+| --- | ---: | ---: | ---: | ---: |
+| Obvious | 8.6 (58/673) | 4.8 (30/620) | 6.8 (88/1,293) | 5.0 to 8.6 |
+| Graph only | 8.0 (187/2,327) | 5.7 (136/2,380) | 6.9 (323/4,707) | 5.3 to 8.4 |
+| Neighbour only | 2.6 (60/2,327) | 2.3 (55/2,380) | 2.4 (115/4,707) | 1.8 to 3.1 |
+
+| Top 20 | 1990 | 2000 | Pooled | 95% interval (over places) |
+| --- | ---: | ---: | ---: | ---: |
+| Obvious | 15.2 (14/92) | 5.3 (5/94) | 10.2 (19/186) | 6.1 to 15.0 |
+| Graph only | 13.2 (67/508) | 6.1 (31/506) | 9.7 (98/1,014) | 7.3 to 12.2 |
+| Neighbour only | 3.3 (17/508) | 3.2 (16/506) | 3.3 (33/1,014) | 2.2 to 4.4 |
+
+**What it says.** Most of the graph's picks, and 323 of its 411 hits, are not on the neighbour rule's list, and they do as well as the obvious ones; the neighbour rule's picks that the graph leaves out do far worse. The obvious part is small (about a fifth of the picks), so its rate is the least certain. The sample is 30 places in each of two years, 17 of them in Europe.
+
+Graph-only hits include the sycamore lace bug (*Corythucha ciliata*) on Portugal's 1990 list, recorded there in 1994; *Dorypteryx domestica* on Hungary's 1990 list, recorded in 1993; and the western corn rootworm (*Diabrotica virgifera virgifera*) in the Czech Republic, listed in 2000 and recorded in 2002.
+
+## Which groups the lists favour
+
+FirstRecords gives every species a taxonomic group, not whether it is a pest, so the data cannot tell a plant pest from any other insect, fungus or plant; the comparison is by group. Pooled over both test years:
+
+| Group | Graph top 100 | What arrived | Graph hits per 100 picks | Neighbour hits per 100 picks |
+| --- | ---: | ---: | ---: | ---: |
+| Insects | 24% | 19% | 8.8 | 5.4 |
+| Vascular plants | 22% | 53% | 6.5 | 2.6 |
+| Birds | 18% | 8% | 8.4 | 4.6 |
+| Fishes | 17% | 3% | 3.2 | 2.6 |
+| Fungi and oomycetes | 2% | 2% | 5.7 | 3.2 |
+
+The lists lean towards insects, birds and fishes and away from plants, which are over half of what arrives. In Europe the same: 35% insects and 15% plants in the picks, 22% and 48% in what arrived. Today, Germany's sealed top 20 is 18 insects, one fungus and one mollusc. First records in Germany in 2014 to 2023 number 25, mostly marine invertebrates and algae (one vascular plant, no insects); in Europe they are 11% insects and 25% plants. So in this data recent arrivals are not dominated by plant pests, and a decade that thin cannot confirm or refute the lists.
+
+Full tables, per-year splits and the sealed-list make-up: [`results/BEYOND.md`](https://github.com/harshbhx/stowaway/blob/main/results/BEYOND.md). Re-run with `stowaway beyond` (seconds, no download once the data is in `data/raw/`). The split adds back up to the registered numbers, and the run stops if it does not.

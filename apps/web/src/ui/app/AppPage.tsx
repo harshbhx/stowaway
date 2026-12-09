@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
+import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
@@ -88,6 +89,7 @@ export function AppPage({
             {isNarrow && panel?.inlineOnNarrow && <div className="panel-inline">{panel.content}</div>}
             {isNarrow && panel && !panel.inlineOnNarrow && (
               <BottomSheet label={panel.label} isOpen={panel.isOpen} onOpenChange={(open) => !open && panel.onClose()} height="tall" padding={4}>
+                <div className="sheet-close"><Button size="sm" variant="secondary" label="Close" onClick={panel.onClose} /></div>
                 {panel.content}
               </BottomSheet>
             )}

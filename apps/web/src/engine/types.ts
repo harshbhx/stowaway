@@ -20,7 +20,8 @@ export type QueryName =
   | "arrivals_of"
   | "species_card"
   | "fine_groups"
-  | "hubs";
+  | "hubs"
+  | "route_chains";
 
 export type Params = Record<string, unknown>;
 

@@ -22,6 +22,9 @@ CASES = [
     ("Tiger mosquito arrivals, 2001 to 2010", "arrivals_of", {"taxon": None, "asOf": 2000, "_taxon": "Aedes albopictus"}),
     ("GBIF evidence, Germany, today", "seen_in", {"place": None, "ids": None, "_name": "Germany", "_ids_from": {"asOf": 2023, "limit": 40, "group": None, "fine": None}}),
     ("Near the UK border, 2000", "near_border", {"place": 91, "asOf": 2000, "km": 800, "limit": 20}),
+    ("Route chains, tiger mosquito into the UK, 2000", "route_chains", {"taxon": None, "place": 91, "asOf": 2000, "sources": 40, "limit": 8, "_taxon": "Aedes albopictus"}),
+    ("Route chains, brown marmorated stink bug into Spain, today", "route_chains", {"taxon": None, "place": None, "asOf": 2023, "sources": 40, "limit": 8, "_taxon": "Halyomorpha halys", "_name": "Spain"}),
+    ("Route chains, Asian lady beetle into Germany, 1990", "route_chains", {"taxon": None, "place": None, "asOf": 1990, "sources": 40, "limit": 8, "_taxon": "Harmonia axyridis", "_name": "Germany"}),
     ("Stepping-stone places, 2000, all groups", "hubs", {"asOf": 2000, "group": None, "limit": 15}),
     ("Stepping-stone places, 1990, insects", "hubs", {"asOf": 1990, "group": "insects", "limit": 15}),
     ("Where the Germany list comes from, today, 100 species", "list_sources", {"place": None, "asOf": 2023, "limit": 100, "group": None, "_name": "Germany"}),
@@ -46,6 +49,10 @@ def main() -> None:
         if query == "seen_in":   # ids alone would pass trivially: also pin the record counts
             case["values"] = [int(r["records"]) for r in rows]
             case["valueColumn"] = "records"
+        if query == "route_chains":   # pin the whole chain (every place on it) and its score, not just where it starts
+            case["chains"] = [[int(i) for i in r["ids"]] for r in rows]
+            case["values"] = [round(float(r["score"]), 12) for r in rows]
+            case["valueColumn"] = "score"
         out.append(case)
     uk = conn.execute("MATCH (r:Region {name: 'United Kingdom'}) RETURN r.id AS id").fetchone()["id"]
     assert uk == 91, uk

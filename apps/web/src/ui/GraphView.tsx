@@ -116,6 +116,7 @@ export function GraphView({ rows, target, max = 7, regionsMax = 12 }: { rows: Wa
           </g>
         </svg>
       </div>
+      <p className="gv-hint" aria-hidden="true">Swipe sideways to see the places and the target</p>
       <figcaption className="gv-cap">
         {focusedTaxon ? (
           <>

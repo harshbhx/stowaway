@@ -25,6 +25,7 @@ import { engine, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
+import { revealPicked } from "../lib/reveal";
 import { the } from "../lib/names";
 import { fewRecords, LIST_LEN, sourceRoutes, type ListSourceRow } from "../lib/listSources";
 import { AppPage } from "../ui/app/AppPage";
@@ -228,7 +229,7 @@ export function MapPage() {
       <VStack gap={4} padding={4}>
         {error && <Banner status="error" title="The query failed" description={error} />}
         <Guide id="map" title="How to read this map">
-          <Text type="body">{bySource ? <>Shaded countries hold the species on the watch list for {name}; the darker, the more of the list's score they supply, and the lines show the ten largest. Pale doesn't mean safe: it may just mean fewer records.</> : <>Shaded countries have sent foreign species to {name} before, and the lines show the ten strongest <Term k="route">routes</Term>. A route learned from few records can look strong by chance.</>}</Text>
+          <Text type="body">{bySource ? <>Shaded countries hold the species on the watch list for {name}; the darker, the more of the list's score they supply through their <Term k="route">routes</Term>, and the lines show the ten largest. Pale doesn't mean safe: it may just mean fewer records.</> : <>Shaded countries have sent foreign species to {name} before, and the lines show the ten strongest <Term k="route">routes</Term>. A route learned from few records can look strong by chance.</>}</Text>
         </Guide>
         <Card padding={0}>
           <div className="map-frame" aria-label={`Map of routes into ${name}`}>
@@ -237,7 +238,7 @@ export function MapPage() {
               target={place}
               routes={mapRoutes}
               arcs={allArcs ? mapRoutes.length : 10}
-              onPick={(id) => (id === place ? set("from", null) : set("from", String(id)))}
+              onPick={(id) => { if (id === place) return set("from", null); set("from", String(id)); revealPicked(); }}
               wheel="always"
               label={`Map of the routes into ${name}${listed.length ? `. ${bySource ? "The list comes mostly" : sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
             />

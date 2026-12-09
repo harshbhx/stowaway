@@ -76,7 +76,7 @@ export function EmptyState({ examples, more, records, onAsk, disabled, answerer 
         </ul>
       </div>
       <Text type="supporting" color="secondary">
-        Every lookup and answer is kept in this browser's graph: <A href="/trail">open the agent's trail</A>. The same 13 tools run as an MCP server for Claude Desktop, Claude Code or Cursor: <A href="/docs/agents">set it up</A>.
+        Every lookup and answer is kept in this browser's graph: <A href="/trail">open the agent's trail</A>. The same 14 tools run as an MCP server for Claude Desktop, Claude Code or Cursor: <A href="/docs/agents">set it up</A>.
       </Text>
     </section>
   );

@@ -168,3 +168,8 @@ details.more[open] { gap: 12px; }
 .panel-inline { padding: var(--spacing-4, 16px); border-top: 1px solid var(--color-border-primary, var(--line)); }
 
 .no-shrink { flex-shrink: 0; }
+/* the "From <place>" card the map opens: stops under the sticky header when it is scrolled to (lib/reveal.ts) */
+.picked { scroll-margin-top: 12px; }
+/* the phone sheet's own Close button (ui/app/AppPage.tsx): at the top, a full touch target */
+.sheet-close { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.sheet-close button { min-height: 44px; min-width: 44px; }

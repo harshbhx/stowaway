@@ -139,7 +139,7 @@ const cards = {
     <div style="position:absolute;left:1190px;top:896px;width:634px;font:500 24px/1.35 'Inter';color:var(--subtle)">Every lookup the agent makes stays in the graph as a ToolCall node.</div>
     <div style="position:absolute;left:96px;bottom:84px;width:1728px;display:flex;gap:44px">
       ${chip('Relate WebAssembly', 'The graph builds and answers inside the browser tab. No server.')}
-      ${chip('13 tools, and MCP', 'The agent&rsquo;s tools are Relate queries. The same tools run as an MCP server.')}
+      ${chip('14 tools, and MCP', 'The agent&rsquo;s tools are Relate queries. The same tools run as an MCP server.')}
       ${chip('ToolCall provenance', 'Each answer links to the lookups that made it.')}</div>
   `)}; },
   // 4 ---------------------------------------------------------------

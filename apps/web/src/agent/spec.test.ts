@@ -12,6 +12,6 @@ describe("the prompt and tools the site's key is used with", () => {
 
   it("are every tool the site has, and nothing else", () => {
     expect(toolSpecs.map((t) => t.name)).toEqual(TOOLS.map((t) => t.name));
-    expect(toolSpecs).toHaveLength(13);
+    expect(toolSpecs).toHaveLength(14);
   });
 });

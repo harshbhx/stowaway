@@ -38,8 +38,12 @@ export const EVAL_NOTE =
 
 export const systemFor = (arm: Arm) => `${SYSTEM}\n\n${TOOLS_NOTE[arm]}\n\n${EVAL_NOTE}`;
 
+/** Tools added to the site after the recorded A/B run (results/AGENT-EVAL.md): left out of the graph arm, so a re-run
+ *  offers the same 13 tools the recorded one did and compares like with like. */
+export const ADDED_AFTER_RUN = new Set(["how_it_could_get_here"]);
+
 export function toolsFor(arm: Arm): ToolSpec[] {
-  if (arm === "graph") return toolSpecs;
+  if (arm === "graph") return toolSpecs.filter((t) => !ADDED_AFTER_RUN.has(t.name));
   if (arm === "flat") return [{ name: FLAT_TOOL.name, description: FLAT_TOOL.description, input_schema: FLAT_TOOL.input_schema }];
   return [];
 }

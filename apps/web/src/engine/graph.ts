@@ -51,6 +51,9 @@ export interface Envelope<R = Record<string, unknown>> {
   columns: string[];
   rows: R[];
   error: string | null;
+  /** present for a statement prefixed with EXPLAIN or PROFILE (engine/plan.ts reads it), with the timing keys */
+  plan?: unknown;
+  [key: string]: unknown;
 }
 
 export type Exec = (query: string, params?: Record<string, unknown> | null) => Envelope;

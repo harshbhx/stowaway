@@ -1,3 +1,4 @@
+import type { Plan, Timing } from "./plan";
 import type { TrailOp, TrailRead } from "./trail";
 
 export type QueryName =
@@ -38,6 +39,12 @@ export interface QueryResult<R = Record<string, unknown>> {
   verified?: boolean;
 }
 
+/** Relate's plan for a query run under PROFILE, with the timing breakdown of that run (engine/plan.ts). */
+export interface ProfiledResult<R = Record<string, unknown>> extends QueryResult<R> {
+  plan: Plan;
+  timing: Timing;
+}
+
 export interface Stage {
   stage: "manifest" | "open" | "download" | "places" | "species" | "indexes" | "routes" | "ready" | "cached";
   label: string;
@@ -64,8 +71,8 @@ export type ToWorker =
   | { id: number; type: "routes"; asOf: number }
   | { id: number; type: "genome" }
   | { id: number; type: "seen"; place?: number }
-  | { id: number; type: "query"; name: QueryName; params: Params }
-  | { id: number; type: "cypher"; text: string; params: Params }
+  | { id: number; type: "query"; name: QueryName; params: Params; /** run under PROFILE and return Relate's plan */ profile?: boolean }
+  | { id: number; type: "cypher"; text: string; params: Params; /** run under PROFILE and return Relate's plan */ profile?: boolean }
   | { id: number; type: "trail"; op: TrailOp }
   | { id: number; type: "trail_read"; name: TrailRead; params: Params }
   | { id: number; type: "stats" };

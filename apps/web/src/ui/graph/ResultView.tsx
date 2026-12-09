@@ -6,6 +6,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { engine } from "../../engine/client";
 import type { QueryResult } from "../../engine/types";
+import { isReadOnly } from "../../engine/graph";
+import { PlanView } from "./PlanView";
 import { ResultTable } from "../query";
 import { cell, collectGraph, hasGraph, isNode, isRel, MAX_NODES, MAX_RELS, missingNodes, toDraw, type Collected, type WireNode, type WireRel } from "./model";
 import { ResultGraph } from "./ResultGraph";
@@ -23,11 +25,11 @@ RETURN r LIMIT ${MAX_RELS}`,
 
 type Extra = { nodes: WireNode[]; rels: WireRel[]; notes: string[] };
 
-export function ResultView({ result, initial }: { result: QueryResult; initial?: "graph" | "table" }) {
+export function ResultView({ result, initial }: { result: QueryResult; initial?: "graph" | "table" | "plan" }) {
   const uid = useId().replace(/:/g, "");
   const base = useMemo(() => collectGraph(result.rows), [result]);
   const drawable = hasGraph(base);
-  const [tab, setTab] = useState<"graph" | "table">(initial ?? (drawable ? "graph" : "table"));
+  const [tab, setTab] = useState<"graph" | "table" | "plan">(initial ?? (drawable ? "graph" : "table"));
   const [extra, setExtra] = useState<Extra>({ nodes: [], rels: [], notes: [] });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -91,16 +93,23 @@ export function ResultView({ result, initial }: { result: QueryResult; initial?:
   }
 
   const table = useMemo(() => ({ ...result, rows: result.rows.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, cell(v)]))) }), [result]);
-  if (!drawable) return <ResultTable result={result} />;
+  // the plan is Relate's, for a read query: PROFILE runs the statement, so a write is never profiled
+  const canPlan = !!result.query?.trim() && isReadOnly(result.query);
+  if (!drawable && !canPlan) return <ResultTable result={result} />;
 
   const trimmed = graph.total.nodes > graph.nodes.length || graph.total.rels > graph.rels.length + graph.dangling;
   return (
     <div className="rv">
-      <TabList role="tablist" value={tab} onChange={(v) => setTab(v === "table" ? "table" : "graph")} size="sm" hasDivider>
-        <Tab value="graph" label="Graph" panelId={`${uid}-graph`} />
+      <TabList role="tablist" value={tab} onChange={(v) => setTab(v === "table" ? "table" : v === "plan" ? "plan" : "graph")} size="sm" hasDivider>
+        {drawable && <Tab value="graph" label="Graph" panelId={`${uid}-graph`} />}
         <Tab value="table" label="Table" panelId={`${uid}-table`} />
+        {canPlan && <Tab value="plan" label="Plan" panelId={`${uid}-plan`} />}
       </TabList>
-      {tab === "graph" ? (
+      {tab === "plan" && canPlan ? (
+        <div id={`${uid}-plan`} role="tabpanel" aria-label="Plan">
+          <PlanView query={result.query} params={result.params} />
+        </div>
+      ) : tab === "graph" && drawable ? (
         <div id={`${uid}-graph`} role="tabpanel" aria-label="Graph" className="rv">
           {graph.nodes.length ? (
             <ResultGraph

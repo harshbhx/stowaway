@@ -13,7 +13,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { QueryResult } from "../engine/types";
 import { cypher } from "./cypher";
-import { Play } from "./icons";
+import { Layers, Play } from "./icons";
 import { runItHref } from "./runLink";
 
 /* ------------------------------------------------------------------ Cypher */
@@ -39,6 +39,7 @@ export function QueryStrip({ result, note, runnable = true }: { result: QueryLik
     .map(([k, v]) => `$${k}=${Array.isArray(v) ? `[${v.length} ids]` : JSON.stringify(v)}`)
     .join("  ");
   const run = runnable ? runItHref(result) : null;
+  const plan = runnable ? runItHref(result, "plan") : null;
   return (
     <Card padding={3} variant="muted">
       <div className={run ? "qstrip has-run" : "qstrip"}>
@@ -60,6 +61,11 @@ export function QueryStrip({ result, note, runnable = true }: { result: QueryLik
         </Collapsible>
         {run && (
           <span className="qstrip-run">
+            {plan && (
+              <Link href={plan} type="supporting" weight="medium" aria-label={`Plan: how Relate answers ${where(result.name)}, in the engine room`}>
+                <HStack gap={1} vAlign="center"><Icon icon={Layers} size="sm" color="inherit" /><span>Plan</span></HStack>
+              </Link>
+            )}
             <Link href={run} type="supporting" weight="medium" aria-label={`Run it yourself in the engine room: ${where(result.name)}`}>
               <HStack gap={1} vAlign="center"><Icon icon={Play} size="sm" color="inherit" /><span>Run it yourself<span className="qstrip-more"> in the engine room</span></span></HStack>
             </Link>

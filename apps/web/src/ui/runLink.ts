@@ -20,7 +20,7 @@ function safe(key: string, v: unknown): boolean {
 
 /** Where to edit and run this query again by hand, or null when it can't go in a link: a write (the console refuses
  *  them), a free-text parameter, an empty query, or one too long for an address. */
-export function runItHref(q: { name: string; query: string; params: Record<string, unknown> }): string | null {
+export function runItHref(q: { name: string; query: string; params: Record<string, unknown> }, view?: "plan"): string | null {
   const query = q.query?.trim();
   if (!query || !isReadOnly(query)) return null;
   const params = q.params ?? {};
@@ -32,5 +32,6 @@ export function runItHref(q: { name: string; query: string; params: Record<strin
   if (typeof params.asOf === "number") p.set("routes", String(params.asOf));
   if (q.name === "seen_in" && typeof params.place === "number") p.set("seen", String(params.place));
   if (q.name === "spreads_like") p.set("genome", "1");
+  if (view) p.set("view", view);
   return `/engine?${p}#console`;
 }

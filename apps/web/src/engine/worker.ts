@@ -3,6 +3,7 @@
 import init, { RelateDb } from "@relate/relate-wasm";
 import wasmUrl from "@relate/relate-wasm/relate_bg.wasm?url";
 import { QUERIES, loadCore, loadRoutes, routeBatches, must, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, seenLoadedFor, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
+import { readPlan } from "./plan";
 import { readTrail, trailWriter, type TrailOp } from "./trail";
 import type { EngineInfo, FromWorker, Stage, ToWorker } from "./types";
 
@@ -216,12 +217,18 @@ async function loadRoutesOnce(asOf: number): Promise<number> {
   return file.routes.length;
 }
 
-function run(name: string, query: string, params: Record<string, unknown>) {
+function run(name: string, query: string, params: Record<string, unknown>, profile = false) {
+  // Only a read is ever profiled: PROFILE runs the statement. The plan comes back beside the rows, from the same run.
+  if (profile && !isReadOnly(query)) throw new Error("Only read queries can be profiled.");
   const t0 = performance.now();
-  const r = exec(query, params);
+  const r = exec(profile ? `PROFILE ${query}` : query, params);
   const ms = performance.now() - t0;
   if (r.error) throw new Error(r.error);
-  return { name, query, params, rows: r.rows, columns: r.columns, ms };
+  const out = { name, query, params, rows: r.rows, columns: r.columns, ms };
+  if (!profile) return out;
+  const got = readPlan(r);
+  if (!got) throw new Error("Relate returned no plan for this statement.");
+  return { ...out, ...got };
 }
 
 self.onmessage = async (e: MessageEvent<ToWorker>) => {
@@ -258,10 +265,10 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
       await job;
       post({ id: m.id, type: "ok", result: true });
     } else if (m.type === "query") {
-      post({ id: m.id, type: "ok", result: run(m.name, QUERIES[m.name], m.params) });
+      post({ id: m.id, type: "ok", result: run(m.name, QUERIES[m.name], m.params, m.profile) });
     } else if (m.type === "cypher") {
       if (!isReadOnly(m.text)) throw new Error("The console runs read queries only. Writes are refused so the graph stays as published.");
-      post({ id: m.id, type: "ok", result: run("console", m.text, m.params) });
+      post({ id: m.id, type: "ok", result: run("console", m.text, m.params, m.profile) });
     } else if (m.type === "trail") {
       writeTrail ??= trailWriter(exec);
       post({ id: m.id, type: "ok", result: writeTrail(m.op) });

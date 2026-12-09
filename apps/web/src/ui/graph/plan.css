@@ -1,0 +1,57 @@
+/* The Plan view (ui/graph/PlanView.tsx): Relate's operator tree as a table you can read down. Columns are fixed so
+   opening an operator or switching a result never moves the numbers; the tree indents the operator column only. */
+.pl { display: grid; gap: 14px; min-width: 0; }
+.pl-state { margin: 0; font-size: 13.5px; color: var(--t3); }
+.pl-skel { min-height: 168px; border-radius: var(--r-lg); background: linear-gradient(90deg, var(--s2), var(--s3), var(--s2)) 0 0 / 200% 100%; box-shadow: inset 0 0 0 1px var(--line); animation: pl-shimmer 1.4s linear infinite; }
+@keyframes pl-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .pl-skel { animation: none; } }
+
+.pl-sum { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+.pl-line { margin: 0; font-size: 15px; line-height: 1.5; color: var(--t1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pl-fine { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--t3); }
+.pl-split { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; }
+.pl-seg { display: block; min-width: 3px; }
+.pl-seg.parse { background: var(--t4); }
+.pl-seg.plan { background: var(--accent-2); }
+.pl-seg.execute { background: var(--accent); }
+
+.pl-grid { min-width: 680px; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); background: var(--s1); overflow: hidden; }
+.pl-head, .pl-row, .pl-steps li { display: grid; grid-template-columns: minmax(280px, 1fr) 96px 80px 90px 104px; column-gap: 12px; align-items: start; }
+.pl-head { padding: 8px 12px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--t3); background: var(--s2); border-bottom: 1px solid var(--line); }
+.pl-head span:not(:first-child) { text-align: right; }
+
+.pl-tree { list-style: none; margin: 0; padding: 0; }
+.pl-item { border-top: 1px solid var(--line); }
+.pl-tree:first-child > .pl-item:first-child { border-top: 0; }
+.pl-row { all: unset; box-sizing: border-box; width: 100%; display: grid; cursor: pointer; padding: 10px 12px; }
+.pl-row { grid-template-columns: minmax(280px, 1fr) 96px 80px 90px 104px; column-gap: 12px; }
+.pl-row:hover { background: var(--row-hover); }
+.pl-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pl-row[aria-expanded="true"] { background: var(--row-on); }
+
+.pl-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; padding-left: calc(var(--depth, 0) * 18px); }
+.pl-op { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--t1); }
+.pl-details { flex-basis: 100%; font-family: var(--mono); font-size: 12px; line-height: 1.45; color: var(--t3); overflow-wrap: anywhere; }
+.pl-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 8px; border-radius: 10px; font-family: var(--mono); font-size: 11.5px; line-height: 18px; overflow-wrap: anywhere; }
+.pl-chip.index { color: var(--arrived); background: var(--arrived-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--arrived) 40%, transparent); }
+.pl-chip.index b { font-weight: 500; color: var(--t1); }
+.pl-chip.scan { color: var(--caution); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--caution) 50%, transparent); }
+
+.pl-num { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--t1); padding-top: 1px; }
+.pl-time { position: relative; padding-bottom: 8px; }
+.pl-bar { position: absolute; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent-2); opacity: 0.8; }
+
+.pl-more { padding: 4px 12px 12px; padding-left: calc(12px + var(--depth, 0) * 18px); font-size: 13px; color: var(--t2); }
+.pl-more[hidden] { display: none; }
+.pl-more p { margin: 0 0 6px; }
+.pl-more dl { margin: 0; display: grid; grid-template-columns: max-content max-content; gap: 4px 20px; }
+.pl-more dt { color: var(--t3); }
+.pl-more dd { margin: 0; color: var(--t1); font-variant-numeric: tabular-nums; }
+
+.pl-steps { list-style: none; margin: 0; padding: 0 0 8px; }
+.pl-steps li { padding: 4px 12px 4px calc(12px + var(--depth, 0) * 18px + 14px); }
+.pl-steps li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.pl-est { font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
+.pl-fuse { font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--t3); }
+.pl-steps .pl-op { font-weight: 500; color: var(--t2); }
+.pl-fine a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { answersRevision, cacheKey, ResultCache } from "./cache";
 import { sharedPort } from "./share";
 import type { TrailOp, TrailRead } from "./trail";
-import type { EngineInfo, FromWorker, Params, QueryName, QueryResult, Stage, ToWorker } from "./types";
+import type { EngineInfo, FromWorker, Params, ProfiledResult, QueryName, QueryResult, Stage, ToWorker } from "./types";
 
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
 type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
@@ -291,6 +291,14 @@ export class Engine {
     this.last = r as QueryResult;
     this.emit();
     return r;
+  }
+
+  /** The plan Relate chose for a read query, with its timing: the statement runs under PROFILE, so this is a second
+   *  run of it (it costs a little more than the first), and the plan's numbers (rows, db hits, time per operator) are
+   *  the ones measured in that run. Never kept, and not shown in the top bar's pill: it is a look at the query, not
+   *  an answer to a page's question. */
+  profile<R = Record<string, unknown>>(text: string, params: Params = {}): Promise<ProfiledResult<R>> {
+    return this.call<ProfiledResult<R>>({ type: "cypher", text, params, profile: true });
   }
 
   /** The graph's size now (it grows as capsules load), counted when asked: it walks the whole graph. */

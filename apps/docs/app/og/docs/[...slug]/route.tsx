@@ -18,7 +18,10 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/docs/[...
   if (!page) notFound();
   const home = page.slugs.length === 0;
   const title = home ? 'Which foreign species reaches your country next?' : page.data.title;
-  const description = page.data.description ?? '';
+  // the home's description opens with the same question as its title, so its card says the rest
+  const description = home
+    ? `A Relate graph of ${shown('records')} first records that ranks what is coming, shows the routes behind each name, and grades its own past warnings.`
+    : (page.data.description ?? '');
 
   return new ImageResponse(
     (

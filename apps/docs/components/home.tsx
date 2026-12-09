@@ -172,15 +172,19 @@ const tallEdges: GEdge[] = [
 
 export function GraphModel() {
   const label = `The graph model. A Taxon, one of ${shown('species')} species, is RECORDED_IN a Region with a year (${shown('records')} first records). A ROUTE runs from that Region to your Region, with a strength q for each species group and capsule year (${shown('routes')} routes, learned in Cypher). SEEN_IN links a Taxon to a Region where GBIF holds records today (${shown('seen_in')}). In your browser tab, each agent lookup is a ToolCall node: a Session HAS_CALL it, an Answer is BASED_ON it, and it TOUCHED the places and species it read.`;
-  const caption = (
+  const caption = (wide: boolean) => (
     <>
-      The accent arrows are the path <code>watchlist.cypher</code> walks: species, the places it is already in, the routes into your place, every hop filtered by year. Dashed: GBIF evidence, and the agent&apos;s lookups, kept in the same graph. Each <code>Region</code> also sits <code>IN</code> one of 12 subregions and 7 continents, which the neighbour rule uses. Every property: <Link href="/docs/relate#the-graph-in-full">How it uses Relate</Link>.
+      The accent arrows are the path <code>watchlist.cypher</code> walks: species, the places it is already in, the routes into your place, every hop filtered by year.{' '}
+      {wide
+        ? <>Dashed: GBIF evidence, and the agent&apos;s lookups, kept in the same graph.</>
+        : <>The same graph also holds GBIF evidence (<code>SEEN_IN</code>) and the agent&apos;s lookups (<code>ToolCall</code>); a wider screen draws them.</>}{' '}
+      Each <code>Region</code> also sits <code>IN</code> one of 12 subregions and 7 continents, which the neighbour rule uses. Every property: <Link href="/docs/relate#the-graph-in-full">How it uses Relate</Link>.
     </>
   );
   return (
     <div className="sw-gm">
-      <GraphFigure className="sw-gm-wide" width={1000} height={510} minWidth={0} label={label} nodes={wideNodes} edges={wideEdges} caption={caption} />
-      <GraphFigure className="sw-gm-tall" width={360} height={540} minWidth={0} label={label} nodes={tallNodes} edges={tallEdges} caption={caption} />
+      <GraphFigure className="sw-gm-wide" width={1000} height={510} minWidth={0} label={label} nodes={wideNodes} edges={wideEdges} caption={caption(true)} />
+      <GraphFigure className="sw-gm-tall" width={360} height={540} minWidth={0} label={label} nodes={tallNodes} edges={tallEdges} caption={caption(false)} />
     </div>
   );
 }

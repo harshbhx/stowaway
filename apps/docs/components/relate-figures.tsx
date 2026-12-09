@@ -22,7 +22,7 @@ export function RouteLearning() {
       ]}
       caption={
         <>
-          For every pair of places and each species group, Relate counts <b>moved</b> (in A by T − 10, first recorded in B in the decade to T) and <b>eligible</b> (in A, not yet in B), pulls small counts towards the average and keeps the 40 strongest routes into each place. Four files in <code>queries/learn/</code>, run on each sealed capsule.
+          For every pair of places and each species group, Relate counts <b>moved</b> (in A by T − 10, first recorded in B in the decade to T) and <b>eligible</b> (in A, not yet in B), pulls small counts towards the average and keeps the 40 strongest routes into each place.
         </>
       }
     >

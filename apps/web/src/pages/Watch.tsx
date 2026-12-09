@@ -194,7 +194,7 @@ export function Watch() {
     }
   }
 
-  const elsewhere = sp.get("place") != null && home.id != null && place !== home.id ? home.place : null;
+  const elsewhere = sp.get("place") != null && home.id != null && ask.place !== home.id ? home.place : null;
   const backHref = (() => {
     const next = new URLSearchParams(sp);
     for (const k of ["place", "fine", "reveal"]) next.delete(k);

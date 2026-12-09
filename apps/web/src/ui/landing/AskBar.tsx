@@ -1,5 +1,5 @@
 // The start page's way into the agent, under the place picker on the fold: a question box in the shape of the Ask
-// page's (ui/agent/PromptBox.tsx), with the visitor's place as a chip it can be changed from, four questions for that
+// page's (ui/agent/PromptBox.tsx), with the visitor's place as a chip it can be changed from, three questions for that
 // place, a line saying who will answer, and under it an example answer drawn with a real component (AskExample). A
 // question goes straight to Ask with the place (?q= and &place=), where it is answered as soon as the graph is open.
 // Nothing here waits for the graph or the network: who answers is asked of the site once the page is idle, and the line

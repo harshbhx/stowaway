@@ -76,10 +76,21 @@ export async function computeMap(host: ListHost, { place, year }: { place: numbe
 export const computeHubs = (host: ListHost, year: number) => host.query<HubRow>("hubs", { asOf: year, group: null, limit: 12 });
 
 /* ------------------------------------------------------------------ kept for the page, seeded from the precomputed file */
+/** Each place is seeded once, so every view hands out the same objects (lib/verify.ts marks them once checked). */
+const seeding = new Map<number, Promise<unknown>>();
 /** Fetch the place's precomputed answers (once) and seed every view below with them. Never throws. */
 function seedFrom(place: number): Promise<unknown> {
+  let p = seeding.get(place);
+  if (!p) {
+    p = seedOnce(place);
+    seeding.set(place, p);
+  }
+  return p;
+}
+function seedOnce(place: number): Promise<unknown> {
   return fetchPlace(place).then((file) => {
-    if (!file) return;
+    // none (yet): a later ask may try again
+    if (!file) return void seeding.delete(place);
     const e = expandPlace(file);
     for (const [ask, list] of e.lists) pageList.seed(ask, list);
     overviewDetails.seed(place, e.details);

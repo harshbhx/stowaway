@@ -36,6 +36,45 @@ jobs:
       - name: Check the agent recipes run on the sealed capsule
         run: python agent/check_recipes.py
 
+  relate-versions:
+    # The pipeline pins relate-db 1.5.0 and the site pins @relate/relate-wasm 1.5.0; neither changes here. This
+    # job installs the pipeline as pinned, then replaces relate-db with another release and runs the same
+    # `stowaway verify` and the store-reading tests against the committed stores and capsules. No Relate CLI is
+    # needed: these tests use the Python package only.
+    name: The same answers on other Relate versions (${{ matrix.relate }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        relate: ["1.4.0", "1.6.0"]
+    env:
+      RELATE_TELEMETRY: "off"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pipeline, then relate-db ${{ matrix.relate }} over the pin
+        run: |
+          pip install -e "pipeline[dev]"
+          pip install "relate-db==${{ matrix.relate }}"
+          pip list | grep -i relate
+          python -c "from importlib import metadata; v = metadata.version('relate-db'); assert v == '${{ matrix.relate }}', v"
+      - name: Keep the source downloads between runs
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: source-data-${{ hashFiles('pipeline/stowaway/config.py') }}
+      - name: stowaway verify (16 checks on the committed stores, capsules and sealed forecast)
+        run: stowaway verify
+      - name: The tests that read the committed stores and capsules
+        run: >
+          pytest -q
+          pipeline/tests/test_verify.py pipeline/tests/test_verifyfmt.py
+          pipeline/tests/test_route_chains.py pipeline/tests/test_learn_parity.py
+          pipeline/tests/test_forecasts.py pipeline/tests/test_impact.py pipeline/tests/test_ablate.py
+          pipeline/tests/test_beyond.py pipeline/tests/test_robustness.py pipeline/tests/test_facts.py
+
   web:
     name: Site, docs and browser parity
     runs-on: ubuntu-latest

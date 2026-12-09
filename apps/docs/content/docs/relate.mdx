@@ -52,6 +52,10 @@ Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only:
 | MCP server, read-only | `agent/` | Agents forecast from a sealed capsule; they get schema and read tools only |
 | Agent skill | `relate skill install` | Lets Claude Code drive the CLI on the store |
 
+## Relate versions
+
+STOWAWAY is pinned to Relate 1.5.0 (`relate-db` 1.5.0 in the pipeline, `@relate/relate-wasm` 1.5.0 in the browser). A CI job, "The same answers on other Relate versions", installs the pipeline, swaps in `relate-db` 1.4.0 or 1.6.0, and runs `stowaway verify` plus the 50 tests that read the committed stores and capsules. Run by hand on both versions (Windows, Python 3.13), all 16 checks held, with the same 8.17 and 5.53 hits per 100 as published, and all 50 tests passed. This covers the Python package and the committed stores; the browser build stays on `@relate/relate-wasm` 1.5.0 and was not tested on other versions.
+
 ## What Relate does not do here
 
 - The raw CSV is cleaned in Python (pandas) before loading. That is the only step outside Relate on the way to a watch list.

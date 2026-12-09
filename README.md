@@ -443,6 +443,10 @@ Under each answer, **Kept in the graph** draws that answer's trail as [`answer_g
 | MCP: STOWAWAY's own server, and Relate's: read-only on a capsule, writable on a shared forecast ledger | [`apps/web/src/mcp/`](apps/web/src/mcp), [`agent/`](agent) |
 | Agent skill (`relate skill install`), HTTP and Bolt servers | [docs: CLI recipes](https://stowaway.byharsh.cv/docs/cli) |
 
+### Relate versions
+
+STOWAWAY is built and pinned on Relate 1.5.0 (`relate-db` 1.5.0 in the pipeline, `@relate/relate-wasm` 1.5.0 in the browser). To check the committed result does not depend on that one release, the CI job [The same answers on other Relate versions](.github/workflows/ci.yml) installs the pipeline, swaps in `relate-db` 1.4.0 or 1.6.0, and runs `stowaway verify` plus the 50 tests that read the committed stores and capsules. Run by hand on both versions (Windows, Python 3.13), all 16 checks held, with the same 8.17 and 5.53 hits per 100 as published, and all 50 tests passed. This covers the Python package and the stores in `data/`; the browser build stays on `@relate/relate-wasm` 1.5.0 and was not tested on other versions.
+
 ### What Relate doesn't do here
 
 pandas cleans the raw CSV before loading, and GBIF's counts arrive as a CSV. Everything after that, learning the routes and ranking the species, is Cypher running in Relate. A numpy twin exists only as a cross-check and for the stress tests; it learns the same routes and agrees on 100% of every top 100.

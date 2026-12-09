@@ -1,6 +1,7 @@
 {
-  // The site and the docs as static files on Cloudflare Workers, from one folder, plus one server route,
-  // /api/claude, which lets a visitor ask Claude with the site's key (apps/web/worker/claude.ts).
+  // The site and the docs as static files on Cloudflare Workers, from one folder, plus two server routes:
+  // /api/claude, which lets a visitor ask Claude with the site's key (apps/web/worker/claude.ts), and /api/pulse,
+  // anonymous weekly counts of opened lists (apps/web/worker/pulse.ts).
   // pnpm build && npx wrangler deploy
   // The key is a Worker secret, set once and kept across deploys: npx wrangler secret put ANTHROPIC_API_KEY
   "name": "stowaway",

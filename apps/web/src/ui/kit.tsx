@@ -176,7 +176,7 @@ export function Loader({ title = "Getting the records ready" }: { title?: string
             <Bar value={stage.stage === "manifest" && stage.pct < 0.01 ? null : pct} label={stage.label} />
             <span className="loader-pct" aria-hidden="true"><Tweened n={pct} />%</span>
           </div>
-          <div className="loader-aside"><Text as="p" type="supporting">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place. Nothing you do here leaves this tab.</Text></div>
+          <div className="loader-aside"><Text as="p" type="supporting">While you wait: most of these species travelled with people, in cargo, soil, plants for sale or the water ships carry. Each record is the year one was first written down in a new place. The records stay in this tab, and so does what you do here, apart from an anonymous count of the lists opened and any question you ask Claude.</Text></div>
         </>
       )}
     </div>

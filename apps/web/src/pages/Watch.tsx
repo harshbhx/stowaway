@@ -27,6 +27,7 @@ import { sharePath } from "../lib/share-page";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
 import { useHome } from "../lib/place";
+import { countList } from "../lib/pulse";
 import { AppPage } from "../ui/app/AppPage";
 import { SpeciesList } from "../ui/app/SpeciesList";
 import { GroupControl, YearControl } from "../ui/controls";
@@ -67,6 +68,8 @@ export function Watch() {
   };
 
   const [rows, setRows] = useState<WatchRow[] | null>(null);
+  /** the place the rows are for: after a change of place, the old rows show until the new ones arrive */
+  const [rowsFor, setRowsFor] = useState<number | null>(null);
   const [result, setResult] = useState<QueryResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +94,7 @@ export function Watch() {
       .then(({ rows: got, result: res, seen: ev }) => {
         if (!live) return;
         setRows(got);
+        setRowsFor(place);
         setSeen(ev);
         setResult(res);
         setSelected(got.find((x) => !x.possiblyNative && !(ev?.rows.get(x.id)?.records))?.id ?? null);
@@ -109,6 +113,12 @@ export function Watch() {
   /** the place as it reads in a sentence: "the United Kingdom" */
   const tn = target ? the(target.name) : "this place";
   const sel = rows?.find((r) => r.id === selected) ?? null;
+  // the site's pulse counts this place's list, of any year, once it is on screen (lib/pulse.ts: anonymous, once a
+  // day per place)
+  const onScreen = !!target && rowsFor === place && !loading && ranked.length > 0;
+  useEffect(() => {
+    if (onScreen) countList(place);
+  }, [onScreen, place]);
 
   async function doReveal() {
     setRevealing(true);

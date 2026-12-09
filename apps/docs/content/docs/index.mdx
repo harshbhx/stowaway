@@ -11,7 +11,7 @@ STOWAWAY ranks the foreign species most likely to be recorded in a country next,
 
 These docs go in three layers. For using it, read the [user guide](/docs/guide) and [Words we use](/docs/words). For how it fits together, see [Architecture](/docs/architecture). For the full method, read [How the model works](/docs/model), [Results](/docs/results) and [Robustness](/docs/robustness).
 
-It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole model is Cypher: Relate learns the routes and ranks the species. The graph is one file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. The site's only server code is one route that lets Claude answer on the site's key; every query runs in your tab.
+It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole model is Cypher: Relate learns the routes and ranks the species. The graph is one file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. The site's only server code is two small routes: one lets Claude answer on the site's key, the other keeps anonymous weekly counts of the lists opened; every query runs in your tab.
 
 <Yard items={[["79,621", "first records in 267 places", "cobalt"], ["8.17", "hits per 100 picks, 1990", "signal"], ["2.7x", "the size rule's hits, 2000", "mustard"], ["75 of 75", "other settings still pass", "kelp"]]} />
 

@@ -39,9 +39,9 @@ export function Architecture() {
         <Box x={20} y={52} title="FirstRecords v4.0" sub="79,621 first records, Zenodo" />
         <Box x={20} y={146} title="GBIF occurrences" sub="present-day evidence, names" />
         <Box x={20} y={262} title="stowaway pipeline" sub="clean, learn, back-test" tone="core" />
-        <Box x={20} y={372} title="stowaway verify" sub="16 checks in about 30 s" />
+        <Box x={20} y={372} title="stowaway verify" sub="16 checks in about a minute" />
 
-        <Box x={452} y={170} title="data/stowaway.rl" sub="Relate store, 26,588 nodes" tone="core" />
+        <Box x={452} y={170} title="data/stowaway.rl" sub="Relate store, 26,596 nodes" tone="core" />
         <Box x={452} y={262} title="capsules/1980 to 2010" sub="sealed: nothing after the year" />
         <Box x={452} y={52} title="queries/*.cypher" sub="every query, used everywhere" tone="core" />
         <Box x={452} y={372} title="results/" sub="scorecard, sealed forecast" />

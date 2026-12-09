@@ -20,7 +20,7 @@ pnpm install --frozen-lockfile
 cat <<'EOF'
 
 STOWAWAY is ready.
-  stowaway verify     re-run the registered test in Relate and check every published hash (about 30 s)
+  stowaway verify     re-run the registered test in Relate and check every published hash (about a minute)
   pnpm dev            the site, on the forwarded port 5173
   pnpm dev:docs       the docs, on port 3001
   pnpm test           the browser graph answers exactly like data/stowaway.rl

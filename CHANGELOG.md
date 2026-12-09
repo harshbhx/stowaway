@@ -2,6 +2,17 @@
 
 ## Unreleased (v4)
 
+- **The start page tells one story** (DESIGN.md 5.1).
+  - The fold centres the question over the globe, which rises from the foot of the screen and draws the live routes into your country, with one action: your place and its list.
+  - "Could it have seen the tiger mosquito coming?": Spain's insect list from the sealed 2000 capsule stays on screen while four short passages scroll past. The graph knows nothing after 2000; it puts the Asian tiger mosquito first; Spain recorded it in 2004; 2 of the top 5 arrived by 2010, and the 3 misses stay on the board.
+  - **With the graph, and without it**: about 6 in 100 picks from the graph's routes were recorded within ten years (8 for 1990), against about 3 with shuffled routes, 3 for the neighbour rule and 2 for the size rule. Every number comes from the committed scorecard and stress tests.
+  - Then your list, how it works over a drawing of the route behind your number 1, what other visitors are watching this week, and questions. The boot frame matches the new fold.
+- **The pulse, and Claude's answers cached** (D54). A second Worker route, `/api/pulse`, keeps a few anonymous counts for the week in Cloudflare KV: lists opened (only the place id, at most once a day per place, and nothing under Global Privacy Control or Do Not Track), the places opened most, and questions Claude answered. On the site's key, `/api/claude` keeps each answer for 7 days, so a repeated question is answered at once without spending the key. The privacy wording on the site, in the docs and in SECURITY.md says exactly this.
+- **For judges**: a judge-first README (the graph against no graph on the first screen, the fix landed in Relate, a 60-second tour), and [`JUDGE.md`](JUDGE.md): the tour, the verify commands with their real output, and every headline number with the file that holds it and the command that reproduces it.
+- **Numbers that can't go stale**: `python -m stowaway.facts` writes `results/facts.json` from the committed results, and a test fails if README.md or JUDGE.md states any of them differently. A new CI job does what a judge would do from a fresh clone on Linux, macOS and Windows (install, `stowaway verify`, compare with JUDGE.md, build the site).
+- **An agent A/B test** (`apps/web/src/eval/`, `scripts/agent-eval.mts`): 24 officer questions with gold answers computed from the graph, answered by Claude with the 13 graph tools, with the same records as flat tables, and with no tools, graded automatically. A dry run and 44 tests check the harness; the real run needs an Anthropic key.
+- Fixed: the store has 26,596 nodes (the architecture drawing said 26,588); `stowaway verify` takes about a minute (it said 30 seconds); the site needs Node 22.18 or later to build.
+
 - **A first visit that opens smoothly** (D53).
   - The first paint, before the app's script arrives, is drawn in the page's own layout: the sidebar and page outline in the app, and on the start page the question in its exact place and type. When the app is ready it fades in over it, so nothing jumps.
   - Relate (7.3 MB) and the first records (2.7 MB) now download at the same time, and the progress counts their real bytes ("4.1 of 10.0 MB"). The bar moves from the first second, and a first visit finishes sooner.

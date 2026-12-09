@@ -1,0 +1,411 @@
+{
+ "about": "Every headline number STOWAWAY states, read from the committed files that hold it. Written by `python -m stowaway.facts`, never by hand; pipeline/tests/test_facts.py fails if this file, README.md or JUDGE.md disagrees with the sources.",
+ "facts": {
+  "records": {
+   "value": 79621,
+   "shown": "79,621",
+   "claim": "The data and the graph: First records in the graph",
+   "source": "`data/stowaway.rl`; `results/scorecard.json` `data.records`; `data/BUILD.json` `full.records`",
+   "reproduce": "`relate -d data/stowaway.rl --read-only \"MATCH ()-[r:RECORDED_IN]->() RETURN count(r)\"`"
+  },
+  "species": {
+   "value": 26303,
+   "shown": "26,303",
+   "claim": "The data and the graph: Species",
+   "source": "`data/stowaway.rl`; `results/scorecard.json` `data.species`; `data/BUILD.json` `full.taxa`",
+   "reproduce": "`relate -d data/stowaway.rl --read-only \"MATCH (t:Taxon) RETURN count(t)\"`"
+  },
+  "places": {
+   "value": 267,
+   "shown": "267",
+   "claim": "The data and the graph: Places (countries, islands, large regions)",
+   "source": "`data/stowaway.rl`; `results/scorecard.json` `data.places`; `data/BUILD.json` `full.regions`",
+   "reproduce": "`relate -d data/stowaway.rl --read-only \"MATCH (p:Region) RETURN count(p)\"`"
+  },
+  "nodes": {
+   "value": 26596,
+   "shown": "26,596",
+   "claim": "The data and the graph: Nodes and relationships in the store",
+   "source": "`data/stowaway.rl`",
+   "reproduce": "`relate -d data/stowaway.rl --read-only \"MATCH ()-[r]->() RETURN type(r), count(r)\"`"
+  },
+  "relationships": {
+   "value": 349131,
+   "shown": "349,131",
+   "claim": "The data and the graph: Nodes and relationships in the store",
+   "source": "`data/stowaway.rl`",
+   "reproduce": "`relate -d data/stowaway.rl --read-only \"MATCH ()-[r]->() RETURN type(r), count(r)\"`"
+  },
+  "routes": {
+   "value": 160200,
+   "shown": "160,200",
+   "claim": "The data and the graph: Learned routes (`ROUTE` edges, all five years)",
+   "source": "`data/stowaway.rl`; `data/BUILD.json` `full.routes`",
+   "reproduce": "`relate -d data/stowaway.rl --read-only \"MATCH ()-[r:ROUTE]->() RETURN count(r)\"`"
+  },
+  "seen_in": {
+   "value": 109031,
+   "shown": "109,031",
+   "claim": "The data and the graph: GBIF evidence (`SEEN_IN` edges, full store only)",
+   "source": "`data/stowaway.rl`; `data/BUILD.json` `full.seenIn`",
+   "reproduce": "`relate -d data/stowaway.rl --read-only \"MATCH ()-[r:SEEN_IN]->() RETURN count(r)\"`"
+  },
+  "places_scored": {
+   "value": 30,
+   "shown": "30",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Places scored in each test year",
+   "source": "`results/scorecard.json` `years.<year>.places`",
+   "reproduce": "`stowaway verify` (\"over 30 places\")"
+  },
+  "graph_p100_1990": {
+   "value": 8.16666666666667,
+   "shown": "8.17",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Graph, in Relate",
+   "source": "`results/scorecard.json` `years.<year>.relate.p100`",
+   "reproduce": "`stowaway verify` (re-runs `watchlist.cypher` on each sealed capsule)"
+  },
+  "graph_p100_2000": {
+   "value": 5.533333333333334,
+   "shown": "5.53",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Graph, in Relate",
+   "source": "`results/scorecard.json` `years.<year>.relate.p100`",
+   "reproduce": "`stowaway verify` (re-runs `watchlist.cypher` on each sealed capsule)"
+  },
+  "size_p100_1990": {
+   "value": 3.4666666666666672,
+   "shown": "3.47",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Size rule",
+   "source": "`results/scorecard.json` `years.<year>.methods.size.p100`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "size_p100_2000": {
+   "value": 2.0666666666666664,
+   "shown": "2.07",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Size rule",
+   "source": "`results/scorecard.json` `years.<year>.methods.size.p100`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "neighbour_p100_1990": {
+   "value": 3.933333333333334,
+   "shown": "3.93",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Neighbour rule",
+   "source": "`results/scorecard.json` `years.<year>.methods.neighbour.p100`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "neighbour_p100_2000": {
+   "value": 2.8333333333333335,
+   "shown": "2.83",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Neighbour rule",
+   "source": "`results/scorecard.json` `years.<year>.methods.neighbour.p100`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "chance_1990": {
+   "value": 0.43775885064448056,
+   "shown": "0.44",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Chance",
+   "source": "`results/scorecard.json` `years.<year>.chance_per_100`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "chance_2000": {
+   "value": 0.33947942723558966,
+   "shown": "0.34",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Chance",
+   "source": "`results/scorecard.json` `years.<year>.chance_per_100`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "vs_size_1990": {
+   "value": 2.3557692307692313,
+   "shown": "2.36",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Graph ÷ size rule",
+   "source": "`results/scorecard.json` `verdict.checks[].vsSize`",
+   "reproduce": "`stowaway verify`"
+  },
+  "vs_size_2000": {
+   "value": 2.6774193548387104,
+   "shown": "2.68",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Graph ÷ size rule",
+   "source": "`results/scorecard.json` `verdict.checks[].vsSize`",
+   "reproduce": "`stowaway verify`"
+  },
+  "vs_neighbour_1990": {
+   "value": 2.076271186440678,
+   "shown": "2.08",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Graph ÷ neighbour rule",
+   "source": "`results/scorecard.json` `verdict.checks[].vsNeighbour`",
+   "reproduce": "`stowaway verify`"
+  },
+  "vs_neighbour_2000": {
+   "value": 1.9529411764705884,
+   "shown": "1.95",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Graph ÷ neighbour rule",
+   "source": "`results/scorecard.json` `verdict.checks[].vsNeighbour`",
+   "reproduce": "`stowaway verify`"
+  },
+  "bar_size": {
+   "value": 1.5,
+   "shown": "1.5",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): The bars, fixed in advance",
+   "source": "`docs/PREREG.md` (Pass rule); `pipeline/stowaway/config.py`",
+   "reproduce": "`stowaway verify` (\"needs 1.5x\")"
+  },
+  "bar_neighbour": {
+   "value": 1.25,
+   "shown": "1.25",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): The bars, fixed in advance",
+   "source": "`docs/PREREG.md` (Pass rule); `pipeline/stowaway/config.py`",
+   "reproduce": "`stowaway verify` (\"needs 1.5x\")"
+  },
+  "verdict": {
+   "value": "PASS",
+   "shown": "PASS",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Verdict",
+   "source": "`results/scorecard.json` `verdict.result`",
+   "reproduce": "`stowaway verify`"
+  },
+  "graph_p20_2000": {
+   "value": 6.000000000000001,
+   "shown": "6.00",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Start page: of STOWAWAY's top 20 picks as of 2000, how many arrived (\"about 6 in every 100\")",
+   "source": "`results/scorecard.json` `years.2000.relate.p20`, `years.2000.methods.size.p20`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "size_p20_2000": {
+   "value": 2.333333333333333,
+   "shown": "2.33",
+   "claim": "The registered test (hits per 100 picks in each place's top 100): Start page: of STOWAWAY's top 20 picks as of 2000, how many arrived (\"about 6 in every 100\")",
+   "source": "`results/scorecard.json` `years.2000.relate.p20`, `years.2000.methods.size.p20`",
+   "reproduce": "`stowaway evaluate` (downloads FirstRecords, re-runs the back-test, rewrites the file)"
+  },
+  "settings_passed": {
+   "value": 75,
+   "shown": "75",
+   "claim": "Stress tests (exploratory, defined after the test): Other settings that pass the registered rule",
+   "source": "`results/robustness.json` `sensitivity.passed`, `sensitivity.total`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "settings_total": {
+   "value": 75,
+   "shown": "75",
+   "claim": "Stress tests (exploratory, defined after the test): Other settings that pass the registered rule",
+   "source": "`results/robustness.json` `sensitivity.passed`, `sensitivity.total`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "worst_vs_size": {
+   "value": 1.7884615384615385,
+   "shown": "1.79",
+   "claim": "Stress tests (exploratory, defined after the test): Worst margins over those settings",
+   "source": "`results/robustness.json` `sensitivity.worst`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "worst_vs_neighbour": {
+   "value": 1.4470588235294115,
+   "shown": "1.45",
+   "claim": "Stress tests (exploratory, defined after the test): Worst margins over those settings",
+   "source": "`results/robustness.json` `sensitivity.worst`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "vs_size_ci_low_1990": {
+   "value": 1.7767857142857144,
+   "shown": "1.78",
+   "claim": "Stress tests (exploratory, defined after the test): Graph ÷ size rule, 95% interval over places",
+   "source": "`results/robustness.json` `uncertainty.<year>.vsSize.ci`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "vs_size_ci_high_1990": {
+   "value": 3.104178779069767,
+   "shown": "3.10",
+   "claim": "Stress tests (exploratory, defined after the test): Graph ÷ size rule, 95% interval over places",
+   "source": "`results/robustness.json` `uncertainty.<year>.vsSize.ci`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "vs_size_ci_low_2000": {
+   "value": 1.8332865168539323,
+   "shown": "1.83",
+   "claim": "Stress tests (exploratory, defined after the test): Graph ÷ size rule, 95% interval over places",
+   "source": "`results/robustness.json` `uncertainty.<year>.vsSize.ci`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "vs_size_ci_high_2000": {
+   "value": 4.395937499999998,
+   "shown": "4.40",
+   "claim": "Stress tests (exploratory, defined after the test): Graph ÷ size rule, 95% interval over places",
+   "source": "`results/robustness.json` `uncertainty.<year>.vsSize.ci`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "wins_vs_size_1990": {
+   "value": 23,
+   "shown": "23",
+   "claim": "Stress tests (exploratory, defined after the test): Places where the graph beats the size rule",
+   "source": "`results/robustness.json` `uncertainty.<year>.signVsSize.wins`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "wins_vs_size_2000": {
+   "value": 20,
+   "shown": "20",
+   "claim": "Stress tests (exploratory, defined after the test): Places where the graph beats the size rule",
+   "source": "`results/robustness.json` `uncertainty.<year>.signVsSize.wins`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "wins_vs_neighbour_1990": {
+   "value": 22,
+   "shown": "22",
+   "claim": "Stress tests (exploratory, defined after the test): Places where the graph beats the neighbour rule",
+   "source": "`results/robustness.json` `uncertainty.<year>.signVsNeighbour.wins`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "wins_vs_neighbour_2000": {
+   "value": 19,
+   "shown": "19",
+   "claim": "Stress tests (exploratory, defined after the test): Places where the graph beats the neighbour rule",
+   "source": "`results/robustness.json` `uncertainty.<year>.signVsNeighbour.wins`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "shuffle_runs": {
+   "value": 200,
+   "shown": "200",
+   "claim": "Stress tests (exploratory, defined after the test): Shuffled routes (same strengths, random sources): hits per 100, average of 200",
+   "source": "`results/robustness.json` `placebo.<year>.placeboMean`, `placeboMax`, `runs`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "shuffled_1990": {
+   "value": 3.9596666666666662,
+   "shown": "3.96",
+   "claim": "Stress tests (exploratory, defined after the test): Shuffled routes (same strengths, random sources): hits per 100, average of 200",
+   "source": "`results/robustness.json` `placebo.<year>.placeboMean`, `placeboMax`, `runs`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "shuffled_2000": {
+   "value": 2.6691666666666665,
+   "shown": "2.67",
+   "claim": "Stress tests (exploratory, defined after the test): Shuffled routes (same strengths, random sources): hits per 100, average of 200",
+   "source": "`results/robustness.json` `placebo.<year>.placeboMean`, `placeboMax`, `runs`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "shuffled_best_1990": {
+   "value": 4.8,
+   "shown": "4.80",
+   "claim": "Stress tests (exploratory, defined after the test): Shuffled routes (same strengths, random sources): hits per 100, average of 200",
+   "source": "`results/robustness.json` `placebo.<year>.placeboMean`, `placeboMax`, `runs`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "shuffled_best_2000": {
+   "value": 3.533333333333333,
+   "shown": "3.53",
+   "claim": "Stress tests (exploratory, defined after the test): Shuffled routes (same strengths, random sources): hits per 100, average of 200",
+   "source": "`results/robustness.json` `placebo.<year>.placeboMean`, `placeboMax`, `runs`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "breadth_vs_size_1990": {
+   "value": 2.1040268456375837,
+   "shown": "2.10",
+   "claim": "Stress tests (exploratory, defined after the test): Every place with enough arrivals: graph ÷ size rule and ÷ neighbour rule",
+   "source": "`results/robustness.json` `breadth.<year>.all`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "breadth_vs_neighbour_1990": {
+   "value": 1.6543535620052772,
+   "shown": "1.65",
+   "claim": "Stress tests (exploratory, defined after the test): Every place with enough arrivals: graph ÷ size rule and ÷ neighbour rule",
+   "source": "`results/robustness.json` `breadth.<year>.all`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "breadth_places_1990": {
+   "value": 114,
+   "shown": "114",
+   "claim": "Stress tests (exploratory, defined after the test): Every place with enough arrivals: graph ÷ size rule and ÷ neighbour rule",
+   "source": "`results/robustness.json` `breadth.<year>.all`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "breadth_vs_size_2000": {
+   "value": 2.5375,
+   "shown": "2.54",
+   "claim": "Stress tests (exploratory, defined after the test): Every place with enough arrivals: graph ÷ size rule and ÷ neighbour rule",
+   "source": "`results/robustness.json` `breadth.<year>.all`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "breadth_vs_neighbour_2000": {
+   "value": 1.6437246963562753,
+   "shown": "1.64",
+   "claim": "Stress tests (exploratory, defined after the test): Every place with enough arrivals: graph ÷ size rule and ÷ neighbour rule",
+   "source": "`results/robustness.json` `breadth.<year>.all`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "breadth_places_2000": {
+   "value": 105,
+   "shown": "105",
+   "claim": "Stress tests (exploratory, defined after the test): Every place with enough arrivals: graph ÷ size rule and ÷ neighbour rule",
+   "source": "`results/robustness.json` `breadth.<year>.all`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "europe_places": {
+   "value": 17,
+   "shown": "17",
+   "claim": "Stress tests (exploratory, defined after the test): Scored places in Europe",
+   "source": "`results/robustness.json` `byContinent.<year>.Europe.places`",
+   "reproduce": "`stowaway robustness` (downloads FirstRecords; seed 20261203)"
+  },
+  "hubs_ratio_1990": {
+   "value": 0.72,
+   "shown": "0.72",
+   "claim": "Stress tests (exploratory, defined after the test): Stepping-stone places: how far species new in a top-10 place spread, against others",
+   "source": "`results/HUBS.md`",
+   "reproduce": "`python pipeline/scripts/hubs_check.py` (committed files only)"
+  },
+  "hubs_ratio_2000": {
+   "value": 1.3,
+   "shown": "1.30",
+   "claim": "Stress tests (exploratory, defined after the test): Stepping-stone places: how far species new in a top-10 place spread, against others",
+   "source": "`results/HUBS.md`",
+   "reproduce": "`python pipeline/scripts/hubs_check.py` (committed files only)"
+  },
+  "prereg_sha256": {
+   "value": "51413d7602249e6d3aa418c7303dd6fcfb7b3fa35a52a8e370cd4d238509311c",
+   "shown": "51413d7602249e6d3aa418c7303dd6fcfb7b3fa35a52a8e370cd4d238509311c",
+   "claim": "Hashes, the sealed forecast and the checks: SHA-256 of the pre-registration",
+   "source": "`docs/PREREG.md` itself; `results/scorecard.json` `prereg.sha256`",
+   "reproduce": "`stowaway verify`, or `sha256sum docs/PREREG.md` (PowerShell: `Get-FileHash docs/PREREG.md`)"
+  },
+  "forecast_sha256": {
+   "value": "33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5",
+   "shown": "33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5",
+   "claim": "Hashes, the sealed forecast and the checks: SHA-256 of the sealed forecast",
+   "source": "`results/forecasts-2023.json` itself; `results/FORECASTS.md`",
+   "reproduce": "`stowaway verify`, or `sha256sum results/forecasts-2023.json`"
+  },
+  "store_sha256": {
+   "value": "1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d",
+   "shown": "1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d",
+   "claim": "Hashes, the sealed forecast and the checks: SHA-256 of the store the forecast was sealed against",
+   "source": "`data/stowaway.rl` itself; `data/BUILD.json` `sha256`",
+   "reproduce": "`stowaway verify`, or `sha256sum data/stowaway.rl`"
+  },
+  "forecast_lists": {
+   "value": 1068,
+   "shown": "1,068",
+   "claim": "Hashes, the sealed forecast and the checks: Sealed lists and picks, for 2024 to 2033",
+   "source": "`results/forecasts-2023.json` `lists`",
+   "reproduce": "`pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes)"
+  },
+  "forecast_picks": {
+   "value": 18319,
+   "shown": "18,319",
+   "claim": "Hashes, the sealed forecast and the checks: Sealed lists and picks, for 2024 to 2033",
+   "source": "`results/forecasts-2023.json` `lists`",
+   "reproduce": "`pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes)"
+  },
+  "verify_checks": {
+   "value": 16,
+   "shown": "16",
+   "claim": "Hashes, the sealed forecast and the checks: Checks in `stowaway verify`",
+   "source": "`pipeline/stowaway/verify.py`",
+   "reproduce": "`stowaway verify` (its last line)"
+  },
+  "pipeline_tests": {
+   "value": 66,
+   "shown": "66",
+   "claim": "Hashes, the sealed forecast and the checks: Pipeline tests",
+   "source": "`pipeline/tests/`",
+   "reproduce": "`pytest pipeline/tests --collect-only -q`"
+  }
+ }
+}

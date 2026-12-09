@@ -11,7 +11,7 @@ import { Bar } from "./Progress";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import type { SeenRow, WatchRow } from "../../engine/types";
-import { fewNote } from "../../lib/lists";
+import { fewNote, GBIF_CHECKED_LABEL, griisChecklist, dayLabel } from "../../lib/lists";
 import { the } from "../../lib/names";
 import { GROUP_PAINT } from "../paints";
 
@@ -69,6 +69,7 @@ export function SpeciesList({
   outcome,
   seen,
   country,
+  place,
   header,
   trailing,
   noRoutes,
@@ -95,9 +96,12 @@ export function SpeciesList({
   /** Today's lists: GBIF's evidence per species, and the place it was checked in */
   seen?: Map<number, SeenRow>;
   country?: string;
+  /** the place the list is for: its GRIIS checklist is what "On GRIIS" links to */
+  place?: number;
   header?: ReactNode;
 }) {
   const narrow = useMediaQuery(NARROW_ROW);
+  const checklist = place === undefined ? null : griisChecklist(place);
   return (
     <List hasDividers density="spacious" header={header}>
       {rows.map((r, i) => {
@@ -121,8 +125,13 @@ export function SpeciesList({
                   <GroupToken group={r.group} fine={r.fine} />
                   {r.spread > 0 && <Text type="supporting" color="secondary">in {r.spread} {r.spread === 1 ? "place" : "places"}</Text>}
                   {r.possiblyNative && <Token size="sm" color="yellow" label="Possibly native here" />}
-                  {there && <Token size="sm" color="yellow" label={`GBIF: ${ev!.records.toLocaleString("en")} records in ${country}`} />}
-                  {ev && !there && !some && ev.checked && ev.scope && <Token size="sm" color="green" label={`GBIF: none in ${country}`} />}
+                  {there && <><Token size="sm" color="yellow" label={`GBIF: ${ev!.records.toLocaleString("en")} records in ${country}`} /><Text type="supporting" color="secondary">on {GBIF_CHECKED_LABEL}</Text></>}
+                  {ev?.griis && checklist && (
+                    <a className="griis-link" href={checklist.url} target="_blank" rel="noreferrer" title={`${checklist.title}, fetched ${dayLabel(checklist.fetchedAt)}${checklist.doi ? ` (doi:${checklist.doi})` : ""}. Opens the checklist on GBIF.`}>
+                      <Token size="sm" color="yellow" label={`On GRIIS ${country}`} />
+                    </a>
+                  )}
+                  {ev && !there && !some && ev.checked && ev.scope && <><Token size="sm" color={ev.griis ? "gray" : "green"} label={`GBIF: none in ${country}`} /><Text type="supporting" color="secondary">on {GBIF_CHECKED_LABEL}</Text></>}
                   {tags?.(r)}
                 </HStack>
                 {some ? <Text type="supporting" color="secondary"><span className="gbif-few">{fewNote(some)}</span></Text> : null}

@@ -207,7 +207,8 @@ export const READ_TOOLS: ToolDef[] = [
           as_of: year,
           group: g ?? "all",
           routes_learned_from: [win.routesFrom, win.routesUntil],
-          ...(got.seen ? { set_aside_already_recorded_in_country_per_gbif: there.length } : {}),
+          // "there" holds every species set aside as already present: GBIF holds 10 or more records, or the country's GRIIS checklist lists it
+          ...(got.seen ? { set_aside_already_recorded_in_country_per_gbif: there.length, of_which_on_griis_checklist: there.filter((r) => got.seen!.rows.get(r.id)?.griis).length } : {}),
           species: ranked.map(speciesOut),
         },
         queries,

@@ -29,7 +29,7 @@ import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
 import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
 import { PrintBulletin } from "../ui/PrintBulletin";
-import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
+import { GBIF_CHECKED_LABEL, griisChecklist, peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
 import { provenance } from "../lib/verify";
 import { fewGbifRecords, pageList, revealView, ruleLists } from "../lib/views";
 import { precomputedState } from "../lib/precomputed";
@@ -126,7 +126,7 @@ export function Watch() {
   const lists = useMemo(() => rankList(rows, seen), [rows, seen]);
   const { ranked, there, natives } = lists;
   // the species picked on this list before, else the top one that isn't set aside
-  const selected = picked.get(shownKey) ?? rows?.find((x) => !x.possiblyNative && !(seen?.rows.get(x.id)?.records))?.id ?? null;
+  const selected = picked.get(shownKey) ?? rows?.find((x) => !x.possiblyNative && !(seen?.rows.get(x.id)?.records) && !seen?.rows.get(x.id)?.griis)?.id ?? null;
   const max = ranked[0]?.score ?? 1;
   const target = places?.find((p) => p.id === place);
   const placeById = useMemo(() => new Map((places ?? []).map((p) => [p.id, p])), [places]);
@@ -175,7 +175,7 @@ export function Watch() {
   function exportCsv() {
     const csv = watchListCsv({
       place: target?.name ?? String(place), asOf: yearLabel(year), group: what, rows: ranked, url: window.location.href,
-      arrived: reveal?.arrived, windowEnd: year + 10, seen: seen?.rows,
+      arrived: reveal?.arrived, windowEnd: year + 10, seen: seen?.rows, placeId: place,
     });
     download(`stowaway-${(target?.name ?? "place").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${year}-${what.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, csv);
   }
@@ -320,7 +320,7 @@ export function Watch() {
                 )}
                 {today && target?.gbif && (
                   <Text type="supporting" color="secondary">
-                    {there.length ? `${there.length} species` : "Species"} that <Term k="gbif" /> already holds 10 or more records of in {tn} {there.length ? "are set aside; they are under the list" : "would be set aside"}. GBIF counts by country, so territories with the same country code count too.
+                    {there.length ? `${there.length} species` : "Species"} that <Term k="gbif" /> holds 10 or more records of in {tn}{griisChecklist(place) ? <>, or that <a href={griisChecklist(place)!.url} target="_blank" rel="noreferrer">GRIIS {tn}</a> lists as introduced,</> : ""} {there.length ? "are set aside; they are under the list" : "would be set aside"}. GBIF counts by country, so territories with the same country code count too. GBIF was asked on {GBIF_CHECKED_LABEL}.
                     {ranked.some((r) => few?.has(r.id)) ? " A species it holds 1 to 9 records of stays on the list, and its row says so." : ""}
                   </Text>
                 )}
@@ -410,6 +410,7 @@ export function Watch() {
               outcome={reveal ? { arrived: reveal.arrived, by: year + 10 } : undefined}
               seen={seen?.rows}
               country={tn}
+              place={place}
               few={few}
               tags={(r) => (
                 <>
@@ -424,9 +425,9 @@ export function Watch() {
         <VStack gap={4} padding={4}>
           {ranked.length > 0 && <FeedbackLink place={target?.name ?? String(place)} year={year} group={group} />}
           {there.length > 0 && (
-            <Collapsible defaultIsOpen={false} trigger={<Text type="body" weight="medium">The {there.length} set aside: GBIF already has records in {tn}</Text>}>
+            <Collapsible defaultIsOpen={false} trigger={<Text type="body" weight="medium">The {there.length} set aside: already in {tn} per GBIF or GRIIS</Text>}>
               <div className="species-list set-aside">
-                <SpeciesList rows={there} max={max} selected={selected} onSelect={pick} ranked={false} seen={seen?.rows} country={tn} />
+                <SpeciesList rows={there} max={max} selected={selected} onSelect={pick} ranked={false} seen={seen?.rows} country={tn} place={place} few={few} />
               </div>
             </Collapsible>
           )}

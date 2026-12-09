@@ -177,12 +177,6 @@
           },
           {
             "kind": "species",
-            "id": 12407,
-            "name": "Quadrastichus erythrinae",
-            "common": "Erythrina gall wasp"
-          },
-          {
-            "kind": "species",
             "id": 8490,
             "name": "Diabrotica virgifera virgifera",
             "common": "Western corn rootworm"
@@ -192,6 +186,12 @@
             "id": 6791,
             "name": "Aproceros leucopoda",
             "common": "Zig-zag sawfly"
+          },
+          {
+            "kind": "species",
+            "id": 11811,
+            "name": "Phyllonorycter issikii",
+            "common": "Linden midget"
           }
         ]
       },

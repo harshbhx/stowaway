@@ -6,6 +6,11 @@ import { engine } from "../engine/client";
 import type { Params, QueryName, QueryResult, SeenRow, WatchRow } from "../engine/types";
 // Correction layer (pipeline/stowaway/gbif_accepted.py): pairs the stored GBIF key missed because it was a synonym.
 import correction from "../../../../results/gbif-accepted.json";
+// Second check (pipeline/stowaway/griis.py): our species on the country's GRIIS checklist (Global Register of Introduced
+// and Invasive Species, on GBIF), which can hold species GBIF has no occurrence record of. Suggested by Tim Adriaens.
+import griis from "../../../../results/griis.json";
+// When GBIF's occurrence counts were fetched (data/gbif/FETCHED.json, the date the store's evidence carries too).
+import gbifFetched from "../../../../data/gbif/FETCHED.json";
 
 /** What a list needs from the engine. The page passes the worker engine; tests pass a graph built in Node. */
 export interface ListHost {
@@ -23,6 +28,40 @@ export const GBIF_MIN_RECORDS = 10;
 /** What a list says of a species GBIF holds a few records of in the country, too few to set it aside. */
 export const fewNote = (n: number) => `GBIF holds ${n} ${n === 1 ? "record" : "records"} here, fewer than the ${GBIF_MIN_RECORDS} that would set it aside.`;
 
+/** The day GBIF's occurrence counts were checked, "2026-12-02". */
+export const GBIF_CHECKED_ON: string = gbifFetched.fetchedAt.slice(0, 10);
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-12-02" as "2 Dec 2026". */
+export const dayLabel = (iso: string): string => {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+/** What a GBIF badge says about when GBIF was asked. */
+export const GBIF_CHECKED_LABEL = dayLabel(GBIF_CHECKED_ON);
+
+/** A GRIIS checklist as a list shows it: where it is on GBIF and what to cite. */
+export interface Checklist {
+  dataset: string;
+  title: string;
+  doi: string | null;
+  fetchedAt: string;
+  url: string;
+}
+interface GriisPlace { place: string; dataset: string; title: string; doi: string | null; fetchedAt: string; ids: number[] }
+const checklists = new Map<number, { info: Checklist; ids: Set<number> }>(
+  Object.entries(griis.places as unknown as Record<string, GriisPlace>).map(([p, v]) => [Number(p), {
+    info: { dataset: v.dataset, title: v.title, doi: v.doi, fetchedAt: v.fetchedAt, url: `https://www.gbif.org/dataset/${v.dataset}` },
+    ids: new Set(v.ids),
+  }]),
+);
+/** The place's GRIIS checklist, or null when GRIIS has none for it (or it is not one of our places whole). */
+export const griisChecklist = (place: number): Checklist | null => checklists.get(place)?.info ?? null;
+/** Whether this species is on the place's GRIIS checklist. The sealed 2023 forecasts do not use it (they are hashed). */
+export const onGriis = (place: number, id: number): boolean => checklists.get(place)?.ids.has(id) ?? false;
+/** What this revision of the GRIIS check was made from: a precomputed file made with another is not used (lib/precomputed.ts). */
+export const CHECKS = `griis ${(griis as { date?: string }).date ?? ""}`;
+
 export type Evidence = { rows: Map<number, SeenRow>; result: QueryResult; place?: number } | null;
 
 /** "place:taxon" -> GBIF records under the accepted key, for pairs the corrected check sets aside. */
@@ -30,9 +69,10 @@ const corrected = new Map<string, number>(
   Object.entries(correction.setAside as Record<string, number[]>).flatMap(([p, ids]) => ids.map((id, i) => [`${p}:${id}`, (correction.records as Record<string, number[]>)[p][i]] as [string, number])),
 );
 
-/** Whether the corrected GBIF check (results/gbif-accepted.json) sets this species aside in this place. The sealed
- *  2023 lists were made before the correction, so a live list can leave out a species they hold for this reason. */
-export const setAsideByFix = (place: number, id: number): boolean => corrected.has(`${place}:${id}`);
+/** Whether a later check (the corrected GBIF check, results/gbif-accepted.json, or the country's GRIIS checklist,
+ *  results/griis.json) sets this species aside in this place. The sealed 2023 lists were made before them, so a live
+ *  list can leave out a species they hold for this reason. */
+export const setAsideByFix = (place: number, id: number): boolean => corrected.has(`${place}:${id}`) || onGriis(place, id);
 
 export interface FetchedList {
   rows: WatchRow[];
@@ -57,7 +97,10 @@ async function ask(p: ListAsk, host: ListHost): Promise<FetchedList> {
     await host.seen(p.place);
     const s = await host.query<SeenRow>("seen_in", { place: p.place, ids: r.rows.map((x) => x.id) });
     const rows = new Map(s.rows.map((x) => [x.id, x]));
-    for (const x of s.rows) if (!x.records && corrected.has(`${p.place}:${x.id}`)) rows.set(x.id, { ...x, records: corrected.get(`${p.place}:${x.id}`)! });
+    for (const x of s.rows) {
+      if (!x.records && corrected.has(`${p.place}:${x.id}`)) rows.set(x.id, { ...x, records: corrected.get(`${p.place}:${x.id}`)! });
+      if (onGriis(p.place, x.id)) rows.set(x.id, { ...(rows.get(x.id) ?? x), griis: true });
+    }
     seen = { rows, result: s as unknown as QueryResult, place: p.place };
   }
   return { rows: r.rows, result: r as unknown as QueryResult, seen };
@@ -77,14 +120,14 @@ export const peekList = (p: ListAsk): FetchedList | undefined => kept.peek(norm(
 export interface RankedList {
   /** the list itself: not possibly native, not already recorded in the country */
   ranked: WatchRow[];
-  /** species that would have made the list, but GBIF already holds records of them here */
+  /** species that would have made the list, but GBIF holds records of them here or the country's GRIIS checklist lists them */
   there: WatchRow[];
   /** species flagged as possibly native to the place */
   natives: WatchRow[];
 }
 
 export function rankList(rows: WatchRow[] | null, seen: Evidence, show = SHOW, place = seen?.place): RankedList {
-  const isThere = (r: WatchRow) => (seen?.rows.get(r.id)?.records ?? 0) > 0 || (seen !== null && corrected.has(`${place}:${r.id}`));
+  const isThere = (r: WatchRow) => (seen?.rows.get(r.id)?.records ?? 0) > 0 || !!seen?.rows.get(r.id)?.griis || (seen !== null && (corrected.has(`${place}:${r.id}`) || onGriis(place as number, r.id)));
   const all = (rows ?? []).filter((r) => !r.possiblyNative);
   const ranked = all.filter((r) => !isThere(r)).slice(0, show);
   const cut = ranked.length ? all.findIndex((r) => r.id === ranked[ranked.length - 1].id) : all.length;

@@ -13,7 +13,7 @@ import { answersRevision } from "../engine/cache";
 import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult, SeenRow, WatchRow } from "../engine/types";
 import { fetchJson, YEARS, type PlaceRow } from "./data";
-import { rankList, SHOW, TODAY, type FetchedList, type ListAsk } from "./lists";
+import { CHECKS, onGriis, rankList, SHOW, TODAY, type FetchedList, type ListAsk } from "./lists";
 import { LIST_LEN, type ListSourceRow } from "./listSources";
 import type { Details, HubRow, MapRoute, MapView, NearRow, RevealView, RuleList, RuleRow, Rules, Track } from "./views";
 
@@ -45,6 +45,8 @@ export interface PlaceFile {
   v: number;
   /** the export these answers were computed on (manifest.json's sha256) */
   sha: string;
+  /** the checks today's lists were made with (lists.ts CHECKS): a file made with other ones is not used */
+  checks?: string;
   place: number;
   /** species id: [scientific name, everyday name, GBIF key, group, finer group] */
   species: Record<string, [string, string | null, string | null, WatchRow["group"], string]>;
@@ -161,8 +163,8 @@ function expandList(file: PlaceFile, ask: ListAsk, c: ListC): FetchedList {
   const params = { place: ask.place, asOf: ask.year, limit: today ? 140 : 60, group: ask.group, fine: null };
   const got: FetchedList = { rows, result: result("watchlist", params, rows, c.ms) as unknown as QueryResult, seen: null };
   if (c.seen) {
-    const seen: SeenRow[] = rows.map((r, i) => ({ id: r.id, gbifKey: r.gbifKey, checked: c.seen![i][1] === 1, records: c.seen![i][0], scope: c.scope ?? null }));
-    got.seen = { rows: new Map(seen.map((s) => [s.id, s])), result: result("seen_in", { place: ask.place, ids: rows.map((r) => r.id) }, seen, c.seenMs ?? 0) as unknown as QueryResult };
+    const seen: SeenRow[] = rows.map((r, i) => ({ id: r.id, gbifKey: r.gbifKey, checked: c.seen![i][1] === 1, records: c.seen![i][0], scope: c.scope ?? null, ...(onGriis(ask.place, r.id) ? { griis: true } : {}) }));
+    got.seen = { rows: new Map(seen.map((s) => [s.id, s])), result: result("seen_in", { place: ask.place, ids: rows.map((r) => r.id) }, seen, c.seenMs ?? 0) as unknown as QueryResult, place: ask.place };
   }
   return got;
 }
@@ -309,7 +311,7 @@ export function fetchPlace(place: number): Promise<PlaceFile | null> {
   if (!f) {
     common ??= getJson<CommonFile>(`${BASE}common.json`);
     f = Promise.all([getJson<PlaceFile>(`${BASE}${place}.json`), common, fetchJson<PlaceRow[]>("places.json").catch(() => null), fetchJson<{ sha256: string }>("manifest.json").catch(() => null)]).then(([file, c, ps, manifest]) => {
-      if (!file || !c || !ps || file.v !== FORMAT || (manifest && file.sha !== manifest.sha256)) return null;
+      if (!file || !c || !ps || file.v !== FORMAT || file.checks !== CHECKS || (manifest && file.sha !== manifest.sha256)) return null;
       places ??= new Map(ps.map((p) => [p.id, p]));
       hubsNow = c.hubs;
       return file;

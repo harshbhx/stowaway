@@ -45,6 +45,7 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 
 ![Hits per 100 picks as of 1990 and as of 2000. Routes learned in Relate: 8.17 and 5.53. Neighbour rule: 3.93 and 2.83. Size rule: 3.47 and 2.07. Shuffled routes: 3.96 and 2.67. Pre-registered test, passed.](docs/media/graph-vs-no-graph.png)
 
+- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. [Results](results/AGENT-EVAL.md), with every answer and its cost.
 - **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
 - **Fixed upstream.** Building the sealed forecasts, we found, traced and fixed a hang in Relate itself: [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227) ([the story](#a-bug-we-found-and-fixed-in-relate)).
 
@@ -521,10 +522,22 @@ An exploratory check, defined after the registered test, against the lists agenc
 
 | Official list | STOWAWAY (graph) | Neighbour rule | Size rule |
 | --- | --- | --- | --- |
-| **EU Union list, named ahead of the listing**: of the 100 species the EU listed from 2016 on, how many the top 20 made from records up to 2000 named for at least one member state | 13 | **19** | 5 |
 | **EPPO A1, A2 and Alert lists, today**: place-and-pest pairs on today's sealed lists for EPPO's member countries | **402** | 297 | 304 |
+| **EU Union list, named ahead of the listing**: of the 100 species the EU listed from 2016 on, how many the top 20 made from records up to 2000 named for at least one member state | 13 | **19** | 5 |
 
-On the EU list the simple "already in your neighbours" rule does better; on EPPO's plant-pest lists the graph does better than both rules, and the three methods often name different species. All three are far above chance. The method, every match and miss, and the caveats (official lists cover some groups and regions only; a first record is a detection, not an arrival) are in [`results/VALIDATION.md`](results/VALIDATION.md); `stowaway validate` re-runs it from the committed files in under a minute.
+On EPPO's plant-pest lists the graph does better than both rules; on the EU list the simple "already in your neighbours" rule does better. They also name different species: 7 of the EU-listed species were named only by the graph (among them the little fire ant, *Wasmannia auropunctata*, and the water lettuce, *Pistia stratiotes*), and 12 only by the neighbour rule, so an agency would do best to read both. All three are far above chance. The method, every match and miss, and the caveats (official lists cover some groups and regions only; a first record is a detection, not an arrival) are in [`results/VALIDATION.md`](results/VALIDATION.md); `stowaway validate` re-runs it from the committed files in under a minute.
+
+### An agent with the graph's tools, and without them
+
+Exploratory, run once on 9 December 2026. Claude Sonnet 5.5 answered 24 questions an officer might ask, with gold answers computed from the graph and graded automatically, three ways, with the same prompt ([`results/AGENT-EVAL.md`](results/AGENT-EVAL.md); `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` re-runs it on your own key, about $1.50):
+
+| Claude with | Passed | Forecast questions (9) | Connected records (7) | Single records (8) | Cost | Median time |
+| --- | --- | --- | --- | --- | --- | --- |
+| **STOWAWAY's 13 graph tools** | **24/24** | 9/9 | 7/7 | 8/8 | $0.24 | 5.4 s |
+| The same records as flat tables, one filter tool | 15/24 | 0/9 | 7/7 | 8/8 | $0.95 | 9.9 s |
+| No tools | 3/24 | 0/9 | 0/7 | 3/8 | $0.18 | 5.9 s |
+
+Read it fairly: on lookups, flat tables get there too, at four times the cost and twice the time. The forecast questions (watch lists, where a species goes next, a what-if) need the learned routes, which only the graph has; their gold answers are STOWAWAY's own ranking, so they show an agent can use the routes, not that the routes are right. Whether they are right is the registered test above. The questions and grading are ours, and it ran once.
 
 ### Read with care
 

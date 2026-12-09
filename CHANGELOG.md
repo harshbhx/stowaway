@@ -2,6 +2,7 @@
 
 ## Unreleased (v4)
 
+- **Fixes from a judge's-path check of the live site** (desktop and phone, first and returning visits). Boxes that scroll sideways (the scorecard's capsule table, the schema drawing, query results) take keyboard focus, so arrow keys scroll them (axe: scrollable-region-focusable, serious on a phone). Pages and the detail panel end with room for Pip, so their last lines scroll clear of the button in the corner. The docs no longer preload a Pip drawing that sits out of view (the browser warned the preload went unused).
 - **What an invasion scientist said** (README): Prof. Cang Hui's words on the tool and on how long validation takes, quoted with his permission, and two reasons he gave why a pick can miss without being wrong (interceptions that never become first records, and the introduction debt), added to "What this does not claim".
 - **Fixed: a tab could wait for ever at "Opening browser storage".** A browser can leave its storage hanging (a handle an earlier page never let go), and the open then never settles. It now has a 10-second limit, after which the tab builds its own copy of the graph in memory and says so.
 

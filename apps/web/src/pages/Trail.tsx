@@ -113,7 +113,7 @@ export function Trail() {
             <VStack gap={3}>
               <Heading level={2}>Each tool</Heading>
               <Text color="secondary">The cookbook's audit question: how often each tool ran, the rows its queries returned, how often it acted and how often it was refused.</Text>
-              <div className="scroll-x">
+              <div className="scroll-x" tabIndex={0}>
                 <Table
                   idKey="tool"
                   density="compact"

@@ -40,7 +40,7 @@ export function SchemaView() {
   );
   return (
     <figure className="sv">
-      <div className="scroll-x">
+      <div className="scroll-x" tabIndex={0}>
         <svg viewBox="0 0 1000 330" role="img" aria-label={`The graph in this tab: ${Object.entries(L).map(([k, v]) => `${v} ${k} nodes`).join(", ")}; ${Object.entries(R).map(([k, v]) => `${v} ${k} relationships`).join(", ")}`}>
           <defs>
             <marker id="sv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" className="sv-head" /></marker>

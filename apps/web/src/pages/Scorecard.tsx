@@ -74,7 +74,7 @@ export function Scorecard() {
           <SectionHead id="capsules" title="Every capsule">
             Each capsule is the graph cut at the end of a year with nothing after it. Hits per 100 picks are averaged over the 30 places with the most records up to that year (chosen without looking ahead). "In Relate" is the Cypher watch list running on the sealed capsule file; the numpy twin is the same model in Python and must agree.
           </SectionHead>
-          <div className="scroll-x">
+          <div className="scroll-x" tabIndex={0}>
             <div style={{ minWidth: 1040 }}>
               <Table
                 idKey="year"
@@ -104,7 +104,7 @@ export function Scorecard() {
           <SectionHead id="groups" title="By species group">
             Within one group the gain is smaller. Part of the overall gain comes from routes learning which kinds of species each place tends to receive.
           </SectionHead>
-          <div className="scroll-x">
+          <div className="scroll-x" tabIndex={0}>
             <div style={{ minWidth: 600 }}>
               <Table
                 idKey="key"
@@ -244,7 +244,7 @@ function SettingsGrid({ r }: { r: Robustness }) {
       <Text as="p" type="supporting">Each cell is one setting. The number is its margin over the bar in its weakest year and baseline: 1.00 would be a bare pass. The outlined cell is the registered setting.</Text>
       <Grid columns={{ minWidth: 300, max: 3 }} gap={4}>
         {g.RECENT_YEARS.map((ry) => (
-          <div key={ry} className="scroll-x">
+          <div key={ry} className="scroll-x" tabIndex={0}>
             <table className="heat">
               <caption>Recency window {ry} years</caption>
               <thead><tr><th scope="col">smoothing (rows), old weight (columns)</th>{g.OLD_WEIGHT.map((o) => <th key={o} scope="col">{o}</th>)}</tr></thead>

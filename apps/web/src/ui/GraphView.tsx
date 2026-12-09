@@ -67,7 +67,7 @@ export function GraphView({ rows, target, max = 7, regionsMax = 12 }: { rows: Wa
       <div className="gv-pattern" aria-hidden="true">
         <span className="n">(:Taxon)</span><span className="e">-[:RECORDED_IN]-&gt;</span><span className="n">(:Region)</span><span className="e">-[:ROUTE]-&gt;</span><span className="n t">(:Region {"{"}{target}{"}"})</span>
       </div>
-      <div className="scroll-x">
+      <div className="scroll-x" tabIndex={0}>
         <svg viewBox={`0 0 1000 ${H}`} role="group" aria-label={`The graph behind this list: ${taxa.length} species, ${regions.length} places with routes into ${target}`}>
           {/* RECORDED_IN: species to the places they are already in */}
           {taxa.map((t, i) =>

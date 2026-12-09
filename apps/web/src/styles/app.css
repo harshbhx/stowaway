@@ -83,6 +83,11 @@ code, kbd, pre { font-family: var(--mono); }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .scroll-x { overflow-x: auto; max-width: 100%; }
+/* a box that scrolls sideways takes keyboard focus, so its arrow keys scroll it (WCAG 2.1.1) */
+.scroll-x:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 4px; }
+/* room at the end of a scrolling page or panel, so its last lines can scroll above Pip in the corner */
+.pip-clearance { height: 80px; flex: none; }
+@media (max-width: 720px) { .pip-clearance { height: 64px; } }
 
 /* ---------------------------------------------------------------- type */
 .lede { max-width: 38em; }

@@ -128,6 +128,7 @@ export function AppPage({
         content={
           <LayoutContent ref={content} className="page-body" padding={0} label="Page content" isScrollable={!isNarrow} aria-busy={busy ? true : undefined}>
             {children}
+            <div className="pip-clearance" aria-hidden="true" />
             {isNarrow && panel?.inlineOnNarrow && <div className="panel-inline">{panel.content}</div>}
             {isNarrow && panel && !panel.inlineOnNarrow && (
               <BottomSheet label={panel.label} isOpen={panel.isOpen} onOpenChange={(open) => !open && panel.onClose()} height="tall" padding={4}>
@@ -141,6 +142,7 @@ export function AppPage({
           !isNarrow && panel ? (
             <LayoutPanel className="page-body" width={420} hasDivider padding={4} isScrollable label={panel.label} aria-busy={busy ? true : undefined}>
               {panel.content}
+              <div className="pip-clearance" aria-hidden="true" />
             </LayoutPanel>
           ) : undefined
         }

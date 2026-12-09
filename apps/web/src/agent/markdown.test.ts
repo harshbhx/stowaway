@@ -25,4 +25,19 @@ describe("answer markdown", () => {
     expect(out).toContain('href="/watch?place=80"');
     expect(out).toContain('href="https://www.gbif.org/"');
   });
+  it("renders a table, even right after a line of text", () => {
+    const out = html("Four beetles stand out.\n| Rank | Beetle |\n|---|---|\n| 1 | Red palm weevil (*Rhynchophorus ferrugineus*) |\n| 8 | Sisal weevil |");
+    expect(out).toContain("<p><span>Four beetles stand out.</span></p>");
+    expect(out).toContain('<th scope="col">Rank</th>');
+    expect(out).toContain("<td>Red palm weevil (<em>Rhynchophorus ferrugineus</em>)</td>");
+    expect(out).not.toContain("|---|");
+  });
+  it("renders a list that follows a heading line in the same block", () => {
+    const out = html("**What the routes show**\n- Almost every route is European.\n- Rates were low.");
+    expect(out).toContain("<p><span><strong>What the routes show</strong></span></p>");
+    expect(out).toContain("<ul><li>Almost every route is European.</li><li>Rates were low.</li></ul>");
+  });
+  it("keeps a pipe in ordinary text as text", () => {
+    expect(html("a | b")).toContain("<p><span>a | b</span></p>");
+  });
 });

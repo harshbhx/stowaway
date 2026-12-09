@@ -287,7 +287,8 @@ html[data-mode="light"] .fill-size, html[data-mode="light"] .fill-partial { --pa
 }
 
 /* ---------------------------------------------------------------- the graph view */
-.gv { margin: 0; display: grid; gap: 12px; }
+.gv { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.gv-hint { display: none; margin: -4px 0 0; font-size: 12.5px; color: var(--t3); }
 .gv svg { width: 100%; height: auto; display: block; overflow: visible; }
 .gv-pattern { display: flex; flex-wrap: wrap; gap: 0 2px; font-family: var(--mono); font-size: 12.5px; color: var(--t3); padding: 10px 12px; border-radius: var(--r-md); background: var(--s3); box-shadow: inset 0 0 0 1px var(--line); }
 .gv-pattern .n { color: var(--t1); }
@@ -326,7 +327,12 @@ html[data-mode="light"] .fill-size, html[data-mode="light"] .fill-partial { --pa
 .sv { margin: 0; }
 .sv svg { width: 100%; height: auto; display: block; }
 /* on a phone the two graph drawings keep a readable size and scroll sideways in their own box */
-@media (max-width: 640px) { .gv svg, .sv svg { min-width: 640px; } }
+@media (max-width: 640px) {
+  .gv svg, .sv svg { min-width: 640px; }
+  /* the graph is wider than a phone: it scrolls inside its own box, with an edge fade and a hint as the cue */
+  .gv .scroll-x { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); overscroll-behavior-x: contain; }
+  .gv-hint { display: block; }
+}
 .sv-node circle { stroke: var(--s1); stroke-width: 3; }
 .sv-label { font-weight: 600; font-size: 16px; fill: #0f1011; }
 .sv-count { font-size: 13px; font-weight: 500; fill: #0f1011; font-variant-numeric: tabular-nums; }
@@ -394,7 +400,9 @@ html[data-mode="light"] .cmap-legend .sw.step { background: color-mix(in srgb, v
 .cmap-legend .sw.here { background: color-mix(in srgb, var(--sw-paint-orange) 70%, var(--s3)); }
 .cmap-legend .sw.cand { background: color-mix(in srgb, var(--accent) 60%, var(--s3)); }
 .cmap-legend .sw.miss { background: none; box-shadow: inset 0 0 0 1.5px var(--t3); }
-@media (max-width: 640px) { .cmap-tools .wide { display: none; } }
+/* on a phone the zoom buttons stay, wrap inside the map, and are full touch targets (44 px) */
+@media (max-width: 640px) { .cmap-tools { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 24px); } }
+@media (pointer: coarse), (max-width: 640px) { .cmap-tools button { min-height: 44px; min-width: 44px; } .cmap-tools button:not(.wide) { font-size: 22px; } }
 
 /* ---------------------------------------------------------------- the architecture diagram */
 .arch { margin: 0; display: grid; gap: 12px; }

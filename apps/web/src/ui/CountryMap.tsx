@@ -177,7 +177,7 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
         onPointerLeave={() => { setHover(null); onUp(); }}
         data-zoomed={view.k > 1}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={onPick ? `${label} To pick a place with the keyboard, use the list beside the map.` : label} preserveAspectRatio="xMidYMid meet">
           <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
             <path className="cmap-sphere" d={path({ type: "Sphere" }) ?? ""} />
             <path className="cmap-grat" d={path(geoGraticule10()) ?? ""} style={{ strokeWidth: 0.5 / view.k }} />

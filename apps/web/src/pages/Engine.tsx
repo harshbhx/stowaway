@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -37,7 +38,11 @@ export function Engine() {
   const { info } = useEngine();
   const build = useJson<{ sha256: string; builtAt: string; counts: Record<string, number> }>("manifest.json");
   const [results, setResults] = useState<Record<string, QueryResult | string>>({});
-  const [text, setText] = useState("MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {name: 'India'})\nRETURN t.name AS species, t.common AS commonName, r.year AS year\nORDER BY year DESC\nLIMIT 10");
+  // "Run it in the engine room" from an agent's lookup (ui/agent/engineLink.ts): its Cypher with the parameters written
+  // in, and the routes or GBIF records it needs loaded first; it runs once the graph is open
+  const [sp] = useSearchParams();
+  const given = useRef({ cypher: sp.get("cypher"), routes: Number(sp.get("routes")) || null, seen: Number(sp.get("seen")) || null, ran: false });
+  const [text, setText] = useState(given.current.cypher ?? "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {name: 'India'})\nRETURN t.name AS species, t.common AS commonName, r.year AS year\nORDER BY year DESC\nLIMIT 10");
   const [consoleResult, setConsoleResult] = useState<QueryResult | null>(null);
   const [consoleError, setConsoleError] = useState<string | null>(null);
   const places = usePlaces();
@@ -45,6 +50,19 @@ export function Engine() {
   const [gYear, setGYear] = useState(2000);
   const [gGroup, setGGroup] = useState<string | null>("insects");
   const [gResult, setGResult] = useState<QueryResult | null>(null);
+
+  useEffect(() => {
+    const g = given.current;
+    if (!info || !g.cypher || g.ran) return;
+    g.ran = true;
+    void (async () => {
+      if (g.routes) await engine.routes(g.routes).catch(() => undefined);
+      if (g.seen) await engine.seen(g.seen).catch(() => undefined);
+      await runConsole();
+      document.getElementById("console")?.scrollIntoView({ block: "start" });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [info]);
 
   if (!info) return <><PageHead title="The engine room">Relate 1.5.0 as WebAssembly, in a worker in this tab.</PageHead><div className="wrap"><Loader /></div></>;
 

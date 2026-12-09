@@ -15,6 +15,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ClaudeError, MODELS, runClaude, siteClaude, type Auth, type Message } from "../../agent/claude";
+import { extract, parse } from "../../agent/a2ui";
 import { explainPrompt, wordFor } from "../../agent/explain";
 import { Markdown } from "../../agent/Markdown";
 import { localShortlist } from "../../agent/shortlist";
@@ -25,6 +26,7 @@ import { engine, useEngineStatus } from "../../engine/client";
 import { WORDS } from "../../lib/words";
 import { OfferCard } from "../agent/Turn";
 import { Trace, type TraceItem } from "../agent/Trace";
+import { AnswerVisuals } from "../agent/Visuals";
 import { A } from "../kit";
 import { Pip } from "./Pip";
 import { Bar } from "../app/Progress";
@@ -59,6 +61,8 @@ interface Explained {
   error: string | null;
   ms: number | null;
   started: number;
+  /** the components Claude asked for (agent/a2ui.ts), drawn under its words */
+  ui?: unknown;
 }
 
 
@@ -109,6 +113,7 @@ function Reply({ t, graph }: { t: Explained; graph: boolean }) {
         <div className="ask-answer" aria-live="polite">
           <VStack gap={2}>
             <Markdown text={t.answer ?? ""} />
+            {t.source === "claude" && <AnswerVisuals items={t.items} ui={t.ui} answered />}
             {t.offers.length > 0 && <HStack gap={2} wrap="wrap">{t.offers.map((o, i) => <OfferCard key={i} offer={o} />)}</HStack>}
             <div className="ask-by">
               <Text type="supporting" color="secondary">
@@ -179,13 +184,16 @@ export function ExplainDrawer() {
     trail.begin(q, "claude", model);
     const emit = (e: AgentEvent) => {
       if (e.type === "step" && e.step.status === "running") pip.mood("searching");
+      // Claude's components come in a fenced block at the end of its answer: drawn, never shown as text
+      const shown = e.type === "answer" ? extract(e.text) : { text: "", raw: null };
       update(id, (t) =>
         e.type === "step"
           ? { ...t, items: t.items.some((i) => i.type === "step" && i.step.id === e.step.id) ? t.items.map((i) => (i.type === "step" && i.step.id === e.step.id ? { type: "step", step: e.step } : i)) : [...t.items, { type: "step", step: e.step }] }
           : e.type === "note" ? { ...t, items: [...t.items, { type: "note", text: e.text }] }
-          : { ...t, source: "claude", answer: e.text, ms: performance.now() - t0 },
+          : e.type === "ui" ? { ...t, ui: e.message }
+          : { ...t, source: "claude", answer: shown.text, ui: shown.raw !== null ? parse(shown.raw) : t.ui, ms: performance.now() - t0 },
       );
-      if (e.type === "answer") void trail.answer(e.text, performance.now() - t0);
+      if (e.type === "answer") void trail.answer(shown.text, performance.now() - t0);
     };
     const ctx: ToolContext = { host, shortlist: localShortlist, baseUrl: "", offer: (o) => update(id, (t) => ({ ...t, offers: [...t.offers, o] })), trail };
     try {

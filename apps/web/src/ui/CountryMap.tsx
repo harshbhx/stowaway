@@ -43,9 +43,11 @@ export function routeClasses(strength: Map<number, number>): Map<number, number>
   return new Map(sorted.map(([id], i) => [id, n <= 1 ? 4 : Math.min(4, Math.floor((i / n) * 5))]));
 }
 
-export function CountryMap({ places, target, routes = [], marks = [], onPick, label, height, wheel = "modifier", arcs: arcCount = 30 }: {
+export function CountryMap({ places, target, routes = [], marks = [], onPick, label, height, wheel = "modifier", arcs: arcCount = 30, zoom }: {
   places: PlaceRow[] | null; target: number | null; routes?: MapRoute[]; marks?: MapMark[];
   onPick?: (id: number) => void; label: string; height?: number | string;
+  /** open zoomed in this far on the chosen place (a small map in an answer); without it, the whole world */
+  zoom?: number;
   /** how many of the strongest routes get a line drawn in (the shading shows them all) */
   arcs?: number;
   /** "always": the wheel zooms (a full-page map); "modifier": only with Ctrl or a pinch, so the page still scrolls */
@@ -75,8 +77,13 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
   const at = (p: PlaceRow) => projection([p.lon, p.lat]) ?? [0, 0];
   const [tx, ty] = t ? at(t) : [0, 0];
 
-  // a new target: go back to the whole world, then the visitor can zoom in
-  useEffect(() => setView(FIT), [target]);
+  // a new target: go back to the whole world (or to the zoom asked for, on the target), then the visitor can zoom in
+  useEffect(() => {
+    if (!zoom || !t) return setView(FIT);
+    const [x, y] = projection([t.lon, t.lat]) ?? [W / 2, H / 2];
+    const k = clampK(zoom);
+    setView({ k, x: Math.min(0, Math.max(W - W * k, W / 2 - x * k)), y: Math.min(0, Math.max(H - H * k, H / 2 - y * k)) });
+  }, [target, t, zoom, projection]);
 
   const roleOf = (p: PlaceRow | undefined) => {
     if (!p) return { cls: "none", op: 0 };

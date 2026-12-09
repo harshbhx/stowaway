@@ -201,7 +201,7 @@ Exploratory, defined after the test. Page: [Robustness](/docs/robustness).
 | SHA-256 of the store the forecast was sealed against | `1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d` | `data/stowaway.rl` itself; `data/BUILD.json` `sha256` | `stowaway verify`, or `sha256sum data/stowaway.rl` |
 | Sealed lists and picks, for 2024 to 2033 | 1,068 lists, 18,319 picks | `results/forecasts-2023.json` `lists` | `pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes) |
 | Checks in `stowaway verify` | 16 | `pipeline/stowaway/verify.py` | `stowaway verify` (its summary box) |
-| Pipeline tests | 167 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
+| Pipeline tests | 136 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
 
 ### The exploratory checks
 

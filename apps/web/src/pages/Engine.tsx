@@ -26,7 +26,9 @@ import { Bolt, Chat, FileIcon, Layers, Play } from "../ui/icons";
 import { A, Hash, Loader, NextSteps, Note, PageHead, SectionHead } from "../ui/kit";
 import { REPO } from "../ui/Shell";
 import { Stats } from "../ui/Stats";
-import { Cypher, QueryStrip, ResultTable } from "../ui/query";
+import { Cypher, QueryStrip } from "../ui/query";
+import { GraphQueries } from "../ui/graph/GraphQueries";
+import { ResultView } from "../ui/graph/ResultView";
 
 const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown>; needs?: number; genome?: boolean; seen?: boolean }[] = [
   { name: "watchlist", title: "Watch list: Spain, insects, as of 2000", params: { place: 80, asOf: 2000, limit: 10, group: "insects", fine: null }, needs: 2000 },
@@ -204,6 +206,8 @@ export function Engine() {
           <QueryStrip result={gResult} />
         </section>
 
+        <GraphQueries />
+
         <section aria-labelledby="queries" style={{ display: "grid", gap: 16 }}>
           <SectionHead id="queries" title="The queries">Each one is a file in queries/. Run it and Relate answers from the graph in this tab. The pill in the top bar shows every query as it finishes.</SectionHead>
           {/* one card, one row per query: an index to scan, each with its Cypher a click away */}
@@ -231,7 +235,7 @@ export function Engine() {
                       {typeof r === "string" && <Note tone="caution" title="The query failed">{r}</Note>}
                       {r && typeof r !== "string" && (
                         <>
-                          <ResultTable result={r} />
+                          <ResultView result={r} />
                           <QueryStrip result={r} />
                         </>
                       )}
@@ -257,7 +261,7 @@ export function Engine() {
           </div>
           <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={() => runConsole()} /></div>
           {consoleError && <Note tone="caution" title="Relate refused or failed">{consoleError}</Note>}
-          {consoleResult && <><ResultTable result={consoleResult} /><QueryStrip result={consoleResult} runnable={false} /></>}
+          {consoleResult && <><ResultView result={consoleResult} /><QueryStrip result={consoleResult} runnable={false} /></>}
         </section>
 
         <NextSteps

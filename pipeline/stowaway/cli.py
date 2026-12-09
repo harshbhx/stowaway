@@ -12,10 +12,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
     ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "forecasts", "export", "all", "gbif", "score-live"])
     ap.add_argument("--fetch", action="store_true", help="validate: download the official lists again into data/external/ first")
+    ap.add_argument("--json", action="store_true", help="verify: print the results as one JSON object instead of the report")
     a = ap.parse_args()
     if a.step == "verify":   # committed files only: no download, no rebuild
         from .verify import main as verify
-        verify()
+        verify(a.json)
     if a.step == "validate":  # exploratory, after the registered test: committed files only, unless --fetch
         if a.fetch:
             from .official import fetch

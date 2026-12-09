@@ -179,7 +179,7 @@ CLAIMS: list[tuple[str, str, str, str, str]] = [
      "{forecast_lists} lists, {forecast_picks} picks", "`results/forecasts-2023.json` `lists`",
      "`pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes)"),
     ("Hashes, the sealed forecast and the checks", "Checks in `stowaway verify`", "{verify_checks}",
-     "`pipeline/stowaway/verify.py`", "`stowaway verify` (its last line)"),
+     "`pipeline/stowaway/verify.py`", "`stowaway verify` (its summary box)"),
     ("Hashes, the sealed forecast and the checks", "Pipeline tests", "{pipeline_tests}", "`pipeline/tests/`",
      "`pytest pipeline/tests --collect-only -q`"),
 ]

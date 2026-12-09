@@ -9,7 +9,7 @@ No download, no rebuild. It checks that
    counts which of the top 100 were first recorded there in the next ten years,
 4. the verdict follows from those numbers and the baselines under the rule in docs/PREREG.md.
 
-Exits 0 when every check holds, 1 otherwise.
+Exits 0 when every check holds, 1 otherwise. `--json` prints the results as one JSON object instead.
 """
 from __future__ import annotations
 
@@ -17,12 +17,15 @@ import hashlib
 import json
 import sys
 import time
+from importlib import metadata
 
 import relate
 
 from . import config as C
+from .verifyfmt import Check, check_lines, detect_style, erase_line, group_heading, header, progress_line, summary, to_json
 
 FORECAST_SHA = "33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5"
+TOP_K = 100
 TOLERANCE = 0.005  # hits per 100, for rounding in the published scorecard
 
 
@@ -30,68 +33,150 @@ def _sha(path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _topk(conn, place: int, T: int, k: int = 100) -> list[int]:
+def _topk(conn, place: int, T: int, k: int = TOP_K) -> list[int]:
     q = (C.QUERIES / "watchlist.cypher").read_text()
     rows = conn.execute(q, {"place": place, "asOf": T, "limit": k + 60, "group": None, "fine": None}).fetchall()
     return [int(r["id"]) for r in rows if not r["possiblyNative"]][:k]
 
 
-def run() -> bool:
-    card = json.loads((C.RESULTS / "scorecard.json").read_text())
-    build = json.loads((C.DATA / "BUILD.json").read_text())
-    checks: list[tuple[str, bool, str]] = []
+G_HASH = ("Published hashes", "the files are the ones whose SHA-256 were published")
+G_CAPS = ("Sealed capsules", "each holds nothing recorded after its year")
+G_TEST = ("The registered test, re-run in Relate", "watchlist.cypher on each capsule, graded on the full store")
+G_VERDICT = ("Verdict", "the registered pass rule applied to those numbers")
+GROUPS = {g[0]: g[1] for g in (G_HASH, G_CAPS, G_TEST, G_VERDICT)}
 
-    def check(name: str, ok: bool, detail: str) -> None:
-        checks.append((name, ok, detail))
-        print(f"  {'ok  ' if ok else 'FAIL'}  {name}: {detail}", flush=True)
+_REHASH = "The file differs from the one published. Restore it (git checkout -- <file>) or clone the repository again."
 
-    print("Files")
-    prereg = _sha(C.ROOT / "docs" / "PREREG.md")
-    check("pre-registration unchanged", prereg == card["prereg"]["sha256"], f"docs/PREREG.md {prereg[:16]}…")
+
+class _Live:
+    """Live progress while a slow check runs. Only on a terminal; piped output and --json get nothing."""
+
+    def __init__(self, out, st, enabled: bool):
+        self.out, self.st, self.on, self.frame, self.name = out, st, enabled, 0, ""
+
+    def begin(self, name: str, note: str = "") -> None:
+        self.name, self.frame = name, 0
+        self._draw(note)
+
+    def update(self, note: str) -> None:
+        self.frame += 1
+        self._draw(note)
+
+    def _draw(self, note: str) -> None:
+        if self.on:
+            self.out.write("\r" + progress_line(self.name, note, self.frame, self.st))
+            self.out.flush()
+
+    def clear(self) -> None:
+        if self.on:
+            self.out.write(erase_line(self.st))
+
+
+def _hash_check(group, name, path, want, st, what) -> Check:
+    t0 = time.time()
+    got = _sha(path)
+    ok = got == want
+    return Check(group, name, ok, f"sha256 {got[:16]}{st.ellipsis} {what}", time.time() - t0,
+                 expected=want, found=got, hint=_REHASH.replace("<file>", str(path.relative_to(C.ROOT)).replace("\\", "/")))
+
+
+def checks(card: dict, build: dict, st, live: _Live):
+    """Yield the checks in order, each as a Check. What is checked, and the thresholds, are the registered ones."""
+    live.begin("Pre-registration")
+    yield _hash_check(G_HASH[0], "docs/PREREG.md", C.ROOT / "docs" / "PREREG.md", card["prereg"]["sha256"], st,
+                      "matches results/scorecard.json")
     for rel, want in build["sha256"].items():
-        got = _sha(C.ROOT / rel)
-        check(f"{rel} is the built store", got == want, f"{got[:16]}…")
-    got = _sha(C.RESULTS / "forecasts-2023.json")
-    check("sealed forecasts unchanged", got == FORECAST_SHA, f"results/forecasts-2023.json {got[:16]}…")
+        live.begin(rel)
+        yield _hash_check(G_HASH[0], rel, C.ROOT / rel, want, st, "matches data/BUILD.json")
+    live.begin("Sealed forecast")
+    yield _hash_check(G_HASH[0], "results/forecasts-2023.json", C.RESULTS / "forecasts-2023.json", FORECAST_SHA, st,
+                      "the sealed 2023 forecast")
 
-    print("Capsules")
     for T in C.CAPSULES:
+        live.begin(f"{T} capsule")
+        t0 = time.time()
         conn = relate.connect(str(C.DATA / "capsules" / f"{T}.rl"), read_only=True)
         latest = conn.execute("MATCH ()-[r:RECORDED_IN]->() RETURN max(r.year) AS y").fetchall()[0]["y"]
         conn.close()
-        check(f"{T} capsule is sealed", latest is not None and latest <= T, f"latest record {latest}")
+        ok = latest is not None and latest <= T
+        yield Check(G_CAPS[0], f"{T} capsule", ok, f"latest record {latest}, nothing after {T}", time.time() - t0,
+                    expected=f"latest record <= {T}", found=str(latest),
+                    hint="The capsule holds records from after its year, so it is not sealed. Rebuild it with `stowaway build`.")
 
-    print("The registered test, in Relate")
     full = relate.connect(str(C.DATA / "stowaway.rl"), read_only=True)
     reveal = (C.QUERIES / "reveal.cypher").read_text()
     verdict = []
     for T in C.TEST_YEARS:
         t0 = time.time()
         y = card["years"][str(T)]
+        n_places = len(y["places"])
+        live.begin(f"{T} graph hits", f"place 0 of {n_places}")
         cap = relate.connect(str(C.DATA / "capsules" / f"{T}.rl"), read_only=True)
         hits = []
-        for p in y["places"]:
+        for i, p in enumerate(y["places"], 1):
             ids = _topk(cap, int(p["id"]), T)
             got = full.execute(reveal, {"place": int(p["id"]), "asOf": T, "ids": ids}).fetchall() if ids else []
             hits.append(len(got) / len(ids) if ids else 0.0)
+            live.update(f"place {i} of {n_places}")
         cap.close()
         p100 = 100 * sum(hits) / len(hits)
         published = y["relate"]["p100"]
-        check(f"{T}: graph hits per 100", abs(p100 - published) <= TOLERANCE,
-              f"{p100:.2f} recomputed, {published:.2f} published, over {len(hits)} places in {time.time() - t0:.1f} s")
+        yield Check(G_TEST[0], f"{T} graph hits", abs(p100 - published) <= TOLERANCE,
+                    f"{p100:.2f} hits per 100 recomputed, {published:.2f} published, over {len(hits)} places",
+                    time.time() - t0, expected=f"{published:.2f} (within {TOLERANCE})", found=f"{p100:.2f}",
+                    hint="Relate gave different numbers than the published scorecard: compare queries/watchlist.cypher, queries/reveal.cypher and the capsule with git.")
         size, nb = y["methods"]["size"]["p100"], y["methods"]["neighbour"]["p100"]
         passed = p100 >= C.PASS_VS_SIZE * size and p100 >= C.PASS_VS_NEIGHBOUR * nb
         verdict.append(passed)
-        check(f"{T}: beats both rules by the registered margins", passed,
-              f"{p100 / size:.2f}x the size rule (needs {C.PASS_VS_SIZE}x), {p100 / nb:.2f}x the neighbour rule (needs {C.PASS_VS_NEIGHBOUR}x)")
+        yield Check(G_TEST[0], f"{T} against the rules", passed,
+                    f"{p100 / size:.2f}x the size rule (needs {C.PASS_VS_SIZE}x), {p100 / nb:.2f}x the neighbour rule (needs {C.PASS_VS_NEIGHBOUR}x)",
+                    None, expected=f">= {C.PASS_VS_SIZE}x the size rule and >= {C.PASS_VS_NEIGHBOUR}x the neighbour rule",
+                    found=f"{p100 / size:.2f}x and {p100 / nb:.2f}x", hint="The graph no longer clears a registered bar (docs/PREREG.md, Pass rule).")
     full.close()
     result = "PASS" if all(verdict) else "FAIL"
-    check("verdict", result == card["verdict"]["result"], f"{result}, as published")
-
-    failed = [c for c in checks if not c[1]]
-    print(f"\n{len(checks) - len(failed)} of {len(checks)} checks hold." + (" Result: PASS, reproduced." if not failed else " Some checks failed."))
-    return not failed
+    yield Check(G_VERDICT[0], "Verdict", result == card["verdict"]["result"], f"{result}, as published in results/scorecard.json", 0.0,
+                expected=card["verdict"]["result"], found=result, hint="The verdict no longer follows from the numbers above.")
 
 
-def main() -> None:
-    sys.exit(0 if run() else 1)
+def run(as_json: bool = False, out=None) -> bool:
+    out = out or sys.stdout
+    st = detect_style(out)
+    live = _Live(out, st, enabled=out.isatty() and not as_json if hasattr(out, "isatty") else False)
+    t_all = time.time()
+    card = json.loads((C.RESULTS / "scorecard.json").read_text())
+    build = json.loads((C.DATA / "BUILD.json").read_text())
+    try:
+        version = metadata.version("relate-db")
+    except Exception:
+        version = getattr(relate, "__version__", "unknown")
+    info = {"relate": f"{version} (relate-db)", "store": "data/stowaway.rl", "capsules": list(C.CAPSULES),
+            "years": list(C.TEST_YEARS), "places": len(card["years"][str(C.TEST_YEARS[0])]["places"]), "top": TOP_K,
+            "bars": (C.PASS_VS_SIZE, C.PASS_VS_NEIGHBOUR)}
+    done: list[Check] = []
+
+    def say(*lines: str) -> None:
+        if not as_json:
+            out.write("\n".join(lines) + "\n")
+            out.flush()
+
+    say(*header(info, st))
+    group = None
+    for c in checks(card, build, st, live):
+        live.clear()
+        if c.group != group:
+            group = c.group
+            say(group_heading(group, GROUPS[group], st))
+        say(*check_lines(c, st))
+        done.append(c)
+    live.clear()
+    total = time.time() - t_all
+    published = f"{card['verdict']['result']}"
+    if as_json:
+        out.write(json.dumps(to_json(done, total, info, published), indent=2) + "\n")
+    else:
+        say(*summary(done, total, published, st))
+    return all(c.ok for c in done)
+
+
+def main(as_json: bool = False) -> None:
+    sys.exit(0 if run(as_json) else 1)

@@ -49,33 +49,50 @@ pip install -e pipeline
 stowaway verify
 ```
 
-This is what it printed from a fresh clone on a Windows laptop. Each test year prints its own time, which depends on the machine; this run took 50 seconds in all.
+This is what it printed from a fresh clone on a Windows laptop (piped, so plain ASCII; in a terminal it adds colour and tick marks). Every check prints its own time, which depends on the machine; this run took 153.2 seconds in all. `stowaway verify --json` prints the same results as one JSON object.
 
 ```text
-Files
-  ok    pre-registration unchanged: docs/PREREG.md 51413d7602249e6d…
-  ok    data/capsules/1980.rl is the built store: 2cefc58d50cf88df…
-  ok    data/capsules/1990.rl is the built store: 0b6afcba8b3c5c3e…
-  ok    data/capsules/2000.rl is the built store: ebaace17ac54bddc…
-  ok    data/capsules/2010.rl is the built store: 9c355602f110eae3…
-  ok    data/stowaway.rl is the built store: 1e552f53967e12a0…
-  ok    sealed forecasts unchanged: results/forecasts-2023.json 33a574379721a069…
-Capsules
-  ok    1980 capsule is sealed: latest record 1980
-  ok    1990 capsule is sealed: latest record 1990
-  ok    2000 capsule is sealed: latest record 2000
-  ok    2010 capsule is sealed: latest record 2010
-The registered test, in Relate
-  ok    1990: graph hits per 100: 8.17 recomputed, 8.17 published, over 30 places in 23.6 s
-  ok    1990: beats both rules by the registered margins: 2.36x the size rule (needs 1.5x), 2.08x the neighbour rule (needs 1.25x)
-  ok    2000: graph hits per 100: 5.53 recomputed, 5.53 published, over 30 places in 21.5 s
-  ok    2000: beats both rules by the registered margins: 2.68x the size rule (needs 1.5x), 1.95x the neighbour rule (needs 1.25x)
-  ok    verdict: PASS, as published
+STOWAWAY verify --- re-running the published result from the committed files
+No download and no rebuild. Nothing is written.
 
-16 of 16 checks hold. Result: PASS, reproduced.
+  Relate            1.5.0 (relate-db)
+  Stores            data/stowaway.rl and 4 sealed capsules (1980, 1990, 2000, 2010)
+  Registered test   1990 and 2000: 30 places each, the top 100 of each watch list
+  Pass bars         1.5x the size rule and 1.25x the neighbour rule, in both years
+
+Published hashes  the files are the ones whose SHA-256 were published
+  ok    docs/PREREG.md                0.0 s  sha256 51413d7602249e6d... matches results/scorecard.json
+  ok    data/capsules/1980.rl         0.0 s  sha256 2cefc58d50cf88df... matches data/BUILD.json
+  ok    data/capsules/1990.rl         0.0 s  sha256 0b6afcba8b3c5c3e... matches data/BUILD.json
+  ok    data/capsules/2000.rl         0.0 s  sha256 ebaace17ac54bddc... matches data/BUILD.json
+  ok    data/capsules/2010.rl         0.0 s  sha256 9c355602f110eae3... matches data/BUILD.json
+  ok    data/stowaway.rl              0.0 s  sha256 1e552f53967e12a0... matches data/BUILD.json
+  ok    results/forecasts-2023.json   0.0 s  sha256 33a574379721a069... the sealed 2023 forecast
+
+Sealed capsules  each holds nothing recorded after its year
+  ok    1980 capsule                  1.6 s  latest record 1980, nothing after 1980
+  ok    1990 capsule                  2.0 s  latest record 1990, nothing after 1990
+  ok    2000 capsule                  2.5 s  latest record 2000, nothing after 2000
+  ok    2010 capsule                  2.5 s  latest record 2010, nothing after 2010
+
+The registered test, re-run in Relate  watchlist.cypher on each capsule, graded on the full store
+  ok    1990 graph hits              73.0 s  8.17 hits per 100 recomputed, 8.17 published, over 30 places
+  ok    1990 against the rules               2.36x the size rule (needs 1.5x), 2.08x the neighbour rule (needs 1.25x)
+  ok    2000 graph hits              67.4 s  5.53 hits per 100 recomputed, 5.53 published, over 30 places
+  ok    2000 against the rules               2.68x the size rule (needs 1.5x), 1.95x the neighbour rule (needs 1.25x)
+
+Verdict  the registered pass rule applied to those numbers
+  ok    Verdict                       0.0 s  PASS, as published in results/scorecard.json
+
++----------------------------------------------------------------------------+
+| 16 of 16 checks hold.                                                      |
+| Total time  153.2 s                                                        |
+| Verdict     PASS, reproduced.                                              |
+| Read more   JUDGE.md: each headline number and how to reproduce it         |
++----------------------------------------------------------------------------+
 ```
 
-It exits 0 when every check holds. CI runs these same commands on fresh Linux, macOS and Windows runners with no secrets and compares the output with this block (the job *A judge's first run* in [`ci.yml`](https://github.com/harshbhx/stowaway/blob/main/.github/workflows/ci.yml)). Open it [in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) instead and everything is already installed. [Quickstart](/docs/quickstart) has the other ways in.
+It exits 0 when every check holds and 1 otherwise; a failed check prints what it expected, what it found and a hint. CI runs these same commands on fresh Linux, macOS and Windows runners with no secrets and compares the output with this block (the job *A judge's first run* in [`ci.yml`](https://github.com/harshbhx/stowaway/blob/main/.github/workflows/ci.yml)). Open it [in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) instead and everything is already installed. [Quickstart](/docs/quickstart) has the other ways in.
 
 ## Every headline number
 
@@ -133,8 +150,8 @@ Exploratory, defined after the test. Page: [Robustness](/docs/robustness).
 | SHA-256 of the sealed forecast | `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5` | `results/forecasts-2023.json` itself; `results/FORECASTS.md` | `stowaway verify`, or `sha256sum results/forecasts-2023.json` |
 | SHA-256 of the store the forecast was sealed against | `1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d` | `data/stowaway.rl` itself; `data/BUILD.json` `sha256` | `stowaway verify`, or `sha256sum data/stowaway.rl` |
 | Sealed lists and picks, for 2024 to 2033 | 1,068 lists, 18,319 picks | `results/forecasts-2023.json` `lists` | `pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes) |
-| Checks in `stowaway verify` | 16 | `pipeline/stowaway/verify.py` | `stowaway verify` (its last line) |
-| Pipeline tests | 85 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
+| Checks in `stowaway verify` | 16 | `pipeline/stowaway/verify.py` | `stowaway verify` (its summary box) |
+| Pipeline tests | 92 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
 
 ### The exploratory checks
 

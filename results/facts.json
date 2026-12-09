@@ -398,11 +398,11 @@
    "shown": "16",
    "claim": "Hashes, the sealed forecast and the checks: Checks in `stowaway verify`",
    "source": "`pipeline/stowaway/verify.py`",
-   "reproduce": "`stowaway verify` (its last line)"
+   "reproduce": "`stowaway verify` (its summary box)"
   },
   "pipeline_tests": {
-   "value": 85,
-   "shown": "85",
+   "value": 92,
+   "shown": "92",
    "claim": "Hashes, the sealed forecast and the checks: Pipeline tests",
    "source": "`pipeline/tests/`",
    "reproduce": "`pytest pipeline/tests --collect-only -q`"

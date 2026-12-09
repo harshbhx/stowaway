@@ -24,6 +24,10 @@ const corrected = new Map<string, number>(
   Object.entries(correction.setAside as Record<string, number[]>).flatMap(([p, ids]) => ids.map((id, i) => [`${p}:${id}`, (correction.records as Record<string, number[]>)[p][i]] as [string, number])),
 );
 
+/** Whether the corrected GBIF check (results/gbif-accepted.json) sets this species aside in this place. The sealed
+ *  2023 lists were made before the correction, so a live list can leave out a species they hold for this reason. */
+export const setAsideByFix = (place: number, id: number): boolean => corrected.has(`${place}:${id}`);
+
 export interface FetchedList {
   rows: WatchRow[];
   result: QueryResult;

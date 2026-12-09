@@ -90,7 +90,9 @@ test("the landing page answers for the visitor's country at once, then Relate co
   const board = page.locator("section[aria-labelledby=quick-board]");
   await expect(board.locator("h2")).toHaveText("Expected in India");
   await expect(board.locator(".species-list li")).toHaveCount(5, { timeout: 10_000 });
+  // India's sealed list holds species the later GBIF fix sets aside; the board says so instead of "differs"
   await expect(board).toContainText("Matches the forecast sealed on", { timeout: 150_000 });
+  await expect(board).not.toContainText("Differs from the forecast");
   await expect(board.getByRole("link", { name: /^Ask why .* is on the list$/ }).first()).toHaveAttribute("href", /\/ask\?q=Why%20is/);
   expect(problems).toEqual([]);
   await context.close();

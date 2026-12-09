@@ -32,7 +32,8 @@ import { CloseRoute } from "../ui/app/CloseRoute";
 import { GroupToken } from "../ui/app/SpeciesList";
 import { CountryMap } from "../ui/CountryMap";
 import { GroupControl, YearControl } from "../ui/controls";
-import { A, Pending, PendingRows } from "../ui/kit";
+import { A, NextSteps, Pending, PendingRows } from "../ui/kit";
+import { Layers, Pin } from "../ui/icons";
 import { in100 } from "../ui/PerHundred";
 import { Guide } from "../ui/pip/Guide";
 import { Term, Tip } from "../ui/Term";
@@ -178,7 +179,8 @@ export function MapPage() {
                   itemKey={r.id}
                   isSelected={from === r.id}
                   onClick={() => set("from", String(r.id))}
-                  startContent={<Text type="supporting" color="secondary" hasTabularNumbers>{i + 1}</Text>}
+                  align="first-line"
+                  startContent={<span className="rank">{i + 1}</span>}
                   label={r.name}
                   description={<Text type="supporting" color="secondary">{bySource ? `holds ${r.moved.toLocaleString("en")} listed species${fewRecords(r.eligible) ? " (few records)" : ""}` : sort === "q" ? `${r.group === "other" ? "other species" : r.group}: about ${in100(r.q)} in every 100${fewRecords(r.moved) ? " (few records)" : ""}` : `${r.moved.toLocaleString("en")} of ${r.eligible.toLocaleString("en")} moved${fewRecords(r.moved) ? " (few records)" : ""}`}</Text>}
                   endContent={<div className="compare"><ProgressBar label={`${r.name}, compared with number 1`} value={Math.max(3, Math.round((sort === "moved" ? r.moved / maxMoved : r.q / maxQ) * 100))} isLabelHidden /></div>}
@@ -206,6 +208,11 @@ export function MapPage() {
       description={bySource
         ? <>The darker a country, the more it adds to the watch list for {name}: its species that are not in {name} yet, weighed by how strong each route in was in the ten years {learnFrom} to {learnTo}. Tap a country to see what moved.</>
         : <>Single routes: the darker a country, the larger the share of its species that turned up in {name} in the ten years {learnFrom} to {learnTo}. Few records make a route noisy.</>}
+      context={[
+        target && { icon: Pin, label: target.name },
+        { icon: "calendar", label: year === 2023 ? `Today's routes, learned from ${learnFrom} to ${learnTo}` : `As of the end of ${year}: routes learned from ${learnFrom} to ${learnTo}` },
+        { icon: Layers, label: group === "all" ? "All species groups" : group === "other" ? "Other species" : `${group.charAt(0).toUpperCase()}${group.slice(1)} only` },
+      ]}
       controls={
         <Grid columns={{ minWidth: 300 }} gap={4}>
           <YearControl value={wantYear} onChange={(y) => set("year", String(y))} />
@@ -248,9 +255,19 @@ export function MapPage() {
               ) : near.rows.length === 0 ? (
                 <Text type="body" color="secondary">Nothing recorded within 800 km that isn't already here.</Text>
               ) : (
-                <MetadataList label={{ width: 200 }}>
-                  {near.rows.map((r) => <MetadataListItem key={r.id} label={r.name}>{r.km} km, in {the(r.near[0])}</MetadataListItem>)}
-                </MetadataList>
+                // one row per species: its name (scientific, so in italics), where it is, and how far, set as a number
+                <div className="near-list">
+                  <List hasDividers density="compact">
+                    {near.rows.map((r) => (
+                      <ListItem
+                        key={r.id}
+                        label={<span className="sci">{r.name}</span>}
+                        description={<Text type="supporting" color="secondary">in {the(r.near[0])}</Text>}
+                        endContent={<Text type="body" hasTabularNumbers>{r.km.toLocaleString("en")} km</Text>}
+                      />
+                    ))}
+                  </List>
+                </div>
               )}
             </VStack>
           </Card>
@@ -263,7 +280,8 @@ export function MapPage() {
                   {hubs.rows.slice(0, 8).map((h, i) => (
                     <ListItem
                       key={h.id}
-                      startContent={<Text type="supporting" color="secondary" hasTabularNumbers>{i + 1}</Text>}
+                      align="first-line"
+                      startContent={<span className="rank">{i + 1}</span>}
                       label={h.name}
                       description={<Text type="supporting" color="secondary">{h.moved} species, on to {h.reach} places</Text>}
                       endContent={<div className="compare"><ProgressBar label={`${h.name}, compared with number 1`} value={Math.max(3, Math.round((h.moved / Math.max(hubs.rows[0].moved, 1)) * 100))} isLabelHidden variant="neutral" /></div>}
@@ -276,6 +294,21 @@ export function MapPage() {
         </Grid>
 
         <QueryStrip result={routes as QueryResult | null} />
+
+        {place != null && (
+          <NextSteps
+            quiet
+            title={`The species these routes would bring to ${target ? target.name : "this place"}`}
+            actions={
+              <>
+                <Button variant="primary" label="Open the watch list" href={`/watch?place=${place}&year=${year}&group=${group}`} />
+                <Button variant="ghost" label="Follow one species" href="/species" />
+              </>
+            }
+          >
+            The watch list ranks them by these routes, and says for each one which places it would come from.
+          </NextSteps>
+        )}
       </VStack>
     </AppPage>
   );

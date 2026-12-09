@@ -5,12 +5,16 @@ import { Card } from "@astryxdesign/core/Card";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Link } from "@astryxdesign/core/Link";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { QueryResult } from "../engine/types";
 import { cypher } from "./cypher";
+import { Play } from "./icons";
+import { runItHref } from "./runLink";
 
 /* ------------------------------------------------------------------ Cypher */
 export function Cypher({ code, title }: { code: string; title?: string }) {
@@ -23,8 +27,10 @@ export type QueryLike = Pick<QueryResult, "name" | "query" | "params" | "ms" | "
 /** Named queries live in queries/; "console" and "cypher" are queries written on the spot. */
 const where = (name: string) => (name === "console" || name === "cypher" ? "Cypher written for this question" : `queries/${name}.cypher`);
 
-/** "Relate ran this": the query file, its parameters, row count and time, with the Cypher behind it. */
-export function QueryStrip({ result, note }: { result: QueryLike | null; note?: string }) {
+/** "Relate ran this": the query file, its parameters, row count and time, with the Cypher behind it; and, for a read
+ *  query, "Run it yourself", which opens the same query in the engine room with its parameters written in, to edit and
+ *  run again in this tab (ui/runLink.ts). */
+export function QueryStrip({ result, note, runnable = true }: { result: QueryLike | null; note?: string; /** false where the strip is already in the console */ runnable?: boolean }) {
   const [open, setOpen] = useState(false);
   if (!result) return null;
   const count = typeof result.rows === "number" ? result.rows : result.rows.length;
@@ -32,24 +38,34 @@ export function QueryStrip({ result, note }: { result: QueryLike | null; note?: 
     .filter(([, v]) => v !== null && v !== undefined)
     .map(([k, v]) => `$${k}=${Array.isArray(v) ? `[${v.length} ids]` : JSON.stringify(v)}`)
     .join("  ");
+  const run = runnable ? runItHref(result) : null;
   return (
     <Card padding={3} variant="muted">
-      <Collapsible
-        isOpen={open}
-        onOpenChange={setOpen}
-        trigger={
-          <HStack gap={3} vAlign="center" wrap="wrap">
-            <StatusDot variant={result.precomputed ? "neutral" : "success"} label={result.precomputed ? "Computed by Relate from the same query; your tab is opening its own copy" : result.verified ? "Checked in Relate, in this tab" : "Ran in Relate, in this tab"} />
-            <Text type="code" size="sm">{where(result.name)}</Text>
-            <Text type="supporting" color="secondary" hasTabularNumbers>{count} {count === 1 ? "row" : "rows"} in {result.ms.toFixed(0)} ms{note ? `, ${note}` : ""}</Text>
-          </HStack>
-        }
-      >
-        <VStack gap={2} paddingBlockStart={3}>
-          {params && <Text type="code" size="xsm" color="secondary" wordBreak="break-all">{params}</Text>}
-          <Cypher code={result.query} />
-        </VStack>
-      </Collapsible>
+      <div className={run ? "qstrip has-run" : "qstrip"}>
+        <Collapsible
+          isOpen={open}
+          onOpenChange={setOpen}
+          trigger={
+            <HStack gap={3} vAlign="center" wrap="wrap">
+              <StatusDot variant={result.precomputed ? "neutral" : "success"} label={result.precomputed ? "Computed by Relate from the same query; your tab is opening its own copy" : result.verified ? "Checked in Relate, in this tab" : "Ran in Relate, in this tab"} />
+              <Text type="code" size="sm">{where(result.name)}</Text>
+              <Text type="supporting" color="secondary" hasTabularNumbers>{count} {count === 1 ? "row" : "rows"} in {result.ms.toFixed(0)} ms{note ? `, ${note}` : ""}</Text>
+            </HStack>
+          }
+        >
+          <VStack gap={2} paddingBlockStart={3}>
+            {params && <Text type="code" size="xsm" color="secondary" wordBreak="break-all">{params}</Text>}
+            <Cypher code={result.query} />
+          </VStack>
+        </Collapsible>
+        {run && (
+          <span className="qstrip-run">
+            <Link href={run} type="supporting" weight="medium" aria-label={`Run it yourself in the engine room: ${where(result.name)}`}>
+              <HStack gap={1} vAlign="center"><Icon icon={Play} size="sm" color="inherit" /><span>Run it yourself<span className="qstrip-more"> in the engine room</span></span></HStack>
+            </Link>
+          </span>
+        )}
+      </div>
     </Card>
   );
 }

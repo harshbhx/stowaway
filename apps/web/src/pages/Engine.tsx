@@ -1,11 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+// The engine room: the graph behind every page, open to read. What is in it (counted by Relate in this tab), the
+// part one watch list stands on, the site's own queries to run, and a console for your own Cypher. "Run it yourself"
+// on any page's query strip lands in the console with that query and its parameters written in (ui/runLink.ts).
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useAnswer, useEngine } from "../engine/client";
@@ -15,8 +22,9 @@ import { useJson, usePlaces } from "../lib/data";
 import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { LiveGraph } from "../ui/LiveGraph";
 import { SchemaView } from "../ui/SchemaView";
-import { Play } from "../ui/icons";
-import { A, Hash, Loader, Note, PageHead, SectionHead } from "../ui/kit";
+import { Bolt, Chat, FileIcon, Layers, Play } from "../ui/icons";
+import { A, Hash, Loader, NextSteps, Note, PageHead, SectionHead } from "../ui/kit";
+import { REPO } from "../ui/Shell";
 import { Stats } from "../ui/Stats";
 import { Cypher, QueryStrip, ResultTable } from "../ui/query";
 
@@ -35,17 +43,43 @@ const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown
   { name: "capsule_info", title: "The capsules", params: {} },
 ];
 
+const DEFAULT_CYPHER = "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {name: 'India'})\nRETURN t.name AS species, t.common AS commonName, r.year AS year\nORDER BY year DESC\nLIMIT 10";
+
+// What a query does: the first sentence of its file's opening comment, less the short label the title already gives
+// ("Watch list: foreign species not yet recorded in $place ..." reads "Foreign species not yet recorded in $place ...").
+const firstLine = (cypher: string) => {
+  const head: string[] = [];
+  for (const l of cypher.split("\n")) {
+    if (!l.trim().startsWith("//")) break;
+    head.push(l.trim().replace(/^\/\/\s*/, ""));
+  }
+  const text = head.join(" ");
+  const end = text.search(/\.(\s|$)/);
+  const s = (end > 0 ? text.slice(0, end + 1) : text).replace(/^[^:$]{1,40}:\s+/, "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+const lines = (cypher: string) => cypher.trim().split("\n").length;
+
+const toConsole = () => {
+  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("console")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+};
+
 export function Engine() {
   const { info } = useEngine();
   // counted here, when this page asks: counting walks the whole graph
   const size = useAnswer(info ? "size" : null, () => engine.stats()).data;
   const build = useJson<{ sha256: string; builtAt: string; counts: Record<string, number> }>("manifest.json");
   const [results, setResults] = useState<Record<string, QueryResult | string>>({});
-  // "Run it in the engine room" from an agent's lookup (ui/agent/engineLink.ts): its Cypher with the parameters written
-  // in, and the routes or GBIF records it needs loaded first; it runs once the graph is open
+  // "Run it yourself" from a page's query strip, or "Run it in the engine room" from an agent's lookup: its Cypher with
+  // the parameters written in, and the routes, GBIF records or genome it needs loaded first. It runs once the graph is
+  // open, and again whenever the address asks for another query (a strip on this page links here too).
   const [sp] = useSearchParams();
-  const given = useRef({ cypher: sp.get("cypher"), routes: Number(sp.get("routes")) || null, seen: Number(sp.get("seen")) || null, ran: false });
-  const [text, setText] = useState(given.current.cypher ?? "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {name: 'India'})\nRETURN t.name AS species, t.common AS commonName, r.year AS year\nORDER BY year DESC\nLIMIT 10");
+  const asked = sp.get("cypher");
+  const from = /^[a-z_/]+$/.test(sp.get("from") ?? "") ? sp.get("from") : null;
+  const [text, setText] = useState(asked ?? DEFAULT_CYPHER);
+  const [filled, setFilled] = useState<string | null>(asked ? from ?? "" : null);
+  const ran = useRef<string | null>(null);
   const [consoleResult, setConsoleResult] = useState<QueryResult | null>(null);
   const [consoleError, setConsoleError] = useState<string | null>(null);
   const places = usePlaces();
@@ -55,19 +89,33 @@ export function Engine() {
   const [gResult, setGResult] = useState<QueryResult | null>(null);
 
   useEffect(() => {
-    const g = given.current;
-    if (!info || !g.cypher || g.ran) return;
-    g.ran = true;
+    const key = sp.toString();
+    if (!info || !asked || ran.current === key) return;
+    ran.current = key;
+    const routes = Number(sp.get("routes")) || null;
+    const seen = Number(sp.get("seen")) || null;
+    const genome = sp.get("genome") === "1";
+    setText(asked);
+    setFilled(from ?? "");
     void (async () => {
-      if (g.routes) await engine.routes(g.routes).catch(() => undefined);
-      if (g.seen) await engine.seen(g.seen).catch(() => undefined);
-      await runConsole();
-      document.getElementById("console")?.scrollIntoView({ block: "start" });
+      if (routes) await engine.routes(routes).catch(() => undefined);
+      if (seen) await engine.seen(seen).catch(() => undefined);
+      if (genome) await engine.genome().catch(() => undefined);
+      await runConsole(asked);
+      toConsole();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [info]);
+  }, [info, sp]);
 
-  if (!info) return <><PageHead title="The engine room">Relate 1.5.0 as WebAssembly, in a worker in this tab.</PageHead><div className="wrap"><Loader /></div></>;
+  const kind = { icon: Bolt, label: "Check it" };
+  const lede = "The graph behind every page, open to read: what is in it, the queries the site runs, and a console for your own Cypher.";
+  if (!info)
+    return (
+      <>
+        <PageHead kind={kind} title="The engine room" context={[{ icon: Bolt, label: "Relate as WebAssembly, in a worker in this tab" }]}>{lede}</PageHead>
+        <div className="wrap"><Loader /></div>
+      </>
+    );
 
   async function run(ex: (typeof EXAMPLES)[number]) {
     try {
@@ -97,10 +145,10 @@ export function Engine() {
     }
   }
 
-  async function runConsole() {
+  async function runConsole(query = text) {
     setConsoleError(null);
     try {
-      setConsoleResult((await engine.cypher(text)) as QueryResult);
+      setConsoleResult((await engine.cypher(query)) as QueryResult);
     } catch (e) {
       setConsoleResult(null);
       setConsoleError((e as Error).message);
@@ -109,8 +157,22 @@ export function Engine() {
 
   return (
     <>
-      <PageHead title="The engine room">
-        Relate {info.version} as WebAssembly, in a worker in this tab. The graph is rebuilt from an export of data/stowaway.rl and kept in browser storage. Routes for each capsule load when you first pick its year.
+      <PageHead
+        kind={kind}
+        title="The engine room"
+        end={
+          <>
+            <Button label="Open the console" icon={<Icon icon={Play} size="sm" />} onClick={toConsole} />
+            <Button variant="ghost" label="The queries on GitHub" href={`${REPO}/tree/main/queries`} />
+          </>
+        }
+        context={[
+          { icon: Bolt, label: `Relate ${info.version} as WebAssembly, in a worker in this tab` },
+          { icon: FileIcon, label: "Rebuilt from an export of data/stowaway.rl, kept in browser storage" },
+          { icon: Layers, label: "Routes for each capsule load when you first pick its year" },
+        ]}
+      >
+        {lede}
       </PageHead>
       <div className="wrap page">
         <section aria-label="The graph in this tab" style={{ display: "grid", gap: 16 }}>
@@ -144,38 +206,71 @@ export function Engine() {
 
         <section aria-labelledby="queries" style={{ display: "grid", gap: 16 }}>
           <SectionHead id="queries" title="The queries">Each one is a file in queries/. Run it and Relate answers from the graph in this tab. The pill in the top bar shows every query as it finishes.</SectionHead>
-          {EXAMPLES.map((ex) => {
-            const r = results[ex.title];
-            return (
-              <Card key={ex.title}><VStack gap={3}>
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Heading level={3}>{ex.title}</Heading>
-                  <Button size="sm" label="Run it" icon={<Icon icon={Play} />} clickAction={() => run(ex)} />
-                </HStack>
-                <Cypher code={QUERIES[ex.name]} title={`queries/${ex.name}.cypher`} />
-                {typeof r === "string" && <Note tone="caution" title="The query failed">{r}</Note>}
-                {r && typeof r !== "string" && (
-                  <>
-                    <ResultTable result={r} />
-                    <QueryStrip result={r} />
-                  </>
-                )}
-              </VStack></Card>
-            );
-          })}
+          {/* one card, one row per query: an index to scan, each with its Cypher a click away */}
+          <Card padding={0}>
+            <div className="query-index">
+              {EXAMPLES.map((ex, i) => {
+                const r = results[ex.title];
+                const code = QUERIES[ex.name];
+                return (
+                  <Fragment key={ex.title}>
+                    {i > 0 && <Divider />}
+                    <VStack gap={3} padding={4}>
+                      <HStack gap={3} vAlign="start" wrap="wrap">
+                        <StackItem size="fill">
+                          <VStack gap={1}>
+                            <Heading level={3}>{ex.title}</Heading>
+                            <Text type="supporting" color="secondary">{firstLine(code)}</Text>
+                          </VStack>
+                        </StackItem>
+                        <Button size="sm" label="Run it" icon={<Icon icon={Play} />} clickAction={() => run(ex)} />
+                      </HStack>
+                      <Collapsible defaultIsOpen={false} chevronPosition="start" trigger={<Text type="code" size="sm" color="secondary">queries/{ex.name}.cypher, {lines(code)} lines</Text>}>
+                        <div className="query-code"><Cypher code={code} title={`queries/${ex.name}.cypher`} /></div>
+                      </Collapsible>
+                      {typeof r === "string" && <Note tone="caution" title="The query failed">{r}</Note>}
+                      {r && typeof r !== "string" && (
+                        <>
+                          <ResultTable result={r} />
+                          <QueryStrip result={r} />
+                        </>
+                      )}
+                    </VStack>
+                  </Fragment>
+                );
+              })}
+            </div>
+          </Card>
         </section>
 
         <section aria-labelledby="console" style={{ display: "grid", gap: 12 }}>
           <SectionHead id="console" title="Console">
             Ask the graph anything, in Cypher. Read queries only: writes are refused so the graph stays as published. Labels: Taxon, Region, Subregion, Capsule, Meta. Relationships: RECORDED_IN {"{year}"}, ROUTE {"{asOf, group, q}"}, IN. The <A href="/trail">agent's trail</A> is kept beside them: Session, ToolCall and Answer, with HAS_CALL, TOUCHED, ANSWERED and BASED_ON.
           </SectionHead>
+          {filled != null && (
+            <Note title={filled ? `Filled in from queries/${filled}.cypher` : "Filled in from a link"}>
+              The query a page ran, with its parameters written in as values. Change anything and press Run: it runs again here, in this tab.
+            </Note>
+          )}
           <div className="console-field">
             <TextArea label="Cypher query" isLabelHidden rows={6} hasSpellCheck={false} value={text} onChange={(v) => setText(v)} />
           </div>
-          <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={runConsole} /></div>
+          <div><Button variant="primary" label="Run" icon={<Icon icon={Play} />} clickAction={() => runConsole()} /></div>
           {consoleError && <Note tone="caution" title="Relate refused or failed">{consoleError}</Note>}
-          {consoleResult && <><ResultTable result={consoleResult} /><QueryStrip result={consoleResult} /></>}
+          {consoleResult && <><ResultTable result={consoleResult} /><QueryStrip result={consoleResult} runnable={false} /></>}
         </section>
+
+        <NextSteps
+          title="Ask it in plain words"
+          actions={
+            <>
+              <Button variant="primary" size="lg" label="Ask the agent" icon={<Icon icon={Chat} size="sm" />} href="/ask" />
+              <Button size="lg" label="Read the scorecard" href="/scorecard" />
+            </>
+          }
+        >
+          The agent runs these same queries for you and shows each one with its Cypher. The scorecard grades what they produce.
+        </NextSteps>
       </div>
     </>
   );

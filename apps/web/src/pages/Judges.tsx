@@ -10,7 +10,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useScorecard } from "../lib/data";
 import { Architecture } from "../ui/Architecture";
-import { A, SiteHead, Verdict } from "../ui/kit";
+import { A, NextSteps, PageContext, SiteHead, Verdict } from "../ui/kit";
+import { Gavel, ListIcon } from "../ui/icons";
 import { LiveCard } from "../ui/LiveCard";
 import { LiveGraph } from "../ui/LiveGraph";
 import { Graded, HeroBoard, RelateLedger } from "../ui/Proof";
@@ -84,6 +85,13 @@ export function Judges() {
           <VStack gap={5} hAlign="center">
             <Heading level={1} type="display-1">For judges</Heading>
             <div className="lede"><Text type="large" color="secondary" weight="normal">STOWAWAY in ten minutes: what it does with Relate, how to check the result yourself, and where every part lives. The app keeps this out of the way of its users; it is all here.</Text></div>
+            <PageContext
+              items={[
+                { icon: Gavel, label: "Relate by Neo4j Hackathon 2026" },
+                { icon: ListIcon, label: "The five criteria, in the hackathon's order" },
+                card && { label: <Verdict result={card.verdict.result} /> },
+              ]}
+            />
             <HStack gap={2} wrap="wrap" hAlign="center">
               <Button variant="primary" label="Open the app" href="/dashboard" />
               <Button label="Read the scorecard" href="/scorecard" />
@@ -165,6 +173,19 @@ export function Judges() {
           <SiteHead split id="relate" title="Every Relate feature it uses">Relate is Neo4j's embedded graph database. STOWAWAY uses it for the whole job, from learning the routes to every answer on this site.</SiteHead>
           <RelateLedger />
         </section>
+
+        <NextSteps
+          title="Now try it on a country you know"
+          actions={
+            <>
+              <Button variant="primary" size="lg" label="Open the app" href="/dashboard" />
+              <Button size="lg" label="Read the scorecard" href="/scorecard" />
+              <Button size="lg" variant="ghost" label="Open the engine room" href="/engine" />
+            </>
+          }
+        >
+          The overview opens on your place. Every list there runs on the same queries, in this tab.
+        </NextSteps>
       </div>
     </>
   );

@@ -34,7 +34,7 @@ import { lastTime, overviewDetails, type RouteIn as RouteRow, type Track } from 
 import { warmAround } from "../lib/warm";
 import { AppPage } from "../ui/app/AppPage";
 import { CountryMap } from "../ui/CountryMap";
-import { Download, LinkIcon, Pin, Route as RouteIcon } from "../ui/icons";
+import { Download, Layers, LinkIcon, Pin, Route as RouteIcon } from "../ui/icons";
 import { Squares } from "../ui/PerHundred";
 import { SeenOne } from "../ui/SeenOne";
 import { Guide } from "../ui/pip/Guide";
@@ -173,7 +173,12 @@ export function Dashboard() {
       source={q.source}
       busy={q.stale ? `Opening ${q.asked ? the(q.asked.name) : "the next place"}` : t.stale}
       title={target ? target.name : <Skeleton height={34} width={220} />}
-      description={<>What could turn up in {name} next, and where it would come from. Built from every first record up to 2023.</>}
+      description={<>What could turn up in {name} next, and where it would come from.</>}
+      context={[
+        { icon: "calendar", label: "Today's list, built from every first record up to 2023" },
+        { icon: RouteIcon, label: "Routes learned from 2001 to 2010" },
+        { icon: Layers, label: "All species groups" },
+      ]}
       actions={
         <>
           <Button label="Copy link" icon={<Icon icon={LinkIcon} size="sm" />} onClick={() => void share()} isDisabled={id == null} />
@@ -295,7 +300,7 @@ export function Dashboard() {
                         key={r.id}
                         itemKey={r.id}
                         align="first-line"
-                        startContent={<Text type="body" color="secondary" hasTabularNumbers>{i + 1}</Text>}
+                        startContent={<span className={i < 3 ? "rank top" : "rank"}>{i + 1}</span>}
                         label={<Named r={r} />}
                         description={
                           <VStack gap={0.5}>
@@ -368,10 +373,11 @@ export function Dashboard() {
                 )}
               </VStack>
             </Card>
+
+            {/* what to do if you see one sits beside the list, where the column would otherwise end short of it */}
+            <SeenOne />
           </VStack>
         </Grid>
-
-        <SeenOne />
       </VStack>
     </AppPage>
   );

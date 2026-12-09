@@ -9,7 +9,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Decrypt } from "../fx/Decrypt";
 import { fmt, longDate, useForecastSeal, useRobustness, useScorecard, type Robustness } from "../lib/data";
-import { A, Check, Hash, Intervals, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
+import { A, Check, Hash, Intervals, NextSteps, Note, PageHead, SectionHead, Tally, Verdict } from "../ui/kit";
+import { Check as CheckIcon, Lock, Pin } from "../ui/icons";
+import { Button } from "@astryxdesign/core/Button";
 import { REPO } from "../ui/Shell";
 import { LiveCard } from "../ui/LiveCard";
 import { Stat } from "../ui/Stats";
@@ -20,9 +22,27 @@ export function Scorecard() {
   const card = useScorecard();
   if (!card) return <div className="wrap" style={{ paddingBlock: 48 }}><Skeleton height={320} /></div>;
   const years = Object.values(card.years);
+  // the registered test's years, their ten-year windows and how many places each scored, from scorecard.json
+  const tested = card.verdict.checks.map((c) => card.years[String(c.year)]).filter(Boolean);
+  const and = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
   return (
     <>
-      <PageHead title="The scorecard" end={<Verdict result={card.verdict.result} />}>
+      <PageHead
+        kind={{ icon: CheckIcon, label: "Check it" }}
+        title="The scorecard"
+        end={
+          <>
+            <Button label="See a list from 2000, checked" href="/watch?place=80&year=2000&group=insects&reveal=1" />
+            <Button variant="ghost" label="Open the engine room" href="/engine" />
+          </>
+        }
+        context={[
+          { label: <Verdict result={card.verdict.result} /> },
+          tested.length > 0 && { icon: "calendar", label: `Lists cut at the end of ${and(tested.map((y) => String(y.year)))}, graded on ${and(tested.map((y) => `${y.window[0]} to ${y.window[1]}`))}` },
+          tested.length > 0 && { icon: Pin, label: `${tested[0].places.length} places scored each year` },
+          { icon: Lock, label: "Rules committed before the test ran" },
+        ]}
+      >
         Would the graph have called the last arrivals? The rules were committed before the test ran: <A href={`${REPO}/blob/main/docs/PREREG.md`}>docs/PREREG.md</A>. Pass means: in both 1990 and 2000, the graph's hits per 100 picks are at least 1.5 times the size rule's and 1.25 times the neighbour rule's.
       </PageHead>
       <div className="wrap page">
@@ -121,6 +141,19 @@ export function Scorecard() {
             Data: {card.data.source}, {card.data.records.toLocaleString()} first records of {card.data.species.toLocaleString()} species in {card.data.places} places, <A href={`https://doi.org/${card.data.doi}`}>doi:{card.data.doi}</A>, {card.data.licence}. <A href="/engine">See the engine</A>.
           </Text>
         </section>
+
+        <NextSteps
+          title="See it on a real list"
+          actions={
+            <>
+              <Button variant="primary" size="lg" label="Open Spain's list from 2000, checked" href="/watch?place=80&year=2000&group=insects&reveal=1" />
+              <Button size="lg" label="Your country's list" href="/dashboard" />
+              <Button size="lg" variant="ghost" label="Re-run the test yourself" href="/judges" />
+            </>
+          }
+        >
+          Every number here comes from lists like this one: made with records up to 2000, then marked with what arrived by 2010.
+        </NextSteps>
       </div>
     </>
   );

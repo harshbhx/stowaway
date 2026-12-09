@@ -74,6 +74,11 @@ describe("run it in the engine room", () => {
       "MATCH (p:Region {id: 80}) WHERE p.name <> '$place' AND x IN [1, 2] RETURN $missing",
     );
   });
+  it("leaves comments as they are, so they still name the parameters", () => {
+    expect(withParams("// Params: $place (Region.id)\n/* in $place */ MATCH (p:Region {id: $place}) // $place\nRETURN 'a//b', $place", { place: 80 })).toBe(
+      "// Params: $place (Region.id)\n/* in $place */ MATCH (p:Region {id: 80}) // $place\nRETURN 'a//b', 80",
+    );
+  });
   it("links read queries only, with the routes they need", () => {
     const href = engineHref({ name: "watchlist", query: "MATCH (b:Region {id: $place}) RETURN b", params: { place: 80, asOf: 2000 }, rows: 1, ms: 1 });
     expect(href).toMatch(/^\/engine\?cypher=MATCH.*&routes=2000#console$/);

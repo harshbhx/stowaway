@@ -265,8 +265,9 @@ Pip is a small beetle that crossed the world hidden in cargo, the way many speci
 | Pip blinks, and looks at the pointer | Hero, page notes, not found, the companion | Section 6a |
 | Pip breathes and looks around | The companion, on every app page | Section 6a |
 
-| A page arrives | App pages | Content fades in over 360 ms; the overview's sections rise 8 px in a 60 ms stagger |
+| A page arrives | App pages | The first time it opens in a visit: content fades in over 360 ms; the overview's sections rise 8 px in a 60 ms stagger. Opened again, it is simply there: no fade, no count-up, no bars growing |
 | The agent works | Ask | Each lookup's card arrives as it starts, a sheen crosses it while Relate runs, and its icon turns to a check; a component rises 8 px over 360 ms as its tool finishes, its bars grow from the left in a 45 ms stagger and a what-if's slope draws on; the answer arrives a block at a time. A placeholder of the component's shape holds its place first, so nothing above moves |
+| A new answer is on its way | App pages | The last answer stays on screen; after 180 ms it dims to 62% and the section's name says what is coming ("Opening Germany"). The new answer replaces it in one step |
 | Sections arrive | Start page | Each section below the fold rises 24 px over 400 ms as it scrolls into view |
 | The 2000 list's story | Start page | A passage takes over as its words cross a band in the middle of the screen (on a phone, just under the board): the first row lights, the clock counts a year every 150 ms from 2000 to the year of Spain's first record and turns green, the time line fills and a green dot lands on each arrival, the outcomes replace the bars over 300 ms. Nothing is pinned or hidden with reduced motion: the board shows the whole story and the passages read as one column |
 | A route is drawn | Start page, how it works | The drawing's lines draw in, staggered 90 ms, as the section arrives |
@@ -283,9 +284,10 @@ The first visit downloads Relate (7.3 MB) and the first records (2.7 MB) and bui
 | Before the script arrives | `index.html` draws the page's own frame: the sidebar and a page outline in the app, the header and the question in its exact place and type on the start page (phone and light mode too). Placeholders share one slow light sweep |
 | The first page is ready | The boot frame fades out over 360 ms (`lib/boot.ts`), revealing the same layout, now live |
 | A page's code loads later | The page's outline, shown only after 160 ms so a quick load never flashes it |
-| The graph opens | The sidebar card (stage, gliding bar, percentage, then "Graph ready" and how long it took), a 2 px line along the top of the page, and a ring round Pip. The bar counts the downloads' real bytes for its first 45%, then the build. A reopen from browser storage shows nothing at all |
-| A page that needs the graph | The first-visit card: Pip, the four steps ticking off with the megabytes or species so far, the bar, and a sentence to read while waiting |
+| The graph opens | The sidebar card (stage, gliding bar, percentage, then "Graph ready" and how long it took), a 2 px line along the top of the page, and a ring round Pip. The bar counts the downloads' real bytes for its first 45%, then the build. A reopen from browser storage (a later visit, a reload; the browser remembers it has built the graph) shows none of it: the card says "Opening the graph your browser keeps", and only the top line shows, after 300 ms |
+| A page that needs the graph | The first-visit card: Pip, the four steps ticking off with the megabytes or species so far, the bar, and a sentence to read while waiting. On a reopen, the page's outline instead |
 | Data arrives | Placeholders keep the exact size of what replaces them; the answer fades in; the globe fades in once its land has loaded |
+| After the first answer | Placeholders show only before a page's first answer. Every answer is kept for the visit (`engine/cache.ts`, `lib/views.ts`), so a place, year, group or page seen before is drawn in its first frame; a new one keeps the last answer up, dimmed, until it arrives. Once the first page has its answer, the rest loads in idle moments (`lib/warm.ts`): the sidebar's pages' code, this place's other pages, the other years' routes, then the extras, always behind anything the visitor asks for. Going back puts a page where it was scrolled, with the item it had selected |
 
 ## 8. Data display rules
 

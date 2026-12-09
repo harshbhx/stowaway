@@ -26,6 +26,7 @@ import type { QueryResult } from "../engine/types";
 import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
 import { the } from "../lib/names";
+import { fewRecords, LIST_LEN, sourceRoutes, type ListSourceRow } from "../lib/listSources";
 import { AppPage } from "../ui/app/AppPage";
 import { CloseRoute } from "../ui/app/CloseRoute";
 import { GroupToken } from "../ui/app/SpeciesList";
@@ -63,7 +64,8 @@ export function MapPage() {
   const [near, setNear] = useState<QueryResult<NearRow> | null>(null);
   const [hubs, setHubs] = useState<QueryResult<HubRow> | null>(null);
   const [showThin, setShowThin] = useState(false);
-  const [sort, setSort] = useState<"moved" | "q">("moved");
+  const [sort, setSort] = useState<"list" | "moved" | "q">("list");
+  const [sources, setSources] = useState<QueryResult<ListSourceRow> | null>(null);
   const [allArcs, setAllArcs] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +89,21 @@ export function MapPage() {
     };
   }, [info, place, year]);
 
+  // where the watch list comes from: each place's share of the list's score, so the map explains the list
+  useEffect(() => {
+    if (!info || place == null) return;
+    let live = true;
+    setSources(null);
+    engine
+      .routes(year)
+      .then(() => engine.query<ListSourceRow>("list_sources", { place, asOf: year, limit: LIST_LEN, group: group === "all" ? null : group }))
+      .then((r) => live && setSources(r))
+      .catch(() => live && setSources({ name: "list_sources", query: "", params: {}, rows: [], columns: [], ms: 0 }));
+    return () => {
+      live = false;
+    };
+  }, [info, place, year, group]);
+
   const target = places?.find((p) => p.id === place);
   const name = target ? the(target.name) : "this place";
   const rows = useMemo(() => (routes?.rows ?? []).filter((r) => group === "all" || r.group === group), [routes, group]);
@@ -97,7 +114,10 @@ export function MapPage() {
   }, [rows, showThin]);
   const thin = rows.filter((r) => r.eligible < MIN_EVIDENCE).length;
   // the list: by the number of species that came (what most people mean by "biggest"), or by strength
+  const bySource = sort === "list";
+  const mapRoutes = useMemo(() => (bySource ? sourceRoutes(sources?.rows ?? []) : best.map((r) => ({ from: r.id, q: r.q }))), [bySource, sources, best]);
   const listed = useMemo(() => {
+    if (bySource) return (sources?.rows ?? []).filter((s) => s.contribution > 0).map((s) => ({ id: s.id, name: s.name, group: "all", q: s.contribution, moved: s.species, eligible: s.moves, lat: s.lat, lon: s.lon }));
     if (sort === "q") return best;
     const m = new Map<number, RouteRow>();
     for (const r of rows) if (r.eligible >= MIN_EVIDENCE || showThin) {
@@ -105,13 +125,13 @@ export function MapPage() {
       m.set(r.id, cur ? { ...cur, moved: cur.moved + r.moved, eligible: cur.eligible + r.eligible, q: Math.max(cur.q, r.q) } : { ...r });
     }
     return [...m.values()].sort((a, b) => b.moved - a.moved || b.q - a.q);
-  }, [sort, best, rows, showThin]);
+  }, [bySource, sources, sort, best, rows, showThin]);
   const maxMoved = Math.max(1, ...listed.map((r) => r.moved));
   const picked = from != null ? (routes?.rows ?? []).filter((r) => r.id === from && r.eligible > 0) : [];
   const pickedPlace = from != null ? places?.find((p) => p.id === from) : undefined;
   const learnFrom = year === 2023 ? 2001 : year - 9;
   const learnTo = year === 2023 ? 2010 : year;
-  const maxQ = best[0]?.q ?? 1;
+  const maxQ = bySource ? (listed[0]?.q ?? 1) : (best[0]?.q ?? 1);
 
   const routeList = (
     <VStack gap={4}>
@@ -130,7 +150,7 @@ export function MapPage() {
                   {picked.map((r) => (
                     <HStack key={r.group} gap={2} vAlign="start">
                       <span className="no-shrink"><GroupToken group={r.group} /></span>
-                      <StackItem size="fill"><Text type="body"><b>{r.moved} of {r.eligible}</b> {r.group === "other" ? "other species" : r.group} found in {the(pickedPlace.name)} but not in {name} by {learnFrom - 1} were recorded in {name} by {learnTo}.</Text></StackItem>
+                      <StackItem size="fill"><Text type="body"><b>{r.moved} of {r.eligible}</b> {r.group === "other" ? "other species" : r.group} found in {the(pickedPlace.name)} but not in {name} by {learnFrom - 1} were recorded in {name} by {learnTo}.{fewRecords(r.moved) ? " Few records: this route rests on fewer than 3 species that moved." : ""}</Text></StackItem>
                     </HStack>
                   ))}
                   <CloseRoute key={`${from}-${place}-${year}-${group}`} from={pickedPlace.id} fromName={pickedPlace.name} place={place!} placeName={name} year={year} group={group === "all" ? null : group} />
@@ -139,7 +159,7 @@ export function MapPage() {
                       <MetadataList>
                         {picked.map((r) => <MetadataListItem key={r.group} label={r.group}>{in100(r.q)} in every 100</MetadataListItem>)}
                       </MetadataList>
-                      <Text type="supporting" color="secondary">The same share, smoothed toward the average route so a route seen in few species doesn't look stronger than it is. The <A href="/docs/model">model page</A> has the formula.</Text>
+                      <Text type="supporting" color="secondary">The map shades a place by how much it adds to your list: the list's score, split by the place each species is already in. The strength above is this one route's share, smoothed toward the average route; a route seen in few species can still be noisy. The <A href="/docs/model">model page</A> has the formula.</Text>
                     </VStack>
                   </Collapsible>
                 </>
@@ -153,14 +173,15 @@ export function MapPage() {
       <VStack gap={2}>
         <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
           <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Routes in</Heading><Tip k="moved" /></HStack>
-          <SegmentedControl label="Sort the routes by" value={sort} onChange={(v) => setSort(v === "q" ? "q" : "moved")} size="sm">
+          <SegmentedControl label="Sort the routes by" value={sort} onChange={(v) => setSort(v === "q" ? "q" : v === "moved" ? "moved" : "list")} size="sm">
+            <SegmentedControlItem value="list" label="Your list" />
             <SegmentedControlItem value="moved" label="Most species" />
             <SegmentedControlItem value="q" label="Strongest" />
           </SegmentedControl>
         </HStack>
-        {!routes ? (
+        {!routes || (bySource && !sources) ? (
           <VStack gap={2}>{Array.from({ length: 7 }, (_, i) => <Skeleton key={i} height={30} index={i} />)}</VStack>
-        ) : best.length === 0 ? (
+        ) : listed.length === 0 ? (
           <EmptyState title="No routes" description={`No routes into ${name} for this year and group.`} isCompact />
         ) : (
           <div className="route-list">
@@ -173,14 +194,14 @@ export function MapPage() {
                   onClick={() => set("from", String(r.id))}
                   startContent={<Text type="supporting" color="secondary" hasTabularNumbers>{i + 1}</Text>}
                   label={r.name}
-                  description={<Text type="supporting" color="secondary">{sort === "q" ? `${r.group === "other" ? "other species" : r.group}: about ${in100(r.q)} in every 100` : `${r.moved.toLocaleString("en")} of ${r.eligible.toLocaleString("en")} moved`}</Text>}
-                  endContent={<div className="compare"><ProgressBar label={`${r.name}, compared with number 1`} value={Math.max(3, Math.round((sort === "q" ? r.q / maxQ : r.moved / maxMoved) * 100))} isLabelHidden /></div>}
+                  description={<Text type="supporting" color="secondary">{bySource ? `holds ${r.moved.toLocaleString("en")} listed species${fewRecords(r.eligible) ? " (few records)" : ""}` : sort === "q" ? `${r.group === "other" ? "other species" : r.group}: about ${in100(r.q)} in every 100${fewRecords(r.moved) ? " (few records)" : ""}` : `${r.moved.toLocaleString("en")} of ${r.eligible.toLocaleString("en")} moved${fewRecords(r.moved) ? " (few records)" : ""}`}</Text>}
+                  endContent={<div className="compare"><ProgressBar label={`${r.name}, compared with number 1`} value={Math.max(3, Math.round((sort === "moved" ? r.moved / maxMoved : r.q / maxQ) * 100))} isLabelHidden /></div>}
                 />
               ))}
             </List>
           </div>
         )}
-        {routes && thin > 0 && (
+        {routes && !bySource && thin > 0 && (
           <HStack gap={1} vAlign="center" wrap="wrap">
             <Text type="supporting" color="secondary">{showThin ? "Showing" : "Hiding"} {thin} routes learned from fewer than {MIN_EVIDENCE} species.</Text>
             <Button size="sm" variant="ghost" label={showThin ? "Hide them" : "Show them"} onClick={() => setShowThin((v) => !v)} />
@@ -193,7 +214,9 @@ export function MapPage() {
   return (
     <AppPage
       title={<>Where could new species reach {target ? name : "your place"} from?</>}
-      description={<>The darker a country, the larger the share of its species that turned up in {name} in the ten years {learnFrom} to {learnTo}. Tap a country to see what moved.</>}
+      description={bySource
+        ? <>The darker a country, the more it adds to the watch list for {name}: its species that are not in {name} yet, weighed by how strong each route in was in the ten years {learnFrom} to {learnTo}. Tap a country to see what moved.</>
+        : <>Single routes: the darker a country, the larger the share of its species that turned up in {name} in the ten years {learnFrom} to {learnTo}. Few records make a route noisy.</>}
       controls={
         <Grid columns={{ minWidth: 300 }} gap={4}>
           <YearControl value={year} onChange={(y) => set("year", String(y))} />
@@ -205,26 +228,26 @@ export function MapPage() {
       <VStack gap={4} padding={4}>
         {error && <Banner status="error" title="The query failed" description={error} />}
         <Guide id="map" title="How to read this map">
-          <Text type="body">Shaded countries have sent foreign species to {name} before, and the lines show the ten strongest <Term k="route">routes</Term>. Pale doesn't mean safe: it may just mean fewer records.</Text>
+          <Text type="body">{bySource ? <>Shaded countries hold the species on the watch list for {name}; the darker, the more of the list's score they supply, and the lines show the ten largest. Pale doesn't mean safe: it may just mean fewer records.</> : <>Shaded countries have sent foreign species to {name} before, and the lines show the ten strongest <Term k="route">routes</Term>. A route learned from few records can look strong by chance.</>}</Text>
         </Guide>
         <Card padding={0}>
           <div className="map-frame" aria-label={`Map of routes into ${name}`}>
             <CountryMap
               places={places}
               target={place}
-              routes={best.map((r) => ({ from: r.id, q: r.q }))}
-              arcs={allArcs ? best.length : 10}
+              routes={mapRoutes}
+              arcs={allArcs ? mapRoutes.length : 10}
               onPick={(id) => (id === place ? set("from", null) : set("from", String(id)))}
               wheel="always"
-              label={`Map of the routes into ${name}${listed.length ? `. ${sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
+              label={`Map of the routes into ${name}${listed.length ? `. ${bySource ? "The list comes mostly" : sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
             />
-            {!routes && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
+            {(!routes || (bySource && !sources)) && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
             {!info && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
           </div>
         </Card>
         <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
-          <StackItem size="fill"><Text type="supporting" color="secondary">Shading shows the past: how strongly each country sent species to {name}. It is not where species are today, and a pale country is not a safe one.</Text></StackItem>
-          {best.length > 10 && <Button size="sm" variant="ghost" label={allArcs ? "Show the ten strongest lines" : `Draw all ${best.length} routes`} onClick={() => setAllArcs((v) => !v)} />}
+          <StackItem size="fill"><Text type="supporting" color="secondary">{bySource ? <>Shading is each country's part of the watch list's score for {name}, split by where its species already are. Switch to "Strongest" for single routes, which can be noisy when they rest on few records.</> : <>Shading shows the past: how strongly each country sent species to {name}. Single routes from few records are noisy. It is not where species are today.</>}</Text></StackItem>
+          {mapRoutes.length > 10 && <Button size="sm" variant="ghost" label={allArcs ? "Show the ten strongest lines" : `Draw all ${mapRoutes.length} routes`} onClick={() => setAllArcs((v) => !v)} />}
         </HStack>
 
         <Grid columns={{ minWidth: 340, max: 2, repeat: "fit" }} gap={4} align="start">

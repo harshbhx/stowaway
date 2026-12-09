@@ -70,6 +70,7 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
     for (const r of routes) m.set(r.from, Math.max(m.get(r.from) ?? 0, r.q));
     return m;
   }, [routes]);
+  const labelOf = useMemo(() => new Map(routes.filter((r) => r.label).map((r) => [r.from, r.label!])), [routes]);
   const maxQ = Math.max(1e-9, ...strength.values());
   const classOf = useMemo(() => routeClasses(strength), [strength]);
   const markBy = useMemo(() => new Map(marks.map((m) => [m.id, m])), [marks]);
@@ -97,7 +98,7 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
   const tip = (p: PlaceRow) => {
     const q = strength.get(p.id);
     const m = markBy.get(p.id);
-    return { text: p.name, sub: p.id === target ? "the chosen place" : m?.label ?? (q != null ? `${ROUTE_CLASSES[classOf.get(p.id) ?? 0]} route in` : `${p.records.toLocaleString()} first records`) };
+    return { text: p.name, sub: p.id === target ? "the chosen place" : m?.label ?? (q != null ? labelOf.get(p.id) ?? `${ROUTE_CLASSES[classOf.get(p.id) ?? 0]} route in` : `${p.records.toLocaleString()} first records`) };
   };
 
   const toLocal = (e: { clientX: number; clientY: number }) => {

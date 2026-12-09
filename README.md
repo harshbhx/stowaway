@@ -90,6 +90,10 @@ Species don't spread at random. They move along trade and travel routes, and pla
 
 ## What it does
 
+![The start page's story, scrolling from the first screen to the pinned Spain 2000 board: the clock counts the records the graph can see up to 2000, the Asian tiger mosquito comes out first, then the clock runs on to 2004 and it is marked Arrived 2004, with 2 of the 5 recorded by 2010](docs/media/gif/story.gif)
+
+![Spain's insect list as of 2000: pressing Reveal 2001 to 2010 shows 4 of the 20 were first recorded in Spain within ten years, against 3 for each simple rule, and marks each species Arrived or Not recorded](docs/media/gif/reveal.gif)
+
 ![Spain's insect list as of 2000, revealed: 4 of the top 20 were first recorded within ten years, against 3 for each simple rule; the Asian tiger mosquito is marked Arrived 2004 and its panel says why it was on the list](docs/media/watch-reveal.png)
 
 <sub>Spain's insect list as of 2000, revealed. The mosquito sits on five routes into Spain; it was first recorded there in 2004.</sub>
@@ -346,6 +350,8 @@ relate serve --mcp stdio --database data/capsules/2000.rl --read-only
 ### An agent whose 13 tools are Relate queries
 
 The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened. Its 13 tools are defined once, in [`registry.ts`](apps/web/src/agent/registry.ts) (reads in [`tools.ts`](apps/web/src/agent/tools.ts), actions in [`actions.ts`](apps/web/src/agent/actions.ts)), and used by the built-in planner, by Claude on the site and by the MCP server, so the three can't drift apart ([D29](docs/DECISIONS.md)).
+
+![Ask STOWAWAY with the built-in planner, no key: asked why the Asian tiger mosquito is on Spain's list in 2000, it runs four lookups one after another (find_species, run_cypher, watch_list, route_evidence) and then answers that it is number 1 of the insects, recorded in 23 places, 5 of them with a route into Spain](docs/media/gif/agent.gif)
 
 | Tool | Kind | What it does | Relate queries |
 | --- | --- | --- | --- |

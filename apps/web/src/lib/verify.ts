@@ -6,8 +6,8 @@ import { answersRevision, cacheKey } from "../engine/cache";
 import { engine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { TODAY, type FetchedList, type ListAsk } from "./lists";
-import { compactDetails, compactList, compactMap, compactTrack } from "./precomputed";
-import { lastTime, mapView, overview, overviewDetails, pageList, spainStory, type Details, type MapView, type Story, type Track } from "./views";
+import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactTrack } from "./precomputed";
+import { computeReveal, lastTime, mapView, overview, overviewDetails, pageList, revealView, ruleLists, spainStory, type Details, type MapView, type Story, type Track } from "./views";
 
 /** Mark a result as checked live in this tab (it was computed ahead of time). */
 function checked(r: QueryResult | undefined) {
@@ -90,6 +90,38 @@ export async function verifySeeds(): Promise<void> {
       } else {
         console.warn("STOWAWAY: a precomputed map differs from the live one; showing the live one", a);
         mapView.replace(a, live);
+      }
+      changed = true;
+    }
+    // the rules' lists and Reveal, from the live list and the live rules' lists (the lists above are checked first)
+    const asks = new Map([...ruleLists.seedsUsed(), ...revealView.seedsUsed()].map((a) => [cacheKey("list", a), a]));
+    for (const a of asks.values()) {
+      const checkRules = ruleLists.seeded(a) && once("rules", a);
+      const checkReveal = revealView.seeded(a) && once("reveal", a);
+      if (!checkRules && !checkReveal) continue;
+      await engine.routes(a.year, { quiet: true });
+      const rules = await ruleLists.live(a);
+      if (checkRules) {
+        const seeded = ruleLists.peek(a)!;
+        if (same(compactRules(seeded, {}), compactRules(rules, {}))) {
+          checked(seeded.size.result);
+          checked(seeded.neighbour.result);
+        } else {
+          console.warn("STOWAWAY: a precomputed rule list differs from the live one; showing the live one", a);
+          ruleLists.replace(a, rules);
+        }
+      }
+      if (checkReveal) {
+        const seeded = revealView.peek(a)!;
+        const live = await computeReveal(engine, a, await pageList.live(a), rules);
+        if (same(compactReveal(seeded), compactReveal(live))) {
+          checked(seeded.result);
+          checked(seeded.rules.size);
+          checked(seeded.rules.neighbour);
+        } else {
+          console.warn("STOWAWAY: a precomputed Reveal differs from the live one; showing the live one", a);
+          revealView.replace(a, live);
+        }
       }
       changed = true;
     }

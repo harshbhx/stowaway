@@ -74,6 +74,15 @@ export function preloadPagesWith(load: () => Promise<unknown>) {
 const TIGER_MOSQUITO = 6178;
 let checks = 0;
 
+/** A page has shown something more from the precomputed answers (a Reveal, another year's list): check it live once
+ *  the graph is open and quiet, ahead of the background jobs (lib/verify.ts; cheap when there is nothing new). */
+export function verifyLater() {
+  const key = `verify ${++checks}`;
+  seen.add(key);
+  queue.unshift({ key, run: verifySeeds, graph: true, heavy: false });
+  schedule();
+}
+
 /** Called by a page once it has shown its first answer, with the visitor's place: queue what comes next. A new place
  *  goes ahead of what was queued for the last one. */
 export function warmAround(place: number | null) {

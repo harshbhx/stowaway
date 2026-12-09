@@ -21,21 +21,20 @@ import { Toolbar } from "@astryxdesign/core/Toolbar";
 import { VStack } from "@astryxdesign/core/VStack";
 import { cacheKey } from "../engine/cache";
 import { engine, useAnswer, useEngine } from "../engine/client";
-import type { QueryResult } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
 import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
 import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
 import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
 import { provenance } from "../lib/verify";
-import { pageList } from "../lib/views";
+import { pageList, revealView } from "../lib/views";
 import { precomputedState } from "../lib/precomputed";
 import { sharePath } from "../lib/share-page";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
 import { useHome } from "../lib/place";
 import { countList } from "../lib/pulse";
-import { warmAround } from "../lib/warm";
+import { verifyLater, warmAround } from "../lib/warm";
 import { AppPage } from "../ui/app/AppPage";
 import { FeedbackLink } from "../ui/app/FeedbackLink";
 import { SpeciesList } from "../ui/app/SpeciesList";
@@ -47,8 +46,6 @@ import { Guide } from "../ui/pip/Guide";
 import { QueryStrip } from "../ui/query";
 import { Term } from "../ui/Term";
 import { WatchDetail } from "../ui/WatchDetail";
-
-type RevealState = { arrived: Map<number, number>; tally: { graph: number; size: number; neighbour: number }; result: QueryResult } | null;
 
 /** The species picked on each list in this visit, so coming back to a list (or to its year or group) keeps it. */
 const picked = new Map<string, number>();
@@ -99,14 +96,17 @@ export function Watch() {
   const result = a.data?.got.result ?? null;
   const seen: Evidence = a.data?.got.seen ?? null;
   const loading = a.loading;
-  const [actionError, setActionError] = useState<string | null>(null);
-  const error = a.error ?? actionError;
 
   const [sheet, setSheet] = useState(false);
-  const [revealed, setReveal] = useState<(NonNullable<RevealState> & { key: string }) | null>(null);
-  const reveal = revealed?.key === shownKey ? revealed : null;
-  const [revealing, setRevealing] = useState(false);
   const [, setPickedOne] = useState(0);
+  // Reveal, once pressed (or asked for by a shared link) for the list on screen: computed ahead of time for every
+  // place's lists of the sealed years (lib/views.ts), so it answers at once; asked of the tab's graph otherwise
+  const shownAsk = a.data?.ask ?? ask;
+  const revealOn = wantReveal && !today && !!a.data && !a.stale;
+  const rv = useAnswer(revealOn ? cacheKey("reveal", shownAsk) : null, () => revealView.get(shownAsk), () => revealView.peek(shownAsk));
+  const reveal = revealOn && !rv.stale ? rv.data : null;
+  const revealing = revealOn && rv.loading;
+  const error = a.error ?? (revealOn ? rv.error : null);
   // the finer groups for the selector, asked once the list is on screen so they never hold it up
   const fines = useAnswer(info && rows ? "fine groups" : null, () => engine.query<{ fine: string; group: string; species: number }>("fine_groups", {}), () => engine.peek("fine_groups", {})).data?.rows ?? [];
 
@@ -132,35 +132,12 @@ export function Watch() {
     if (onScreen) countList(place);
   }, [onScreen, place]);
 
-  async function doReveal() {
-    const key = shownKey;
-    const fine_ = fine ?? null;
-    setRevealing(true);
-    try {
-      const ids = ranked.map((r) => r.id);
-      const [rev, size, nb] = await Promise.all([
-        engine.query<{ id: number; arrived: number }>("reveal", { place, asOf: year, ids }),
-        engine.query<{ id: number }>("size_rule", { place, asOf: year, limit: SHOW, group, fine: fine_ }),
-        engine.query<{ id: number }>("neighbour_rule", { place, asOf: year, limit: SHOW, group, fine: fine_ }),
-      ]);
-      const [revS, revN] = await Promise.all([
-        engine.query<{ id: number }>("reveal", { place, asOf: year, ids: size.rows.map((r) => r.id) }),
-        engine.query<{ id: number }>("reveal", { place, asOf: year, ids: nb.rows.map((r) => r.id) }),
-      ]);
-      const arrived = new Map(rev.rows.map((r) => [r.id, r.arrived]));
-      setReveal({ key, arrived, tally: { graph: arrived.size, size: revS.rows.length, neighbour: revN.rows.length }, result: rev as QueryResult });
-    } catch (e) {
-      setActionError((e as Error).message);
-    } finally {
-      setRevealing(false);
-    }
-  }
-
-  // a shared link can ask for the list already revealed
+  const tally = reveal && { graph: reveal.arrived.size, size: reveal.size.size, neighbour: reveal.neighbour.size };
+  const source = provenance(result, seen?.result, reveal?.result);
+  // something shown from the precomputed answers after the first check (a Reveal, another year): check it too
   useEffect(() => {
-    if (wantReveal && !today && ranked.length && !reveal && !revealing && !loading) void doReveal();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantReveal, today, ranked, loading]);
+    if (source === "precomputed") verifyLater();
+  }, [source, shownKey, reveal]);
 
   // no list yet, and none computed ahead of time: the list appears when the tab's graph is open
   const waitForGraph = !info && !rows && !["pending", "unasked"].includes(precomputedState(ask.place));
@@ -244,7 +221,7 @@ export function Watch() {
           isLoading={revealing}
           // the list on screen is the last one while the next is on its way: nothing to reveal until it arrives
           isDisabled={!ranked.length || !!reveal || a.stale}
-          onClick={() => { void doReveal(); }}
+          onClick={() => set({ reveal: "1" }, ["fine"])}
         />
       )}
       <Button label="CSV" tooltip="Download this list as a CSV file" icon={<Icon icon={Download} />} isDisabled={!ranked.length || a.stale} onClick={exportCsv} />
@@ -258,7 +235,7 @@ export function Watch() {
   const askedPlace = ask.place !== place ? places.find((p) => p.id === ask.place) : undefined;
   return (
     <AppPage
-      source={provenance(result, seen?.result)}
+      source={source}
       busy={a.stale ? (askedPlace ? `Opening ${the(askedPlace.name)}` : "Ranking the list") : undefined}
       title={<>Expected in {tn}</>}
       description={<>{what} most likely to be recorded {target ? `in ${tn} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.</>}
@@ -310,10 +287,10 @@ export function Watch() {
         {reveal && (
           <Section dividers={["top"]} padding={4}>
             <VStack gap={3}>
-              <Text type="large"><b>{reveal.tally.graph} of {SHOW}</b> on this list were first recorded in {tn} within ten years.</Text>
+              <Text type="large"><b>{tally!.graph} of {SHOW}</b> on this list were first recorded in {tn} within ten years.</Text>
               <div className="tally">
                 <MetadataList label={{ width: 132 }}>
-                  {([["Route graph", reveal.tally.graph, "accent"], ["Neighbour rule", reveal.tally.neighbour, "neutral"], ["Size rule", reveal.tally.size, "neutral"]] as const).map(([label, value, variant]) => (
+                  {([["Route graph", tally!.graph, "accent"], ["Neighbour rule", tally!.neighbour, "neutral"], ["Size rule", tally!.size, "neutral"]] as const).map(([label, value, variant]) => (
                     <MetadataListItem key={label} label={label}>
                       <ProgressBar label={`${label}: ${value} of ${SHOW}`} isLabelHidden value={value} max={SHOW} variant={variant} hasValueLabel formatValueLabel={(v, m) => `${v} of ${m}`} />
                     </MetadataListItem>

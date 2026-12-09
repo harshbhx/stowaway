@@ -7,9 +7,9 @@ import { join } from "node:path";
 import { nodeHost } from "../engine/nodeHost";
 import type { Place } from "../engine/types";
 import { YEARS } from "../lib/data";
-import { fetchList } from "../lib/lists";
-import { compactDetails, compactList, compactMap, compactTrack, FORMAT, GROUPS, listKey, type CommonFile, type PlaceFile, type StoryFile } from "../lib/precomputed";
-import { computeDetails, computeHubs, computeLastTime, computeMap, computeStory } from "../lib/views";
+import { fetchList, TODAY } from "../lib/lists";
+import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactTrack, FORMAT, GROUPS, listKey, type CommonFile, type PlaceFile, type StoryFile } from "../lib/precomputed";
+import { computeDetails, computeHubs, computeLastTime, computeMap, computeReveal, computeRules, computeStory, type Names } from "../lib/views";
 
 export interface Options {
   webDir: string;
@@ -63,11 +63,20 @@ export async function main(o: Options): Promise<void> {
     const t = performance.now();
     const file: PlaceFile = { v: FORMAT, sha: manifest.sha256, place, species: {}, lists: {}, details: { routes: [], near: 0, ms: 0 }, lastTime: { none: true }, maps: {} };
     let y2000 = null;
+    // the species' names the rules' lists need, from the lists' own rows first (species_card for the rest)
+    const known = new Map<number, Names>();
+    file.rules = {};
+    file.reveal = {};
     for (const year of YEARS) {
       for (const group of GROUPS) {
-        const got = await fetchList({ place, year, group }, host);
+        const ask = { place, year, group, fine: null };
+        const got = await fetchList(ask, host);
         file.lists[listKey(year, group)] = compactList(got, file.species);
         if (year === 2000 && group === null) y2000 = got;
+        for (const r of got.rows) known.set(r.id, { name: r.name, common: r.common, gbifKey: r.gbifKey, group: r.group, fine: r.fine });
+        const rules = await computeRules(host, ask, known);
+        file.rules[listKey(year, group)] = compactRules(rules, file.species);
+        if (year !== TODAY) file.reveal[listKey(year, group)] = compactReveal(await computeReveal(host, ask, got, rules));
       }
     }
     file.details = compactDetails(await computeDetails(host, place));

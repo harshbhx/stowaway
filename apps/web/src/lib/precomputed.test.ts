@@ -6,8 +6,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { nodeHost, type NodeHost } from "../engine/nodeHost";
 import type { PlaceRow } from "./data";
 import { fetchList, rankList, type FetchedList } from "./lists";
-import { compactDetails, compactList, compactMap, compactTrack, expandPlace, listKey, type CommonFile, type PlaceFile, type StoryFile } from "./precomputed";
-import { computeDetails, computeHubs, computeLastTime, computeMap, computeStory } from "./views";
+import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactTrack, expandPlace, listKey, type CommonFile, type PlaceFile, type StoryFile } from "./precomputed";
+import { computeDetails, computeHubs, computeLastTime, computeMap, computeReveal, computeRules, computeStory } from "./views";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const dir = `${root}apps/web/public/precomputed/`;
@@ -17,6 +17,8 @@ const SAMPLE = [80, 118].filter((id) => existsSync(`${dir}${id}.json`));
 const CASES: [number, string | null][] = [[2023, null], [2023, "insects"], [2000, null], [1990, "plants"], [1980, "other"]];
 /** the same answer, ignoring how long Relate took */
 const strip = (x: unknown) => JSON.parse(JSON.stringify(x, (k, v) => (k === "ms" || k === "seenMs" ? undefined : v)));
+/** files made before Reveal was precomputed have none */
+const hasReveal = (place: number) => SAMPLE.includes(place) && !!readJson<PlaceFile>(`${dir}${place}.json`).reveal;
 
 describe.skipIf(!SAMPLE.length)("precomputed answers", () => {
   let host: NodeHost;
@@ -43,6 +45,38 @@ describe.skipIf(!SAMPLE.length)("precomputed answers", () => {
     for (const year of [2023, 2000]) expect(strip(file.maps[year])).toEqual(strip(compactMap(await computeMap(host, { place, year }, { hubs: false }))));
     const common = readJson<CommonFile>(`${dir}common.json`);
     expect(common.hubs["2000"].rows).toEqual((await computeHubs(host, 2000)).rows);
+  });
+
+  // Reveal and the two simple rules' lists, as the watch list shows them: Spain's 2000 insects (the demo) and a sample
+  // of other places, years and groups
+  const REVEAL: [number, number, string | null][] = [[80, 2000, "insects"], [80, 1990, null], [80, 2010, "plants"], [118, 1980, "other"], [118, 2000, null]];
+  for (const [place, year, group] of REVEAL.filter(([p]) => SAMPLE.includes(p))) {
+    it.skipIf(!hasReveal(place))(`place ${place}, ${year}, ${group ?? "all"}: the same Reveal and rules' lists as the live engine`, async () => {
+      const file = readJson<PlaceFile>(`${dir}${place}.json`);
+      const ask = { place, year, group, fine: null };
+      const rules = await computeRules(host, ask);
+      expect(strip(file.rules![listKey(year, group)])).toEqual(strip(compactRules(rules, {})));
+      const live = await computeReveal(host, ask, await fetchList(ask, host), rules);
+      expect(strip(file.reveal![listKey(year, group)])).toEqual(strip(compactReveal(live)));
+    });
+  }
+
+  it.skipIf(!hasReveal(80))("Spain's 2000 insects reveal as the page shows them: the tiger mosquito arrived in 2004, and the file expands to the live tallies", async () => {
+    const file = readJson<PlaceFile>(`${dir}80.json`);
+    const e = expandPlace(file, readJson<CommonFile>(`${dir}common.json`).hubs, readJson<PlaceRow[]>(`${graphDir}places.json`));
+    const ask = { place: 80, year: 2000, group: "insects", fine: null };
+    const got = e.reveals.find(([a]) => a.year === 2000 && a.group === "insects")![1];
+    const rules = e.rules.find(([a]) => a.year === 2000 && a.group === "insects")![1];
+    const list = await fetchList(ask, host);
+    const live = await computeReveal(host, ask, list, await computeRules(host, ask));
+    expect(got.arrived.get(rankList(list.rows, list.seen).ranked[0].id)).toBe(2004);
+    expect([got.arrived.size, got.size.size, got.neighbour.size]).toEqual([live.arrived.size, live.size.size, live.neighbour.size]);
+    expect(got.result.params).toEqual(live.result.params);
+    // the rules' rows carry their names, for the page
+    expect(rules.size.rows.every((r) => r.name && r.group)).toBe(true);
+    // and today's rules' lists are there too (no Reveal: the ten years haven't passed)
+    expect(file.rules![listKey(2023, null)]?.s).toHaveLength(20);
+    expect(file.reveal![listKey(2023, null)]).toBeUndefined();
   });
 
   it.skipIf(!existsSync(`${dir}story.json`))("the start page's story is the live engine's: the same five insects and arrival years", async () => {

@@ -64,7 +64,7 @@ export function Shortlist() {
                   <List hasDividers>
                     {list.map((it) => (
                       <ListItem
-                        key={`${it.species_id}-${it.place_id}`}
+                        key={`${it.species_id}-${it.place_id}-${it.as_of}`}
                         label={it.common ?? <i>{it.name}</i>}
                         description={
                           <Text type="supporting" color="secondary">
@@ -76,7 +76,7 @@ export function Shortlist() {
                           <span className="row-actions">
                             <HStack gap={1}>
                               <Button size="sm" variant="ghost" label={`Ask why ${it.common ?? it.name} is on the list`} href={`/ask?q=${encodeURIComponent(`Why is ${it.common ? `the ${it.common}` : it.name} on ${the(place)}'s list?`)}`}>Why?</Button>
-                              <Button size="sm" variant="ghost" label={`Remove ${it.name} for ${place}`} onClick={() => localShortlist.remove(it.species_id, it.place_id)}>Remove</Button>
+                              <Button size="sm" variant="ghost" label={`Remove ${it.name} for ${place}`} onClick={() => localShortlist.remove(it.species_id, it.place_id, it.as_of)}>Remove</Button>
                             </HStack>
                           </span>
                         }

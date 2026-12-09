@@ -43,7 +43,8 @@ export interface ShortlistItem {
 export interface ShortlistStore {
   list(): ShortlistItem[];
   add(item: ShortlistItem): ShortlistItem[];
-  remove(species_id: number, place_id: number): ShortlistItem[];
+  /** without as_of, every year of that species at that place goes */
+  remove(species_id: number, place_id: number, as_of?: number): ShortlistItem[];
 }
 
 export interface ToolContext {

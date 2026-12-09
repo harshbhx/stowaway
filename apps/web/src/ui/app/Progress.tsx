@@ -60,13 +60,14 @@ export function stageTitle(s: Stage["stage"], label: string): string {
   return sawFirst && s === "open" ? "Building the graph" : "Opening the graph";
 }
 
-/** A progress bar: a track and a fill that glides. Determinate once there is a number, a sweep before. */
-export function Bar({ value, label, tone = "accent" }: { value: number | null; label: string; tone?: "accent" | "arrived" }) {
+/** A bar: a track and a fill that glides. As a progress bar (the default) it is determinate once there is a number,
+ *  a sweep before; as a meter it shows a measure, such as a score against number 1, and is never read as loading. */
+export function Bar({ value, label, tone = "accent", meter = false }: { value: number | null; label: string; tone?: "accent" | "arrived"; meter?: boolean }) {
   const v = useTween(value ?? 0);
   return (
     <div
       className={`gbar tone-${tone}${value == null ? " is-sweep" : ""}`}
-      role="progressbar"
+      role={meter ? "meter" : "progressbar"}
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}

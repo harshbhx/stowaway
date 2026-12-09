@@ -47,7 +47,7 @@ export function Compare({ score, max, rank }: { score: number; max: number; rank
   const pct = Math.max(3, Math.round((score / max) * 100));
   return (
     <div className="compare" style={{ "--i": Math.min((rank ?? 1) - 1, 12) } as CSSProperties}>
-      <Bar value={pct} label={rank === 1 ? "Number 1" : `${pct}% of number 1`} />
+      <Bar meter value={pct} label={rank === 1 ? "Number 1" : `${pct}% of number 1`} />
     </div>
   );
 }

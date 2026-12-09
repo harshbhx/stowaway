@@ -3,6 +3,7 @@
 //   node --experimental-strip-types scripts/precompute.mts                  # every place, in parallel processes
 //   node --experimental-strip-types scripts/precompute.mts --places 80,118  # only these places
 //   node --experimental-strip-types scripts/precompute.mts --jobs 4         # how many processes (default 6)
+//   node --experimental-strip-types scripts/precompute.mts --story          # only the start page's story (quick)
 // Each process builds the graph in Node from public/graph/ (as the tab does) and takes its share of the places.
 // The files only change when the exported graph does; commit them with it.
 import { spawn } from "node:child_process";
@@ -19,7 +20,9 @@ const places = opt("--places")?.split(",").map(Number);
 const shard = opt("--shard")?.split("/").map(Number) as [number, number] | undefined;
 const jobs = Number(opt("--jobs") ?? 6);
 
-if (!shard && !places && jobs > 1) {
+const storyOnly = argv.includes("--story");
+
+if (!shard && !places && !storyOnly && jobs > 1) {
   // the parent: one child per share, each with its own graph; the first also writes common.json
   const started = Date.now();
   const runs = Array.from({ length: jobs }, (_, i) =>
@@ -40,4 +43,4 @@ const { module } = await runnerImport<typeof import("../src/precompute/main.ts")
   resolve: { alias: { "@queries": fileURLToPath(new URL("../../../queries", import.meta.url)) } },
 });
 const tag = shard ? `[${shard[0] + 1}/${shard[1]}] ` : "";
-await module.main({ webDir, places, shard, common: argv.includes("--common") || !shard, log: (line) => process.stderr.write(`${tag}${line}\n`) });
+await module.main({ webDir, places, shard, storyOnly, common: argv.includes("--common") || !shard, log: (line) => process.stderr.write(`${tag}${line}\n`) });

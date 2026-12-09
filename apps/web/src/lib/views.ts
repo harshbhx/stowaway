@@ -11,7 +11,7 @@ import { engine } from "../engine/client";
 import type { QueryResult, SpeciesCard, WatchRow, WhereRow } from "../engine/types";
 import { fetchList, rankList, TODAY, type FetchedList, type ListAsk, type ListHost } from "./lists";
 import { LIST_LEN, type ListSourceRow } from "./listSources";
-import { expandPlace, fetchPlace } from "./precomputed";
+import { expandPlace, fetchPlace, fetchStory } from "./precomputed";
 
 /* ------------------------------------------------------------------ the overview */
 export interface RouteIn { id: number; name: string; group: string; q: number; moved: number; eligible: number }
@@ -151,11 +151,29 @@ export const speciesView = keep("species", async ({ taxon, year }: { taxon: numb
 /* ------------------------------------------------------------------ the start page's story */
 export const SPAIN = 80;
 
-/** Spain's insect list made with the records up to 2000, its top five, and what was recorded by 2010. */
-export const spainStory = keep("spain-2000", async (show: number) => {
-  await engine.routes(2000);
-  const wl = await engine.query<WatchRow>("watchlist", { place: SPAIN, asOf: 2000, limit: 20, group: "insects", fine: null });
+export interface Story {
+  rows: WatchRow[];
+  /** when each listed species was first recorded in Spain, within the ten years */
+  arrived: Map<number, number>;
+  ms: number;
+  /** computed ahead of time (lib/precomputed.ts) and not yet asked again in this tab */
+  precomputed?: boolean;
+}
+
+/** Spain's insect list made with the records up to 2000, its top `show`, and what was recorded by 2010: the start
+ *  page's story, asked of the tab's graph or (scripts/precompute.mts) of the same graph in Node. */
+export async function computeStory(host: ListHost, show: number): Promise<Story> {
+  await host.routes(2000);
+  const wl = await host.query<WatchRow>("watchlist", { place: SPAIN, asOf: 2000, limit: 20, group: "insects", fine: null });
   const top = wl.rows.filter((r) => !r.possiblyNative).slice(0, show);
-  const rev = await engine.query<{ id: number; arrived: number }>("reveal", { place: SPAIN, asOf: 2000, ids: top.map((r) => r.id) });
+  const rev = await host.query<{ id: number; arrived: number }>("reveal", { place: SPAIN, asOf: 2000, ids: top.map((r) => r.id) });
   return { rows: top, arrived: new Map(rev.rows.map((r) => [r.id, r.arrived])), ms: wl.ms + rev.ms };
+}
+
+/** The story, from the file made ahead of time until the tab's graph has answered it (lib/verify.ts). */
+export const spainStory = keep("spain-2000", (show: number) => computeStory(engine, show), {
+  before: (show) =>
+    fetchStory().then((f) => {
+      if (f && f.rows.length === show) spainStory.seed(show, { rows: f.rows, arrived: new Map(f.arrived), ms: f.ms, precomputed: true });
+    }),
 });

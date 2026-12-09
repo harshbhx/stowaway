@@ -8,8 +8,8 @@ import { nodeHost } from "../engine/nodeHost";
 import type { Place } from "../engine/types";
 import { YEARS } from "../lib/data";
 import { fetchList } from "../lib/lists";
-import { compactDetails, compactList, compactMap, compactTrack, FORMAT, GROUPS, listKey, type CommonFile, type PlaceFile } from "../lib/precomputed";
-import { computeDetails, computeHubs, computeLastTime, computeMap } from "../lib/views";
+import { compactDetails, compactList, compactMap, compactTrack, FORMAT, GROUPS, listKey, type CommonFile, type PlaceFile, type StoryFile } from "../lib/precomputed";
+import { computeDetails, computeHubs, computeLastTime, computeMap, computeStory } from "../lib/views";
 
 export interface Options {
   webDir: string;
@@ -17,8 +17,10 @@ export interface Options {
   places?: number[];
   /** this process's share of the places: [index, count] */
   shard?: [number, number];
-  /** write common.json too */
+  /** write common.json and story.json too */
   common?: boolean;
+  /** write only story.json (the start page's story needs only the 2000 routes: quick) */
+  storyOnly?: boolean;
   log: (line: string) => void;
 }
 
@@ -33,6 +35,14 @@ export async function main(o: Options): Promise<void> {
   if (o.shard) ids = ids.filter((_, i) => i % o.shard![1] === o.shard![0]);
   const t0 = performance.now();
   await host.ready();
+  /** the start page's story: Spain's 2000 insect list, its top five and what arrived by 2010 */
+  const writeStory = async () => {
+    const st = await computeStory(host, 5);
+    const file: StoryFile = { v: FORMAT, sha: manifest.sha256, rows: st.rows, arrived: [...st.arrived], ms: Math.round(st.ms * 10) / 10 };
+    writeFileSync(join(out, "story.json"), JSON.stringify(file));
+    o.log(`story.json written in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  };
+  if (o.storyOnly) return writeStory();
   // every capsule's routes and all of GBIF's evidence, once, so each place below only asks
   for (const y of YEARS) await host.routes(y);
   await host.seen();
@@ -46,6 +56,7 @@ export async function main(o: Options): Promise<void> {
     }
     const file: CommonFile = { v: FORMAT, sha: manifest.sha256, hubs };
     writeFileSync(join(out, "common.json"), JSON.stringify(file));
+    await writeStory();
   }
 
   for (const [n, place] of ids.entries()) {

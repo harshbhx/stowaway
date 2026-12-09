@@ -311,11 +311,26 @@ export function useEngineStatus() {
   return useSyncExternalStore(engine.subscribe, getSnapshot);
 }
 
-/** Live engine status; starts the engine on first use. */
+let soon = false;
+/** Open the graph once the page has painted and the browser has a quiet moment: the first screen (drawn from
+ *  answers computed ahead of time) comes first, and the graph builds or opens behind it. A question asked of the
+ *  graph before then starts it at once. */
+export function startSoon() {
+  if (soon || engine.info || engine.error) return;
+  soon = true;
+  const go = () => void engine.start().catch(() => {});
+  const idle = () => (typeof requestIdleCallback === "function" ? requestIdleCallback(go, { timeout: 1000 }) : setTimeout(go, 50));
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(idle, 0));
+  else idle();
+  // a tab in the background paints no frames: start anyway, a little later
+  setTimeout(go, 3000);
+}
+
+/** Live engine status; starts the engine (soon after the first paint) on first use. */
 export function useEngine() {
   const s = useSyncExternalStore(engine.subscribe, getSnapshot);
   useEffect(() => {
-    if (!engine.info && !engine.error) engine.start().catch(() => {});
+    if (!engine.info && !engine.error) startSoon();
   }, []);
   return s;
 }

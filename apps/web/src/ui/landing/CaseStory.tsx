@@ -22,13 +22,14 @@ const BY = 2010;
 const SHOW = 5;
 const LIST = `/watch?place=${SPAIN}&year=${CUT}&group=insects`;
 
-/** Spain's insect list from the 2000 capsule and what was recorded by 2010. `go` holds it back until the visitor's
- *  own list has its live answer, so the hero's routes come first. */
-function useCase(go: boolean) {
+/** Spain's insect list from the 2000 capsule and what was recorded by 2010: computed ahead of time with the same
+ *  queries (public/precomputed/story.json), so it never waits on the tab's graph; asked live only if that file is
+ *  missing. */
+function useCase() {
   const { info, stage } = useEngine();
   // kept for the visit (lib/views.ts): back on the start page, the story is drawn at once
-  const a = useAnswer(info && go ? "spain" : null, () => spainStory.get(SHOW), () => spainStory.peek(SHOW));
-  return { info, stage, rows: a.data?.rows ?? null, arrived: a.data?.arrived ?? null, ms: a.data?.ms ?? 0 };
+  const a = useAnswer("spain", () => spainStory.get(SHOW), () => spainStory.peek(SHOW));
+  return { info, stage, rows: a.data?.rows ?? null, arrived: a.data?.arrived ?? null, ms: a.data?.ms ?? 0, precomputed: !!a.data?.precomputed };
 }
 
 /** Which passage is in view. Still (the last one, the whole story) with reduced motion or without an observer. */
@@ -74,8 +75,8 @@ function useYear(target: number, still: boolean) {
 const missLine = (n: number) =>
   n === 0 ? "" : `The other ${n} ${n === 1 ? "was" : "were"} not, and ${n === 1 ? "it stays" : "they stay"} on the board.`;
 
-export function CaseStory({ go, places }: { go: boolean; /** how many places the full test graded, from the scorecard */ places?: number }) {
-  const { info, stage, rows, arrived, ms } = useCase(go);
+export function CaseStory({ places }: { /** how many places the full test graded, from the scorecard */ places?: number }) {
+  const { info, stage, rows, arrived, ms, precomputed } = useCase();
   const first = rows?.[0] ?? null;
   const name = first ? first.common ?? first.name : "Asian tiger mosquito";
   const firstYear = first && arrived ? arrived.get(first.id) ?? null : null;
@@ -187,7 +188,7 @@ export function CaseStory({ go, places }: { go: boolean; /** how many places the
             </div>
             {rows && (
               <figcaption className="case-foot">
-                <Text type="supporting">Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>reveal.cypher</code>, {ms.toFixed(0)} ms.<span className="case-open-link"> <A href={LIST}>Open this list</A></span></Text>
+                <Text type="supporting">{precomputed ? <>Computed by Relate with <code>watchlist.cypher</code> and <code>reveal.cypher</code>, the queries this tab runs on its own copy of the graph.</> : <>Asked of Relate in this tab: <code>watchlist.cypher</code> and <code>reveal.cypher</code>, {ms.toFixed(0)} ms.</>}<span className="case-open-link"> <A href={LIST}>Open this list</A></span></Text>
               </figcaption>
             )}
           </figure>

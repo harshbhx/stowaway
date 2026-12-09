@@ -7,7 +7,7 @@ import { engine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { TODAY, type FetchedList, type ListAsk } from "./lists";
 import { compactDetails, compactList, compactMap, compactTrack } from "./precomputed";
-import { lastTime, mapView, overview, overviewDetails, pageList, type Details, type MapView, type Track } from "./views";
+import { lastTime, mapView, overview, overviewDetails, pageList, spainStory, type Details, type MapView, type Story, type Track } from "./views";
 
 /** Mark a result as checked live in this tab (it was computed ahead of time). */
 function checked(r: QueryResult | undefined) {
@@ -90,6 +90,18 @@ export async function verifySeeds(): Promise<void> {
       } else {
         console.warn("STOWAWAY: a precomputed map differs from the live one; showing the live one", a);
         mapView.replace(a, live);
+      }
+      changed = true;
+    }
+    for (const show of spainStory.seedsUsed()) {
+      if (!spainStory.seeded(show) || !once("story", show)) continue;
+      const seeded = spainStory.peek(show)! as Story;
+      const live = await spainStory.live(show);
+      const ids = (st: Story) => ({ rows: st.rows.map((r) => r.id), arrived: [...st.arrived] });
+      if (same(ids(seeded), ids(live))) seeded.precomputed = false;
+      else {
+        console.warn("STOWAWAY: the precomputed start-page story differs from the live one; showing the live one");
+        spainStory.replace(show, live);
       }
       changed = true;
     }

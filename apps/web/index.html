@@ -29,16 +29,17 @@
         try { var m = localStorage.getItem("stowaway-mode"); if (m === "light" || m === "dark") d.dataset.mode = m; } catch (e) {}
         var p = location.pathname;
         d.dataset.boot = p === "/" ? "home" : /^\/(dashboard|map|routes|watch|species|ask|shortlist|trail|s)(\/|$)/.test(p) ? "app" : "site";
-        // an app page: ask for the place's answers computed ahead of time now, not once the app's script has arrived
-        // (src/lib/precomputed.ts reads them with the same fetch, so the browser hands it these)
-        if (d.dataset.boot !== "app") return;
+        // the start page or an app page: ask for the place's answers computed ahead of time now, not once the app's
+        // script has arrived (src/lib/precomputed.ts reads them with the same fetch, so the browser hands it these)
+        if (d.dataset.boot === "site") return;
         var id = 0;
         try {
           var s = /^\/s\/(\d+)/.exec(p);
           id = Number((s && s[1]) || new URLSearchParams(location.search).get("place") || localStorage.getItem("stowaway.place.v1")) || 0;
         } catch (e) {}
-        if (!(id > 0)) return;
-        ["/precomputed/" + id + ".json", "/precomputed/common.json", "/graph/places.json", "/graph/manifest.json"].forEach(function (href) {
+        var files = p === "/" ? ["/precomputed/story.json", "/graph/manifest.json"] : [];
+        if (id > 0) files.push("/precomputed/" + id + ".json", "/precomputed/common.json", "/graph/places.json", "/graph/manifest.json");
+        files.filter(function (f, i) { return files.indexOf(f) === i; }).forEach(function (href) {
           var l = document.createElement("link");
           l.rel = "preload";
           l.as = "fetch";

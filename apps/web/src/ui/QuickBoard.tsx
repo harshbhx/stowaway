@@ -19,8 +19,8 @@ import { useAnswer, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import { longDate, useJson } from "../lib/data";
 import { useHome } from "../lib/place";
-import { fetchList, peekList, rankList, TODAY, type FetchedList } from "../lib/lists";
-import { overview, type Overview } from "../lib/views";
+import { peekList, rankList, TODAY, type FetchedList } from "../lib/lists";
+import { overview, pageList, type Overview } from "../lib/views";
 import { PlacePicker } from "./controls";
 import { SpeciesList } from "./app/SpeciesList";
 import { isReopen } from "./app/Progress";
@@ -58,19 +58,19 @@ export function useQuick({ details = false }: { details?: boolean } = {}) {
   const { info, stage } = useEngine();
   const { id: want, places, setHome: setPlace } = useHome();
   const quick = useJson<QuickFile>("quick.json");
-  const ask = want !== null ? { place: want, year: TODAY, group: null } : null;
+  const ask = want !== null ? { place: want, year: TODAY, group: null, fine: null } : null;
   const a = useAnswer<Live>(
     // asked at once: a place's precomputed answer shows before the tab's graph is open (lib/views.ts)
     want !== null ? `${want} ${details}` : null,
     details
       ? () => overview.get(want!).then((o) => ({ place: want!, list: o.list, details: o }))
-      : () => fetchList(ask!).then((list) => ({ place: want!, list, details: null })),
+      : () => pageList.get(ask!).then((list) => ({ place: want!, list, details: null })),
     () => {
       if (details) {
         const o = overview.peek(want!);
         return o && { place: want!, list: o.list, details: o };
       }
-      const list = peekList(ask!);
+      const list = pageList.peek(ask!) ?? peekList(ask!);
       return list && { place: want!, list, details: null };
     },
   );

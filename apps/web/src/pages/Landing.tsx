@@ -91,7 +91,7 @@ export function Landing() {
       <Hero q={q} card={card} pulse={pulse} />
 
       <div className="wrap page lpage">
-        <CaseStory go={q.live || q.error != null} places={y00?.places.length} />
+        <CaseStory places={y00?.places.length} />
         <WithAndWithout card={card} />
 
         <div className="llist" id="list">

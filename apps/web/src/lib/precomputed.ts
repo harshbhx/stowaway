@@ -185,6 +185,25 @@ async function getJson<T>(url: string): Promise<T | null> {
 }
 
 /** The place's precomputed answers, fetched once; null if there are none (or they are for another export). */
+/** The start page's story (lib/views.ts computeStory), as public/precomputed/story.json holds it. */
+export interface StoryFile {
+  v: number;
+  sha: string;
+  rows: WatchRow[];
+  arrived: [number, number][];
+  ms: number;
+}
+
+let story: Promise<StoryFile | null> | null = null;
+/** The start page's story made ahead of time, or null (none, another graph, or not in time). Fetched once. */
+export function fetchStory(): Promise<StoryFile | null> {
+  if (typeof fetch !== "function" || typeof window === "undefined") return Promise.resolve(null);
+  story ??= Promise.all([getJson<StoryFile>(`${BASE}story.json`), fetchJson<{ sha256: string }>("manifest.json").catch(() => null)]).then(([f, manifest]) =>
+    f && f.v === FORMAT && (!manifest || f.sha === manifest.sha256) ? f : null,
+  );
+  return story;
+}
+
 export function fetchPlace(place: number): Promise<PlaceFile | null> {
   if (typeof fetch !== "function" || typeof window === "undefined") return Promise.resolve(null);
   let f = files.get(place);

@@ -6,8 +6,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { nodeHost, type NodeHost } from "../engine/nodeHost";
 import type { PlaceRow } from "./data";
 import { fetchList, rankList, type FetchedList } from "./lists";
-import { compactDetails, compactList, compactMap, compactTrack, expandPlace, listKey, type CommonFile, type PlaceFile } from "./precomputed";
-import { computeDetails, computeHubs, computeLastTime, computeMap } from "./views";
+import { compactDetails, compactList, compactMap, compactTrack, expandPlace, listKey, type CommonFile, type PlaceFile, type StoryFile } from "./precomputed";
+import { computeDetails, computeHubs, computeLastTime, computeMap, computeStory } from "./views";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const dir = `${root}apps/web/public/precomputed/`;
@@ -43,6 +43,13 @@ describe.skipIf(!SAMPLE.length)("precomputed answers", () => {
     for (const year of [2023, 2000]) expect(strip(file.maps[year])).toEqual(strip(compactMap(await computeMap(host, { place, year }, { hubs: false }))));
     const common = readJson<CommonFile>(`${dir}common.json`);
     expect(common.hubs["2000"].rows).toEqual((await computeHubs(host, 2000)).rows);
+  });
+
+  it.skipIf(!existsSync(`${dir}story.json`))("the start page's story is the live engine's: the same five insects and arrival years", async () => {
+    const file = readJson<StoryFile>(`${dir}story.json`);
+    const live = await computeStory(host, file.rows.length);
+    expect(strip(file.rows)).toEqual(strip(live.rows));
+    expect(file.arrived).toEqual([...live.arrived]);
   });
 
   it("a file expands back to the lists the pages show: the same top 20, set-aside and possibly native species", async () => {

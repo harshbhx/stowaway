@@ -1,5 +1,5 @@
-import { lazy, Suspense, type JSX } from "react";
-import { BrowserRouter, Navigate, Route, Routes as Switch, useParams } from "react-router-dom";
+import { lazy, Suspense, useEffect, type JSX } from "react";
+import { BrowserRouter, Navigate, useLocation, Route, Routes as Switch, useParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -45,6 +45,21 @@ function PageFallback() {
   );
 }
 
+const TITLES: Record<string, string> = {
+  "/judges": "For judges", "/scorecard": "The scorecard", "/engine": "The engine room", "/dashboard": "Overview", "/map": "Map of routes", "/routes": "Map of routes",
+  "/watch": "Watch list", "/species": "Follow a species", "/ask": "Ask the agent", "/shortlist": "Shortlist", "/trail": "The agent's trail",
+};
+const HOME_TITLE = document.title;
+/** Each page names itself in the tab and in history ("Watch list · STOWAWAY"); the start page keeps the full line. */
+function PageTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const name = pathname === "/" ? null : TITLES[pathname.replace(/\/$/, "")] ?? (pathname.startsWith("/s/") ? "Watch list" : "Page not found");
+    document.title = name ? `${name} · STOWAWAY` : HOME_TITLE;
+  }, [pathname]);
+  return null;
+}
+
 function NotFound() {
   return (
     <section className="wrap not-found">
@@ -76,6 +91,7 @@ export function App() {
   return (
     <BrowserRouter>
       <AppTheme>
+        <PageTitle />
         <HomePlaceProvider>
           <Switch>
             <Route element={<SiteShell />}>

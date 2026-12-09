@@ -38,6 +38,8 @@ export interface Stage {
   stage: "manifest" | "open" | "download" | "places" | "species" | "indexes" | "routes" | "ready" | "cached";
   label: string;
   pct: number;
+  /** why this tab builds the graph although the browser keeps one (another tab holds it) */
+  note?: string;
 }
 
 export interface EngineInfo {

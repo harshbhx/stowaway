@@ -124,7 +124,7 @@ export function EngineCard({ rail = false }: { rail?: boolean }) {
           <Bar value={stage.stage === "manifest" && stage.pct < 0.01 ? null : pct} label={stage.label} />
           {/* the step in progress changes many times a second: shown, but kept out of the live region's speech */}
           <span className="engine-step" aria-hidden="true">{stage.label}</span>
-          <Text type="supporting">{first ? "First visit only: the records become a graph in your browser. The lists already show the sealed forecast." : "Opening the graph your browser keeps."}</Text>
+          <Text type="supporting">{stage.note ?? (first ? "First visit only: the records become a graph in your browser. The lists already show the sealed forecast." : "Opening the graph your browser keeps.")}</Text>
         </>
       )}
     </div>

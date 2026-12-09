@@ -28,8 +28,10 @@ let seenFile: Promise<SeenFile> | null = null;
 let writeTrail: ((op: TrailOp) => Record<string, unknown>) | null = null;
 
 const post = (m: FromWorker) => self.postMessage(m);
+/** Why this tab builds its own graph although the browser keeps one, told with every step of the build. */
+let note: string | undefined;
 const progress = (id: number, stage: Stage["stage"], label: string, pct: number) =>
-  post({ id, type: "progress", stage: { stage, label, pct } });
+  post({ id, type: "progress", stage: { stage, label, pct, note } });
 
 async function json<T>(name: string): Promise<T> {
   const res = await fetch(`${BASE}${name}`);
@@ -98,12 +100,17 @@ async function boot(id: number, kept = false): Promise<EngineInfo> {
     try {
       db = await RelateDb.open(name);
       break;
-    } catch {
+    } catch (err) {
       if (kept && tries < 12) {
         await new Promise((go) => setTimeout(go, 250));
         continue;
       }
-      // OPFS missing (private window, older browser) or another tab holds the store
+      // OPFS missing (private window, older browser) or another tab holds the store (one that can't share it:
+      // engine/share.ts). Say so plainly, in the console and on the page, then build a copy in memory.
+      const why = err instanceof Error ? err.message : String(err);
+      console.warn(`STOWAWAY: could not open the graph kept in browser storage (${why}); building a copy in memory for this tab`);
+      if (kept) note = "The graph this browser keeps is open in another tab, so this tab builds its own copy. It is gone when the tab closes.";
+      progress(id, "open", kept ? "The kept graph is open in another tab" : "Browser storage is unavailable", Math.max(0.02, floor));
       db = new RelateDb();
       storage = "memory";
       break;

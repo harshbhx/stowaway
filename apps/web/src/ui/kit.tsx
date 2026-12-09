@@ -179,7 +179,7 @@ export function Loader({ title = "Getting the records ready" }: { title?: string
       <div className="loader-pip"><Pip mood={error ? "concerned" : "searching"} size={72} /></div>
       <VStack gap={1} hAlign="center">
         <Heading level={2}>{error ? "Relate could not start" : title}</Heading>
-        {!error && <Text type="supporting">{first ? "First visit only. Next time it opens in a few seconds." : "Opening the graph your browser keeps."}</Text>}
+        {!error && <Text type="supporting">{stage.note ?? (first ? "First visit only. Next time it opens in a few seconds." : "Opening the graph your browser keeps.")}</Text>}
       </VStack>
       {error ? (
         <Note tone="caution" title="The graph engine failed">{error}</Note>

@@ -88,13 +88,19 @@ STOWAWAY answers one question:
 
 Species don't spread at random. They move along trade and travel routes, and places that keep sending species to each other tend to keep doing it. So the question is a three-step, time-ordered path through a graph: *species → places it is already in → routes into your place*. A flat "where is this species" table can't answer it. You need the hop through the places, and you need time on every edge, so that a list made "as of 2000" knows nothing after 2000.
 
-### What an invasion scientist said
+### What invasion scientists said
 
 Prof. Cang Hui (Mathematics, Stellenbosch University; SARChI Chair in Mathematical and Theoretical Physical Biosciences) looked at South Africa's list and wrote, quoted with his permission:
 
 > "STOWAWAY looks a very interesting tool."
 
 He found that only one of the species on South Africa's list, the giant clam *Tridacna gigas*, is already on South Africa's national alien list, and added: "It’s nearly impossible to validate the prediction as you will need many years to have confirmed new arrivals." That is why the forecasts are sealed now and graded later. He also gave two reasons a pick can miss without being wrong, now in [What this does not claim](#what-this-does-not-claim).
+
+Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen; co-author of FirstRecords, the dataset STOWAWAY is built on) wrote, quoted with his permission:
+
+> "This is indeed an impressive visualisation tool."
+
+He found that the map highlighted countries that were not real source regions; that is fixed. And he added his view, in his words: predicting routes between continents "likely requires more information than first records only", and the approach can only be judged against held-out data. We ran that check, and it supports him: in the back-test, picks whose strongest route starts on the same continent as the place were recorded there 10.0 times in 100, picks whose strongest route comes from another continent 3.8 times in 100, about what the simple neighbour rule gets. [Limits](https://stowaway.byharsh.cv/docs/limits) has the numbers, and the lists now mark such picks.
 
 ## What it does
 

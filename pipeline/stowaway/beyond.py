@@ -10,6 +10,9 @@ an expert asked of the sealed lists:
      registered grading: first recorded there in the next ten years.
   B. Do the lists prefer some taxonomic groups (plant pests, say) over what actually arrives? The data holds a
      taxonomic group per species, not "pest", so groups are compared.
+  C. Routes within and between continents. Prompted by Dr Hanno Seebens (FirstRecords) who doubted routes between
+     continents can be read from first records alone. The graph's top 100 are split by where the strongest route
+     into the pick starts: same continent as the place, or another one.
 
 It reuses robustness.Frame (the places and the grading), model.learn_routes and model.graph_score (via Frame.graph)
 and the neighbour rule in model.neighbour_rule. The numpy twin is used, which gives the same top 100 as Relate.
@@ -23,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
+from . import model
 from .data import Data
 from .robustness import Frame
 
@@ -157,6 +161,75 @@ def group_shares(d: Data, frames: dict[int, Frame], continent: str | None = None
     return {"groups": FINE_ORDER, "years": years, "pooled": tot}
 
 
+CONT_ORDER = ("same continent", "other continent")
+DIST_ORDER = ("under 1,500 km", "1,500 to 5,000 km", "over 5,000 km")
+SHARE_ORDER = ("mostly same continent", "mostly other continents")
+
+
+def _km(lat: np.ndarray, lon: np.ndarray, a: int, b: int) -> float:
+    h = np.sin((lat[b] - lat[a]) / 2) ** 2 + np.cos(lat[a]) * np.cos(lat[b]) * np.sin((lon[b] - lon[a]) / 2) ** 2
+    return float(6371.0 * 2 * np.arcsin(np.sqrt(h)))
+
+
+def classify_pick(c: np.ndarray, b: int, cont: np.ndarray, lat: np.ndarray, lon: np.ndarray):
+    """Where does a pick's score come from? c = each source region's contribution to the score at place b.
+
+    Returns (strongest, distance, share) labels, or None when no route contributes."""
+    total = float(c.sum())
+    if total <= 0:
+        return None
+    a = int(np.argmax(c))
+    dist = _km(lat, lon, a, b)
+    same = float(c[cont == cont[b]].sum()) / total
+    return ("same continent" if cont[a] == cont[b] else "other continent",
+            DIST_ORDER[0] if dist < 1500 else (DIST_ORDER[1] if dist < 5000 else DIST_ORDER[2]),
+            SHARE_ORDER[0] if same >= 0.5 else SHARE_ORDER[1])
+
+
+def _tally(cells: dict, kind: str, key: str, hit: bool) -> None:
+    cell = cells.setdefault(kind, {}).setdefault(key, [0, 0])
+    cell[0] += 1
+    cell[1] += int(hit)
+
+
+def continents(d: Data, frames: dict[int, Frame]) -> dict:
+    """C. The graph's top 100 per registered place, split by the continent of the strongest route (see module doc).
+
+    A source's contribution to a pick is its weight times -log1p(-q), q the learned route chance, which is what the
+    graph score adds up. Picks with no route at all are counted apart ("no route")."""
+    cont = d.regions.continent.to_numpy()
+    lat = np.radians(d.regions.lat.to_numpy(dtype=float))
+    lon = np.radians(d.regions.lon.to_numpy(dtype=float))
+    years, pooled = {}, {}
+    for T in YEARS:
+        f = frames[T]
+        R = model.learn_routes(d, T)
+        W = model.weights(d, T)
+        G = model.graph_score(d, R, T)
+        lq = -np.log1p(-np.clip(np.round(R.q, 6), 0.0, C.Q_CAP))
+        cells: dict = {}
+        picks = hits = 0
+        for b, idx, y in zip(f.places, f.idx, f.y):
+            for pos in np.argsort(-G[idx, b], kind="stable")[:100]:
+                t = idx[pos]
+                lab = classify_pick(W[t] * lq[d.group_idx[t], :, b], int(b), cont, lat, lon)
+                hit = bool(y[pos])
+                picks += 1
+                hits += hit
+                if lab is None:
+                    _tally(cells, "strongest", "no route", hit)
+                    continue
+                for kind, key in zip(("strongest", "distance", "share"), lab):
+                    _tally(cells, kind, key, hit)
+        years[str(T)] = {"places": len(f.places), "picks": picks, "hits": hits, "per100": 100.0 * hits / picks, "cells": cells}
+        for kind, cs in cells.items():
+            for key, (n, h) in cs.items():
+                tt = pooled.setdefault(kind, {}).setdefault(key, [0, 0])
+                tt[0] += n
+                tt[1] += h
+    return {"years": years, "pooled": pooled, "order": {"strongest": list(CONT_ORDER), "distance": list(DIST_ORDER), "share": list(SHARE_ORDER)}}
+
+
 def today(d: Data) -> dict:
     """Germany's sealed top 20, and what was first recorded in Germany and its world region 2014 to 2023."""
     fc = json.loads((C.RESULTS / "forecasts-2023.json").read_text(encoding="utf-8"))
@@ -192,7 +265,8 @@ def run(d: Data) -> dict:
     card = json.loads((C.RESULTS / "scorecard.json").read_text(encoding="utf-8"))
     res = {"note": "Exploratory and post-hoc: defined after the registered test. Numpy twin; same top 100 as Relate.",
            "years": list(YEARS), "seed": SEED, "bootstrap": BOOT, "beyond": beyond_obvious(d, frames, rng),
-           "groups": group_shares(d, frames), "groupsEurope": group_shares(d, frames, "Europe"), "today": today(d)}
+           "groups": group_shares(d, frames), "groupsEurope": group_shares(d, frames, "Europe"), "today": today(d),
+           "continents": continents(d, frames)}
     for T in YEARS:   # the split must add back up to the registered numbers before anything else is trusted
         y100 = res["beyond"]["k"]["100"]["years"][str(T)]
         assert abs(y100["graphAll"]["per100"] - card["years"][str(T)]["relate"]["p100"]) < 1e-9, T
@@ -203,6 +277,17 @@ def run(d: Data) -> dict:
         assert s["obvious"]["hits"] + s["graphOnly"]["hits"] == s["graphAll"]["hits"]
         assert s["obvious"]["picks"] + s["neighbourOnly"]["picks"] == s["neighbourAll"]["picks"]
         assert abs(y100["neighbourAll"]["per100"] - float(frames[T].hits(frames[T].neighbour).mean())) < 1e-9, T
+    for T in YEARS:   # C: the continent split must add back to the registered per-100 numbers too
+        c = res["continents"]["years"][str(T)]
+        assert abs(c["per100"] - card["years"][str(T)]["relate"]["p100"]) < 1e-9, T
+        for kind in ("strongest", "distance", "share"):
+            n = sum(v[0] for v in c["cells"][kind].values())
+            h = sum(v[1] for v in c["cells"][kind].values())
+            if kind == "strongest":
+                assert (n, h) == (c["picks"], c["hits"]), (T, kind)
+            else:   # those with no route sit in "strongest" only
+                nr = c["cells"]["strongest"].get("no route", [0, 0])
+                assert (n, h) == (c["picks"] - nr[0], c["hits"] - nr[1]), (T, kind)
     res["seconds"] = round(time.time() - t0, 1)
     print(f"beyond: {res['seconds']:.0f}s")
     return res
@@ -292,7 +377,45 @@ def render(r: dict) -> str:
     L.append("| n | " + f"{ndp} | " + " | ".join(str(t['decades'][k]['germanyN']) for k in dk) + " | " + " | ".join(str(t['decades'][k]['subregionN']) for k in dk) + " | |")
     L += ["", "Records from the last decade are few (the registered test already treats post-2010 records as thin) and, in Germany, mostly marine invertebrates "
           "and algae. Whether that is what arrives or what gets reported and compiled first, the data cannot say. So 2014 to 2023 says little about insects or plants; the two earlier decades are the better guide to what arrives on land.", ""]
+    L += _render_continents(r)
     return "\n".join(L) + "\n"
+
+
+def _c_cell(c: list | None) -> str:
+    return "n/a" if not c or not c[0] else f"{100 * c[1] / c[0]:.1f} ({c[1]}/{c[0]})"
+
+
+def _render_continents(r: dict) -> list[str]:
+    ys = [str(T) for T in r["years"]]
+    c = r["continents"]
+    nb = r["beyond"]["k"]["100"]["pooled"]["neighbourAll"]["per100"]
+    L = ["", "## C. Routes within and between continents", "",
+         "**Exploratory and post-hoc, like the rest of this file.** Prompted by Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig "
+         "University Giessen; co-author of FirstRecords), who said that predicting routes between continents likely needs "
+         "more information than first records only, and that the approach can only be judged against held-out data. This is that check.", "",
+         "**Method.** The registered back-test, unchanged: the same graph top 100 for each of the 30 places and both test years, graded the same way. "
+         "Each pick is split by its strongest route: the source region contributing most to the pick's score (the source's weight times the route's "
+         "learned chance, as the score adds them up). *Same continent* means that source is on the place's continent. The same picks are also split "
+         "by the great-circle distance from the source to the place, and by whether most of the score comes from same-continent sources. "
+         "Cells are *hits per 100 picks (hits/picks)*. The parts add back up to the registered result, and the run stops if they do not.", ""]
+    def table(kind, labels, title):
+        out = [f"| {title} | " + " | ".join(ys) + " | Pooled |", "| --- | " + " | ".join("---:" for _ in ys) + " | ---: |"]
+        for lab in labels:
+            cells = [c["years"][y]["cells"][kind].get(lab) for y in ys]
+            pooled = c["pooled"][kind].get(lab)
+            out.append(f"| {lab} | " + " | ".join(_c_cell(x) for x in cells) + f" | {_c_cell(pooled)} |")
+        return out + [""]
+    L += table("strongest", c["order"]["strongest"], "Strongest route starts")
+    L += table("distance", c["order"]["distance"], "Distance from that source")
+    L += table("share", c["order"]["share"], "Where most of the score comes from")
+    ps = c["pooled"]["strongest"]
+    same, other = ps["same continent"], ps["other continent"]
+    L += [f"When the strongest route starts on the same continent as the place, {100 * same[1] / same[0]:.1f} picks in 100 were first recorded there "
+          f"within ten years ({same[1]}/{same[0]}); when it starts on another continent, {100 * other[1] / other[0]:.1f} in 100 ({other[1]}/{other[0]}). "
+          f"The neighbour rule, which has no routes at all, scores {nb:.1f} in 100 pooled.", "",
+          "So routes between continents add little over the simple rule, and routes within a continent carry most of the graph's value. "
+          "The data is first records only, which supports Dr Seebens' view that between continents it likely needs more information.", ""]
+    return L
 
 
 def _group_table(g: dict) -> list[str]:

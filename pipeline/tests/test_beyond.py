@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from stowaway import config as C
-from stowaway.beyond import fine_groups, rate, split_place
+from stowaway.beyond import classify_pick, fine_groups, rate, split_place
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -55,3 +55,32 @@ def test_stored_result_agrees_with_the_registered_scorecard():
         assert abs(y["graphAll"]["per100"] - card["years"][str(T)]["relate"]["p100"]) < 1e-9
         assert y["obvious"]["hits"] + y["graphOnly"]["hits"] == y["graphAll"]["hits"]
     assert "Exploratory and post-hoc" in (ROOT / "results" / "BEYOND.md").read_text(encoding="utf-8")
+
+
+def test_classify_pick_by_strongest_route_distance_and_share():
+    # place 0 in Europe; sources 1 (Europe, near), 2 (Asia, far), 3 (Asia, far)
+    cont = np.array(["Europe", "Europe", "Asia", "Asia"])
+    lat = np.radians([50.0, 48.0, 35.0, 36.0])
+    lon = np.radians([10.0, 11.0, 100.0, 101.0])
+    assert classify_pick(np.array([0, 0.5, 0.2, 0.2]), 0, cont, lat, lon) == ("same continent", "under 1,500 km", "mostly same continent")
+    # the biggest single source is in Asia, but the two Asian sources together carry most of the score
+    assert classify_pick(np.array([0, 0.3, 0.35, 0.34]), 0, cont, lat, lon) == ("other continent", "over 5,000 km", "mostly other continents")
+    assert classify_pick(np.zeros(4), 0, cont, lat, lon) is None
+
+
+def test_stored_continent_split_adds_back_and_same_continent_beats_other():
+    b = json.loads((ROOT / "results" / "beyond.json").read_text(encoding="utf-8"))
+    card = json.loads((ROOT / "results" / "scorecard.json").read_text(encoding="utf-8"))
+    c = b["continents"]
+    for T in C.TEST_YEARS:
+        y = c["years"][str(T)]
+        assert abs(y["per100"] - card["years"][str(T)]["relate"]["p100"]) < 1e-9
+        for kind in ("strongest", "distance", "share"):
+            cells = y["cells"][kind]
+            assert sum(v[0] for v in cells.values()) == y["picks"] - (y["cells"]["strongest"].get("no route", [0])[0] if kind != "strongest" else 0)
+        s = y["cells"]["strongest"]
+        same, other = s["same continent"], s["other continent"]
+        assert same[1] / same[0] > other[1] / other[0], T
+    pooled = c["pooled"]["strongest"]
+    assert sum(v[0] for v in pooled.values()) == sum(c["years"][str(T)]["picks"] for T in C.TEST_YEARS)
+    assert "## C. Routes within and between continents" in (ROOT / "results" / "BEYOND.md").read_text(encoding="utf-8")

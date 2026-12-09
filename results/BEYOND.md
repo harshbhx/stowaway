@@ -146,3 +146,30 @@ Group make-up of Germany's top 20, of first records in Germany and in its world 
 
 Records from the last decade are few (the registered test already treats post-2010 records as thin) and, in Germany, mostly marine invertebrates and algae. Whether that is what arrives or what gets reported and compiled first, the data cannot say. So 2014 to 2023 says little about insects or plants; the two earlier decades are the better guide to what arrives on land.
 
+
+## C. Routes within and between continents
+
+**Exploratory and post-hoc, like the rest of this file.** Prompted by Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen; co-author of FirstRecords), who said that predicting routes between continents likely needs more information than first records only, and that the approach can only be judged against held-out data. This is that check.
+
+**Method.** The registered back-test, unchanged: the same graph top 100 for each of the 30 places and both test years, graded the same way. Each pick is split by its strongest route: the source region contributing most to the pick's score (the source's weight times the route's learned chance, as the score adds them up). *Same continent* means that source is on the place's continent. The same picks are also split by the great-circle distance from the source to the place, and by whether most of the score comes from same-continent sources. Cells are *hits per 100 picks (hits/picks)*. The parts add back up to the registered result, and the run stops if they do not.
+
+| Strongest route starts | 1990 | 2000 | Pooled |
+| --- | ---: | ---: | ---: |
+| same continent | 11.3 (177/1569) | 8.6 (118/1373) | 10.0 (295/2942) |
+| other continent | 4.8 (68/1431) | 3.0 (48/1627) | 3.8 (116/3058) |
+
+| Distance from that source | 1990 | 2000 | Pooled |
+| --- | ---: | ---: | ---: |
+| under 1,500 km | 13.8 (106/766) | 9.6 (73/764) | 11.7 (179/1530) |
+| 1,500 to 5,000 km | 6.2 (46/746) | 5.4 (33/613) | 5.8 (79/1359) |
+| over 5,000 km | 6.2 (93/1488) | 3.7 (60/1623) | 4.9 (153/3111) |
+
+| Where most of the score comes from | 1990 | 2000 | Pooled |
+| --- | ---: | ---: | ---: |
+| mostly same continent | 10.8 (174/1605) | 8.5 (115/1357) | 9.8 (289/2962) |
+| mostly other continents | 5.1 (71/1395) | 3.1 (51/1643) | 4.0 (122/3038) |
+
+When the strongest route starts on the same continent as the place, 10.0 picks in 100 were first recorded there within ten years (295/2942); when it starts on another continent, 3.8 in 100 (116/3058). The neighbour rule, which has no routes at all, scores 3.4 in 100 pooled.
+
+So routes between continents add little over the simple rule, and routes within a continent carry most of the graph's value. The data is first records only, which supports Dr Seebens' view that between continents it likely needs more information.
+

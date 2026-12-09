@@ -3239,5 +3239,144 @@
    2023
   ]
  },
- "seconds": 12.0
+ "continents": {
+  "years": {
+   "1990": {
+    "places": 30,
+    "picks": 3000,
+    "hits": 245,
+    "per100": 8.166666666666666,
+    "cells": {
+     "strongest": {
+      "other continent": [
+       1431,
+       68
+      ],
+      "same continent": [
+       1569,
+       177
+      ]
+     },
+     "distance": {
+      "over 5,000 km": [
+       1488,
+       93
+      ],
+      "1,500 to 5,000 km": [
+       746,
+       46
+      ],
+      "under 1,500 km": [
+       766,
+       106
+      ]
+     },
+     "share": {
+      "mostly other continents": [
+       1395,
+       71
+      ],
+      "mostly same continent": [
+       1605,
+       174
+      ]
+     }
+    }
+   },
+   "2000": {
+    "places": 30,
+    "picks": 3000,
+    "hits": 166,
+    "per100": 5.533333333333333,
+    "cells": {
+     "strongest": {
+      "other continent": [
+       1627,
+       48
+      ],
+      "same continent": [
+       1373,
+       118
+      ]
+     },
+     "distance": {
+      "over 5,000 km": [
+       1623,
+       60
+      ],
+      "1,500 to 5,000 km": [
+       613,
+       33
+      ],
+      "under 1,500 km": [
+       764,
+       73
+      ]
+     },
+     "share": {
+      "mostly other continents": [
+       1643,
+       51
+      ],
+      "mostly same continent": [
+       1357,
+       115
+      ]
+     }
+    }
+   }
+  },
+  "pooled": {
+   "strongest": {
+    "other continent": [
+     3058,
+     116
+    ],
+    "same continent": [
+     2942,
+     295
+    ]
+   },
+   "distance": {
+    "over 5,000 km": [
+     3111,
+     153
+    ],
+    "1,500 to 5,000 km": [
+     1359,
+     79
+    ],
+    "under 1,500 km": [
+     1530,
+     179
+    ]
+   },
+   "share": {
+    "mostly other continents": [
+     3038,
+     122
+    ],
+    "mostly same continent": [
+     2962,
+     289
+    ]
+   }
+  },
+  "order": {
+   "strongest": [
+    "same continent",
+    "other continent"
+   ],
+   "distance": [
+    "under 1,500 km",
+    "1,500 to 5,000 km",
+    "over 5,000 km"
+   ],
+   "share": [
+    "mostly same continent",
+    "mostly other continents"
+   ]
+  }
+ },
+ "seconds": 214.2
 }

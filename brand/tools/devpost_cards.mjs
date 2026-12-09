@@ -95,7 +95,7 @@ const cards = {
       <div class="fact"><b>${F('places')}</b><span>places</span></div>
       <div class="fact"><b style="font-size:46px;line-height:76px">In a tab</b><span>runs in your browser tab</span></div></div>
     <div class="frame" style="position:absolute;left:1120px;top:110px;width:704px;height:560px"><img src="${url('docs/media/landing.png')}" style="width:1300px;margin-left:-323px;margin-top:-90px"></div>
-    <div class="frame" style="position:absolute;left:1120px;top:700px;width:704px;height:420px;border-color:#4a4e8a"><img src="${url('docs/media/watch.png')}" style="width:1334px;margin-left:-243px;margin-top:-463px"></div>
+    <div class="frame" style="position:absolute;left:1120px;top:700px;width:704px;height:420px;border-color:#4a4e8a"><img src="${url('docs/media/dashboard.png')}" style="margin-left:-272px;margin-top:-334px"></div>
   `)}),
   // 2 ---------------------------------------------------------------
   '2-graph-vs-no-graph': () => ({ w: 1920, h: 1280, html: page(1920, 1280, ``, `

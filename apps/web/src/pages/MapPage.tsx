@@ -40,6 +40,7 @@ import { QueryStrip } from "../ui/query";
 import { REPO } from "../ui/Shell";
 import { mapView, type MapRoute as RouteRow } from "../lib/views";
 import { warmAround } from "../lib/warm";
+import { provenance } from "../lib/verify";
 
 /** Routes learned from fewer species than this are mostly prior, so the list hides them unless asked. */
 const MIN_EVIDENCE = 3;
@@ -67,7 +68,8 @@ export function MapPage() {
   // The routes on screen (lib/views.ts): kept for the visit, so a place or year seen before draws at once; a new one
   // keeps the last map up (dimmed, marked busy) until its routes arrive, and the page describes the map it shows.
   const ask = wantPlace == null ? null : { place: wantPlace, year: wantYear };
-  const a = useAnswer(info && ask ? `${ask.place} ${ask.year}` : null, () => mapView.get(ask!), () => (ask ? mapView.peek(ask) : undefined));
+  // asked at once: routes computed ahead of time show before the tab's graph is open (lib/views.ts)
+  const a = useAnswer(ask ? `${ask.place} ${ask.year}` : null, () => mapView.get(ask!), () => (ask ? mapView.peek(ask) : undefined));
   const place = a.data?.place ?? wantPlace;
   const year = a.data?.year ?? wantYear;
   const routes = a.data?.routes ?? null;
@@ -204,6 +206,7 @@ export function MapPage() {
   const askedPlace = wantPlace !== place ? places?.find((p) => p.id === wantPlace) : undefined;
   return (
     <AppPage
+      source={provenance(routes as unknown as QueryResult)}
       busy={a.stale ? (askedPlace ? `Opening ${the(askedPlace.name)}` : `Loading ${wantYear === 2023 ? "today's" : `the ${wantYear}`} routes`) : undefined}
       title={<>Where could new species reach {target ? name : "your place"} from?</>}
       description={bySource
@@ -234,7 +237,7 @@ export function MapPage() {
               label={`Map of the routes into ${name}${listed.length ? `. ${bySource ? "The list comes mostly" : sort === "q" ? "Strongest" : "Most species came"} from ${listed.slice(0, 5).map((r) => r.name).join(", ")}` : ""}. The list of routes beside the map says the same in words.`}
             />
             {(!routes || (bySource && !sources)) && info && <div className="map-veil" role="status">Learning the routes into {name}</div>}
-            {!info && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
+            {!info && (!routes || (bySource && !sources)) && <div className="map-veil" role="status">The routes appear when the graph is ready</div>}
           </div>
         </Card>
         <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">

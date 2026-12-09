@@ -171,8 +171,12 @@ details.more[open] { gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .updating { animation: none; } }
 .page-body[aria-busy="true"] > *, .is-stale > * { opacity: 0.62; transition: opacity 240ms ease 180ms; }
 .page-busy { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-weight: 400; color: var(--t3); animation: fade-in 240ms ease 180ms both; }
+.page-source { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; font-weight: 400; color: var(--t3); }
+.page-source.is-checked { color: var(--arrived, var(--t3)); animation: fade-in 300ms ease both; }
 .page-busy::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .page-busy, .page-busy::before { animation: none; } .page-body > *, .page-body[aria-busy="true"] > *, .is-stale > * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .page-busy, .page-source { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; font-weight: 400; color: var(--t3); }
+.page-source.is-checked { color: var(--arrived, var(--t3)); animation: fade-in 300ms ease both; }
+.page-busy::before { animation: none; } .page-body > *, .page-body[aria-busy="true"] > *, .is-stale > * { transition: none; } }
 .compare { width: 112px; }
 @media (max-width: 640px) { .compare { width: 64px; } }
 .sp-name { overflow-wrap: anywhere; }

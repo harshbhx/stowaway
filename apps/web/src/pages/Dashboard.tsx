@@ -108,7 +108,7 @@ export function Dashboard() {
   const first = live && !q.stale;
   const t = useTrack(id, first);
   // before the first live answer, the routes and what is near (quick to ask) fill in on their own, ahead of the list
-  const early = useAnswer(q.info && !live && q.want != null ? String(q.want) : null, () => overviewDetails.get(q.want!), () => (q.want != null ? overviewDetails.peek(q.want) : undefined));
+  const early = useAnswer(!live && q.want != null ? String(q.want) : null, () => overviewDetails.get(q.want!), () => (q.want != null ? overviewDetails.peek(q.want) : undefined));
   const soon = !live && early.data && early.data.place === id ? early.data : null;
   const d = { routes: q.details?.routes ?? soon?.routes ?? null, near: q.details?.near ?? soon?.near ?? null, track: t.track };
   useEffect(() => {
@@ -170,6 +170,7 @@ export function Dashboard() {
 
   return (
     <AppPage
+      source={q.source}
       busy={q.stale ? `Opening ${q.asked ? the(q.asked.name) : "the next place"}` : t.stale}
       title={target ? target.name : <Skeleton height={34} width={220} />}
       description={<>What could turn up in {name} next, and where it would come from. Built from every first record up to 2023.</>}
@@ -273,10 +274,11 @@ export function Dashboard() {
             <VStack gap={0}>
               <HStack hAlign="between" vAlign="center" padding={4}>
                 <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Top {shown?.length || SHOW / 2} to watch</Heading><Tip k="watchlist" /></HStack>
-                <span className={live ? "live-state on" : "live-state"}>
+                {/* live once the tab's graph has answered (or checked a precomputed answer: lib/verify.ts) */}
+                <span className={live && q.source !== "precomputed" ? "live-state on" : "live-state"}>
                   <HStack gap={1.5} vAlign="center">
-                    <StatusDot variant={live ? "success" : "neutral"} label={live ? "Live" : "Sealed"} />
-                    <Text type="supporting" color="secondary">{live ? "Live from Relate" : "Sealed forecast"}</Text>
+                    <StatusDot variant={live && q.source !== "precomputed" ? "success" : "neutral"} label={!live ? "Sealed" : q.source === "precomputed" ? "Computed" : "Live"} />
+                    <Text type="supporting" color="secondary">{!live ? "Sealed forecast" : q.source === "precomputed" ? "Computed by Relate" : "Live from Relate"}</Text>
                   </HStack>
                 </span>
               </HStack>

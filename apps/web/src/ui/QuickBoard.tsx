@@ -24,6 +24,7 @@ import { overview, type Overview } from "../lib/views";
 import { PlacePicker } from "./controls";
 import { SpeciesList } from "./app/SpeciesList";
 import { isReopen } from "./app/Progress";
+import { provenance } from "../lib/verify";
 import { the } from "../lib/names";
 
 const SHOW = 10;
@@ -59,7 +60,8 @@ export function useQuick({ details = false }: { details?: boolean } = {}) {
   const quick = useJson<QuickFile>("quick.json");
   const ask = want !== null ? { place: want, year: TODAY, group: null } : null;
   const a = useAnswer<Live>(
-    info && want !== null ? `${want} ${details}` : null,
+    // asked at once: a place's precomputed answer shows before the tab's graph is open (lib/views.ts)
+    want !== null ? `${want} ${details}` : null,
     details
       ? () => overview.get(want!).then((o) => ({ place: want!, list: o.list, details: o }))
       : () => fetchList(ask!).then((list) => ({ place: want!, list, details: null })),
@@ -81,6 +83,8 @@ export function useQuick({ details = false }: { details?: boolean } = {}) {
   const rows = ranked?.ranked ?? null;
   const shown = rows ?? sealed;
   const live = rows !== null;
+  /** the list was computed ahead of time and not yet checked in this tab, or has been checked (lib/verify.ts) */
+  const source = a.data ? provenance(a.data.list.result, a.data.list.seen?.result) : null;
   const agrees = live && sealed !== null && rows.length === sealed.length && rows.every((r, i) => r.id === sealed[i].id);
   const aside = ranked?.there.length ?? 0;
   const ms = a.data ? a.data.list.result.ms + (a.data.list.seen?.result.ms ?? 0) : 0;
@@ -91,11 +95,11 @@ export function useQuick({ details = false }: { details?: boolean } = {}) {
     for (const r of rows ?? []) for (const v of r.via) w.set(v.placeId, (w.get(v.placeId) ?? 0) + v.q);
     return [...w].sort((a, b) => b[1] - a[1]).slice(0, 9).map(([from, weight]) => ({ from, weight }));
   }, [rows]);
-  return { info, stage, places, quick, id, want, asked, stale: a.stale, details: a.data?.details ?? null, setPlace, target, shown, live, agrees, aside, ms, error: a.error, routes };
+  return { info, stage, places, quick, id, want, asked, stale: a.stale, details: a.data?.details ?? null, setPlace, target, shown, live, source, agrees, aside, ms, error: a.error, routes };
 }
 
 export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show only the first rows */ limit?: number; picker?: boolean }) {
-  const { info, stage, places, quick, id, want, setPlace, target, live, agrees, aside, ms, error, stale } = q;
+  const { info, stage, places, quick, id, want, setPlace, target, live, source, agrees, aside, ms, error, stale } = q;
   const shown = limit && q.shown ? q.shown.slice(0, limit) : q.shown;
   const max = shown?.[0]?.score ?? 1;
   return (
@@ -146,7 +150,7 @@ export function QuickBoard({ q, limit, picker = true }: { q: Quick; /** show onl
                     <div role="status">
                       <Text type="supporting" color="secondary">
                         {live ? (
-                          <>Asked of Relate in this tab: watchlist.cypher and seen_in.cypher answered in {ms.toFixed(0)} ms, no server involved.{quick && (agrees ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}.</> : <> Differs from the forecast sealed on {longDate(quick.sealedOn)}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
+                          <>{source === "precomputed" ? <>Computed by Relate from the same queries (watchlist.cypher and seen_in.cypher); your tab is opening its own copy of the graph to check it.</> : source === "verified" ? <>Checked in this tab: Relate in your browser gives the same answer, no server involved.</> : <>Asked of Relate in this tab: watchlist.cypher and seen_in.cypher answered in {ms.toFixed(0)} ms, no server involved.</>}{quick && (agrees ? <> Matches the forecast sealed on {longDate(quick.sealedOn)}.</> : <> Differs from the forecast sealed on {longDate(quick.sealedOn)}.</>)} Most picks on any list still miss: this is what to watch, not a prediction.</>
                         ) : (
                           <>This is the forecast we sealed on {quick ? longDate(quick.sealedOn) : "3 December 2026"}. Your browser is reading the records now ({info ? "asking the graph" : isReopen(stage) ? "opening the graph it keeps" : stage.label.toLowerCase()}); the live answer, with where each would come from, replaces it in a moment.</>
                         )}

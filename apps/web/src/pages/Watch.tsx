@@ -23,7 +23,10 @@ import { cacheKey } from "../engine/cache";
 import { engine, useAnswer, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { download, watchListCsv } from "../lib/csv";
-import { fetchList, peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
+import { peekList, rankList, SHOW, type Evidence, type ListAsk } from "../lib/lists";
+import { provenance } from "../lib/verify";
+import { pageList } from "../lib/views";
+import { precomputedState } from "../lib/precomputed";
 import { sharePath } from "../lib/share-page";
 import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
@@ -78,10 +81,11 @@ export function Watch() {
   // (dimmed, marked busy) until the new one arrives, and the page describes the list it shows.
   const askKey = cacheKey("watch", ask);
   const a = useAnswer(
-    info ? askKey : null,
-    () => fetchList(ask).then((got) => ({ ask, key: askKey, got })),
+    // asked at once: a list computed ahead of time shows before the tab's graph is open (lib/views.ts)
+    askKey,
+    () => pageList.get(ask).then((got) => ({ ask, key: askKey, got })),
     () => {
-      const got = peekList(ask);
+      const got = pageList.peek(ask) ?? peekList(ask);
       return got && { ask, key: askKey, got };
     },
   );
@@ -154,7 +158,9 @@ export function Watch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantReveal, today, ranked, loading]);
 
-  if (!info || !places) {
+  // no list yet, and none computed ahead of time: the list appears when the tab's graph is open
+  const waitForGraph = !info && !rows && !["pending", "unasked"].includes(precomputedState(ask.place));
+  if (!places || waitForGraph) {
     const name = places?.find((p) => p.id === place)?.name ?? home.place?.name;
     return (
       <AppPage title={<>Expected in {name ? the(name) : "your place"}</>} description="The list appears as soon as Relate has built the graph in this tab.">
@@ -240,6 +246,7 @@ export function Watch() {
   const askedPlace = ask.place !== place ? places.find((p) => p.id === ask.place) : undefined;
   return (
     <AppPage
+      source={provenance(result, seen?.result)}
       busy={a.stale ? (askedPlace ? `Opening ${the(askedPlace.name)}` : "Ranking the list") : undefined}
       title={<>Expected in {tn}</>}
       description={<>{what} most likely to be recorded {target ? `in ${tn} ` : ""}next, {today ? "from every record up to 2023" : `forecast with records up to ${year} and nothing after`}.</>}

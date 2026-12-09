@@ -17,7 +17,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft } from "../icons";
+import { ArrowLeft, Check } from "../icons";
 import { sectionFor } from "./pages";
 import { useScrollMemory } from "./scroll";
 
@@ -51,6 +51,7 @@ export function AppPage({
   panel,
   back,
   busy,
+  source,
 }: {
   title: ReactNode;
   /** A way back, above the title: to the visitor's own place when a page shows another */
@@ -65,6 +66,9 @@ export function AppPage({
   /** The page is fetching a new answer and shows the last one meanwhile: true, or a few words on what is coming
    *  ("Opening Germany"), said quietly beside the section's name */
   busy?: boolean | string;
+  /** where the answer on screen comes from, when it isn't simply the tab's graph: computed ahead of time by Relate
+   *  and not yet checked here (said plainly), or checked live in this tab (lib/verify.ts) */
+  source?: "precomputed" | "verified" | null;
 }) {
   const isNarrow = useNarrow();
   const location = useLocation();
@@ -89,7 +93,13 @@ export function AppPage({
                 section && (
                   <span className="page-kind">
                     <Icon icon={section.icon} size="sm" color="inherit" />{section.label}
-                    {typeof busy === "string" && <span className="page-busy" role="status">{busy}</span>}
+                    {typeof busy === "string" ? (
+                      <span className="page-busy" role="status">{busy}</span>
+                    ) : source === "precomputed" ? (
+                      <span className="page-source">Computed by Relate from the same queries; your tab is opening its own copy</span>
+                    ) : source === "verified" ? (
+                      <span className="page-source is-checked" role="status"><Icon icon={Check} size="sm" color="inherit" />Verified live in your tab</span>
+                    ) : null}
                   </span>
                 )
               )}

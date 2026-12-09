@@ -11,7 +11,8 @@ export interface CloseHost {
   query<R = Record<string, unknown>>(name: QueryName, params: Params): Promise<QueryResult<R>>;
 }
 
-/** How long the what-if may take, with the year's routes, before the visitor is told and can try again. */
+/** How long the what-if may take, once the graph and the year's routes are in, before the visitor is told and can
+ *  try again. */
 export const WAIT = 60_000;
 
 /** How many names of the list are compared. */
@@ -69,10 +70,12 @@ export interface Closed {
 
 /** Ask Relate what the place's list looks like if nothing could move from `from` into `place`. */
 export async function closeRoute(p: { from: number; place: number; year: number; group: string | null }, host: CloseHost = engine, wait = WAIT): Promise<Closed> {
+  // the graph opening and the year's routes loading are waited for (the button says so); the what-if itself has a limit
+  await host.routes(p.year);
   const result = await within(
-    Promise.resolve(host.routes(p.year)).then(() => host.query<CloseRouteRow>("close_route", { from: p.from, place: p.place, asOf: p.year, limit: 60, group: p.group, fine: null })),
+    host.query<CloseRouteRow>("close_route", { from: p.from, place: p.place, asOf: p.year, limit: 60, group: p.group, fine: null }),
     wait,
-    `Relate didn't finish within ${wait / 1000} s: the graph in this tab is still busy (opening, or loading a year's routes). Nothing was changed. Try again in a moment.`,
+    `Relate didn't finish within ${wait / 1000} s: the graph in this tab is still busy with other work. Nothing was changed. Try again in a moment.`,
   );
   const row = result.rows[0];
   if (!row) throw new Error("No route from that place into this one was learned for that year, so there is nothing to close.");

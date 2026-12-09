@@ -52,6 +52,7 @@
 /* placeholders that hold a control's exact place while its data loads */
 .picker-wait { display: grid; gap: 4px; }
 .picker-wait-label { font-weight: 600; line-height: 24px; }
+.picker-wait-field { display: block; height: 32px; border: 1px solid var(--line); border-radius: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   .page-wait, .loader-card, .engine.is-ready, .engine-orb, .gbar i::after, .graph-line, .load-steps li::before { animation: none !important; }

@@ -17,6 +17,6 @@ describe("within", () => {
 describe("closeRoute", () => {
   it("says plainly that it waited too long, rather than hanging", async () => {
     const stuck: CloseHost = { routes: () => Promise.resolve(), query: () => new Promise(() => {}) };
-    await expect(closeRoute({ from: 1, place: 2, year: 2000, group: null }, stuck, 20)).rejects.toThrow(/didn't finish within 0.02 s.*Try again/);
+    await expect(closeRoute({ from: 1, place: 2, year: 2000, group: null }, stuck, 20)).rejects.toThrow(/didn.t finish within 0.02 s.*Try again/);
   });
 });

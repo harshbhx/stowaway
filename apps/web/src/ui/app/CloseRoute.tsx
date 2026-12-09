@@ -8,6 +8,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Table, pixel, proportional, type TableColumn } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { useEngineStatus } from "../../engine/client";
 import { closeRoute, compare, TOP, type Change, type Closed, type Comparison } from "../../lib/closeRoute";
 import { the, plural } from "../../lib/names";
 import { QueryStrip } from "../query";
@@ -50,6 +51,7 @@ function sentences(c: Comparison, placeName: string, fromName: string): string[]
 }
 
 export function CloseRoute({ from, fromName, place, placeName, year, group }: Props) {
+  const { info } = useEngineStatus();
   const [state, setState] = useState<{ phase: "idle" } | { phase: "running" } | { phase: "error"; message: string } | { phase: "done"; got: Closed }>({ phase: "idle" });
   const run = () => {
     setState({ phase: "running" });
@@ -64,7 +66,7 @@ export function CloseRoute({ from, fromName, place, placeName, year, group }: Pr
       <div>
         <Button
           size="sm"
-          label={state.phase === "running" ? "Closing the route in Relate" : state.phase === "error" ? "Try again" : "What if this route closed?"}
+          label={state.phase === "running" ? (info ? "Closing the route in Relate" : "Waiting for the graph to open") : state.phase === "error" ? "Try again" : "What if this route closed?"}
           isDisabled={state.phase === "running"}
           onClick={run}
         />

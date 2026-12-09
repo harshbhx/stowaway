@@ -2,7 +2,9 @@
 // title, one line of what it shows and its controls; the content region; and, for pages with a selected
 // item, a fixed-width detail panel at the end. On a desktop the header stays put while the content and
 // the panel scroll on their own. On a phone the whole page scrolls, and the panel opens as a bottom sheet.
-import type { ReactNode } from "react";
+// While a page fetches a new answer (another place, year or group) it keeps the last one on screen, dimmed a
+// little and marked busy (`busy`); coming back to a page puts it where it was scrolled.
+import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
 import { Button } from "@astryxdesign/core/Button";
@@ -17,10 +19,17 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft } from "../icons";
 import { sectionFor } from "./pages";
+import { useScrollMemory } from "./scroll";
 
 /** Below this width the detail panel becomes a bottom sheet and the header scrolls with the page. */
 export const NARROW = "(max-width: 1100px)";
 export const useNarrow = () => useMediaQuery(NARROW, true);
+
+/** Pages opened in this visit. The first time a page opens it arrives (a fade, figures that count up, bars that
+ *  grow: DESIGN.md section 7); opened again, it is simply there, so coming back never looks like loading again. */
+const opened = new Set<string>();
+/** True inside a page that has been opened before in this visit: its figures show their value without counting. */
+export const OpenedBefore = createContext(false);
 
 export interface DetailPanel {
   /** What the panel holds, for its landmark and the sheet's name: "Details for the Asian tiger mosquito" */
@@ -41,6 +50,7 @@ export function AppPage({
   children,
   panel,
   back,
+  busy,
 }: {
   title: ReactNode;
   /** A way back, above the title: to the visitor's own place when a page shows another */
@@ -52,9 +62,19 @@ export function AppPage({
   controls?: ReactNode;
   children: ReactNode;
   panel?: DetailPanel;
+  /** The page is fetching a new answer and shows the last one meanwhile: true, or a few words on what is coming
+   *  ("Opening Germany"), said quietly beside the section's name */
+  busy?: boolean | string;
 }) {
   const isNarrow = useNarrow();
-  const section = sectionFor(useLocation().pathname);
+  const location = useLocation();
+  const section = sectionFor(location.pathname);
+  const content = useRef<HTMLDivElement>(null);
+  useScrollMemory(location.key, content, isNarrow);
+  const [again] = useState(() => opened.has(location.pathname));
+  useEffect(() => {
+    opened.add(location.pathname);
+  }, [location.pathname]);
   const header = (
     <LayoutHeader hasDivider padding={4} label="Page header" className="page-top">
       <VStack gap={4}>
@@ -66,7 +86,12 @@ export function AppPage({
                   <HStack gap={1} vAlign="center"><Icon icon={ArrowLeft} size="sm" color="inherit" />{back.label}</HStack>
                 </Link>
               ) : (
-                section && <span className="page-kind"><Icon icon={section.icon} size="sm" color="inherit" />{section.label}</span>
+                section && (
+                  <span className="page-kind">
+                    <Icon icon={section.icon} size="sm" color="inherit" />{section.label}
+                    {typeof busy === "string" && <span className="page-busy" role="status">{busy}</span>}
+                  </span>
+                )
               )}
               <div className="page-title"><Heading level={1}>{title}</Heading></div>
               {description && <Text type="body" color="secondary">{description}</Text>}
@@ -79,12 +104,13 @@ export function AppPage({
     </LayoutHeader>
   );
   return (
-    <div className="app-page-frame">
+    <OpenedBefore.Provider value={again}>
+    <div className="app-page-frame" data-busy={busy ? "" : undefined} data-again={again ? "" : undefined}>
       <Layout
         height={isNarrow ? "auto" : "fill"}
         header={header}
         content={
-          <LayoutContent padding={0} label="Page content" isScrollable={!isNarrow}>
+          <LayoutContent ref={content} className="page-body" padding={0} label="Page content" isScrollable={!isNarrow} aria-busy={busy ? true : undefined}>
             {children}
             {isNarrow && panel?.inlineOnNarrow && <div className="panel-inline">{panel.content}</div>}
             {isNarrow && panel && !panel.inlineOnNarrow && (
@@ -97,12 +123,13 @@ export function AppPage({
         }
         end={
           !isNarrow && panel ? (
-            <LayoutPanel width={420} hasDivider padding={4} isScrollable label={panel.label}>
+            <LayoutPanel className="page-body" width={420} hasDivider padding={4} isScrollable label={panel.label} aria-busy={busy ? true : undefined}>
               {panel.content}
             </LayoutPanel>
           ) : undefined
         }
       />
     </div>
+    </OpenedBefore.Provider>
   );
 }

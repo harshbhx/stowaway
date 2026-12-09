@@ -15,9 +15,12 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine, useEngine } from "../engine/client";
-import type { QueryResult, SearchRow, SpeciesCard, WhereRow } from "../engine/types";
+import { engine, useAnswer, useEngine } from "../engine/client";
+import type { QueryResult, SearchRow, WhereRow } from "../engine/types";
 import { usePlaces } from "../lib/data";
+import { useHome } from "../lib/place";
+import { speciesView } from "../lib/views";
+import { warmAround } from "../lib/warm";
 import { the } from "../lib/names";
 import { toFulltext } from "../lib/search";
 import { AppPage } from "../ui/app/AppPage";
@@ -63,58 +66,50 @@ const source = {
   },
 };
 
+/** The place picked on each species' list in this visit, so coming back keeps it. */
+const picked = new Map<string, number>();
+
 export function Species() {
   const places = usePlaces();
+  const home = useHome();
   const { info } = useEngine();
   const [sp, setSp] = useSearchParams();
-  const taxon = Number(sp.get("taxon") ?? TIGER_MOSQUITO);
-  const year = Number(sp.get("year") ?? 2000);
-  const today = year === 2023;
+  const wantTaxon = Number(sp.get("taxon") ?? TIGER_MOSQUITO);
+  const wantYear = Number(sp.get("year") ?? 2000);
   const set = (k: string, v: string) => {
     const next = new URLSearchParams(sp);
     next.set(k, v);
     setSp(next, { replace: true });
   };
 
-  const [card, setCard] = useState<SpeciesCard | null>(null);
-  const [rows, setRows] = useState<WhereRow[] | null>(null);
-  const [result, setResult] = useState<QueryResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
+  // The species on screen (lib/views.ts): kept for the visit, so one seen before draws at once; a new one keeps the
+  // last answer up (dimmed, marked busy) until its own arrives, and the page describes the answer it shows.
+  const ask = { taxon: wantTaxon, year: wantYear };
+  const a = useAnswer(info ? `${wantTaxon} ${wantYear}` : null, () => speciesView.get(ask), () => speciesView.peek(ask));
+  const taxon = a.data?.taxon ?? wantTaxon;
+  const year = a.data?.year ?? wantYear;
+  const today = year === 2023;
+  const card = a.data?.card ?? null;
+  const rows = a.data?.rows ?? null;
+  const result = a.data?.result ?? null;
+  const shownKey = `${taxon} ${year}`;
+  const [actionError, setError] = useState<string | null>(null);
+  const error = a.error ?? actionError;
+  const [, setPickedOne] = useState(0);
   const [sheet, setSheet] = useState(false);
-  const [reveal, setReveal] = useState<{ rows: Arrival[]; result: QueryResult } | null>(null);
+  const [revealed, setReveal] = useState<{ key: string; rows: Arrival[]; result: QueryResult } | null>(null);
+  const reveal = revealed?.key === shownKey ? revealed : null;
   const [revealing, setRevealing] = useState(false);
-
+  const firstShown = rows != null;
   useEffect(() => {
-    if (!info) return;
-    let live = true;
-    setError(null);
-    setReveal(null);
-    setRows(null);
-    engine
-      .routes(year)
-      .then(() => Promise.all([
-        engine.query<SpeciesCard>("species_card", { taxon, asOf: year }),
-        engine.query<WhereRow>("where_next", { taxon, asOf: year, limit: 60 }),
-      ]))
-      .then(([c, w]) => {
-        if (!live) return;
-        setCard(c.rows[0] ?? null);
-        setRows(w.rows);
-        setResult(w as unknown as QueryResult);
-        setSelected(w.rows[0]?.id ?? null);
-      })
-      .catch((e: Error) => live && setError(e.message));
-    return () => {
-      live = false;
-    };
-  }, [info, taxon, year]);
+    if (firstShown) warmAround(home.id);
+  }, [firstShown, home.id]);
 
   async function doReveal() {
     setRevealing(true);
     try {
       const r = await engine.query<Arrival>("arrivals_of", { taxon, asOf: year });
-      setReveal({ rows: r.rows, result: r as unknown as QueryResult });
+      setReveal({ key: shownKey, rows: r.rows, result: r as unknown as QueryResult });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -135,6 +130,8 @@ export function Species() {
       </AppPage>
     );
 
+  // the place picked on this species' list before, else the top one
+  const selected = picked.get(shownKey) ?? top[0]?.id ?? null;
   const sel = top.find((r) => r.id === selected) ?? null;
   const max = top[0]?.score ?? 1;
   const marks: MapMark[] = [
@@ -144,7 +141,8 @@ export function Species() {
   ];
   const named = card ? (card.common ? `the ${card.common}` : card.name) : "this species";
   const pick = (id: number) => {
-    setSelected(id);
+    picked.set(shownKey, id);
+    setPickedOne((n) => n + 1);
     setSheet(true);
   };
 
@@ -163,7 +161,7 @@ export function Species() {
         maxMenuItems={12}
         width="100%"
       />
-      <YearControl value={year} onChange={(y) => set("year", String(y))} />
+      <YearControl value={wantYear} onChange={(y) => set("year", String(y))} />
     </Grid>
   );
   const actions = (
@@ -175,6 +173,7 @@ export function Species() {
 
   return (
     <AppPage
+      busy={a.stale ? (wantTaxon !== taxon ? "Opening the species" : "Ranking the places") : undefined}
       title={card ? <span className={`sp-title${card.common ? "" : " sci"}`}>{card.common ?? card.name}</span> : "Follow one species"}
       description={
         card ? (

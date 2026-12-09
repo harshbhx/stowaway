@@ -10,8 +10,8 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine, useEngine } from "../../engine/client";
-import type { WatchRow } from "../../engine/types";
+import { useAnswer, useEngine } from "../../engine/client";
+import { spainStory } from "../../lib/views";
 import { Compare, Outcome, SpeciesName, fromLine } from "../app/SpeciesList";
 import { A } from "../kit";
 
@@ -26,27 +26,9 @@ const LIST = `/watch?place=${SPAIN}&year=${CUT}&group=insects`;
  *  own list has its live answer, so the hero's routes come first. */
 function useCase(go: boolean) {
   const { info, stage } = useEngine();
-  const [rows, setRows] = useState<WatchRow[] | null>(null);
-  const [arrived, setArrived] = useState<Map<number, number> | null>(null);
-  const [ms, setMs] = useState(0);
-  useEffect(() => {
-    if (!info || !go) return;
-    let live = true;
-    (async () => {
-      await engine.routes(CUT);
-      const wl = await engine.query<WatchRow>("watchlist", { place: SPAIN, asOf: CUT, limit: 20, group: "insects", fine: null });
-      const top = wl.rows.filter((r) => !r.possiblyNative).slice(0, SHOW);
-      const rev = await engine.query<{ id: number; arrived: number }>("reveal", { place: SPAIN, asOf: CUT, ids: top.map((r) => r.id) });
-      if (!live) return;
-      setRows(top);
-      setArrived(new Map(rev.rows.map((r) => [r.id, r.arrived])));
-      setMs(wl.ms + rev.ms);
-    })().catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [info, go]);
-  return { info, stage, rows, arrived, ms };
+  // kept for the visit (lib/views.ts): back on the start page, the story is drawn at once
+  const a = useAnswer(info && go ? "spain" : null, () => spainStory.get(SHOW), () => spainStory.peek(SHOW));
+  return { info, stage, rows: a.data?.rows ?? null, arrived: a.data?.arrived ?? null, ms: a.data?.ms ?? 0 };
 }
 
 /** Which passage is in view. Still (the last one, the whole story) with reduced motion or without an observer. */

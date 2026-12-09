@@ -24,6 +24,7 @@ import { useHome } from "../lib/place";
 import { usePulse } from "../lib/pulse";
 import { WORDS, type WordKey } from "../lib/words";
 import { useReveal } from "../fx/reveal";
+import { warmAround } from "../lib/warm";
 import { Download } from "../ui/icons";
 import { A, SiteHead } from "../ui/kit";
 import { CaseStory } from "../ui/landing/CaseStory";
@@ -74,6 +75,10 @@ function useHashScroll() {
 export function Landing() {
   const card = useScorecard();
   const q = useQuick(); // also starts building the graph while the visitor reads
+  // once the visitor's own list is live, what the app opens next loads in the background
+  useEffect(() => {
+    if (q.live && !q.stale) warmAround(q.id);
+  }, [q.live, q.stale, q.id]);
   const pulse = usePulse();
   const { id, places } = useHome();
   const name = q.target ? the(q.target.name) : undefined;

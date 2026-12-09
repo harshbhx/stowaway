@@ -157,6 +157,14 @@ details.more[open] { gap: 12px; }
    full height, so on a desktop the header stays put while the content and the panel scroll. */
 .app-main:has(> .app-page-frame) { height: 100%; }
 .app-page-frame { height: 100%; min-height: 0; }
+/* A page fetching its next answer keeps the last one on screen, a little dimmed, and only once the wait is long
+   enough to notice (a kept answer swaps in at once and never dims). The section's name says what is coming. */
+.page-body > * { transition: opacity 160ms ease; }
+.loader-quiet { display: grid; gap: 8px; }
+.page-body[aria-busy="true"] > *, .is-stale > * { opacity: 0.62; transition: opacity 240ms ease 180ms; }
+.page-busy { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-weight: 400; color: var(--t3); animation: fade-in 240ms ease 180ms both; }
+.page-busy::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .page-busy, .page-busy::before { animation: none; } .page-body > *, .page-body[aria-busy="true"] > *, .is-stale > * { transition: none; } }
 .compare { width: 112px; }
 @media (max-width: 640px) { .compare { width: 64px; } }
 .sp-name { overflow-wrap: anywhere; }

@@ -21,7 +21,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine, useEngine } from "../engine/client";
+import { useAnswer, useEngine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
@@ -39,10 +39,9 @@ import { Guide } from "../ui/pip/Guide";
 import { Term, Tip } from "../ui/Term";
 import { QueryStrip } from "../ui/query";
 import { REPO } from "../ui/Shell";
+import { mapView, type MapRoute as RouteRow } from "../lib/views";
+import { warmAround } from "../lib/warm";
 
-interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number; lat: number; lon: number }
-interface NearRow { id: number; name: string; group: string; km: number; near: string[] }
-interface HubRow { id: number; name: string; subregion: string; moved: number; reach: number }
 /** Routes learned from fewer species than this are mostly prior, so the list hides them unless asked. */
 const MIN_EVIDENCE = 3;
 
@@ -51,8 +50,8 @@ export function MapPage() {
   const home = useHome();
   const places = home.places;
   const [sp, setSp] = useSearchParams();
-  const place = Number(sp.get("place") ?? home.id ?? 0) || null;
-  const year = Number(sp.get("year") ?? 2023);
+  const wantPlace = Number(sp.get("place") ?? home.id ?? 0) || null;
+  const wantYear = Number(sp.get("year") ?? 2023);
   const group = sp.get("group") ?? "all";
   const from = sp.get("from") ? Number(sp.get("from")) : null;
   const set = (k: string, v: string | null) => {
@@ -61,34 +60,25 @@ export function MapPage() {
     else n.set(k, v);
     setSp(n, { replace: true });
   };
-  const [routes, setRoutes] = useState<QueryResult<RouteRow> | null>(null);
-  const [near, setNear] = useState<QueryResult<NearRow> | null>(null);
-  const [hubs, setHubs] = useState<QueryResult<HubRow> | null>(null);
   const [showThin, setShowThin] = useState(false);
   const [sort, setSort] = useState<"list" | "moved" | "q">("list");
   const [sources, setSources] = useState<QueryResult<ListSourceRow> | null>(null);
   const [allArcs, setAllArcs] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
+  // The routes on screen (lib/views.ts): kept for the visit, so a place or year seen before draws at once; a new one
+  // keeps the last map up (dimmed, marked busy) until its routes arrive, and the page describes the map it shows.
+  const ask = wantPlace == null ? null : { place: wantPlace, year: wantYear };
+  const a = useAnswer(info && ask ? `${ask.place} ${ask.year}` : null, () => mapView.get(ask!), () => (ask ? mapView.peek(ask) : undefined));
+  const place = a.data?.place ?? wantPlace;
+  const year = a.data?.year ?? wantYear;
+  const routes = a.data?.routes ?? null;
+  const near = a.data?.near ?? null;
+  const hubs = a.data?.hubs ?? null;
+  const error = a.error;
+  const firstShown = routes != null;
   useEffect(() => {
-    if (!info || place == null) return;
-    let live = true;
-    setError(null);
-    setRoutes(null);
-    setNear(null);
-    engine
-      .routes(year)
-      .then(() => Promise.all([
-        engine.query<RouteRow>("routes_into", { place, asOf: year, limit: 400 }),
-        engine.query<NearRow>("near_border", { place, asOf: year, km: 800, limit: 10 }),
-        engine.query<HubRow>("hubs", { asOf: year, group: null, limit: 12 }),
-      ]))
-      .then(([r, n, h]) => live && (setRoutes(r), setNear(n), setHubs(h)))
-      .catch((e: Error) => live && setError(e.message));
-    return () => {
-      live = false;
-    };
-  }, [info, place, year]);
+    if (firstShown) warmAround(home.id);
+  }, [firstShown, home.id]);
 
   // where the watch list comes from: each place's share of the list's score, so the map explains the list
   useEffect(() => {
@@ -212,15 +202,17 @@ export function MapPage() {
     </VStack>
   );
 
+  const askedPlace = wantPlace !== place ? places?.find((p) => p.id === wantPlace) : undefined;
   return (
     <AppPage
+      busy={a.stale ? (askedPlace ? `Opening ${the(askedPlace.name)}` : `Loading ${wantYear === 2023 ? "today's" : `the ${wantYear}`} routes`) : undefined}
       title={<>Where could new species reach {target ? name : "your place"} from?</>}
       description={bySource
         ? <>The darker a country, the more it adds to the watch list for {name}: its species that are not in {name} yet, weighed by how strong each route in was in the ten years {learnFrom} to {learnTo}. Tap a country to see what moved.</>
         : <>Single routes: the darker a country, the larger the share of its species that turned up in {name} in the ten years {learnFrom} to {learnTo}. Few records make a route noisy.</>}
       controls={
         <Grid columns={{ minWidth: 300 }} gap={4}>
-          <YearControl value={year} onChange={(y) => set("year", String(y))} />
+          <YearControl value={wantYear} onChange={(y) => set("year", String(y))} />
           <GroupControl value={group === "all" ? null : group} onChange={(g) => set("group", g)} />
         </Grid>
       }

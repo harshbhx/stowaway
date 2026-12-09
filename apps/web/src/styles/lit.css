@@ -66,6 +66,8 @@ html[data-mode="light"] .site .astryx-card { background-image: none; box-shadow:
 @media (prefers-reduced-motion: reduce) {
   .stagger > *, .summary, .mix i, .app-page-frame [aria-label="Page content"] { animation: none !important; }
 }
+/* a page opened again in this visit doesn't arrive again: it is simply there (ui/app/AppPage.tsx) */
+.app-page-frame[data-again] :is([aria-label="Page content"], .stagger > *, .summary, .mix i, .compare .gbar i) { animation: none !important; }
 
 /* ---------------------------------------------------------------- lists: ranks and bars */
 .rank { display: inline-block; min-width: 1.4em; font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums; color: var(--t3); }

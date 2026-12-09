@@ -13,7 +13,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { engine } from "../engine/client";
+import { engine, useAnswer } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { PlaceRow } from "../lib/data";
 import { the } from "../lib/names";
@@ -24,6 +24,7 @@ import { ShortlistButton } from "./ShortlistButton";
 import { Tip } from "./Term";
 
 type Stop = { id: number; name: string; year: number };
+type Similar = { id: number; name: string; similarity: number; goneWhereThisHasNot: string[] };
 
 /** The places a species reached, a line per year: "2008: Canary Islands, France and Italy". */
 export function journeyByYear(stops: Stop[]): { year: number; places: string[] }[] {
@@ -39,29 +40,22 @@ export function journeyByYear(stops: Stop[]): { year: number; places: string[] }
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 export function WatchDetail({ row, rank, places, place, year, group }: { row: WatchRow | null; rank: number; places: PlaceRow[]; place: number; year: number; group: string | null }) {
-  const [path, setPath] = useState<Stop[] | null>(null);
-  const [similar, setSimilar] = useState<{ id: number; name: string; similarity: number; goneWhereThisHasNot: string[] }[] | null>(null);
   const [whatAt, setWhatAt] = useState<string | null>(null);
   const [what, setWhat] = useState<{ rank: number | null; ms: number } | null>(null);
+  // kept for the visit: a species looked at before opens at once (another species' answer is never shown for it)
+  const journey = useAnswer(row ? `${row.id}` : null, () => engine.query<Stop>("species_path", { id: row!.id }), () => (row ? engine.peek<Stop>("species_path", { id: row.id }) : undefined));
+  const path = journey.stale ? null : (journey.data?.rows ?? null);
+  // spread profiles use every record up to 2023, so they would leak the future into a past capsule
+  const like = useAnswer(
+    row && year === 2023 ? `${row.id}` : null,
+    () => engine.genome().then(() => engine.query<Similar>("spreads_like", { id: row!.id, limit: 6 })),
+    () => (row ? engine.peek<Similar>("spreads_like", { id: row.id, limit: 6 }) : undefined),
+  );
+  const similar = like.stale ? null : like.error ? [] : (like.data?.rows ?? null);
 
   useEffect(() => {
-    setPath(null);
-    setSimilar(null);
     setWhat(null);
     setWhatAt(null);
-    if (!row) return;
-    let live = true;
-    engine.query<Stop>("species_path", { id: row.id }).then((r) => live && setPath(r.rows));
-    // spread profiles use every record up to 2023, so they would leak the future into a past capsule
-    if (year === 2023)
-      engine
-        .genome()
-        .then(() => engine.query<{ id: number; name: string; similarity: number; goneWhereThisHasNot: string[] }>("spreads_like", { id: row.id, limit: 6 }))
-        .then((r) => live && setSimilar(r.rows))
-        .catch(() => live && setSimilar([]));
-    return () => {
-      live = false;
-    };
   }, [row, year]);
 
   if (!row) return <EmptyState title="Pick a species" description="Its routes, its journey and a what-if open here." isCompact headingLevel={2} />;

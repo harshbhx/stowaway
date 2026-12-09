@@ -24,12 +24,14 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { localShortlist } from "../agent/shortlist";
-import { engine } from "../engine/client";
+import { useAnswer } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
 import { the } from "../lib/names";
-import { fetchList, rankList, SHOW, TODAY } from "../lib/lists";
+import { SHOW, TODAY } from "../lib/lists";
 import { countList } from "../lib/pulse";
 import { sharePath } from "../lib/share-page";
+import { lastTime, type RouteIn as RouteRow, type Track } from "../lib/views";
+import { warmAround } from "../lib/warm";
 import { AppPage } from "../ui/app/AppPage";
 import { CountryMap } from "../ui/CountryMap";
 import { Download, LinkIcon, Pin, Route as RouteIcon } from "../ui/icons";
@@ -46,44 +48,15 @@ import { GROUP_NAME, GroupToken } from "../ui/app/SpeciesList";
 import { GROUP_PAINT } from "../ui/paints";
 import { CountUp } from "../fx/CountUp";
 
-interface RouteRow { id: number; name: string; group: string; q: number; moved: number; eligible: number }
 /** Routes learned from fewer species than this are mostly prior; the map page shows them on request. */
 const MIN_EVIDENCE = 3;
-interface Track { hits: number; of: number }
 
-/** The parts of the overview that need the graph: today's routes, what is close by, and last time's score. */
-function useDetails(place: number | null, ready: boolean) {
-  const [routes, setRoutes] = useState<RouteRow[] | null>(null);
-  const [near, setNear] = useState<number | null>(null);
-  const [track, setTrack] = useState<Track | null | "none">(null);
-  useEffect(() => {
-    if (!ready || place == null) return;
-    let live = true;
-    setRoutes(null);
-    setNear(null);
-    setTrack(null);
-    (async () => {
-      await engine.routes(TODAY);
-      const [r, n] = await Promise.all([
-        engine.query<RouteRow>("routes_into", { place, asOf: TODAY, limit: 200 }),
-        engine.query<{ id: number }>("near_border", { place, asOf: TODAY, km: 800, limit: 2000 }),
-      ]);
-      if (!live) return;
-      setRoutes(r.rows);
-      setNear(n.rows.length);
-      // how the list made with records up to 2000 did over 2001 to 2010
-      await engine.routes(2000);
-      const got = await fetchList({ place, year: 2000, group: null });
-      const { ranked } = rankList(got.rows, got.seen);
-      if (!ranked.length) return live && setTrack("none");
-      const rev = await engine.query<{ id: number }>("reveal", { place, asOf: 2000, ids: ranked.map((x) => x.id) });
-      if (live) setTrack({ hits: rev.rows.length, of: ranked.length });
-    })().catch(() => live && setTrack("none"));
-    return () => {
-      live = false;
-    };
-  }, [place, ready]);
-  return { routes, near, track };
+/** "Last time, here": how the place's list from 2000 did. Asked once the first screen has its answer, so it never
+ *  queues ahead of it; kept on screen (marked busy) while the next place's is on its way. */
+function useTrack(place: number | null, ready: boolean) {
+  const a = useAnswer<Track>(ready && place != null ? String(place) : null, () => lastTime.get(place!), () => (place != null ? lastTime.peek(place) : undefined));
+  const track = a.data == null ? (a.error ? ("none" as const) : null) : "none" in a.data ? ("none" as const) : a.data;
+  return { track, stale: a.stale || (a.data != null && a.data.place !== place) };
 }
 
 /** Where a species would come from, in words: its two strongest routes in, and how many more. */
@@ -128,9 +101,15 @@ function Named({ r }: { r: WatchRow }) {
 }
 
 export function Dashboard() {
-  const q = useQuick();
-  const { info, target, shown, live, places, id } = q;
-  const d = useDetails(id, !!info);
+  const q = useQuick({ details: true });
+  const { target, shown, live, places, id } = q;
+  // the first screen's answer is in (the list, the routes, what is near): then "last time", then the background
+  const first = live && !q.stale;
+  const t = useTrack(id, first);
+  const d = { routes: q.details?.routes ?? null, near: q.details?.near ?? null, track: t.track };
+  useEffect(() => {
+    if (first) warmAround(id);
+  }, [first, id]);
   const nav = useNavigate();
   const toast = useToast();
   const short = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
@@ -187,6 +166,7 @@ export function Dashboard() {
 
   return (
     <AppPage
+      busy={q.stale ? `Opening ${q.asked ? the(q.asked.name) : "the next place"}` : t.stale}
       title={target ? target.name : <Skeleton height={34} width={220} />}
       description={<>What could turn up in {name} next, and where it would come from. Built from every first record up to 2023.</>}
       actions={

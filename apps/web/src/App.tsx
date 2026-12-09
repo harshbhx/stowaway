@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type JSX } from "react";
+import { lazy, Suspense, useEffect, useState, type JSX } from "react";
 import { BrowserRouter, Navigate, useLocation, Route, Routes as Switch, useParams } from "react-router-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -14,9 +14,23 @@ import { HomePlaceProvider } from "./lib/place";
 import { TODAY } from "./lib/lists";
 import { listPath } from "./lib/share-page";
 import { Landing } from "./pages/Landing";
+import { preloadPagesWith } from "./lib/warm";
 
-// The start page ships in the first bundle; every other page loads when it is first opened.
-const page = <K extends string>(load: () => Promise<Record<K, () => JSX.Element>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })));
+// The start page ships in the first bundle; every other page loads when it is first opened, or before: once the
+// first page has shown its answer, the sidebar's pages are fetched in idle time (lib/warm.ts), and a page whose
+// code is already here draws at once, without its outline.
+const loaders: (() => Promise<unknown>)[] = [];
+const page = <K extends string>(load: () => Promise<Record<K, () => JSX.Element>>, name: K) => {
+  let got: Record<K, () => JSX.Element> | null = null;
+  const fetchCode = () => load().then((m) => (got = m));
+  loaders.push(fetchCode);
+  const Lazy = lazy(() => fetchCode().then((m) => ({ default: m[name] as () => JSX.Element })));
+  return function Page() {
+    // chosen once per mount, so a page never swaps from one to the other (which would mount it again)
+    const [Shown] = useState(() => (got?.[name] as (() => JSX.Element) | undefined) ?? Lazy);
+    return <Shown />;
+  };
+};
 const Dashboard = page(() => import("./pages/Dashboard"), "Dashboard");
 const MapPage = page(() => import("./pages/MapPage"), "MapPage");
 const Watch = page(() => import("./pages/Watch"), "Watch");
@@ -27,6 +41,8 @@ const Trail = page(() => import("./pages/Trail"), "Trail");
 const Judges = page(() => import("./pages/Judges"), "Judges");
 const Scorecard = page(() => import("./pages/Scorecard"), "Scorecard");
 const Engine = page(() => import("./pages/Engine"), "Engine");
+// the app's pages first (the sidebar's order), then the site's
+preloadPagesWith(() => loaders.reduce<Promise<unknown>>((p, next) => p.then(next, next), Promise.resolve()));
 
 /** While a page's code loads (the first time it is opened in a visit): the page's own outline, shown only
  *  if the wait is long enough to notice, so a quick load never flashes it. */

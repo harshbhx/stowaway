@@ -1,48 +1,98 @@
 ---
 title: For judges
-description: A 60-second tour of the live site, the one command that re-runs the registered test, every headline number with its file, and where each judging criterion is answered.
+description: Judge STOWAWAY in five minutes. Five steps, one per judging criterion, each with the link or command, what you will see, and the file that proves it. Then every headline number, where it lives and how to reproduce it.
 ---
 
-STOWAWAY is a Relate graph of 79,621 first records of foreign species in 267 places. It learns routes between places in Cypher, ranks the species most likely to be recorded in a place next, and grades its own past lists against what arrived. This page is the short way in. It mirrors [`JUDGE.md`](https://github.com/harshbhx/stowaway/blob/main/JUDGE.md) in the repository, and every number on it is read from [`results/facts.json`](https://github.com/harshbhx/stowaway/blob/main/results/facts.json) or the results files.
+STOWAWAY is a Relate graph of 79,621 first records of foreign species in 267 places. It learns routes between places in Cypher, ranks the species most likely to be recorded in a place next, and grades its own past lists against what arrived. This page mirrors [`JUDGE.md`](https://github.com/harshbhx/stowaway/blob/main/JUDGE.md). Every number on it is read from [`results/facts.json`](https://github.com/harshbhx/stowaway/blob/main/results/facts.json), and a test fails CI if the README or JUDGE.md states one differently.
 
-| You want to | Go to |
-| --- | --- |
-| See it work, with nothing to install | [The 60-second tour](#the-60-second-tour) |
-| Check the result on your own machine | [`stowaway verify`](#check-the-result-stowaway-verify) |
-| Find where a number comes from | [Every headline number](#every-headline-number) |
-| Find the answer to a judging criterion | [Where each criterion is answered](#where-each-judging-criterion-is-answered) |
-| Ask Claude questions with or without a key | [LLM features](#llm-features-provider-models-and-your-own-key) |
-
-<Callout type="info" title="Read it with the caveats">
-Most picks miss: of every 100 top picks, 5 to 8 were first recorded within ten years. The result is a pass against two simple rules fixed in advance, not a claim of accuracy. [Limits](/docs/limits) and [Robustness](/docs/robustness) say where it fails.
+<Callout type="warn" title="Read it with the caveats">
+Most picks miss: of every 100 top picks, 5 to 8 were first recorded within ten years. The result is a pass against two simple rules fixed in advance, not a claim of accuracy. [What STOWAWAY does not claim](/docs/not-claimed) and [Limits](/docs/limits) say where it fails.
 </Callout>
 
-## The 60-second tour
+## The five-minute tour
 
-1. Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv). Pick a country and press **Show my list**. The list comes from the sealed forecast at once, then from Relate running in your tab. The first visit builds the graph in the tab (about 9 seconds on a laptop); later visits open it from browser storage. No install, no account, no key.
-2. Open [Spain's insect list as of 2000](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects). It was made from records up to 2000 only. The Asian tiger mosquito is first; pick it to see the five routes into Spain it already sat on.
-3. Press **Reveal**. 4 of the top 20 were first recorded in Spain by 2010, against 3 for each simple rule, and the mosquito is marked as arrived in 2004. Switch to **Graph** for the Relate pattern behind the list: `(:Taxon)-[:RECORDED_IN]->(:Region)-[:ROUTE]->(:Region)`.
-4. On [Ask](https://stowaway.byharsh.cv/ask), ask *Why is the Asian tiger mosquito on Spain's list in 2000?* and open **What it looked up in the records**: each lookup with its Cypher, parameters, rows and time. [The agent's trail](https://stowaway.byharsh.cv/trail) reads those lookups back from the graph, where each is a `ToolCall` node.
-5. The [scorecard](https://stowaway.byharsh.cv/scorecard) has the registered test, the stress tests, where it fails, and the sealed forecast's hash. The [engine room](https://stowaway.byharsh.cv/engine) runs any read-only Cypher on the graph in your tab.
+One step per judging criterion, in the order a visitor meets them. Steps 1, 2, 3 and 5 need nothing installed.
 
-The [user guide](/docs/guide) explains every page for someone who has never read a watch list.
+| Minute | Criterion | Do this | Checked in |
+| --- | --- | --- | --- |
+| 1 | Usefulness (20) | [Open your country's list](#1-usefulness-open-your-countrys-list) | `results/forecasts-2023.json` |
+| 2 | Functionality and completeness (25) | [Grade a past list with Reveal](#2-functionality-grade-a-past-list-with-reveal) | `queries/reveal.cypher`, `apps/web/e2e/` |
+| 3 | Relate and connected context (30) | [See the graph behind the list](#3-relate-see-the-graph-behind-the-list) | `queries/watchlist.cypher`, `queries/trail/` |
+| 4 | Documentation and reproducibility (15) | [Re-run the registered test](#4-reproducibility-re-run-the-registered-test) | `pipeline/stowaway/verify.py`, `results/scorecard.json` |
+| 5 | Creativity (10) | [A forecast graded like an experiment](#5-creativity-a-forecast-graded-like-an-experiment) | `docs/PREREG.md`, `results/FORECASTS.md` |
+
+<Steps>
+<Step>
+
+### 1. Usefulness: open your country's list
+
+**Do this.** Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv), pick a country and press **Show my list**. No install, no account, no key.
+
+**You will see.** The species most likely to be recorded there next, everyday names first, each with the places it would come from. The list shows the sealed forecast at once; then Relate, running in your tab, answers live and the label changes to **Live from Relate**. A first visit builds the graph in the tab, 10 to 40 seconds depending on the computer; later visits open it from browser storage. [Today's lists](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) set aside species GBIF already holds records of in that country, and say how many.
+
+**Checked in.** The sealed forecast, [`results/forecasts-2023.json`](https://github.com/harshbhx/stowaway/blob/main/results/forecasts-2023.json) (SHA-256 `33a574379721a069…`). Who it is for: [Overview](/docs#who-it-is-for). What a list can't tell you: [Limits](/docs/limits).
+
+</Step>
+<Step>
+
+### 2. Functionality: grade a past list with Reveal
+
+**Do this.** Open [Spain's insect list as of 2000](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects), pick the first species, then press **Reveal**.
+
+**You will see.** A list made from records up to 2000 only. The Asian tiger mosquito is first; its panel shows the five routes into Spain it already sat on. Reveal opens 2001 to 2010: 4 of the top 20 were first recorded in Spain, against 3 for each simple rule, and the mosquito is marked **Arrived 2004**. The misses stay on screen. From the same panel, try **What if it turns up somewhere new?**, then **CSV**, **Copy link** or the bookmark, and print the [shortlist](https://stowaway.byharsh.cv/shortlist) as a one-page briefing.
+
+**Checked in.** [`queries/reveal.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/reveal.cypher) and [`queries/whatif.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/whatif.cypher). Reveal, shared links and CSV are tested in a real browser in [`apps/web/e2e/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/e2e), with axe on every page in both colour modes, in [CI](https://github.com/harshbhx/stowaway/blob/main/.github/workflows/ci.yml) on every pull request.
+
+</Step>
+<Step>
+
+### 3. Relate: see the graph behind the list
+
+**Do this.** On the same list, switch to **Graph**. Then on [Ask](https://stowaway.byharsh.cv/ask), ask *Why is the Asian tiger mosquito on Spain's list in 2000?* and open **What it looked up in the records**. Then open [the agent's trail](https://stowaway.byharsh.cv/trail).
+
+**You will see.** The Relate pattern behind the list, `(:Taxon)-[:RECORDED_IN]->(:Region)-[:ROUTE]->(:Region)`, drawn from the rows the query returned. The answer with each lookup: the tool, its Cypher, parameters, rows and time. The trail reads those lookups back from the graph, where each is a `ToolCall` node with `TOUCHED` edges to the places and species it read. The [engine room](https://stowaway.byharsh.cv/engine) runs any read-only Cypher on the same graph.
+
+**Checked in.** [`queries/watchlist.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/watchlist.cypher) (three hops, each filtered by year), [`queries/learn/`](https://github.com/harshbhx/stowaway/tree/main/queries/learn) (the routes, learned in Cypher), [`queries/trail/`](https://github.com/harshbhx/stowaway/tree/main/queries/trail), and [`parity.test.ts`](https://github.com/harshbhx/stowaway/blob/main/apps/web/src/engine/parity.test.ts), which checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns. Every idea, with its Cypher and a figure: [How it uses Relate](/docs/relate).
+
+</Step>
+<Step>
+
+### 4. Reproducibility: re-run the registered test
+
+**Do this.** Run [`stowaway verify`](#check-the-result-stowaway-verify) from a fresh clone, or in [a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) where everything is installed.
+
+**You will see.** 16 of 16 checks hold: every published hash matches, each sealed capsule holds nothing after its year, and the registered test, re-run in Relate on each capsule, gives 8.17 and 5.53 hits per 100 again. Verdict: PASS, reproduced. It takes a minute or two; the run shown below took 153.2 seconds.
+
+**Checked in.** [`pipeline/stowaway/verify.py`](https://github.com/harshbhx/stowaway/blob/main/pipeline/stowaway/verify.py) and [`results/scorecard.json`](https://github.com/harshbhx/stowaway/blob/main/results/scorecard.json). The CI job *A judge's first run* runs these commands on fresh Linux, macOS and Windows runners with no secrets and compares the output with the block below.
+
+</Step>
+<Step>
+
+### 5. Creativity: a forecast graded like an experiment
+
+**Do this.** Open [the scorecard](https://stowaway.byharsh.cv/scorecard).
+
+**You will see.** The test's rules, hashed before it ran; the result against two simple rules and chance; the stress tests and where it fails; and today's lists for 2024 to 2033, sealed with a SHA-256 so nobody can change them before they are graded. On any app page, Pip, a beetle who crossed the world in cargo, says what the page shows, for someone who has never read a watch list.
+
+**Checked in.** [`docs/PREREG.md`](https://github.com/harshbhx/stowaway/blob/main/docs/PREREG.md) (SHA-256 `51413d7602249e6d…`), [`results/FORECASTS.md`](https://github.com/harshbhx/stowaway/blob/main/results/FORECASTS.md), [Sealed forecasts](/docs/forecasts) and [Capsules](/docs/capsules).
+
+</Step>
+</Steps>
+
+The [user guide](/docs/guide) explains every page of the app for someone who has never read a watch list.
 
 ## Check the result: `stowaway verify`
 
-No download and no rebuild. It re-runs the registered test in Relate from the committed files and checks every published hash. It needs Python 3.10 or later and nothing else, and takes about a minute.
+No download and no rebuild. It re-runs the registered test in Relate from the committed files and checks every published hash. It needs Python 3.10 or later and nothing else.
 
-macOS and Linux:
-
-```sh
+```sh tab="macOS and Linux"
 git clone https://github.com/harshbhx/stowaway && cd stowaway
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e pipeline
 stowaway verify
 ```
 
-Windows (PowerShell):
-
-```powershell
+```powershell tab="Windows (PowerShell)"
 git clone https://github.com/harshbhx/stowaway; cd stowaway
 python -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -e pipeline
@@ -51,7 +101,7 @@ stowaway verify
 
 This is what it printed from a fresh clone on a Windows laptop (piped, so plain ASCII; in a terminal it adds colour and tick marks). Every check prints its own time, which depends on the machine; this run took 153.2 seconds in all. `stowaway verify --json` prints the same results as one JSON object.
 
-```text
+```text title="stowaway verify, from a fresh clone"
 STOWAWAY verify --- re-running the published result from the committed files
 No download and no rebuild. Nothing is written.
 
@@ -168,7 +218,7 @@ Exploratory, defined after the test. Page: [Robustness](/docs/robustness).
 | --- | --- | --- |
 | **Relate and connected context** (30) | [How it uses Relate](/docs/relate): routes learned in Cypher ([`queries/learn/`](https://github.com/harshbhx/stowaway/tree/main/queries/learn)), the three-hop, year-filtered [`watchlist.cypher`](https://github.com/harshbhx/stowaway/blob/main/queries/watchlist.cypher), [sealed capsules](/docs/capsules), Relate WebAssembly in the tab ([browser build](/docs/browser)), 14 agent tools that are Relate queries ([Agents and MCP](/docs/agents)), every lookup kept as a `ToolCall` node. To follow, run and explore it: this page, [`stowaway verify`](#check-the-result-stowaway-verify), [Codespaces](https://codespaces.new/harshbhx/stowaway?quickstart=1), [CLI recipes](/docs/cli) | [The graph behind Spain's list](https://stowaway.byharsh.cv/watch?place=80&year=2000&view=graph), [the engine room](https://stowaway.byharsh.cv/engine), [the agent's trail](https://stowaway.byharsh.cv/trail) |
 | **Functionality and completeness** (25) | [Architecture](/docs/architecture), [Agents and MCP](/docs/agents), pipeline, unit and browser tests in [CI](https://github.com/harshbhx/stowaway/blob/main/.github/workflows/ci.yml) | [Overview](https://stowaway.byharsh.cv/dashboard), [watch list with Reveal](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects), [Ask](https://stowaway.byharsh.cv/ask), [shortlist, CSV and printed briefing](https://stowaway.byharsh.cv/shortlist) |
-| **Usefulness** (20) | [The introduction](/docs/) (the problem and who it is for), [the user guide](/docs/guide), [Limits](/docs/limits), [Official watch lists](/docs/official-lists) | [Today's lists checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all), [Limits](https://stowaway.byharsh.cv/docs/limits) |
+| **Usefulness** (20) | [The overview](/docs) (the problem and who it is for), [the user guide](/docs/guide), [Limits](/docs/limits), [Official watch lists](/docs/official-lists) | [Today's lists checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all), [Limits](https://stowaway.byharsh.cv/docs/limits) |
 | **Documentation and reproducibility** (15) | This page, [Quickstart](/docs/quickstart), [Results](/docs/results), [`docs/PREREG.md`](https://github.com/harshbhx/stowaway/blob/main/docs/PREREG.md) (hashed before the test ran), [`results/`](https://github.com/harshbhx/stowaway/tree/main/results), [`docs/DECISIONS.md`](https://github.com/harshbhx/stowaway/blob/main/docs/DECISIONS.md), [`AGENTS.md`](https://github.com/harshbhx/stowaway/blob/main/AGENTS.md), [Privacy and the server routes](/docs/privacy) | [These docs](https://stowaway.byharsh.cv/docs/), [For judges](https://stowaway.byharsh.cv/judges), [llms.txt](https://stowaway.byharsh.cv/llms.txt) |
 | **Creativity** (10) | A forecast graded like an experiment: [pre-registered](https://github.com/harshbhx/stowaway/blob/main/docs/PREREG.md), [sealed capsules](/docs/capsules) an agent can't see past, [sealed forecasts](/docs/forecasts) for 2024 to 2033, the agent's lookups kept in the graph | [Pip](https://stowaway.byharsh.cv/dashboard), the guide for people who have never read a watch list; [the scorecard](https://stowaway.byharsh.cv/scorecard) |
 

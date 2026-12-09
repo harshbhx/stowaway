@@ -49,9 +49,8 @@ describe("sending a question", () => {
 });
 
 describe("who answers", () => {
-  it("says both while the site hasn't answered, then the one that will", () => {
-    expect(answerer(null)).toMatchObject({ tone: "checking" });
-    expect(answerer(null).text).toContain("Claude Sonnet");
+  it("says where answers come from while the site hasn't answered, then who will answer", () => {
+    expect(answerer(null)).toEqual({ tone: "checking", text: "Answers come from graph lookups you can see." });
     expect(answerer({ available: true, models: ["claude-sonnet-5-5", "claude-haiku-5-5"] })).toEqual({ tone: "claude", text: "Claude Sonnet 5.5 answers, from graph lookups you can see." });
     expect(answerer({ available: false, models: [] })).toEqual({ tone: "planner", text: "The built-in planner answers, from graph lookups you can see." });
     // a site that says it is on but names no model is not trusted to answer

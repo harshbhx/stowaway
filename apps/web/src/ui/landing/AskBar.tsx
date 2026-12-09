@@ -1,18 +1,16 @@
 // The start page's way into the agent, under the place picker on the fold: a question box in the shape of the Ask
-// page's (ui/agent/PromptBox.tsx), with the visitor's place as a chip it can be changed from, three questions for that
-// place, a line saying who will answer, and under it an example answer drawn with a real component (AskExample). A
-// question goes straight to Ask with the place (?q= and &place=), where it is answered as soon as the graph is open.
+// page's (ui/agent/PromptBox.tsx) that follows the place chosen in the picker above it (its placeholder names it) and
+// says in its footer who will answer, three questions for that place under it, and an example answer drawn with a real
+// component, folded behind one line (AskExample). A question goes straight to Ask with the place (?q= and &place=), where it is
+// answered as soon as the graph is open.
 // Nothing here waits for the graph or the network: who answers is asked of the site once the page is idle, and the line
 // says both until it knows. "/" jumps to the box. index.html draws the same block before the script arrives (DESIGN.md 7a).
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ChatComposerInputHandle } from "@astryxdesign/core/Chat";
-import { Icon } from "@astryxdesign/core/Icon";
 import { Kbd } from "@astryxdesign/core/Kbd";
 import { the } from "../../lib/names";
 import { useHome } from "../../lib/place";
-import { PlacePicker } from "../controls";
-import { Pin } from "../icons";
 import { Answerer, PromptBox, Suggestions } from "../agent/PromptBox";
 import { answerer, askHref, isSlash, siteStatus, starters, type SiteStatus } from "../agent/prompt";
 import { AskExample } from "./AskExample";
@@ -33,7 +31,7 @@ function lastName(id: number | null): string | null {
 const whenIdle = (f: () => void) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300));
 
 export function AskBar() {
-  const { id, place, places, setHome } = useHome();
+  const { id, place } = useHome();
   const nav = useNavigate();
   const [q, setQ] = useState("");
   const [site, setSite] = useState<SiteStatus>(null);
@@ -80,21 +78,10 @@ export function AskBar() {
         label="Your question for the agent"
         placeholder={`Ask what could reach ${name ? the(name) : "your country"}, and why`}
         inputRef={input}
-        tools={
-          places && id != null ? (
-            <span className="pplace">
-              <PlacePicker places={places} value={id} onChange={setHome} label="Place to ask about" chip />
-            </span>
-          ) : (
-            <span className="pplace-wait"><Icon icon={Pin} size="sm" color="inherit" />{name ?? "Your place"}</span>
-          )
-        }
+        tools={<Answerer tone={who.tone}>{who.text}</Answerer>}
+        actions={<span className="pkeys" aria-hidden="true"><Kbd keys="/" /> to ask</span>}
       >
         <Suggestions items={starters(name)} onPick={go} label="Questions to start with" />
-        <p className="pfoot">
-          <Answerer tone={who.tone}>{who.text}</Answerer>
-          <span className="pkeys" aria-hidden="true"><Kbd keys="/" /> to ask</span>
-        </p>
       </PromptBox>
       <AskExample />
     </div>

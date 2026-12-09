@@ -24,10 +24,10 @@ export function askHref(question: string, place: number | null): string {
 
 const modelName = (id: string | undefined) => MODELS.find((m) => m.id === id)?.label ?? "Claude";
 
-/** Who will answer a question sent from the start page, in one line; while the site hasn't said, the line says what
- *  happens either way. */
+/** Who will answer a question sent from the start page, in one short line (it sits in the box's footer, beside send);
+ *  while the site hasn't said, the line says only where answers come from. */
 export function answerer(site: SiteStatus): { tone: "claude" | "planner" | "checking"; text: string } {
-  if (site === null) return { tone: "checking", text: "Claude Sonnet answers when it's on, from graph lookups you can see." };
+  if (site === null) return { tone: "checking", text: "Answers come from graph lookups you can see." };
   if (site.available && site.models.length) return { tone: "claude", text: `${modelName(site.models[0])} answers, from graph lookups you can see.` };
   return { tone: "planner", text: "The built-in planner answers, from graph lookups you can see." };
 }

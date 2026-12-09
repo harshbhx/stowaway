@@ -12,6 +12,7 @@ export type QueryName =
   | "spreads_like"
   | "near_border"
   | "whatif"
+  | "close_route"
   | "capsule_info"
   | "seen_in"
   | "where_next"
@@ -140,4 +141,24 @@ export interface Place {
   iso2: string;
   /** true when GBIF's country counts are attached to this place */
   gbif?: boolean;
+}
+
+/** One species in a ranked list returned by queries/close_route.cypher. */
+export interface ClosedRow {
+  id: number;
+  name: string;
+  common: string | null;
+  group: "plants" | "insects" | "other";
+  score: number;
+  possiblyNative: boolean;
+}
+
+/** queries/close_route.cypher: the place's list before and after one route is closed, inside one statement. */
+export interface CloseRouteRow {
+  /** routes closed: one per group that has a route from the place into the target */
+  closed: number;
+  /** routes put back at their learned strength before the statement ended: equals `closed` */
+  restored: number;
+  before: ClosedRow[];
+  after: ClosedRow[];
 }

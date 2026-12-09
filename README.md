@@ -43,6 +43,9 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 
 <sub>\* The shuffled routes are a stress test defined after the registered one: the average of 200 shuffles.</sub>
 
+![Hits per 100 picks as of 1990 and as of 2000. Routes learned in Relate: 8.17 and 5.53. Neighbour rule: 3.93 and 2.83. Size rule: 3.47 and 2.07. Shuffled routes: 3.96 and 2.67. Pre-registered test, passed.](docs/media/graph-vs-no-graph.png)
+
+- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. [Results](results/AGENT-EVAL.md), with every answer and its cost.
 - **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
 - **Fixed upstream.** Building the sealed forecasts, we found, traced and fixed a hang in Relate itself: [relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227) ([the story](#a-bug-we-found-and-fixed-in-relate)).
 
@@ -86,6 +89,10 @@ STOWAWAY answers one question:
 Species don't spread at random. They move along trade and travel routes, and places that keep sending species to each other tend to keep doing it. So the question is a three-step, time-ordered path through a graph: *species → places it is already in → routes into your place*. A flat "where is this species" table can't answer it. You need the hop through the places, and you need time on every edge, so that a list made "as of 2000" knows nothing after 2000.
 
 ## What it does
+
+![The start page's story, scrolling from the first screen to the pinned Spain 2000 board: the clock counts the records the graph can see up to 2000, the Asian tiger mosquito comes out first, then the clock runs on to 2004 and it is marked Arrived 2004, with 2 of the 5 recorded by 2010](docs/media/gif/story.gif)
+
+![Spain's insect list as of 2000: pressing Reveal 2001 to 2010 shows 4 of the 20 were first recorded in Spain within ten years, against 3 for each simple rule, and marks each species Arrived or Not recorded](docs/media/gif/reveal.gif)
 
 ![Spain's insect list as of 2000, revealed: 4 of the top 20 were first recorded within ten years, against 3 for each simple rule; the Asian tiger mosquito is marked Arrived 2004 and its panel says why it was on the list](docs/media/watch-reveal.png)
 
@@ -344,6 +351,8 @@ relate serve --mcp stdio --database data/capsules/2000.rl --read-only
 
 The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened. Its 13 tools are defined once, in [`registry.ts`](apps/web/src/agent/registry.ts) (reads in [`tools.ts`](apps/web/src/agent/tools.ts), actions in [`actions.ts`](apps/web/src/agent/actions.ts)), and used by the built-in planner, by Claude on the site and by the MCP server, so the three can't drift apart ([D29](docs/DECISIONS.md)).
 
+![Ask STOWAWAY with the built-in planner, no key: asked why the Asian tiger mosquito is on Spain's list in 2000, it runs four lookups one after another (find_species, run_cypher, watch_list, route_evidence) and then answers that it is number 1 of the insects, recorded in 23 places, 5 of them with a route into Spain](docs/media/gif/agent.gif)
+
 | Tool | Kind | What it does | Relate queries |
 | --- | --- | --- | --- |
 | `find_place`, `find_species` | read | Find a place or species by name | full-text indexes |
@@ -508,6 +517,22 @@ These were defined after the test, so they are exploratory ([`results/ROBUSTNESS
 
 </details>
 
+### What earns the result, and what it would have caught
+
+Exploratory and post-hoc, defined after the registered test; it changes nothing in it. [`stowaway ablate`](results/ABLATION.md) re-runs the same test (30 places, top 100, hits per 100 picks) with one ingredient of the route model removed at a time (7 seconds):
+
+| Removed | 1990 | 2000 |
+| --- | ---: | ---: |
+| Nothing (the registered model) | 8.17 | 5.53 |
+| All routes (this is the size rule) | 3.47 | 2.07 |
+| Which place a route comes from (shuffled) | 3.96 | 2.67 |
+| Combining routes (strongest single route only) | 6.83 | 5.00 |
+| Species group (one set of routes) | 7.00 | 5.17 |
+| Recency weighting | 7.40 | 4.73 |
+| Smoothing by record counts | 7.73 | 4.63 |
+
+Taking out the routes, or pointing them from the wrong places, costs more than half the hits; the smaller parts each cost a little. [`stowaway impact`](results/IMPACT.md) counts what the same lists would have caught: 411 place-and-species pairs (245 in 1990, 166 in 2000), 288 distinct species, such as the sycamore lace bug, first on Portugal's 1990 list and first recorded there in 1994 ([`results/impact.json`](results/impact.json) has every one).
+
 ### Sealed forecasts
 
 [`results/forecasts-2023.json`](results/forecasts-2023.json) holds today's top 20 for every place and group, 1,068 lists (18,319 picks), for 2024 to 2033. It was committed with its SHA-256, `33a574379721a06901f0b9bc5dfe32481f6d01ff0125e742bfe77a04a259acc5`, and carries no timestamps, so the same store always produces the same bytes. It can't be graded before the mid-2030s; the point is that nobody, including us, can change it before then. [How to check and grade it](results/FORECASTS.md).
@@ -519,10 +544,22 @@ An exploratory check, defined after the registered test, against the lists agenc
 
 | Official list | STOWAWAY (graph) | Neighbour rule | Size rule |
 | --- | --- | --- | --- |
-| **EU Union list, named ahead of the listing**: of the 100 species the EU listed from 2016 on, how many the top 20 made from records up to 2000 named for at least one member state | 13 | **19** | 5 |
 | **EPPO A1, A2 and Alert lists, today**: place-and-pest pairs on today's sealed lists for EPPO's member countries | **402** | 297 | 304 |
+| **EU Union list, named ahead of the listing**: of the 100 species the EU listed from 2016 on, how many the top 20 made from records up to 2000 named for at least one member state | 13 | **19** | 5 |
 
-On the EU list the simple "already in your neighbours" rule does better; on EPPO's plant-pest lists the graph does better than both rules, and the three methods often name different species. All three are far above chance. The method, every match and miss, and the caveats (official lists cover some groups and regions only; a first record is a detection, not an arrival) are in [`results/VALIDATION.md`](results/VALIDATION.md); `stowaway validate` re-runs it from the committed files in under a minute.
+On EPPO's plant-pest lists the graph does better than both rules; on the EU list the simple "already in your neighbours" rule does better. They also name different species: 7 of the EU-listed species were named only by the graph (among them the little fire ant, *Wasmannia auropunctata*, and the water lettuce, *Pistia stratiotes*), and 12 only by the neighbour rule, so an agency would do best to read both. All three are far above chance. The method, every match and miss, and the caveats (official lists cover some groups and regions only; a first record is a detection, not an arrival) are in [`results/VALIDATION.md`](results/VALIDATION.md); `stowaway validate` re-runs it from the committed files in under a minute.
+
+### An agent with the graph's tools, and without them
+
+Exploratory, run once on 9 December 2026. Claude Sonnet 5.5 answered 24 questions an officer might ask, with gold answers computed from the graph and graded automatically, three ways, with the same prompt ([`results/AGENT-EVAL.md`](results/AGENT-EVAL.md); `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` re-runs it on your own key, about $1.50):
+
+| Claude with | Passed | Forecast questions (9) | Connected records (7) | Single records (8) | Cost | Median time |
+| --- | --- | --- | --- | --- | --- | --- |
+| **STOWAWAY's 13 graph tools** | **24/24** | 9/9 | 7/7 | 8/8 | $0.24 | 5.4 s |
+| The same records as flat tables, one filter tool | 15/24 | 0/9 | 7/7 | 8/8 | $0.95 | 9.9 s |
+| No tools | 3/24 | 0/9 | 0/7 | 3/8 | $0.18 | 5.9 s |
+
+Read it fairly: on lookups, flat tables get there too, at four times the cost and twice the time. The forecast questions (watch lists, where a species goes next, a what-if) need the learned routes, which only the graph has; their gold answers are STOWAWAY's own ranking, so they show an agent can use the routes, not that the routes are right. Whether they are right is the registered test above. The questions and grading are ours, and it ran once.
 
 ### Read with care
 

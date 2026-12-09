@@ -116,8 +116,10 @@ These are the numbers the README, the Devpost text and the site's start page sta
 | SHA-256 of the store the forecast was sealed against | `1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d` | `data/stowaway.rl` itself; `data/BUILD.json` `sha256` | `stowaway verify`, or `sha256sum data/stowaway.rl` |
 | Sealed lists and picks, for 2024 to 2033 | 1,068 lists, 18,319 picks | `results/forecasts-2023.json` `lists` | `pytest pipeline/tests/test_forecasts.py` (a sample), `stowaway forecasts` (all, about 10 minutes) |
 | Checks in `stowaway verify` | 16 | `pipeline/stowaway/verify.py` | `stowaway verify` (its last line) |
-| Pipeline tests | 66 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
+| Pipeline tests | 78 | `pipeline/tests/` | `pytest pipeline/tests --collect-only -q` |
 <!-- facts:end -->
+
+**An agent with the graph, and without it** (exploratory, run once): Claude Sonnet 5.5 answered 24 officer questions with STOWAWAY's 13 graph tools (24/24), with the same records as flat tables (15/24, at four times the cost) and with no tools (3/24). `results/AGENT-EVAL.md` has every answer and its cost; `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` re-runs it on your own key.
 
 <!-- validation headline -->
 **Checked against official watch lists** (exploratory, after the registered test): from records up to 2000, STOWAWAY's top 20 named 13 of the 100 species the EU put on its Union list from 2016 on, against 19 for the neighbour rule and 5 for the size rule; on EPPO's A1, A2 and Alert lists its sealed lists hold 402 place-and-pest pairs, against 297 and 304. Mixed, and stated as it is. `results/VALIDATION.md` has every match and miss; `stowaway validate` re-runs it in under a minute.

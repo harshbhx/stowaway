@@ -1,6 +1,6 @@
 // On a phone: nothing scrolls sideways, the menu opens, and the pages stay accessible.
 import { expect, test } from "@playwright/test";
-import { expectAccessible, ready } from "./helpers";
+import { closeFirstRoute, expectAccessible, ready } from "./helpers";
 
 // each page with something that shows only once its content is in, so the check sees the full page
 const PAGES: [string, string][] = [
@@ -59,5 +59,14 @@ test("the app's menu opens and leads to the map", async ({ page }) => {
   await page.getByRole("link", { name: "Map of routes" }).first().click();
   await expect(page).toHaveURL(/\/map/);
   await page.waitForSelector(".route-list li", { timeout: 150_000 });
+  await expectAccessible(page);
+});
+
+test("the close-route what-if fits at 412 px and is accessible", async ({ page }) => {
+  await closeFirstRoute(page);
+  const width = page.viewportSize()!.width;
+  expect(width).toBe(412);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.waitForTimeout(1200);
   await expectAccessible(page);
 });

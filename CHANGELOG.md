@@ -2,6 +2,7 @@
 
 ## Unreleased (v4)
 
+- **"What if this route closed?" on the map of routes**: pick a route into a place and Relate ranks the place's list, sets that route to zero, ranks it again and puts it back, in one statement (`queries/close_route.cypher`); the page shows the top 10 before and after, who drops out and who moves up, and that the graph is unchanged.
 - **The start page tells one story** (DESIGN.md 5.1).
   - The fold centres the question over the globe, which rises from the foot of the screen and draws the live routes into your country, with one action: your place and its list.
   - "Could it have seen the tiger mosquito coming?": Spain's insect list from the sealed 2000 capsule stays on screen while four short passages scroll past. The graph knows nothing after 2000; it puts the Asian tiger mosquito first; Spain recorded it in 2004; 2 of the top 5 arrived by 2010, and the 3 misses stay on the board.
@@ -10,7 +11,7 @@
 - **The pulse, and Claude's answers cached** (D54). A second Worker route, `/api/pulse`, keeps a few anonymous counts for the week in Cloudflare KV: lists opened (only the place id, at most once a day per place, and nothing under Global Privacy Control or Do Not Track), the places opened most, and questions Claude answered. On the site's key, `/api/claude` keeps each answer for 7 days, so a repeated question is answered at once without spending the key. The privacy wording on the site, in the docs and in SECURITY.md says exactly this.
 - **For judges**: a judge-first README (the graph against no graph on the first screen, the fix landed in Relate, a 60-second tour), and [`JUDGE.md`](JUDGE.md): the tour, the verify commands with their real output, and every headline number with the file that holds it and the command that reproduces it.
 - **Numbers that can't go stale**: `python -m stowaway.facts` writes `results/facts.json` from the committed results, and a test fails if README.md or JUDGE.md states any of them differently. A new CI job does what a judge would do from a fresh clone on Linux, macOS and Windows (install, `stowaway verify`, compare with JUDGE.md, build the site).
-- **An agent A/B test** (`apps/web/src/eval/`, `scripts/agent-eval.mts`): 24 officer questions with gold answers computed from the graph, answered by Claude with the 13 graph tools, with the same records as flat tables, and with no tools, graded automatically. A dry run and 44 tests check the harness; the real run needs an Anthropic key.
+- **An agent A/B test** (`apps/web/src/eval/`, `scripts/agent-eval.mts`): 24 officer questions with gold answers computed from the graph, answered by Claude with the 13 graph tools, with the same records as flat tables, and with no tools, graded automatically. A dry run and 44 tests check the harness. First run (9 Dec, Claude Sonnet 5.5): graph tools 24/24, flat tables 15/24 at four times the cost, no tools 3/24 ([results/AGENT-EVAL.md](results/AGENT-EVAL.md)).
 - Fixed: the store has 26,596 nodes (the architecture drawing said 26,588); `stowaway verify` takes about a minute (it said 30 seconds); the site needs Node 22.18 or later to build.
 
 - **A first visit that opens smoothly** (D53).

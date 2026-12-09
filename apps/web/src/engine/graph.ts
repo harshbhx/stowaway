@@ -11,6 +11,7 @@ import speciesPath from "@queries/species_path.cypher?raw";
 import spreadsLike from "@queries/spreads_like.cypher?raw";
 import nearBorder from "@queries/near_border.cypher?raw";
 import whatif from "@queries/whatif.cypher?raw";
+import closeRoute from "@queries/close_route.cypher?raw";
 import capsuleInfo from "@queries/capsule_info.cypher?raw";
 import seenIn from "@queries/seen_in.cypher?raw";
 import whereNext from "@queries/where_next.cypher?raw";
@@ -32,6 +33,7 @@ export const QUERIES: Record<QueryName, string> = {
   spreads_like: spreadsLike,
   near_border: nearBorder,
   whatif,
+  close_route: closeRoute,
   capsule_info: capsuleInfo,
   seen_in: seenIn,
   where_next: whereNext,

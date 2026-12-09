@@ -20,7 +20,7 @@ Run it with `pytest pipeline/tests/test_oracle.py`. The stores are opened read-o
 
 Seven guards of the model, each broken in a temporary copy of the repository (the committed files are never touched), then the tests run against the broken copy. "Existing tests" are the store and model tests that were there before the oracle; "Oracle tests" are `test_oracle.py`. A breakage that nothing catches would be a finding, not a pass.
 
-<!-- sabotage:start -->
+{/* sabotage:start */}
 
 | # | Broken on purpose | What the guard protects | Existing tests | Oracle tests |
 | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Seven guards of the model, each broken in a temporary copy of the repository (th
 | 6 | Remove the spread tie-break (`queries/watchlist.cypher`) | Where no route separates two species, the more widespread one ranks first. | 1 fail: verify reproduces the registered result | 10 fail: the full store gives the same list as the sealed capsule; watch list oracle agrees with the cypher |
 | 7 | Remove the sub-region test from the native flag (`queries/watchlist.cypher`) | A widespread, old species never recorded anywhere in the place's sub-region is probably native there, so it is flagged and ranked last. | 1 fail: verify reproduces the registered result | 10 fail: the full store gives the same list as the sealed capsule; watch list oracle agrees with the cypher |
 
-<!-- sabotage:end -->
+{/* sabotage:end */}
 
 **A finding.** Breakages 2 and 3 were not caught by any test that existed before the oracle: nothing re-ran the route-learning Cypher (the tests only read its stored output), and the watch list was only ever run on sealed capsules, which hold no later records to leak. Two tests were added for them: one runs `queries/learn/` again from nothing but the raw records, every one up to 2023 included, and compares the routes with the stored ones; the other runs the watch list on the full store, where later records exist.
 

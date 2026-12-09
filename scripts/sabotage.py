@@ -33,7 +33,7 @@ EXISTING = ["pipeline/tests/test_pipeline.py", "pipeline/tests/test_learn_parity
             "pipeline/tests/test_route_chains.py", "pipeline/tests/test_verify.py"]
 ORACLE = ["pipeline/tests/test_oracle.py"]
 DOC = ROOT / "apps/docs/content/docs/sabotage.mdx"
-START, END = "<!-- sabotage:start -->", "<!-- sabotage:end -->"
+START, END = "{/* sabotage:start */}", "{/* sabotage:end */}"   # MDX comments: the docs are MDX, where <!-- --> does not parse
 
 # Which oracle tests to run against a breakage (the others cannot see it; this only saves time)
 WATCH = "watch_list or full_store or tiger"

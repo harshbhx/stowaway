@@ -1,61 +1,45 @@
 ---
-title: Introduction
-description: Which foreign species could turn up in your country next? A Relate graph of 79,621 first records that grades its own warnings.
+title: Overview
+description: Which foreign species could turn up in your country next? A Relate graph of 79,621 first records that ranks what is coming, shows the routes behind each name, and grades its own past warnings.
 ---
 
-STOWAWAY ranks the foreign species most likely to be recorded in a country next, shows the routes that put each one on the list, and checks its own past lists against what really arrived.
+## The graph
 
-<Pip mood="idle" crate caption="Pip, the site's guide, explains every page of the app in plain words. Here is the whole idea in one minute." />
+The question is a path: *which species already sit in places with strong routes into yours, and are not recorded in yours yet?* A table of where each species lives answers one hop of it. The answer needs the hop through the places, and a year on every edge, so that a list made "as of 2000" sees nothing after 2000. That is what Relate holds and walks.
 
-**In one minute.** Plants, insects, fish and fungi cross borders with trade and travel. Each time one is found somewhere new, someone writes down the year: a first record. STOWAWAY reads 79,621 of them and finds routes, places whose species keep turning up in another place a few years later. For your country it lists the species already living at the start of strong routes in, but not yet recorded in yours. Tested on the past, about 6 in every 100 species it named were recorded within ten years, against about 2 for a simple rule. Most names still miss, and the site shows them.
+<GraphModel />
 
-Judging this? [For judges](/docs/judges) is the one-page way in: a 60-second tour, one command that re-runs the registered test, and every headline number with its file. These docs go in three layers. For using it, read the [user guide](/docs/guide) and [Words we use](/docs/words). For how it fits together, see [Architecture](/docs/architecture). For the full method, read [How the model works](/docs/model), [Results](/docs/results) and [Robustness](/docs/robustness).
+## How it works, in one minute
 
-It is built on [Relate](https://relatedb.ai), Neo4j's embedded graph database. The whole model is Cypher: Relate learns the routes and ranks the species. The graph is one file, `data/stowaway.rl`, and the website rebuilds the same graph inside your browser tab with Relate's WebAssembly build. The site's only server code is two small routes: one lets Claude answer on the site's key, the other keeps anonymous weekly counts of the lists opened; every query runs in your tab.
+1. **Records.** Plants, insects, fish and fungi cross borders with trade and travel. Each time one is found in a new place, someone writes down the year: a first record. STOWAWAY loads 79,621 of them, for 26,303 species in 267 places, into one Relate file ([Data](/docs/data)).
+2. **Routes.** Relate learns, in Cypher, how often species that were in one place turned up in another over the ten years before: a route, with a strength ([How the model works](/docs/model)).
+3. **A list, with its reasons.** For your place, it ranks the species already at the start of strong routes in, and shows each route beside the name ([User guide](/docs/guide)).
+4. **A grade.** Cut the graph at the end of 1990 or 2000, make the lists, then open the next ten years and count what arrived, next to two simple rules and chance ([Results](/docs/results)).
 
-<Yard items={[["79,621", "first records in 267 places", "cobalt"], ["8.17", "hits per 100 picks, 1990", "signal"], ["2.7x", "the size rule's hits, 2000", "mustard"], ["75 of 75", "other settings still pass", "kelp"]]} />
+The website runs the same graph in your browser tab with Relate's WebAssembly build, so every query runs on your machine. Its only server code is two small routes: one lets Claude answer on the site's key, the other keeps anonymous weekly counts of the lists opened ([Privacy and the server routes](/docs/privacy)).
 
-<Cards>
-  <Card title="For judges" href="/docs/judges" description="A 60-second tour, the check you can run from a fresh clone, every headline number with its file and command, and where each criterion is answered." />
-  <Card title="User guide" href="/docs/guide" description="How to use it with no technical background: your place, the overview, the map, Reveal, the agent and the shortlist." />
-  <Card title="Words we use" href="/docs/words" description="Every word a newcomer may not know, in plain language: the same list the site's (i) tips show." />
-  <Card title="Architecture" href="/docs/architecture" description="How it fits together, with diagrams: the pipeline, the graph, Relate in your browser, the agent and the MCP server." />
-  <Card title="Quickstart" href="/docs/quickstart" description="Three ways to run it: the live site, the CLI on the committed file, or an agent over MCP." />
-  <Card title="How the model works" href="/docs/model" description="Routes between places, learned from the ten years before, and the score that combines them." />
-  <Card title="How it uses Relate" href="/docs/relate" description="Mode, graph model and every Relate feature in use, with the query that uses it." />
-  <Card title="Results" href="/docs/results" description="The pre-registered back-test: PASS in 1990 and 2000, with the misses shown." />
-  <Card title="Robustness" href="/docs/robustness" description="We tried to break it: 75 other settings, shuffled routes, more places, and where it fails." />
-  <Card title="What earns the result" href="/docs/ablation" description="Which part of the model carries the result, and how many real arrivals the test's lists pointed at." />
-  <Card title="The agent A/B test" href="/docs/agent-test" description="24 officer questions answered with the graph tools, with flat tables and with no tools." />
-  <Card title="Official watch lists" href="/docs/official-lists" description="Checked against EPPO's and the EU's lists: a mixed result, stated as it is." />
-  <Card title="Privacy and the server routes" href="/docs/privacy" description="The two server routes, what each sends and keeps, and the one KV namespace." />
-  <Card title="Sealed forecasts" href="/docs/forecasts" description="What it expects for 2024 to 2033, committed with a hash so nobody can adjust it later." />
-</Cards>
+## What an invasion scientist said
 
-## The problem
+Prof. Cang Hui of Stellenbosch University looked at South Africa's list and wrote, quoted with his permission:
 
-Plant-protection officers, port inspectors and farm advisers have to choose, every season, which few species to watch for. The global cost of invasive species exceeded $423 billion in 2019 ([IPBES, 2023](https://www.ipbes.net/ias)). A useful watch list is short, ranked and explained.
+<Quote by="Prof. Cang Hui" role="Stellenbosch University">
+  <p>“STOWAWAY looks a very interesting tool.”</p>
+  <p>“It’s nearly impossible to validate the prediction as you will need many years to have confirmed new arrivals.”</p>
+</Quote>
 
-## The idea in one sentence
-
-If species that were in place A kept turning up in place B over the last ten years, then a species in A now is a candidate for B.
-
-That is a three-step, time-ordered path: **species → places it is already in → routes into your place**. A flat table of "where is this species" can't answer it; a graph can.
-
-## What the numbers say
-
-The graph is cut at the end of 1990 and of 2000 with nothing after it, then scored on the following ten years. Of every 100 species at the top of a watch list:
-
-| As of | Route graph | Size rule | Neighbour rule | Chance |
-| --- | --- | --- | --- | --- |
-| 1990 | **8.17** | 3.47 | 3.93 | 0.44 |
-| 2000 | **5.53** | 2.07 | 2.83 | 0.34 |
-
-That passes the test written down before it ran: at least 1.5 times the size rule and 1.25 times the neighbour rule in both years. It also passes at 75 other settings, and routes pointed from random places fall to the level of the simple rules ([Robustness](/docs/robustness)). Most picks still miss; see [Results](/docs/results) and [Limits](/docs/limits).
+That second point is why STOWAWAY grades itself on the past, from [sealed capsules](/docs/capsules) that hold nothing after their year, and why today's lists are [sealed with a hash](/docs/forecasts), to be graded in the 2030s.
 
 ## Who it is for
 
-- **Biosecurity and plant-protection officers** choosing surveillance targets.
-- **Farm advisers and extension workers** who need "what's one step away" in plain words.
-- **Students and researchers** who want an open graph, open queries and an honest back-test.
-- **AI agents** that need grounded, path-backed answers instead of guesses ([Agents](/docs/agents)).
+| Who | What they get |
+| --- | --- |
+| Biosecurity and plant-protection officers | A ranked shortlist for their country, with the routes behind every name, as CSV or a one-page printed briefing |
+| Farm advisers and extension staff | What is one step away, in plain words, with everyday names first |
+| Students and researchers | An open graph, every query, and a back-test they can re-run |
+| AI agents | Grounded answers from a sealed graph over MCP, unable to peek at the future ([Agents](/docs/agents)) |
+
+Invasive species cost the world more than $423 billion in 2019 ([IPBES, 2023](https://www.ipbes.net/ias)), and the cheapest place to stop one is before it settles. A useful watch list is short, ranked and explained.
+
+## Every page
+
+<DocsMap />

@@ -7,6 +7,7 @@ import { Yard } from './port';
 import { Diagram } from './diagrams';
 import { Pip } from './pip';
 import { Table } from './table';
+import { DocsMap, GraphModel, ProofChart, Quote } from './home';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -21,6 +22,10 @@ export function getMDXComponents(components?: MDXComponents) {
     Yard,
     Diagram,
     Pip,
+    GraphModel,
+    ProofChart,
+    Quote,
+    DocsMap,
     ...components,
   } satisfies MDXComponents;
 }

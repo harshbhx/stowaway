@@ -1,4 +1,4 @@
-"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | beyond | forecasts | export | all | gbif | gbif-accepted | score-live | gaps | spotcheck"""
+"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | beyond | forecasts | export | all | gbif | gbif-accepted | griis | score-live | gaps | spotcheck"""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "beyond", "forecasts", "export", "all", "gbif", "gbif-accepted", "score-live", "gaps", "spotcheck"])
+    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "beyond", "forecasts", "export", "all", "gbif", "gbif-accepted", "griis", "score-live", "gaps", "spotcheck"])
     ap.add_argument("--fetch", action="store_true", help="validate: download the official lists again into data/external/ first")
     ap.add_argument("--json", action="store_true", help="verify: print the results as one JSON object instead of the report")
     a = ap.parse_args()
@@ -31,6 +31,10 @@ def main() -> None:
     if a.step == "gbif-accepted":   # correction layer for synonym GBIF keys: store and raw data untouched, resumable from data/raw/gbif-accepted
         from .gbif_accepted import run as gbif_accepted
         gbif_accepted()
+        return
+    if a.step == "griis":   # GRIIS country checklists on GBIF as a second "already present" check: store untouched, resumable from data/raw/griis
+        from .griis import run as griis
+        griis()
         return
     from . import data
     t0 = time.time()

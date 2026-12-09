@@ -43,7 +43,8 @@ const STOP = new Set(
    species invasive invasives foreign alien aliens pest pests threat threats risk risks new expect expected look looking out place places
    country countries insect insects plant plants other animals animal right correct accurate good check checked graded grade hit hits happen
    happened end records recorded record first about please s on so than then also any all just only much many be
-   have has had watched watching wait waiting monitor monitoring prepare ready concern concerned worried worry likely chance chances odds'`.split(/\s+/),
+   have has had watched watching wait waiting monitor monitoring prepare ready concern concerned worried worry likely chance chances
+   route routes bring brings odds'`.split(/\s+/),
 );
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

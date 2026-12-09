@@ -48,6 +48,8 @@ describe("reading a question", () => {
     expect(parse("Where will the brown marmorated stink bug turn up next?", places)).toMatchObject({ kind: "species" });
     expect(parse("hello", places)).toMatchObject({ kind: "species" });
     expect(parse("?", places)).toMatchObject({ kind: "unknown" });
+    // "us" is the asker, not a species ("US" in capitals is the United States)
+    expect(parse("Which insects could reach us?", places)).toMatchObject({ kind: "unknown" });
   });
   it("searches names as plain words", () => {
     expect(plainWords('tiger (mosquito) "AND" -x')).toBe("tiger mosquito AND x");

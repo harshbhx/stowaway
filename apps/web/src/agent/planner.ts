@@ -36,7 +36,7 @@ const ALIASES: [string, string][] = [
 
 const STOP = new Set(
   `a an the and or of in on at to for from into by with as is are was were be been being will would should could can may might do does did
-   what which who whom why how where when whose this that these those it its it's i me my we our you your they them their there here
+   what which who whom why how where when whose this that these those it its it's i me my we us our you your they them their there here
    show tell give list lists watchlist watch next season seasons year years today now currently current present soon coming come arrive arrives
    arriving arrival arrivals turn turns up spread spreads spreading go goes going reach reaches reached get gets likely most top ten five 5 10 20
    species invasive invasives foreign alien aliens pest pests threat threats risk risks new expect expected look looking out place places

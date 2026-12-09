@@ -5,6 +5,7 @@
 // none of it: only the top line, and only if the opening takes long enough to notice.
 import { useEffect, useRef, useState } from "react";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Text } from "@astryxdesign/core/Text";
 import { building, engine, useEngine, useEngineStatus } from "../../engine/client";
 import type { Stage } from "../../engine/types";
@@ -141,9 +142,12 @@ export function EngineDot() {
 }
 
 /** A hairline along the top of the page while the graph opens: no words, no layout, gone when it is ready.
- *  It waits a moment before it shows, so a quick reopen from browser storage never flashes it. */
+ *  It waits a moment before it shows, so a quick reopen from browser storage never flashes it. On a phone, where
+ *  the graph card is in the closed menu, it is the graph's status: it sits under the top bar, shows at once on a
+ *  first visit, and says what it is to screen readers. */
 export function ProgressLine() {
   const { info, stage, error } = useEngine();
+  const narrow = useMediaQuery("(max-width: 1100px)");
   // after the graph is ready, a page can still be loading a year's routes into it: the line shows that too
   const busy = !info || stage.stage === "routes";
   const [gone, setGone] = useState(!busy);
@@ -154,10 +158,14 @@ export function ProgressLine() {
     return () => clearTimeout(t);
   }, [busy]);
   if (gone || error) return null;
+  const first = !info && !isReopen(stage);
   return (
-    <div className={`graph-line${busy ? "" : " is-done"}${info && busy ? " is-sweep" : ""}`} aria-hidden="true">
-      <i style={{ transform: `scaleX(${v / 100})` }} />
-    </div>
+    <>
+      <div className={`graph-line${busy ? "" : " is-done"}${info && busy ? " is-sweep" : ""}${first ? " is-first" : ""}`} aria-hidden="true">
+        <i style={{ transform: `scaleX(${v / 100})` }} />
+      </div>
+      {narrow && !info && <span className="visually-hidden" role="status">{first ? `${stageTitle(stage.stage, stage.label)}, first visit only` : "Opening the graph your browser keeps"}</span>}
+    </>
   );
 }
 

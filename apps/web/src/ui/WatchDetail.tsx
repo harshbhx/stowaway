@@ -10,7 +10,6 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useAnswer } from "../engine/client";
@@ -22,6 +21,7 @@ import { GroupToken } from "./app/SpeciesList";
 import { CountryMap } from "./CountryMap";
 import { ShortlistButton } from "./ShortlistButton";
 import { Tip } from "./Term";
+import { Pending } from "./kit";
 
 type Stop = { id: number; name: string; year: number };
 type Similar = { id: number; name: string; similarity: number; goneWhereThisHasNot: string[] };
@@ -119,7 +119,7 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
       </Collapsible>
 
       <Collapsible trigger={<Heading level={4} accessibilityLevel={3}>Its journey so far</Heading>}>
-        {!path ? <Skeleton height={40} /> : (
+        {!path ? <Pending height={40} /> : (
           <VStack gap={2}>
             <MetadataList label={{ width: 56 }}>
               {years.slice(0, shown).map((y) => (
@@ -159,7 +159,7 @@ export function WatchDetail({ row, rank, places, place, year, group }: { row: Wa
         <VStack gap={2}>
           {year !== 2023 ? (
             <Text type="body">Shown for Today only: spread patterns use every record up to 2023, which would give away what happened after {year}.</Text>
-          ) : !similar ? <Skeleton height={60} /> : similar.length === 0 ? <Text type="body">No close matches.</Text> : (
+          ) : !similar ? <Pending height={60} /> : similar.length === 0 ? <Text type="body">No close matches.</Text> : (
             <MetadataList>
               {similar.slice(0, 5).map((s) => (
                 <MetadataListItem key={s.id} label={s.similarity.toFixed(2)}>

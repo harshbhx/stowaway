@@ -315,7 +315,14 @@ export function Watch() {
               <SegmentedControlItem value="graph" label="Graph" />
             </SegmentedControl>
           }
-          endContent={<Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : !rows ? "Ranking the list" : `${ranked.length} species`}</Text>}
+          endContent={
+            a.stale ? (
+              // the list below is the last one, kept on screen while the new one is ranked
+              <span className="updating" role="status"><Spinner size="sm" aria-hidden /><Text type="supporting" color="secondary">Updating the list</Text></span>
+            ) : (
+              <Text type="supporting" color="secondary">{view === "graph" ? "The Relate graph behind the top of this list" : !rows ? "Ranking the list" : `${ranked.length} species`}</Text>
+            )
+          }
         />
 
         {view === "graph" && rows ? (

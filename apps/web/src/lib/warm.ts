@@ -99,8 +99,10 @@ export function warmAround(place: number | null) {
   later("species", () => speciesView.get({ taxon: TIGER_MOSQUITO, year: 2000 }), heavy);
   for (const y of [1990, 2010, 1980]) later(`routes ${y}`, () => engine.routes(y, { quiet: true }), heavy);
   if (place != null) {
-    // then this place's lists in the other years, and its map in 2000
+    // then this place's map in 2000
     later(`map ${place} 2000`, () => mapView.get({ place, year: 2000 }), heavy);
+    // this place's list of today by group, then its lists in the other years
+    for (const g of ["insects", "plants", "other"]) later(`list ${place} ${TODAY} ${g}`, () => fetchList({ place, year: TODAY, group: g }), heavy);
     for (const y of [1990, 2010, 1980]) later(`list ${place} ${y}`, () => fetchList({ place, year: y, group: null }), heavy);
   }
 }

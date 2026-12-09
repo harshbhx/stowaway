@@ -19,18 +19,20 @@ export interface Overview {
   near: number;
 }
 
+/** Today's routes into a place and what is close by: quick to ask, so a first visit shows them before the list. */
+export const overviewDetails = keep("overview-details", async (place: number) => {
+  await engine.routes(TODAY);
+  const [r, n] = await Promise.all([
+    engine.query<RouteIn>("routes_into", { place, asOf: TODAY, limit: 200 }),
+    engine.query<{ id: number }>("near_border", { place, asOf: TODAY, km: 800, limit: 2000 }),
+  ]);
+  return { place, routes: r.rows, near: n.rows.length };
+});
+
 /** The overview's first screen: the list, the routes into the place and what is close by, as one answer. */
 export const overview = keep("overview", async (place: number): Promise<Overview> => {
-  const [list, [r, n]] = await Promise.all([
-    fetchList({ place, year: TODAY, group: null }),
-    engine.routes(TODAY).then(() =>
-      Promise.all([
-        engine.query<RouteIn>("routes_into", { place, asOf: TODAY, limit: 200 }),
-        engine.query<{ id: number }>("near_border", { place, asOf: TODAY, km: 800, limit: 2000 }),
-      ]),
-    ),
-  ]);
-  return { place, list, routes: r.rows, near: n.rows.length };
+  const [list, d] = await Promise.all([fetchList({ place, year: TODAY, group: null }), overviewDetails.get(place)]);
+  return { place, list, routes: d.routes, near: d.near };
 });
 
 export type Track = { place: number; hits: number; of: number } | { place: number; none: true };

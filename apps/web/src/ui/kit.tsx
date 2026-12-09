@@ -144,6 +144,23 @@ const STEPS: [string[], string][] = [
 
 /** The first visit: Relate builds the graph in this tab. Each step ticks off as it finishes and the bar glides,
  *  so the wait reads as progress. A reopen from browser storage shows just the bar. */
+/** A part of a page that has content around it but isn't in yet: it keeps the exact space of what comes, still
+ *  and quiet (no shimmer), so the page doesn't look like it is loading again. Placeholders that shimmer are for a
+ *  page's very first frame only. */
+export function Pending({ height, width = "100%" }: { height: number; width?: number | string }) {
+  return <span className="pending" aria-hidden="true" style={{ height, width }} />;
+}
+
+/** Several pending rows, for a list that isn't in yet. */
+export function PendingRows({ rows, height, note }: { rows: number; height: number; note?: string }) {
+  return (
+    <div className="pending-rows">
+      {note && <Text type="supporting" color="secondary">{note}</Text>}
+      {Array.from({ length: rows }, (_, i) => <Pending key={i} height={height} />)}
+    </div>
+  );
+}
+
 export function Loader({ title = "Getting the records ready" }: { title?: string }) {
   const { stage, error } = useEngine();
   const first = isFirstVisit(stage);

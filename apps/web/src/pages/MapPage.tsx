@@ -17,7 +17,6 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -33,7 +32,7 @@ import { CloseRoute } from "../ui/app/CloseRoute";
 import { GroupToken } from "../ui/app/SpeciesList";
 import { CountryMap } from "../ui/CountryMap";
 import { GroupControl, YearControl } from "../ui/controls";
-import { A } from "../ui/kit";
+import { A, Pending, PendingRows } from "../ui/kit";
 import { in100 } from "../ui/PerHundred";
 import { Guide } from "../ui/pip/Guide";
 import { Term, Tip } from "../ui/Term";
@@ -171,7 +170,7 @@ export function MapPage() {
           </SegmentedControl>
         </HStack>
         {!routes || (bySource && !sources) ? (
-          <VStack gap={2}>{Array.from({ length: 7 }, (_, i) => <Skeleton key={i} height={30} index={i} />)}</VStack>
+          <PendingRows rows={7} height={30} note={info ? `Learning the routes into ${name}` : "The routes appear here once the graph in this tab is open."} />
         ) : listed.length === 0 ? (
           <EmptyState title="No routes" description={`No routes into ${name} for this year and group.`} isCompact />
         ) : (
@@ -248,7 +247,7 @@ export function MapPage() {
             <VStack gap={3}>
               <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Already within 800 km</Heading><Tip k="nearby" /></HStack>
               {!near ? (
-                <VStack gap={2}>{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} height={26} index={i} />)}</VStack>
+                <PendingRows rows={5} height={26} />
               ) : near.rows.length === 0 ? (
                 <Text type="body" color="secondary">Nothing recorded within 800 km that isn't already here.</Text>
               ) : (
@@ -262,7 +261,7 @@ export function MapPage() {
             <VStack gap={3}>
               <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Stepping-stone places, {learnFrom} to {learnTo}</Heading><Tip k="hub" /></HStack>
               <Text type="supporting" color="secondary">The places the world's new species most often came through on their way somewhere else. A description of the past, not a warning: the early-warning effect held for 2000 but not for 1990 (<A href={`${REPO}/blob/main/results/HUBS.md`}>the check</A>).</Text>
-              {!hubs ? <Skeleton height={120} /> : (
+              {!hubs ? <Pending height={120} /> : (
                 <List hasDividers>
                   {hubs.rows.slice(0, 8).map((h, i) => (
                     <ListItem

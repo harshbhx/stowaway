@@ -391,7 +391,7 @@ def _render_continents(r: dict) -> list[str]:
     nb = r["beyond"]["k"]["100"]["pooled"]["neighbourAll"]["per100"]
     L = ["", "## C. Routes within and between continents", "",
          "**Exploratory and post-hoc, like the rest of this file.** Prompted by Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig "
-         "University Giessen; author of FirstRecords), who said the routes between continents look off and that predicting them probably needs "
+         "University Giessen; co-author of FirstRecords), who said that predicting routes between continents likely needs "
          "more information than first records only, and that the approach can only be judged against held-out data. This is that check.", "",
          "**Method.** The registered back-test, unchanged: the same graph top 100 for each of the 30 places and both test years, graded the same way. "
          "Each pick is split by its strongest route: the source region contributing most to the pick's score (the source's weight times the route's "

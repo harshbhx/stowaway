@@ -149,7 +149,7 @@ Records from the last decade are few (the registered test already treats post-20
 
 ## C. Routes within and between continents
 
-**Exploratory and post-hoc, like the rest of this file.** Prompted by Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen; author of FirstRecords), who said the routes between continents look off and that predicting them probably needs more information than first records only, and that the approach can only be judged against held-out data. This is that check.
+**Exploratory and post-hoc, like the rest of this file.** Prompted by Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen; co-author of FirstRecords), who said that predicting routes between continents likely needs more information than first records only, and that the approach can only be judged against held-out data. This is that check.
 
 **Method.** The registered back-test, unchanged: the same graph top 100 for each of the 30 places and both test years, graded the same way. Each pick is split by its strongest route: the source region contributing most to the pick's score (the source's weight times the route's learned chance, as the score adds them up). *Same continent* means that source is on the place's continent. The same picks are also split by the great-circle distance from the source to the place, and by whether most of the score comes from same-continent sources. Cells are *hits per 100 picks (hits/picks)*. The parts add back up to the registered result, and the run stops if they do not.
 

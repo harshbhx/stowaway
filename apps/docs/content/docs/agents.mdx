@@ -7,8 +7,8 @@ STOWAWAY's theme is the hackathon's: an agent is only as reliable as the connect
 
 | Way in | Needs | What it gets |
 | --- | --- | --- |
-| [Ask STOWAWAY](/ask) on the site | Nothing: Claude runs on the site's key, or on your own Anthropic key if you add one | 13 tools on the graph in your tab, every query shown |
-| The STOWAWAY MCP server | Node 20+, this repository | The same 13 tools, 2 prompts and 2 resources in Claude Code, Claude Desktop, Cursor or any MCP client |
+| [Ask STOWAWAY](/ask) on the site | Nothing: Claude runs on the site's key, or on your own Anthropic key if you add one | 14 tools on the graph in your tab, every query shown |
+| The STOWAWAY MCP server | Node 20+, this repository | The same 14 tools, 2 prompts and 2 resources in Claude Code, Claude Desktop, Cursor or any MCP client |
 | Relate's own MCP server on a capsule | The Relate CLI | Raw Cypher on a graph that knows nothing after its year: the blind forecasting test below |
 | [llms.txt](/llms.txt) and [llms-full.txt](/llms-full.txt) | Nothing | The site's views, their URL parameters, the data files and every docs page as text |
 
@@ -32,7 +32,7 @@ Claude on the site runs on the site's own Anthropic key, through its server rout
 
 | Rule | How |
 | --- | --- |
-| The key can't be borrowed | The route adds the site's own system prompt and 13 tool definitions, never the caller's. They live in `apps/web/worker/agent-spec.json`, which `src/agent/spec.test.ts` keeps identical to the agent's source |
+| The key can't be borrowed | The route adds the site's own system prompt and 14 tool definitions, never the caller's. They live in `apps/web/worker/agent-spec.json`, which `src/agent/spec.test.ts` keeps identical to the agent's source |
 | Only this site | Same-origin requests only; anything else gets 403 |
 | Two models | `claude-sonnet-5-5` (the default) and `claude-haiku-5-5`; Opus 5.5 needs your own key |
 | Small requests | At most 60 messages and 400 KB per request; `max_tokens` is 2048 |

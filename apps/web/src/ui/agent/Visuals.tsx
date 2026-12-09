@@ -24,10 +24,11 @@ import { GROUP_PAINT } from "../paints";
 import { in100, Squares } from "../PerHundred";
 import { engineHref } from "./engineLink";
 import { Figure } from "./Figure";
+import { RouteChains } from "./ChainsViz";
 import { NextMap, WhatIf } from "./VisualParts";
 import type { TraceItem } from "./Trace";
 
-const DRAWS = new Set(["watch_list", "where_next", "route_evidence", "what_if"]);
+const DRAWS = new Set(["watch_list", "where_next", "how_it_could_get_here", "route_evidence", "what_if"]);
 const SHORT = new Set(["add_to_shortlist", "remove_from_shortlist", "view_shortlist"]);
 const when = (y: number) => (y === 2023 ? "today" : `as of ${y}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -235,7 +236,7 @@ function ShortlistViz({ step, tool, onReveal }: { step: string; tool: string; on
 
 /** While a tool that draws is still running, a placeholder of the same shape holds its place. */
 function Pending({ tool }: { tool: string }) {
-  const rows = tool === "what_if" ? 2 : tool === "route_evidence" ? 3 : 5;
+  const rows = tool === "what_if" ? 2 : tool === "route_evidence" ? 3 : tool === "how_it_could_get_here" ? 3 : 5;
   return (
     <div className={`viz viz-wait viz-${tool}`} aria-hidden="true">
       <div className="viz-head"><div className="viz-titles"><Skeleton height={16} width={220} /><Skeleton height={12} width={300} /></div></div>
@@ -251,6 +252,7 @@ export function Drawn({ r, ctx }: { r: Resolved; ctx: Ctx }) {
     case "RouteBars": return <RouteBarsViz r={r} ctx={ctx} />;
     case "BarChart": return <BarChartViz r={r} ctx={ctx} />;
     case "SpeciesMap": return <NextMap r={r} ctx={ctx} />;
+    case "RouteChains": return <RouteChains r={r} ctx={ctx} />;
     case "WhatIf": return <WhatIf r={r} ctx={ctx} />;
     case "StatRow": return <StatRowViz r={r} ctx={ctx} />;
     case "CypherCard": return <CypherCardViz r={r} ctx={ctx} />;

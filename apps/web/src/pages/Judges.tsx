@@ -69,7 +69,7 @@ const CRITERIA: { n: string; title: string; weight: string; points: string[]; li
 const FIRST: [string, string, ("agents" | "verdict")?][] = [
   ["LLM features", "Claude answers on the Ask page with nothing to set up: it runs on the site's key, through a server route that sends only the site's own prompt and tools, and answers a repeated question at once from a 7-day cache. The default model is Claude Sonnet 5.5 (Haiku 5.5 can be chosen; Opus 5.5 with your own key, which goes only to api.anthropic.com). Ask Pip explains any word on any page of the app. The built-in planner needs no model at all."],
   ["Where to look first", "The overview for your country, then a watch list from 2000 with Reveal pressed: the green marks are species that really arrived in the ten years after the list was made."],
-  ["Agents", "The same 13 tools run as an MCP server for Claude Code, Claude Desktop or Cursor, and the site publishes llms.txt.", "agents"],
+  ["Agents", "The same 14 tools run as an MCP server for Claude Code, Claude Desktop or Cursor, and the site publishes llms.txt.", "agents"],
   ["Honesty", "The test was registered before it ran. It passed; most picks still miss, and the site shows the misses.", "verdict"],
 ];
 

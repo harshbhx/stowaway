@@ -13,7 +13,7 @@ const readJson = <T,>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
 
 let exec: Exec;
 let loadMs = 0;
-const expected = readJson<{ cases: { name: string; query: string; params: Record<string, unknown>; ids: number[]; values?: number[]; valueColumn?: string }[] }>(
+const expected = readJson<{ cases: { name: string; query: string; params: Record<string, unknown>; ids: number[]; values?: number[]; valueColumn?: string; chains?: number[][] }[] }>(
   `${root}tests/fixtures/expected.json`,
 );
 
@@ -47,7 +47,9 @@ describe("browser graph", () => {
       expect(r.error).toBeNull();
       const ids = (r.rows as { id: number }[]).map((x) => x.id);
       expect(ids).toEqual(c.ids);
-      if (c.values && c.valueColumn) expect((r.rows as Record<string, number>[]).map((x) => x[c.valueColumn!])).toEqual(c.values);
+      // route chains are pinned whole: every place on every chain, in order, and its score
+      if (c.chains) expect((r.rows as { ids: number[] }[]).map((x) => x.ids)).toEqual(c.chains);
+      if (c.values && c.valueColumn) expect((r.rows as Record<string, number>[]).map((x) => (c.chains ? Number(x[c.valueColumn!].toFixed(12)) : x[c.valueColumn!]))).toEqual(c.values);
     });
   }
 
@@ -81,9 +83,39 @@ describe("browser graph", () => {
     expect(state()).toBe(before);
   });
 
+  it("route chains are real paths: 1 to 3 hops, ranked by the product of their strengths, ending in the place", () => {
+    const cases = expected.cases.filter((c) => c.query === "route_chains");
+    expect(cases.length).toBeGreaterThanOrEqual(3);
+    for (const c of cases) {
+      const t0 = performance.now();
+      const r = exec(QUERIES.route_chains, c.params);
+      const ms = performance.now() - t0;
+      expect(r.error).toBeNull();
+      console.log(`route_chains ${c.name}: ${ms.toFixed(0)} ms, ${r.rows.length} chains`);
+      const rows = r.rows as { ids: number[]; qs: number[]; hops: number; score: number }[];
+      expect(rows.length).toBeGreaterThan(0);
+      for (const x of rows) {
+        expect(x.hops).toBeGreaterThanOrEqual(1);
+        expect(x.hops).toBeLessThanOrEqual(3);
+        expect(x.ids).toHaveLength(x.hops + 1);
+        expect(new Set(x.ids).size).toBe(x.ids.length); // never revisits a place
+        expect(x.ids[x.ids.length - 1]).toBe(c.params.place);
+        expect(x.score).toBeCloseTo(x.qs.reduce((a, b) => a * b, 1), 12);
+      }
+      for (let i = 1; i < rows.length; i++) expect(rows[i].score).toBeLessThanOrEqual(rows[i - 1].score);
+    }
+  });
+
+  it("route chains use only the routes of their own capsule", () => {
+    // 1990's chains must not change when 2000's routes are loaded as well: the query filters on asOf in the pattern
+    const c = expected.cases.find((x) => x.name === "Route chains, Asian lady beetle into Germany, 1990")!;
+    const own = (exec(QUERIES.route_chains, c.params).rows as { ids: number[] }[]).map((x) => x.ids);
+    expect(own).toEqual(c.chains);
+  });
+
   it("the watch list never reads GBIF evidence", () => {
     // the registered model must not see present-day data: the query text has no SEEN_IN in it
-    for (const q of [QUERIES.watchlist, QUERIES.size_rule, QUERIES.neighbour_rule, QUERIES.where_next]) expect(q).not.toMatch(/SEEN_IN|Evidence/);
+    for (const q of [QUERIES.watchlist, QUERIES.size_rule, QUERIES.neighbour_rule, QUERIES.where_next, QUERIES.route_chains]) expect(q).not.toMatch(/SEEN_IN|Evidence/);
   });
 
   it("console refuses writes", () => {

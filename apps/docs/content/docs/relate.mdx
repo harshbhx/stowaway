@@ -40,6 +40,7 @@ Sealed capsules hold `RECORDED_IN` up to their year and their own `ROUTE`s only:
 | Read-only open | evaluation, agents | Sealed capsules are opened with `read_only=True` or `--read-only` |
 | Route learning in Cypher | `queries/learn/*.cypher` | Counts, for every pair of places, how many species moved and how many could have, smooths them and keeps the 40 strongest routes into each place: about 27 s per capsule |
 | Multi-hop, time-filtered Cypher | `queries/watchlist.cypher` | Species → places → routes into your place, every hop filtered by year |
+| Variable-length paths | `queries/route_chains.cypher` | `(b)<-[:ROUTE*1..2 {asOf, group}]-(a)` finds the chains of routes that end in a place, with the capsule and species group filtered inside the pattern so the search never leaves the graph it should know; one more hop out of the species' own places makes chains of up to three. Ranked by the product of the hops' strengths, run in the tab in a few hundred milliseconds. The agent tool `how_it_could_get_here` and its chain drawing use it. It describes how the routes connect: the back-test found stepping-stone places do not predict spread, so it is never shown as a forecast |
 | Existential subqueries | every ranking query | `NOT EXISTS { … }` drops species already recorded in your place |
 | Parameters | every query | The year slider and country picker are `$asOf` and `$place` |
 | Uniqueness constraints and range indexes | store build | `Region.id`, `Taxon.id`, `RECORDED_IN.year`, `ROUTE.asOf` |

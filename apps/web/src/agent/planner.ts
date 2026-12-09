@@ -17,6 +17,7 @@ export type Intent =
   | { kind: "place"; place: PlaceName; year: number; group: string | null }
   | { kind: "check"; place: PlaceName; year: number; group: string | null }
   | { kind: "why"; place: PlaceName; species: string; year: number }
+  | { kind: "chains"; place: PlaceName; species: string; year: number }
   | { kind: "species"; species: string; year: number }
   | { kind: "unknown" };
 
@@ -97,6 +98,9 @@ export function parse(question: string, places: PlaceName[]): Intent {
   const species = speciesWords(question, found?.matched ?? null);
   const checking = /\b(right|correct|accurate|good|hits?|arrived|happened|check|graded|did it|was it|were they|how well)\b/i.test(question);
   if (found && year !== TODAY && checking) return { kind: "check", place: found.place, year, group };
+  // "How could X reach Spain?": the routes that connect the two, not why X is on the list
+  const tracing = /\b(how (could|can|would|might|did|does|do|will)\b|by what (route|path)|which (route|path|way)s?|route chains?|chains? of routes|stepping[- ]stones?)/i.test(question);
+  if (found && species && tracing && !(group && species.split(" ").every((w) => findGroup(w)))) return { kind: "chains", place: found.place, species, year };
   if (found && species && !(group && species.split(" ").every((w) => findGroup(w)))) return { kind: "why", place: found.place, species, year };
   if (found) return { kind: "place", place: found.place, year, group };
   if (species) return { kind: "species", species, year };
@@ -231,8 +235,34 @@ async function whyAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kin
   ].join("\n\n");
 }
 
+const pct = (q: number) => (q * 100).toFixed(1);
+type Chains = { already_recorded_in_place: number | null; recorded_in_places: number; chains: { places: string[]; hops: { route_q: number }[]; n_hops: number; direct: boolean; score: number }[] };
+
+async function chainsAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kind: "chains" }>): Promise<string> {
+  const matches = await findSpecies(ctx, emit, it.species);
+  if (!matches.length) return `I couldn't find a species called "${it.species}" in the graph. Try its scientific name.`;
+  const sp = matches[0];
+  const to = the(it.place.name);
+  const got = (await runTool("how_it_could_get_here", { species_id: sp.species_id, place_id: it.place.id, as_of: it.year, limit: 5 }, ctx, emit)).output as Chains;
+  const head = `**${label(sp)} and ${it.place.name}, ${when(it.year)}.** It is recorded in ${plural(got.recorded_in_places, "place")}${got.already_recorded_in_place !== null ? `, ${to} among them (first in ${got.already_recorded_in_place}), so these are the routes that lead there` : ""}.`;
+  if (!got.chains.length) return `${head} No chain of up to three routes joins the places it is in to ${to}, so the route graph doesn't connect them.`;
+  const lines = got.chains.map((c, i) => {
+    const hops = c.places.slice(1).map((p, k) => `${the(c.places[k])} to ${the(p)} (${pct(c.hops[k].route_q)} in 100)`);
+    return `${i + 1}. ${c.direct ? "**Direct route.** " : ""}${hops.join(", then ")}.${c.direct ? "" : ` ${c.n_hops} hops.`}`;
+  });
+  const direct = got.chains.some((c) => c.direct);
+  return [
+    head,
+    `The strongest chains of routes, up to three hops, each scored by multiplying its hops' strengths:`,
+    lines.join("\n"),
+    direct ? "" : `None of the top chains is a direct route into ${to}.`,
+    "**What this is.** It describes how the routes connect. It is not a forecast that the species will travel this way: in the back-test, species new in the best-connected stepping-stone places did not spread further than others.",
+    `[Open the routes on the map](/map?place=${it.place.id}&year=${it.year}&group=all).`,
+  ].filter(Boolean).join("\n\n");
+}
+
 const HELP =
-  "I couldn't find a place or a species in that question, so I haven't looked anything up. I answer questions about the records, such as:\n\n- *What should India watch for next?*\n- *Which insects could reach Kenya?*\n- *Why is the Asian tiger mosquito on Spain's list?*\n- *Where will the brown marmorated stink bug turn up next?*\n- *Was the list for Japan in 2000 right?*\n\nName a country, a species, or both. Add a year from 1980 to 2010 to ask the graph as it stood then. For other questions, switch **Who answers** to Claude and use your own key.";
+  "I couldn't find a place or a species in that question, so I haven't looked anything up. I answer questions about the records, such as:\n\n- *What should India watch for next?*\n- *Which insects could reach Kenya?*\n- *Why is the Asian tiger mosquito on Spain's list?*\n- *Where will the brown marmorated stink bug turn up next?*\n- *How could the brown marmorated stink bug reach Spain?*\n- *Was the list for Japan in 2000 right?*\n\nName a country, a species, or both. Add a year from 1980 to 2010 to ask the graph as it stood then. For other questions, switch **Who answers** to Claude and use your own key.";
 
 /** Answer a question with the built-in plan. Returns the answer's text (also emitted). */
 export async function runPlanner(question: string, places: PlaceName[], ctx: ToolContext, emit: Emit): Promise<string> {
@@ -246,6 +276,7 @@ export async function runPlanner(question: string, places: PlaceName[], ctx: Too
   const text =
     it.kind === "place" ? await placeAnswer(ctx, watch, it)
     : it.kind === "check" ? await checkAnswer(ctx, watch, it)
+    : it.kind === "chains" ? await chainsAnswer(ctx, watch, it)
     : it.kind === "why" ? await whyAnswer(ctx, watch, it)
     : it.kind === "species" ? await speciesAnswer(ctx, watch, it)
     : HELP;

@@ -21,7 +21,7 @@ STOWAWAY is one Relate graph used in four places: the Python pipeline that build
     { id: 'res', x: 570, y: 260, title: 'results/', sub: 'scorecard, sealed forecast', tone: 'data' },
     { id: 'json', x: 570, y: 350, title: 'public/graph/*.json', sub: 'the export for browsers', tone: 'data' },
     { id: 'site', x: 860, y: 40, title: 'The website', sub: 'Relate WASM in a worker', tone: 'out' },
-    { id: 'ask', x: 860, y: 150, title: 'Ask STOWAWAY', sub: '13 tools on the graph', tone: 'out' },
+    { id: 'ask', x: 860, y: 150, title: 'Ask STOWAWAY', sub: '14 tools on the graph', tone: 'out' },
     { id: 'mcp', x: 860, y: 260, title: 'MCP server', sub: 'Node, stdio', tone: 'out' },
     { id: 'rmcp', x: 860, y: 350, title: 'Relate MCP', sub: 'read-only, on a capsule', tone: 'out' },
   ]}
@@ -35,7 +35,7 @@ STOWAWAY is one Relate graph used in four places: the Python pipeline that build
 | Queries | Cypher | [`queries/`](https://github.com/harshbhx/stowaway/tree/main/queries) | Every query, used unchanged by the pipeline, the site, the agent, the MCP server and the tests |
 | Stores | Relate single-file | [`data/`](https://github.com/harshbhx/stowaway/tree/main/data) | `stowaway.rl` and five capsules, with SHA-256 in `BUILD.json` |
 | Website | TypeScript, React, Vite, Astryx | [`apps/web/`](https://github.com/harshbhx/stowaway/tree/main/apps/web) | Rebuilds the graph in a worker with `@relate/relate-wasm`, and every page asks it |
-| Agent | TypeScript | [`apps/web/src/agent/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/agent) | One table of 13 tools; a built-in planner, or Claude on the site's key or the visitor's own |
+| Agent | TypeScript | [`apps/web/src/agent/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/agent) | One table of 14 tools; a built-in planner, or Claude on the site's key or the visitor's own |
 | Server routes | TypeScript, Cloudflare Workers, KV | [`apps/web/worker/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/worker) | The site's two routes. `/api/claude` adds the site's Anthropic key, prompt and tools to a visitor's question for Claude, and caches the answer for 7 days; `/api/pulse` keeps anonymous weekly counts of the lists opened, by place. Every other path is a static file |
 | MCP server | TypeScript, MCP SDK | [`apps/web/src/mcp/`](https://github.com/harshbhx/stowaway/tree/main/apps/web/src/mcp) | The same tools over stdio for Claude Code, Claude Desktop and Cursor |
 | Docs | Next.js, Fumadocs | [`apps/docs/`](https://github.com/harshbhx/stowaway/tree/main/apps/docs) | This site, merged under `/docs` |
@@ -123,12 +123,12 @@ The map is drawn from Natural Earth country shapes (`public/graph/countries.json
 <Diagram
   width={1000}
   height={300}
-  label="The agent. A question goes to the built-in planner, or to Claude, on the site's key or the visitor's own. Both call the same table of 13 tools. Read tools run Cypher on the graph; action tools change the shortlist, export CSV, open a view or run a what-if in one transaction. Every step is shown with its queries."
+  label="The agent. A question goes to the built-in planner, or to Claude, on the site's key or the visitor's own. Both call the same table of 14 tools. Read tools run Cypher on the graph; action tools change the shortlist, export CSV, open a view or run a what-if in one transaction. Every step is shown with its queries."
   nodes={[
     { id: 'q', x: 20, y: 120, title: 'Your question', sub: 'plain words' },
     { id: 'pl', x: 290, y: 40, title: 'Built-in planner', sub: 'no key, no model' },
     { id: 'cl', x: 290, y: 200, title: 'Claude', sub: "site's key or yours" },
-    { id: 'tt', x: 560, y: 120, title: 'Tool table', sub: '7 read, 6 action', tone: 'core' },
+    { id: 'tt', x: 560, y: 120, title: 'Tool table', sub: '8 read, 6 action', tone: 'core' },
     { id: 'g', x: 800, y: 40, title: 'Relate graph', sub: 'the worker in your tab', tone: 'core' },
     { id: 'a', x: 800, y: 200, title: 'Answer and steps', sub: 'each query shown', tone: 'out' },
   ]}
@@ -145,7 +145,7 @@ The tools are listed on [Agents and MCP](/docs/agents).
 
 ## The MCP server
 
-The same 13 tools, two prompts and two resources run as a local MCP server: `pnpm build:mcp` writes `apps/web/dist-mcp/main.js`, which builds the graph under Node from the same export and speaks MCP over stdio. It runs locally because building the graph needs about 430 MB, more than a hosted worker allows. Relate's own MCP server can also be pointed at a sealed capsule, read-only, for an agent that cannot see the future. Setup for Claude Code, Claude Desktop and Cursor is on [Agents and MCP](/docs/agents).
+The same 14 tools, two prompts and two resources run as a local MCP server: `pnpm build:mcp` writes `apps/web/dist-mcp/main.js`, which builds the graph under Node from the same export and speaks MCP over stdio. It runs locally because building the graph needs about 430 MB, more than a hosted worker allows. Relate's own MCP server can also be pointed at a sealed capsule, read-only, for an agent that cannot see the future. Setup for Claude Code, Claude Desktop and Cursor is on [Agents and MCP](/docs/agents).
 
 ## Tests
 

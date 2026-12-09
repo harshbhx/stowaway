@@ -46,6 +46,8 @@ describe("reading a question", () => {
     expect(parse("Was the list for Japan in 2000 right?", places)).toMatchObject({ kind: "check", year: 2000 });
     expect(parse("Why is the Asian tiger mosquito on Spain's list in 2000?", places)).toMatchObject({ kind: "why", species: "asian tiger mosquito", year: 2000 });
     expect(parse("Where will the brown marmorated stink bug turn up next?", places)).toMatchObject({ kind: "species" });
+    expect(parse("How could the brown marmorated stink bug reach Spain?", places)).toMatchObject({ kind: "chains", species: "brown marmorated stink bug", place: { name: "Spain" } });
+    expect(parse("Which route could carry the Asian tiger mosquito into the UK in 2000?", places)).toMatchObject({ kind: "chains", year: 2000 });
     expect(parse("hello", places)).toMatchObject({ kind: "species" });
     expect(parse("?", places)).toMatchObject({ kind: "unknown" });
     // "us" is the asker, not a species ("US" in capitals is the United States)
@@ -115,6 +117,33 @@ describe("tools and planner on the graph", () => {
     expect(text).toContain("Aedes albopictus");
     expect(text).toMatch(/1\. \*\*/);
   }, 60_000);
+
+  it("traces the chains of routes from a species to a place, as a description and not a forecast", async () => {
+    events.length = 0;
+    const text = await runPlanner("How could the Asian tiger mosquito reach the UK in 2000?", places, ctx, emit);
+    const steps = events.flatMap((e) => (e.type === "step" && e.step.status === "done" ? [e.step] : []));
+    expect(steps.map((s) => s.tool)).toEqual(["find_species", "how_it_could_get_here"]);
+    const out = steps[1].output as { place_id: number; chains: { ids?: number[]; place_ids: number[]; hops: { route_q: number }[]; n_hops: number; score: number }[] };
+    expect(out.place_id).toBe(byName("United Kingdom").id);
+    expect(out.chains.length).toBeGreaterThan(0);
+    for (const c of out.chains) {
+      expect(c.n_hops).toBeGreaterThanOrEqual(1);
+      expect(c.n_hops).toBeLessThanOrEqual(3);
+      expect(c.hops).toHaveLength(c.n_hops);
+      expect(c.place_ids.at(-1)).toBe(out.place_id);
+    }
+    expect(steps[1].queries.map((q) => q.name)).toEqual(expect.arrayContaining(["species_path", "route_chains", "capsule_info"]));
+    expect(steps[1].queries.find((q) => q.name === "route_chains")!.query).toMatch(/ROUTE\*1\.\.2/);
+    expect(text).toContain("not a forecast");
+    expect(text).toContain("Aedes albopictus");
+    const ui = events.find((e) => e.type === "ui");
+    expect(JSON.stringify(ui)).toContain("RouteChains");
+  }, 60_000);
+
+  it("refuses a bad place or year for the chains tool", async () => {
+    await expect(runTool("how_it_could_get_here", { species_id: 6178, place_id: 80, as_of: 1995 }, ctx, emit)).rejects.toThrow(/as_of must be one of/);
+    await expect(runTool("how_it_could_get_here", { species_id: 6178 }, ctx, emit)).rejects.toThrow(/place_id must be a whole number/);
+  });
 
   it("runs a what-if inside one transaction and leaves nothing behind", async () => {
     const spain = byName("Spain").id;

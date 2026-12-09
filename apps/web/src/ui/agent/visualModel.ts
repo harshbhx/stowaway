@@ -1,6 +1,6 @@
 // Names for a turn's lookups, worked out from the rows its tools returned: which species and places they named, so a
 // step card can say "Spain" where a tool was asked for place 80. Nothing here asks the graph anything.
-import type { ListSpecies, Named, NextOut, RouteRow } from "../../agent/a2ui";
+import type { ChainsOut, ListSpecies, Named, NextOut, RouteRow } from "../../agent/a2ui";
 import type { Step } from "../../agent/steps";
 import type { TraceItem } from "./Trace";
 
@@ -21,6 +21,7 @@ export function namesIn(items: TraceItem[]): { species: Map<number, Named>; plac
         for (const v of x.rides_in_from ?? []) places.set(v.place_id, v.place);
       }
     if (s.tool === "where_next" && Array.isArray(o.places)) for (const p of o.places as NextOut["places"]) places.set(p.place_id, p.name);
+    if (s.tool === "how_it_could_get_here" && Array.isArray(o.chains)) for (const c of o.chains as ChainsOut["chains"]) c.place_ids.forEach((id, i) => places.set(id, c.places[i]));
     if (s.tool === "route_evidence" && Array.isArray(o.routes)) for (const r of o.routes as RouteRow[]) places.set(r.from_place_id, r.from);
   }
   return { species, places };

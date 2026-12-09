@@ -135,3 +135,60 @@ describe("messages in an answer", () => {
     expect(UI_NOTE).toContain(CATALOG_ID);
   });
 });
+
+describe("RouteChains: how the routes connect a species to a place", () => {
+  const chain = (rank: number, places: string[], ids: number[], qs: number[]) => ({
+    rank, from: places[0], from_place_id: ids[0], places, place_ids: ids,
+    hops: qs.map((q, i) => ({ from: places[i], to: places[i + 1], route_q: q })), n_hops: qs.length, direct: qs.length === 1, score: qs.reduce((a, b) => a * b, 1),
+  });
+  const withChains: Step[] = [
+    ...steps,
+    {
+      id: "s5", callId: "toolu_e", tool: "how_it_could_get_here", title: "Trace the routes", kind: "read", status: "done", input: { species_id: 6178, place_id: 80, as_of: 2000 },
+      queries: [{ name: "route_chains", query: "MATCH p = (b:Region {id: $place})<-[hops:ROUTE*1..2]-(a:Region) RETURN p", params: { place: 80, asOf: 2000 }, rows: 2, ms: 120 }],
+      output: {
+        species_id: 6178, place_id: 80, as_of: 2000, routes_learned_from: [1991, 2000], recorded_in_places: 12, started_from_places: 12, already_recorded_in_place: null, note: "A description.",
+        chains: [chain(1, ["France", "Spain"], [60, 80], [0.113]), chain(2, ["Italy", "France", "Spain"], [70, 60, 80], [0.087, 0.083])],
+      },
+    },
+  ];
+  const m = dataModelOf(withChains);
+
+  it("draws the chains from the tool's own rows, and carries the species asked about", () => {
+    const r = validate(msg([root("c"), { id: "c", component: "RouteChains", chains: path("/calls/toolu_e/output/chains"), species: path("/calls/toolu_a/output/matches/0") }]), m);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dropped).toEqual([]);
+    expect(r.components[0]).toMatchObject({ kind: "RouteChains", species: { name: "Aedes albopictus" }, out: { place_id: 80, chains: [{ direct: true, n_hops: 1 }, { direct: false, n_hops: 2 }] } });
+  });
+
+  it("drops a component bound to another tool's rows, to nothing, or to a literal", () => {
+    const r = validate(msg([root("a", "b", "c"), { id: "a", component: "RouteChains", chains: path("/calls/toolu_b/output/species") }, { id: "b", component: "RouteChains", chains: path("/calls/toolu_e/output/chains/7") }, { id: "c", component: "RouteChains", chains: path("/calls/toolu_e/output/note") }]), m);
+    expect(r.ok && r.dropped).toEqual(["a", "b", "c"]);
+    expect(validate(msg([root("c"), { id: "c", component: "RouteChains", chains: [chain(1, ["A", "B"], [1, 2], [0.5])] }]), m)).toMatchObject({ ok: false, error: /binding/ });
+    expect(validate(msg([root("c"), { id: "c", component: "RouteChains", chains: path("/calls/toolu_e/output/chains"), title: "Top 3 chains" }]), m)).toMatchObject({ ok: false, error: /without digits/ });
+  });
+
+  it("is built by the planner from its own steps, and every number it holds came from the tool", () => {
+    const built = surfaceFor(withChains) as { createSurface: { components: { component: string; chains?: unknown }[] } };
+    expect(built.createSurface.components.map((c) => c.component)).toEqual(["Column", "WatchList", "RouteChains"]);
+    expect(built.createSurface.components[2].chains).toEqual(path("/calls/toolu_e/output/chains"));
+    const r = validate(built, m);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const chains = r.components.find((c) => c.kind === "RouteChains")!;
+    const fromTool = new Set<number>();
+    const walk = (v: unknown) => (typeof v === "number" ? fromTool.add(v) : v && typeof v === "object" && Object.values(v).forEach(walk));
+    walk(withChains.find((s) => s.tool === "how_it_could_get_here")!.output);
+    const shown: number[] = [];
+    const collect = (v: unknown) => (typeof v === "number" ? shown.push(v) : v && typeof v === "object" && Object.values(v).forEach(collect));
+    if (chains.kind === "RouteChains") collect(chains.out);
+    expect(shown.length).toBeGreaterThan(0);
+    for (const n of shown) expect(fromTool.has(n), `${n} is not in the tool result`).toBe(true);
+  });
+
+  it("is in the prompt Claude is given, with the honesty rule", () => {
+    expect(UI_NOTE).toMatch(/RouteChains \{chains, species\?\}/);
+    expect(UI_NOTE).toMatch(/never a forecast/);
+  });
+});

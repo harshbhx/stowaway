@@ -25,6 +25,7 @@ const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown
   { name: "reveal", title: "Reveal: which of these arrived 2001 to 2010", params: { place: 80, asOf: 2000, ids: [] }, needs: 2000 },
   { name: "neighbour_rule", title: "Baseline: the neighbour rule", params: { place: 80, asOf: 2000, limit: 10, group: "insects", fine: null } },
   { name: "where_next", title: "Where next for the Asian tiger mosquito, as of 2000", params: { taxon: 0, asOf: 2000, limit: 10 }, needs: 2000 },
+  { name: "route_chains", title: "Variable-length paths: how the routes connect the Asian tiger mosquito to the United Kingdom, as of 2000", params: { taxon: 0, place: 91, asOf: 2000, sources: 40, limit: 8 }, needs: 2000 },
   { name: "routes_into", title: "Strongest routes into Spain", params: { place: 80, asOf: 2000, limit: 10 }, needs: 2000 },
   { name: "search_species", title: "Full-text search by common name: tiger mosquito", params: { text: "tiger mosquito", limit: 5 } },
   { name: "species_path", title: "A species' journey (Asian tiger mosquito)", params: { id: 0 } },

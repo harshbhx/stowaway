@@ -100,7 +100,7 @@ Species don't spread at random. They move along trade and travel routes, and pla
 
 - **A ranked watch list for any of 267 places,** today or as of 1980, 1990, 2000 or 2010, for all species or for plants, insects or the rest. Every name carries its routes: which places it is already in, how strong each route into yours is, and since when.
 - **It grades itself.** On a past list, **Reveal** marks what really arrived in the next ten years, next to both simple rules. Today's lists set aside species [GBIF](https://www.gbif.org) already holds records of in that country, and say how many. Today's top 20 for every place are [sealed with a hash](#sealed-forecasts), to be graded in the 2030s.
-- **An agent that shows its work.** Ask in plain words. Ask STOWAWAY answers with 13 tools that are Relate queries, shows every lookup with its Cypher, and keeps each lookup in the graph. It answers with no key (a built-in planner) or with Claude, and the same tools run as an MCP server for your own agent.
+- **An agent that shows its work.** Ask in plain words. Ask STOWAWAY answers with 14 tools that are Relate queries, shows every lookup with its Cypher, and keeps each lookup in the graph. It answers with no key (a built-in planner) or with Claude, and the same tools run as an MCP server for your own agent.
 - **For people with no science background.** The first time you open a page of the app, **Pip**, a beetle who crossed the world hidden in cargo, says what it shows and one thing to try, then waits, folded. Words that may be new carry an (i), everyday names come before scientific ones, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Select any word and press **Ask Pip** to have it explained. It works on a phone, and every page passes axe at WCAG 2.2 AA in dark and light.
 
 Nothing to install, no account, no key: the graph loads into your tab, and the records and everything you do stay there. The only things sent are which place's list you open (anonymous, at most once a day per place, and nothing at all if your browser sends Global Privacy Control or Do Not Track) and, if you ask Claude, your question, which goes to Anthropic. [More](#what-leaves-your-tab).
@@ -281,6 +281,7 @@ Every query is a file in [`queries/`](queries), used unchanged by the pipeline, 
 | [`routes_into.cypher`](queries/routes_into.cypher) | The strongest routes into a place, with `moved` and `eligible` counts | Relationship properties |
 | [`list_sources.cypher`](queries/list_sources.cypher) | The map page: your list's score split by source place (each place's contribution, and how many listed species it holds) | The same routes, summed per source |
 | [`hubs.cypher`](queries/hubs.cypher) | The stepping-stone places on the map page | Aggregation over the route graph |
+| [`route_chains.cypher`](queries/route_chains.cypher) | How the routes connect a species to a place: chains of up to three `ROUTE` hops from where it is recorded, ranked by the product of the hops' strengths. Agent tool `how_it_could_get_here` | Variable-length path `[:ROUTE*1..2]` with the capsule and group filtered inside the pattern, list comprehensions, `reduce`, `OPTIONAL MATCH`, `UNWIND` |
 | [`search_species.cypher`](queries/search_species.cypher), [`search_place.cypher`](queries/search_place.cypher) | Find a species or place by any part of its scientific or common name ("tiger AND mosquito") | Full-text indexes |
 | [`spreads_like.cypher`](queries/spreads_like.cypher) | Species whose spread across 12 world regions looks most alike, and where they went | Vector index and `SEARCH` |
 | [`near_border.cypher`](queries/near_border.cypher) | Species already within 800 km of a place | Point index and `point.distance` |
@@ -348,9 +349,9 @@ relate -d data/capsules/2000.rl --read-only "MATCH ()-[r:RECORDED_IN]->() RETURN
 relate serve --mcp stdio --database data/capsules/2000.rl --read-only
 ```
 
-### An agent whose 13 tools are Relate queries
+### An agent whose 14 tools are Relate queries
 
-The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened. Its 13 tools are defined once, in [`registry.ts`](apps/web/src/agent/registry.ts) (reads in [`tools.ts`](apps/web/src/agent/tools.ts), actions in [`actions.ts`](apps/web/src/agent/actions.ts)), and used by the built-in planner, by Claude on the site and by the MCP server, so the three can't drift apart ([D29](docs/DECISIONS.md)).
+The hackathon's theme is agents that understand how data connects. STOWAWAY's agent answers from the routes between places, and every number it gives can be traced to a query and checked against what really happened. Its 14 tools are defined once, in [`registry.ts`](apps/web/src/agent/registry.ts) (reads in [`tools.ts`](apps/web/src/agent/tools.ts), actions in [`actions.ts`](apps/web/src/agent/actions.ts)), and used by the built-in planner, by Claude on the site and by the MCP server, so the three can't drift apart ([D29](docs/DECISIONS.md)).
 
 ![Ask STOWAWAY with the built-in planner, no key: asked why the Asian tiger mosquito is on Spain's list in 2000, it runs four lookups one after another (find_species, run_cypher, watch_list, route_evidence) and then answers that it is number 1 of the insects, recorded in 23 places, 5 of them with a route into Spain](docs/media/gif/agent.gif)
 
@@ -359,6 +360,7 @@ The hackathon's theme is agents that understand how data connects. STOWAWAY's ag
 | `find_place`, `find_species` | read | Find a place or species by name | full-text indexes |
 | `watch_list` | read | A place's ranked list, today or as of 1980 to 2010 | `watchlist`, `seen_in`, `capsule_info` |
 | `where_next` | read | Where one species is most likely to turn up next | `where_next` |
+| `how_it_could_get_here` | read | How the routes connect a species to a place: the strongest chains of up to three hops, each hop's strength, the direct route marked. A description of the route graph, not a forecast | `route_chains`, `species_path`, `capsule_info` |
 | `route_evidence` | read | The counts behind routes into a place: species moved, out of species eligible | `routes_into` |
 | `what_arrived` | read | Grade a past list against the next ten years | `reveal` |
 | `run_cypher` | read | Any read-only Cypher, 50 rows at most | written by the agent |
@@ -369,7 +371,7 @@ The hackathon's theme is agents that understand how data connects. STOWAWAY's ag
 
 **Two answerers, the same tools.** The **built-in planner** ([`planner.ts`](apps/web/src/agent/planner.ts)) reads the question for a place, a species, a year and a group, calls the tools in a fixed order and writes the answer from their rows: no model, no key. **Claude** ([`claude.ts`](apps/web/src/agent/claude.ts)) gets the tools as tool definitions and chooses them itself, for up to 12 rounds. Neither the planner nor the system prompt states a number the graph didn't return. Providers, models and where your key goes are in [Run it yourself](#the-agent-provider-models-and-your-own-key).
 
-**The same tools over MCP.** [`apps/web/src/mcp/`](apps/web/src/mcp) serves the 13 tools, two prompts (`watch_briefing`, `check_past_list`) and two resources (`stowaway://guide`, `stowaway://about`) over stdio. It builds the same graph with Relate's WebAssembly build under Node, so its answers are the site's. It runs locally because building the graph takes about 430 MB in Node, more than a Cloudflare Worker's 128 MB ([D33](docs/DECISIONS.md)). Relate's own MCP server is used twice more in [`agent/`](agent): read-only on the 2000 capsule, and writable on a shared forecast ledger, for a blind forecasting test.
+**The same tools over MCP.** [`apps/web/src/mcp/`](apps/web/src/mcp) serves the 14 tools, two prompts (`watch_briefing`, `check_past_list`) and two resources (`stowaway://guide`, `stowaway://about`) over stdio. It builds the same graph with Relate's WebAssembly build under Node, so its answers are the site's. It runs locally because building the graph takes about 430 MB in Node, more than a Cloudflare Worker's 128 MB ([D33](docs/DECISIONS.md)). Relate's own MCP server is used twice more in [`agent/`](agent): read-only on the 2000 capsule, and writable on a shared forecast ledger, for a blind forecasting test.
 
 **Agent-ready site.** [`/llms.txt`](https://stowaway.byharsh.cv/llms.txt) lists the views, their URL parameters (stable: `place`, `year`, `group`, `reveal`, `taxon`, `q`), the MCP setup and the data files; [`/llms-full.txt`](https://stowaway.byharsh.cv/llms-full.txt) has every docs page. [`AGENTS.md`](AGENTS.md) briefs coding agents working on this repository.
 
@@ -426,6 +428,7 @@ Under each answer, **Kept in the graph** draws that answer's trail as [`answer_g
 | Route learning in Cypher: counts, smoothing and top-40 pruning | [`queries/learn/`](queries/learn): each sealed capsule learns from its own records |
 | Multi-hop, year-filtered Cypher with `NOT EXISTS` subqueries and parameters | [`watchlist.cypher`](queries/watchlist.cypher), [`where_next.cypher`](queries/where_next.cypher): shared by site, CLI, tests and agents |
 | Aggregation over the route graph | [`hubs.cypher`](queries/hubs.cypher): the stepping-stone places on the map page |
+| Variable-length paths over the route graph | [`route_chains.cypher`](queries/route_chains.cypher): chains of up to three routes from where a species is recorded to a place, with each hop's strength (a description of how the routes connect, not a forecast) |
 | Uniqueness constraints and range indexes | store build: `Region.id`, `Taxon.id`, `RECORDED_IN.year`, `ROUTE.asOf` ([`store.py`](pipeline/stowaway/store.py)) |
 | Sealed capsules: the graph cut at a year | [`data/capsules/`](data/capsules) |
 | Full-text indexes over scientific and common names | [`search_species.cypher`](queries/search_species.cypher), [`search_place.cypher`](queries/search_place.cypher) |
@@ -433,7 +436,7 @@ Under each answer, **Kept in the graph** draws that answer's trail as [`answer_g
 | Point index and `point.distance` | [`near_border.cypher`](queries/near_border.cypher) |
 | A write, re-score and delete inside one statement (one transaction) | [`whatif.cypher`](queries/whatif.cypher) |
 | WebAssembly in a dedicated worker, kept in browser storage (OPFS) | [`apps/web/src/engine/`](apps/web/src/engine) |
-| An agent whose 13 tools are Relate queries, including a write-and-undo what-if | [`apps/web/src/agent/`](apps/web/src/agent) |
+| An agent whose 14 tools are Relate queries, including a write-and-undo what-if | [`apps/web/src/agent/`](apps/web/src/agent) |
 | Tool-call provenance (the cookbook's recipe): `ToolCall` nodes with `TOUCHED` edges, answers `BASED_ON` their calls, a `NODE KEY` and typed relationship-property constraints | [`queries/trail/`](queries/trail), [`/trail`](https://stowaway.byharsh.cv/trail) |
 | MCP: STOWAWAY's own server, and Relate's: read-only on a capsule, writable on a shared forecast ledger | [`apps/web/src/mcp/`](apps/web/src/mcp), [`agent/`](agent) |
 | Agent skill (`relate skill install`), HTTP and Bolt servers | [docs: CLI recipes](https://stowaway.byharsh.cv/docs/cli) |
@@ -610,7 +613,7 @@ flowchart LR
   end
   subgraph tab["Your browser tab"]
     WK["Relate WASM in a web worker,<br/>kept in OPFS"]
-    UI["Pages and Ask STOWAWAY,<br/>13 tools, trail in the graph"]
+    UI["Pages and Ask STOWAWAY,<br/>14 tools, trail in the graph"]
     UI <--> WK
   end
   subgraph cf["Cloudflare Worker"]
@@ -625,7 +628,7 @@ flowchart LR
   AC --> AN["Anthropic<br/>Messages API"]
   UI -. "your own key, direct" .-> AN
   UI -. "a place id, once a day" .-> AP
-  EX --> MCP["STOWAWAY MCP server<br/>Node, stdio, same 13 tools"]
+  EX --> MCP["STOWAWAY MCP server<br/>Node, stdio, same 14 tools"]
   CP -- "relate serve, read-only" --> RM["Relate's MCP server"]
   MCP --> CL["Claude Desktop, Cursor,<br/>Claude Code"]
   RM --> CL
@@ -637,12 +640,12 @@ flowchart LR
 | Queries | Cypher | [`queries/`](queries) | Every query, used unchanged by the pipeline, the site, the agent, the MCP server and the tests |
 | Stores | Relate single-file | [`data/`](data) | `stowaway.rl` and the sealed capsules, with SHA-256 in `BUILD.json` |
 | Website | TypeScript, React, Vite, Astryx | [`apps/web/`](apps/web) | Rebuilds the graph in a worker with `@relate/relate-wasm`, and every page asks it |
-| Agent | TypeScript | [`apps/web/src/agent/`](apps/web/src/agent) | One table of 13 tools; a built-in planner, or Claude on the site's key or the visitor's own |
+| Agent | TypeScript | [`apps/web/src/agent/`](apps/web/src/agent) | One table of 14 tools; a built-in planner, or Claude on the site's key or the visitor's own |
 | Worker | TypeScript, Cloudflare Workers, KV | [`apps/web/worker/`](apps/web/worker), [`wrangler.jsonc`](wrangler.jsonc) | `/api/claude`: Claude on the site's key, with its own prompt and tools from `agent-spec.json` and a 7-day answer cache. `/api/pulse`: anonymous weekly counts. Both keep their data in one KV namespace, `PULSE`. Every other path is a static file |
 | MCP server | TypeScript, MCP SDK | [`apps/web/src/mcp/`](apps/web/src/mcp) | The same tools over stdio for Claude Code, Claude Desktop and Cursor |
 | Docs | Next.js, Fumadocs | [`apps/docs/`](apps/docs) | The docs site, merged under `/docs` |
 
-**`/api/claude`** ([`claude.ts`](apps/web/worker/claude.ts)) lets visitors ask Claude with nothing to set up. It adds the site's own system prompt and 13 tool definitions, never the caller's ([`agent-spec.json`](apps/web/worker/agent-spec.json), generated from the agent's source), so the key can't be borrowed for other work. Same-origin requests only, two models (Sonnet 5.5 and Haiku 5.5), at most 60 messages and 400 KB per request, `max_tokens` fixed at 2048, and rate limits of 20 requests a minute per visitor and 240 for the whole site. The key is a Worker secret: not in the repo, in GitHub secrets or in the browser bundle ([`SECURITY.md`](SECURITY.md), [D51](docs/DECISIONS.md)).
+**`/api/claude`** ([`claude.ts`](apps/web/worker/claude.ts)) lets visitors ask Claude with nothing to set up. It adds the site's own system prompt and 14 tool definitions, never the caller's ([`agent-spec.json`](apps/web/worker/agent-spec.json), generated from the agent's source), so the key can't be borrowed for other work. Same-origin requests only, two models (Sonnet 5.5 and Haiku 5.5), at most 60 messages and 400 KB per request, `max_tokens` fixed at 2048, and rate limits of 20 requests a minute per visitor and 240 for the whole site. The key is a Worker secret: not in the repo, in GitHub secrets or in the browser bundle ([`SECURITY.md`](SECURITY.md), [D51](docs/DECISIONS.md)).
 
 **The answer cache.** On the site's key, /api/claude keeps each successful reply from Anthropic in Cloudflare KV for 7 days, under the SHA-256 of the exact request (the model, the messages and the site's prompt and tools). The same question with the same lookups, such as a suggested question, is then answered at once from the cache, without spending the key or the rate limit. Nothing is logged, and with your own key nothing goes through the site or its cache.
 
@@ -839,7 +842,7 @@ The browser tests run against `vite preview`, which only uses a real Anthropic k
 
 | Criterion | Where to look |
 | --- | --- |
-| **Relate and connected context** (30) | [How it uses Relate](#how-it-uses-relate): [routes learned in Cypher](#routes-are-learned-in-cypher-inside-relate), the [three-hop, year-filtered watch list](queries/watchlist.cypher), [sealed capsules](#sealed-capsules), [Relate WebAssembly in your tab](#relate-in-your-browser-tab), [13 agent tools that are Relate queries](#an-agent-whose-13-tools-are-relate-queries), [ToolCall provenance](#toolcall-provenance-every-lookup-kept-in-the-graph), [the fix in Relate](#a-bug-we-found-and-fixed-in-relate). Live: [the graph behind Spain's list](https://stowaway.byharsh.cv/watch?place=80&year=2000&view=graph) and the [engine room's Cypher console](https://stowaway.byharsh.cv/engine) |
+| **Relate and connected context** (30) | [How it uses Relate](#how-it-uses-relate): [routes learned in Cypher](#routes-are-learned-in-cypher-inside-relate), the [three-hop, year-filtered watch list](queries/watchlist.cypher), [variable-length route chains](queries/route_chains.cypher), [sealed capsules](#sealed-capsules), [Relate WebAssembly in your tab](#relate-in-your-browser-tab), [14 agent tools that are Relate queries](#an-agent-whose-14-tools-are-relate-queries), [ToolCall provenance](#toolcall-provenance-every-lookup-kept-in-the-graph), [the fix in Relate](#a-bug-we-found-and-fixed-in-relate). Live: [the graph behind Spain's list](https://stowaway.byharsh.cv/watch?place=80&year=2000&view=graph) and the [engine room's Cypher console](https://stowaway.byharsh.cv/engine) |
 | **Functionality and completeness** (25) | [The judge tour](#the-60-second-judge-tour), [every page](#what-it-does), [the agent and MCP server](#give-your-own-agent-the-tools-over-mcp), and pipeline, unit and browser tests in CI ([how it was checked](#how-it-was-built-and-checked)). [`JUDGE.md`](JUDGE.md) maps every headline number to its file and command |
 | **Usefulness** (20) | [The problem and its users](#the-problem-and-who-its-for), [with the graph and without it](#with-the-graph-and-without-it), today's lists [checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all), the [printed shortlist and CSV](https://stowaway.byharsh.cv/shortlist), and [the limits](https://stowaway.byharsh.cv/docs/limits) said plainly |
 | **Documentation and reproducibility** (15) | [Verify in about a minute](#verify-in-about-a-minute), [Codespaces](#open-it-in-a-codespace), [Run it yourself](#run-it-yourself), [the docs](https://stowaway.byharsh.cv/docs/), [the pre-registration](docs/PREREG.md), [the decisions log](docs/DECISIONS.md) |

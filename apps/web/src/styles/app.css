@@ -409,3 +409,8 @@ html[data-mode="light"] .cmap-legend .sw.step { background: color-mix(in srgb, v
 .ar-edge path { fill: none; stroke: var(--line-2); stroke-width: 1.4; }
 .ar-l { font-size: 11px; fill: var(--t3); font-family: var(--mono); }
 #ar-head path { fill: var(--line-2); }
+
+/* the live early-signals card (ui/LiveCard.tsx): the placeholder keeps the card's size, the list is one column */
+.live-card { min-height: 300px; }
+.live-list { list-style: decimal; margin: 0; padding-inline-start: 1.4em; display: grid; gap: 16px; }
+.live-list li::marker { color: var(--astryx-color-text-secondary, currentColor); }

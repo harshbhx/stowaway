@@ -11,6 +11,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useScorecard } from "../lib/data";
 import { Architecture } from "../ui/Architecture";
 import { A, SiteHead, Verdict } from "../ui/kit";
+import { LiveCard } from "../ui/LiveCard";
 import { LiveGraph } from "../ui/LiveGraph";
 import { Graded, HeroBoard, RelateLedger } from "../ui/Proof";
 import { REPO } from "../ui/Shell";
@@ -147,6 +148,10 @@ export function Judges() {
             </Card>
             <HeroBoard />
           </div>
+        </section>
+
+        <section className="section" aria-label="Early signals since sealing">
+          <LiveCard />
         </section>
 
         <Story />

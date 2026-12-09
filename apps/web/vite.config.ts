@@ -2,10 +2,11 @@ import { defineConfig } from "vitest/config";
 import type { Connect, Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { ServerResponse } from "node:http";
 import { handleClaude } from "./worker/claude";
+import { handleLive } from "./worker/live";
 import { Counter, handlePulse, memoryKV } from "./worker/pulse";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
@@ -24,7 +25,7 @@ const SIZES = {
   __CORE_BYTES__: bytes(fileURLToPath(new URL("public/graph/core.json", import.meta.url))),
 };
 
-/** /api/claude and /api/pulse in local development, from the same code as the live site's Worker (worker/claude.ts,
+/** /api/claude, /api/pulse and /api/live-score (always from the committed snapshot, never KV) in local development, from the same code as the live site's Worker (worker/claude.ts,
  *  worker/pulse.ts). The key is the ANTHROPIC_API_KEY environment variable: it stays in this Node process and never
  *  reaches the browser. `pnpm dev` uses it when it is set (STOWAWAY_SITE_KEY=0 turns it off); `vite preview`, which
  *  the browser tests run against, only with STOWAWAY_SITE_KEY=1, so tests never spend a real key. KV is a store in
@@ -37,7 +38,7 @@ function siteRoutes(): Plugin {
   const key = () => (preview && process.env.STOWAWAY_SITE_KEY !== "1") || (!preview && process.env.STOWAWAY_SITE_KEY === "0") ? undefined : process.env.ANTHROPIC_API_KEY;
   const handle: Connect.NextHandleFunction = (req, res: ServerResponse, next) => {
     const path = req.url?.split("?")[0];
-    if (path !== "/api/claude" && path !== "/api/pulse") return next();
+    if (path !== "/api/claude" && path !== "/api/pulse" && path !== "/api/live-score") return next();
     void (async () => {
       const chunks: Buffer[] = [];
       for await (const c of req) chunks.push(c as Buffer);
@@ -46,9 +47,11 @@ function siteRoutes(): Plugin {
       const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
       const request = new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers, body });
       const r =
-        path === "/api/pulse"
-          ? await handlePulse(request, { PULSE: kv }, { waitUntil: later, counter: pulse })
-          : await handleClaude(request, { ANTHROPIC_API_KEY: key(), PULSE: kv }, { waitUntil: later, count: (c) => pulse.add(kv, c, later) });
+        path === "/api/live-score"
+          ? await handleLive(request, { snapshot: async () => JSON.parse(readFileSync(new URL("public/live-snapshot.json", import.meta.url), "utf8")) })
+          : path === "/api/pulse"
+            ? await handlePulse(request, { PULSE: kv }, { waitUntil: later, counter: pulse })
+            : await handleClaude(request, { ANTHROPIC_API_KEY: key(), PULSE: kv }, { waitUntil: later, count: (c) => pulse.add(kv, c, later) });
       res.statusCode = r.status;
       r.headers.forEach((v, k) => res.setHeader(k, v));
       res.end(await r.text());

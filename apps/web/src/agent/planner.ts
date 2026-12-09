@@ -5,6 +5,7 @@ import { TODAY } from "../lib/lists";
 import { plural, the } from "../lib/names";
 import { CAPSULES } from "./tools";
 import { surfaceFor } from "./a2ui";
+import { declined, declineText, DECLINE_WORDS, type Decline } from "./refuse";
 import { runTool, type Emit, type Step } from "./steps";
 import type { ToolContext } from "./tools";
 
@@ -19,6 +20,8 @@ export type Intent =
   | { kind: "why"; place: PlaceName; species: string; year: number }
   | { kind: "chains"; place: PlaceName; species: string; year: number }
   | { kind: "species"; species: string; year: number }
+  /** a question the graph holds no facts for (harm, cost, control, establishment, dates it does not cover): refused, with the nearest thing it can answer */
+  | { kind: "decline"; why: Decline; place: PlaceName | null; species: string; year: number; asked?: number; group: string | null }
   | { kind: "unknown" };
 
 /** Other names people use for places in the graph. */
@@ -93,6 +96,11 @@ export function speciesWords(question: string, matchedPlace: string | null): str
 
 export function parse(question: string, places: PlaceName[]): Intent {
   const found = findPlace(question, places);
+  const no = declined(question);
+  if (no) {
+    const words = speciesWords(question, found?.matched ?? null).split(" ").filter((w) => w && !DECLINE_WORDS.has(w) && !findGroup(w)).join(" ");
+    return { kind: "decline", why: no.why, place: found?.place ?? null, species: words, year: no.why === "past" ? 1980 : TODAY, asked: no.year, group: findGroup(question) };
+  }
   const ym = /\b(1[89]\d\d|20\d\d)\b/.exec(question);
   const year = capsuleFor(ym ? Number(ym[1]) : null);
   const group = findGroup(question);
@@ -179,6 +187,14 @@ async function checkAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { k
   ].join("\n\n");
 }
 
+/** A name that is neither a species nor a place in the graph: say so, name the missing fact, point at what works. */
+function notInTheData(text: string): string {
+  return [
+    `**\"${text}\" isn't in the data.** The graph holds 26,303 species and 267 places (countries, islands and large regions). I found no species by that name and it isn't one of the places either, so I haven't ranked or guessed anything.`,
+    "The missing fact is a name the graph knows. I can answer once you give one: try the species' scientific name, or the country or island it is about (a city or a farm is not a place here).",
+  ].join("\n\n");
+}
+
 type Match = { species_id: number; name: string; common: string | null; group: string; recorded_in_places: number; first_recorded: number };
 
 async function findSpecies(ctx: ToolContext, emit: Emit, text: string): Promise<Match[]> {
@@ -187,7 +203,7 @@ async function findSpecies(ctx: ToolContext, emit: Emit, text: string): Promise<
 
 async function speciesAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kind: "species" }>): Promise<string> {
   const matches = await findSpecies(ctx, emit, it.species);
-  if (!matches.length) return `I couldn't find a species called "${it.species}" in the graph. Try its scientific name, or ask about a country.`;
+  if (!matches.length) return notInTheData(it.species);
   const sp = matches[0];
   const next = (await runTool("where_next", { species_id: sp.species_id, as_of: it.year, limit: 8 }, ctx, emit)).output as { places: { rank: number; name: string; score: number; rides_in_from: { place: string }[] }[] };
   const others = matches.slice(1, 3).map((m) => label(m));
@@ -241,7 +257,7 @@ type Chains = { already_recorded_in_place: number | null; recorded_in_places: nu
 
 async function chainsAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kind: "chains" }>): Promise<string> {
   const matches = await findSpecies(ctx, emit, it.species);
-  if (!matches.length) return `I couldn't find a species called "${it.species}" in the graph. Try its scientific name.`;
+  if (!matches.length) return notInTheData(it.species);
   const sp = matches[0];
   const to = the(it.place.name);
   const got = (await runTool("how_it_could_get_here", { species_id: sp.species_id, place_id: it.place.id, as_of: it.year, limit: 5 }, ctx, emit)).output as Chains;
@@ -263,7 +279,29 @@ async function chainsAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { 
 }
 
 const HELP =
-  "I couldn't find a place or a species in that question, so I haven't looked anything up. I answer questions about the records, such as:\n\n- *What should India watch for next?*\n- *Which insects could reach Kenya?*\n- *Why is the Asian tiger mosquito on Spain's list?*\n- *Where will the brown marmorated stink bug turn up next?*\n- *How could the brown marmorated stink bug reach Spain?*\n- *Was the list for Japan in 2000 right?*\n\nName a country, a species, or both. Add a year from 1980 to 2010 to ask the graph as it stood then. For other questions, switch **Who answers** to Claude and use your own key.";
+  "I couldn't find a place or a species in that question, so I haven't looked anything up. The graph holds first records only: it can't tell you about harm, cost, control, whether a species is established, or anything after 2023. I answer questions about the records, such as:\n\n- *What should India watch for next?*\n- *Which insects could reach Kenya?*\n- *Why is the Asian tiger mosquito on Spain's list?*\n- *Where will the brown marmorated stink bug turn up next?*\n- *How could the brown marmorated stink bug reach Spain?*\n- *Was the list for Japan in 2000 right?*\n\nName a country, a species, or both. Add a year from 1980 to 2010 to ask the graph as it stood then. For other questions, switch **Who answers** to Claude and use your own key.";
+
+/** The species a refused question names, only when it is plainly that species (every word is in its names). */
+async function declinedSpecies(ctx: ToolContext, emit: Emit, text: string): Promise<Match | null> {
+  if (!text) return null;
+  const hit = (await findSpecies(ctx, emit, text))[0];
+  if (!hit) return null;
+  const known = `${hit.common ?? ""} ${hit.name}`.toLowerCase();
+  return text.split(" ").every((w) => known.includes(w)) ? hit : null;
+}
+
+async function declineAnswer(ctx: ToolContext, emit: Emit, it: Extract<Intent, { kind: "decline" }>): Promise<string> {
+  const sp = await declinedSpecies(ctx, emit, it.species);
+  const t = declineText({ why: it.why, year: it.asked }, { place: it.place ? the(it.place.name) : undefined, species: sp ? label(sp) : undefined });
+  const head = [`**I can't answer that from the graph.** ${t.missing}`, `**What it can answer instead.** ${t.instead}`];
+  // the nearest thing, looked up: a species in a place, a species, or a place
+  const nearest =
+    sp && it.place ? await whyAnswer(ctx, emit, { kind: "why", place: it.place, species: it.species, year: it.year })
+    : sp ? await speciesAnswer(ctx, emit, { kind: "species", species: it.species, year: it.year })
+    : it.place ? await placeAnswer(ctx, emit, { kind: "place", place: it.place, year: it.year, group: it.group })
+    : null;
+  return [...head, ...(nearest ? [nearest] : ["Name a country, a species, or both, and I will look up the nearest thing the graph does hold."])].join("\n\n");
+}
 
 /** Answer a question with the built-in plan. Returns the answer's text (also emitted). */
 export async function runPlanner(question: string, places: PlaceName[], ctx: ToolContext, emit: Emit): Promise<string> {
@@ -280,6 +318,7 @@ export async function runPlanner(question: string, places: PlaceName[], ctx: Too
     : it.kind === "chains" ? await chainsAnswer(ctx, watch, it)
     : it.kind === "why" ? await whyAnswer(ctx, watch, it)
     : it.kind === "species" ? await speciesAnswer(ctx, watch, it)
+    : it.kind === "decline" ? await declineAnswer(ctx, watch, it)
     : HELP;
   const ui = surfaceFor([...steps.values()]);
   if (ui) emit({ type: "ui", message: ui });

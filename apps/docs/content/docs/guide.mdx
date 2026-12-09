@@ -137,7 +137,23 @@ Every lookup is also kept in the graph, with the answer it led to. Under an answ
 - **CSV**: every list downloads as a spreadsheet with its routes and the data credits.
 - **Checklist (Darwin Core)**: beside the CSV, downloads the list in the column names national alien-species checklists use (`scientificName`, `vernacularName`, `locality`, `countryCode`, and so on). Every row says `occurrenceStatus = absent` and `basis = forecast: not yet recorded here`, because these are forecasts and not records.
 - **Follow this list**: copies the address of that place's feed of early signals (`/feeds/<place id>.xml`, Atom) for your feed reader. Each entry is a sealed-forecast species with a GBIF record dated 2024 or later in that country, with the record's date, a link to GBIF and the species' rank on the sealed list. An early signal is not a confirmation. `/feeds/all.xml` covers every place. No account, no cookie. More in the [early signals](/docs/live-signals) page.
+- **Print bulletin**: beside the CSV, opens a one-page watch bulletin for that place, list and group (`/bulletin?place=<id>&year=2023&group=all`), made to hand to a colleague or pin up on A4 or Letter. It holds the top 10 species with their everyday and scientific names, group and rank, the places each is already recorded in, the places the list would mostly come from, the place's early signals (or "Not available offline" when the daily check can't be reached), the date it was made, the data version (FirstRecords v4.0) and, for today's list, the first characters of the sealed list's hash, a short plain-words note on how to read it, and a link to the live list and to the [limits](/docs/limits). It is drawn from answers computed ahead of time, so it appears at once and needs no graph. On paper there is no menu and no guide: black on white, one page. Nothing about you is collected to make it.
 - **Copy link**: copies a link that reopens the same list, revealed if you revealed it. For today's list of all species it copies a short link, `stowaway.byharsh.cv/s/<place>`, whose preview in a chat or a post shows that place's top three; the overview's **Copy link** copies the same.
+
+### What the agent won't answer
+
+The graph holds first records (which species was first recorded where, and when) and the routes learned from them. When a question needs a fact it doesn't hold, the agent says so plainly, names the missing fact and offers the nearest thing it can answer, instead of guessing. The built-in planner and Claude behave the same way. It will not answer:
+
+| If you ask about | It says | Nearest it can answer |
+| --- | --- | --- |
+| Harm, damage or how dangerous a species is | The graph holds no harm or impact data | Where the species is recorded, and where it is most likely to be recorded next |
+| Control, eradication, treatment, laws or rules | No control or legal information | Whether the species is on a place's watch list and by which routes. Ask your plant-protection office for the rest |
+| Costs or prices | No economic data of any kind | The same: where it is, and where it may go next |
+| "Is it established in…?" | The graph has first records, not establishment | Whether it has a first record there and in which year |
+| "When will it arrive?" or a year after 2023 | The records end in 2023 and the lists carry no timing | Today's list for the place; for a past year, what really arrived in the next ten |
+| A place or species that isn't in the data | The name isn't among the 26,303 species and 267 places | Try the scientific name, or a country or island |
+
+These are the same limits as on the [limits](/docs/limits) page, said where you ask.
 
 ## Words used on the site
 

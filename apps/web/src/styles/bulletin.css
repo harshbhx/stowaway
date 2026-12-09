@@ -1,0 +1,58 @@
+/* The watch bulletin (pages/Bulletin.tsx): a clean sheet on screen, a one-page printout on paper. The page's colours
+   follow the site's mode; on paper there is only black on white. */
+.bulletin-page { min-height: 100vh; background: var(--canvas); color: var(--t1); padding: 16px 16px 48px; }
+.bulletin-bar { max-width: 210mm; margin: 0 auto 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bulletin-bar-end { display: inline-flex; align-items: center; gap: 8px; }
+.bulletin { max-width: 210mm; margin: 0 auto; padding: 28px 32px 24px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg);
+  font-size: 14px; line-height: 1.5; }
+.bulletin h1 { margin: 2px 0 4px; font-family: var(--display); font-size: 28px; line-height: 1.15; font-weight: 600; }
+.bulletin h2 { margin: 0 0 6px; font-size: 14px; line-height: 1.3; font-weight: 600; }
+.bulletin p { margin: 0 0 8px; }
+.bulletin a { color: var(--accent-2); text-underline-offset: 2px; }
+.bulletin section { margin-top: 18px; }
+.bl-brand { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--t3); }
+.bl-sub { color: var(--t2); }
+.bl-note { color: var(--t2); }
+.bl-mono { font-family: var(--mono); font-size: 0.92em; }
+.bl-meta { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--t2); }
+.bl-meta div { display: flex; gap: 6px; }
+.bl-meta dt { color: var(--t3); }
+.bl-meta dt::after { content: ":"; }
+.bl-meta dd { margin: 0; }
+.bl-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bl-table th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: var(--t3); padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line-2); }
+.bl-table td { padding: 6px 8px 6px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+.bl-table tbody tr:last-child td { border-bottom: 0; }
+.bl-table .bl-rank { width: 44px; font-variant-numeric: tabular-nums; }
+.bl-table td.bl-rank { font-weight: 600; color: var(--t1); }
+.bl-table i { color: var(--t2); }
+.bl-table b i { color: inherit; }
+.bl-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.bl-list { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.bl-foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--t2); }
+.bl-foot p { margin: 0 0 4px; }
+.bl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 640px) {
+  .bulletin { padding: 20px 16px; }
+  .bl-cols { grid-template-columns: 1fr; }
+  .bl-table { font-size: 12px; }
+}
+
+@media print {
+  @page { margin: 12mm; }
+  /* the app's own print rules hide everything but its page frame; the bulletin is its own page */
+  .bulletin-page, .bulletin-page * { visibility: visible !important; }
+  .bulletin-page { position: absolute; inset: 0 auto auto 0; width: 100%; min-height: 0; padding: 0; background: #fff !important; }
+  .bulletin-bar { display: none !important; }
+  .bulletin, .bulletin * { background: transparent !important; color: #000 !important; box-shadow: none !important; }
+  .bulletin { max-width: none; padding: 0; border: 0; border-radius: 0; font-size: 9.5pt; line-height: 1.35; }
+  .bulletin h1 { font-size: 20pt; }
+  .bulletin h2 { font-size: 10.5pt; }
+  .bulletin section { margin-top: 10pt; }
+  .bulletin section, .bl-table tr, .bl-head { break-inside: avoid; }
+  .bl-table { font-size: 9pt; }
+  .bl-table th, .bl-table td { border-color: #999 !important; padding: 2.5pt 6pt 2.5pt 0; }
+  .bl-meta, .bl-foot { border-color: #999 !important; font-size: 8.5pt; }
+  .bl-cols { gap: 0 18pt; }
+  .bulletin a { text-decoration: underline; }
+}

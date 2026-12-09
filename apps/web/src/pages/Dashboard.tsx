@@ -29,6 +29,7 @@ import { download, watchListCsv } from "../lib/csv";
 import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
 import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
+import { PrintBulletin } from "../ui/PrintBulletin";
 import { the } from "../lib/names";
 import { SHOW, TODAY } from "../lib/lists";
 import { countList } from "../lib/pulse";
@@ -193,6 +194,7 @@ export function Dashboard() {
           <Button label="CSV" tooltip={live ? "Download this list as a CSV file" : "Ready when the graph is"} icon={<Icon icon={Download} size="sm" />} onClick={csv} isDisabled={!live} />
           <Button label="Checklist (Darwin Core)" tooltip={live ? "Download this list as a Darwin Core checklist: every species marked absent, a forecast and not a record" : "Ready when the graph is"} icon={<Icon icon={Download} size="sm" />} onClick={dwc} isDisabled={!live} />
           <FollowFeed place={target?.id} name={target?.name} />
+          <PrintBulletin place={target?.id} year={TODAY} group={null} />
           <Button variant="primary" label="Open the full list" href={`/watch?place=${id}&year=${TODAY}&group=all`} />
         </>
       }

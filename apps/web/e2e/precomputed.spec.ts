@@ -121,6 +121,48 @@ test("today's list says when GBIF holds a few records of a species here, too few
   expect(problems).toEqual([]);
 });
 
+test("the map's \"Your list\" shows where Germany's list comes from before the tab's graph opens", async ({ page }) => {
+  const problems = watchConsole(page);
+  await holdGraph(page);
+  await page.addInitScript(() => localStorage.setItem("stowaway.place.v1", "67"));
+  await page.goto("/map?place=67");
+  const rows = page.locator(".route-list li");
+  // each source place with the listed species it holds, not single routes ("13 of 701 moved")
+  await expect(rows.first()).toContainText(/holds \d+ listed species/, { timeout: 5000 });
+  await expect(rows.first()).toContainText("Serbia");
+  await expect(page.getByText(/^Single routes:/)).toHaveCount(0);
+  await expect(page.locator(".page-source")).toContainText("Computed by Relate from the same queries");
+  await expect(page.locator(".engine")).not.toContainText("Graph ready");
+  expect(problems).toEqual([]);
+});
+
+test("the overview names the places most of Spain's list would come from, before the tab's graph opens", async ({ page }) => {
+  const problems = watchConsole(page);
+  await holdGraph(page);
+  await page.addInitScript(() => localStorage.setItem("stowaway.place.v1", "80"));
+  await page.goto("/dashboard");
+  // the places supplying the largest part of today's list (list_sources.cypher), not the strongest single routes
+  const facts = page.locator(".hero-facts");
+  await expect(facts).toContainText("Most of the list would come by routes from the United Arab Emirates, Slovenia and Switzerland.", { timeout: 5000 });
+  await expect(facts).not.toContainText("Belarus");
+  await expect(page.getByRole("img", { name: /^Map of the routes into Spain\. Most of the list would come from the United Arab Emirates, Slovenia, Switzerland\./ })).toBeVisible();
+  await expect(page.locator(".engine")).not.toContainText("Graph ready");
+  expect(problems).toEqual([]);
+});
+
+test("the map's \"Your list\" shown from the precomputed answers is checked live once the tab's graph opens", async ({ page }) => {
+  test.setTimeout(300_000);
+  const problems = watchConsole(page);
+  await page.addInitScript(() => localStorage.setItem("stowaway.place.v1", "67"));
+  await page.goto("/map?place=67");
+  const first = page.locator(".route-list li").first();
+  await expect(first).toContainText(/holds \d+ listed species/, { timeout: 5000 });
+  const shown = await first.innerText();
+  await expect(page.locator(".page-source")).toContainText("Verified live in your tab", { timeout: 240_000 });
+  expect(await first.innerText()).toBe(shown);
+  expect(problems).toEqual([]);
+});
+
 test("a revealed list shown from the precomputed answers is checked live once the tab's graph opens", async ({ page }) => {
   test.setTimeout(300_000);
   const problems = watchConsole(page);

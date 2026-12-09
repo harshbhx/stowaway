@@ -8,8 +8,8 @@ import { nodeHost } from "../engine/nodeHost";
 import type { Place } from "../engine/types";
 import { YEARS } from "../lib/data";
 import { fetchList, GBIF_MIN_RECORDS, TODAY } from "../lib/lists";
-import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactTrack, FORMAT, GROUPS, listKey, type CommonFile, type PlaceFile, type StoryFile } from "../lib/precomputed";
-import { computeDetails, computeHubs, computeLastTime, computeMap, computeReveal, computeRules, computeStory, type Names } from "../lib/views";
+import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactSources, compactTrack, FORMAT, GROUPS, listKey, type CommonFile, type PlaceFile, type StoryFile } from "../lib/precomputed";
+import { computeDetails, computeHubs, computeLastTime, computeListSources, computeMap, computeReveal, computeRules, computeStory, type Names } from "../lib/views";
 
 export interface Options {
   webDir: string;
@@ -84,6 +84,7 @@ export async function main(o: Options): Promise<void> {
     const known = new Map<number, Names>();
     file.rules = {};
     file.reveal = {};
+    file.sources = {};
     for (const year of YEARS) {
       for (const group of GROUPS) {
         const ask = { place, year, group, fine: null };
@@ -94,6 +95,8 @@ export async function main(o: Options): Promise<void> {
         const rules = await computeRules(host, ask, known);
         file.rules[listKey(year, group)] = compactRules(rules, file.species);
         if (year !== TODAY) file.reveal[listKey(year, group)] = compactReveal(await computeReveal(host, ask, got, rules));
+        // the map's "Your list": where this list's top 100 come from
+        file.sources[listKey(year, group)] = compactSources(await computeListSources(host, { place, year, group }));
         // today's lists: a species GBIF holds a few records of in the country, too few to set it aside
         const p = placeRows.find((x) => x.id === place);
         if (year === TODAY && got.seen && p?.gbif && p.iso2) {

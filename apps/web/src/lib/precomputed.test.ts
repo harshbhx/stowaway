@@ -6,8 +6,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { nodeHost, type NodeHost } from "../engine/nodeHost";
 import type { PlaceRow } from "./data";
 import { fetchList, GBIF_MIN_RECORDS, rankList, type FetchedList } from "./lists";
-import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactTrack, expandPlace, listKey, type CommonFile, type PlaceFile, type StoryFile } from "./precomputed";
-import { computeDetails, computeHubs, computeLastTime, computeMap, computeReveal, computeRules, computeStory } from "./views";
+import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactSources, compactTrack, expandPlace, listKey, type CommonFile, type PlaceFile, type StoryFile } from "./precomputed";
+import { computeDetails, computeHubs, computeLastTime, computeListSources, computeMap, computeReveal, computeRules, computeStory } from "./views";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const dir = `${root}apps/web/public/precomputed/`;
@@ -78,6 +78,31 @@ describe.skipIf(!SAMPLE.length)("precomputed answers", () => {
     expect(file.rules![listKey(2023, null)]?.s).toHaveLength(20);
     expect(file.reveal![listKey(2023, null)]).toBeUndefined();
   });
+
+  // the map's "Your list": where a list's top 100 come from (queries/list_sources.cypher), Germany's today among them
+  const SOURCES: [number, number, string | null][] = [[67, 2023, null], [80, 2023, null], [80, 2000, "insects"], [118, 1990, "plants"]];
+  for (const [place, year, group] of SOURCES) {
+    it.skipIf(!existsSync(`${dir}${place}.json`) || !readJson<PlaceFile>(`${dir}${place}.json`).sources)(`place ${place}, ${year}, ${group ?? "all"}: the map's "Your list" is the live engine's`, async () => {
+      const file = readJson<PlaceFile>(`${dir}${place}.json`);
+      const live = await computeListSources(host, { place, year, group });
+      expect(strip(file.sources![listKey(year, group)])).toEqual(strip(compactSources(live)));
+      if (place === 67 && year === 2023 && group === null) {
+        // and it expands to the rows the map shows, names from places.json
+        const e = expandPlace(file, readJson<CommonFile>(`${dir}common.json`).hubs, readJson<PlaceRow[]>(`${graphDir}places.json`));
+        const got = e.sources.find(([a]) => a.year === 2023 && a.group === null)![1];
+        expect(got.rows.slice(0, 7).map((r) => r.name)).toEqual(["Serbia", "Netherlands", "Hungary", "Slovenia", "Croatia", "Italy", "Switzerland"]);
+        expect(got.rows.slice(0, 10).map((r) => r.name)).toContain("Austria");
+        expect(strip(got.rows)).toEqual(strip(live.rows));
+      }
+      if (place === 80 && year === 2023 && group === null) {
+        // the overview's "Most of the list would come from" names these three, not the strongest single routes
+        // (Slovenia, Belarus and Croatia), which is what it used to say
+        const top = file.sources![listKey(year, group)].rows.filter((r) => r[1] > 0).slice(0, 3).map((r) => r[0]);
+        const names = readJson<PlaceRow[]>(`${graphDir}places.json`);
+        expect(top.map((id) => names.find((p) => p.id === id)!.name)).toEqual(["United Arab Emirates", "Slovenia", "Switzerland"]);
+      }
+    });
+  }
 
   it.skipIf(!SAMPLE.includes(80) || !readJson<PlaceFile>(`${dir}80.json`).few)("a few GBIF records (1 to 9) are kept only for species the graph has none of in the country", async () => {
     const file = readJson<PlaceFile>(`${dir}80.json`);

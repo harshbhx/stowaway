@@ -40,7 +40,7 @@ import { Term, Tip } from "../ui/Term";
 import { QueryStrip } from "../ui/query";
 import { REPO } from "../ui/Shell";
 import { listSources, mapView, type MapRoute as RouteRow } from "../lib/views";
-import { warmAround } from "../lib/warm";
+import { verifyLater, warmAround } from "../lib/warm";
 import { provenance } from "../lib/verify";
 
 /** Routes learned from fewer species than this are mostly prior, so the list hides them unless asked. */
@@ -85,11 +85,15 @@ export function MapPage() {
   // the visit (lib/views.ts); until this place's shares are in, the map and list show its routes instead
   const srcAsk = place == null ? null : { place, year, group: group === "all" ? null : group };
   const src = useAnswer(
-    info && srcAsk ? `${srcAsk.place} ${srcAsk.year} ${srcAsk.group}` : null,
+    srcAsk ? `${srcAsk.place} ${srcAsk.year} ${srcAsk.group}` : null,
     () => listSources.get(srcAsk!).catch((): QueryResult<ListSourceRow> => ({ name: "list_sources", query: "", params: {}, rows: [], columns: [], ms: 0 })),
     () => (srcAsk ? listSources.peek(srcAsk) : undefined),
   );
   const sources = src.stale ? null : src.data;
+  // another group's or year's list shown from the precomputed answers is checked live too, once the graph is open
+  useEffect(() => {
+    if (sources?.precomputed) verifyLater();
+  }, [sources]);
 
   const target = places?.find((p) => p.id === place);
   const name = target ? the(target.name) : "this place";
@@ -202,7 +206,7 @@ export function MapPage() {
   const askedPlace = wantPlace !== place ? places?.find((p) => p.id === wantPlace) : undefined;
   return (
     <AppPage
-      source={provenance(routes as unknown as QueryResult)}
+      source={provenance(routes as unknown as QueryResult, bySource ? (sources as unknown as QueryResult) : null)}
       busy={a.stale ? (askedPlace ? `Opening ${the(askedPlace.name)}` : `Loading ${wantYear === 2023 ? "today's" : `the ${wantYear}`} routes`) : undefined}
       title={<>Where could new species reach {target ? name : "your place"} from?</>}
       description={bySource

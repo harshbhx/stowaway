@@ -33,7 +33,8 @@ import { the } from "../lib/names";
 import { SHOW, TODAY } from "../lib/lists";
 import { countList } from "../lib/pulse";
 import { sharePath } from "../lib/share-page";
-import { lastTime, overviewDetails, type RouteIn as RouteRow, type Track } from "../lib/views";
+import { sourceRoutes } from "../lib/listSources";
+import { lastTime, listSources, overviewDetails, type RouteIn as RouteRow, type Track } from "../lib/views";
 import { warmAround } from "../lib/warm";
 import { AppPage } from "../ui/app/AppPage";
 import { CountryMap } from "../ui/CountryMap";
@@ -135,8 +136,13 @@ export function Dashboard() {
     return [...m.values()].sort((a, b) => b.moved - a.moved)[0];
   }, [d.routes]);
   const top = shown?.[0];
-  /** the places the listed species would ride in from, heaviest first (the same routes the start page's globe draws) */
-  const fromNames = q.routes.slice(0, 3).map((r) => places?.find((p) => p.id === r.from)?.name).filter((n): n is string => !!n).map(the);
+  // where today's list comes from: each place's part of the list's score (queries/list_sources.cypher), the map's
+  // "Your list"; computed ahead of time, checked live once the tab's graph is open
+  const srcAsk = id != null ? { place: id, year: TODAY, group: null } : null;
+  const src = useAnswer(srcAsk ? String(srcAsk.place) : null, () => listSources.get(srcAsk!), () => (srcAsk ? listSources.peek(srcAsk) : undefined));
+  const sources = src.stale ? null : src.data;
+  /** the places most of the list would come from, the largest part first */
+  const fromNames = (sources?.rows ?? []).filter((r) => r.contribution > 0).slice(0, 3).map((r) => the(r.name));
   const mine = short.filter((s) => s.place_id === id);
   // the site's pulse counts this place's list once it is on screen (lib/pulse.ts: anonymous, once a day per place)
   const onScreen = target != null && !!shown?.length;
@@ -178,7 +184,7 @@ export function Dashboard() {
 
   return (
     <AppPage
-      source={q.source}
+      source={sources?.precomputed ? "precomputed" : q.source}
       busy={q.stale ? `Opening ${q.asked ? the(q.asked.name) : "the next place"}` : t.stale}
       title={target ? target.name : <Skeleton height={34} width={220} />}
       description={<>What could turn up in {name} next, and where it would come from.</>}
@@ -219,8 +225,8 @@ export function Dashboard() {
                     <GroupToken group={top.group} fine={top.fine} />
                   </p>
                   {top.common && <p className="hero-sci"><i>{top.name}</i></p>}
-                  {/* the name shows at once, from the sealed forecast; where the list comes from waits for the graph */}
-                  {!(d.routes && live) ? (
+                  {/* the name shows at once, from the sealed forecast; where the list comes from, once its answer is in */}
+                  {!(d.routes && live && sources) ? (
                     <VStack gap={2}><Pending height={16} width="86%" /><Pending height={16} width="64%" /></VStack>
                   ) : (
                   <ul className="hero-facts">
@@ -343,7 +349,7 @@ export function Dashboard() {
                 <CountryMap
                   places={places}
                   target={id}
-                  routes={best.map((r) => ({ from: r.id, q: r.q }))}
+                  routes={sources ? sourceRoutes(sources.rows) : best.map((r) => ({ from: r.id, q: r.q }))}
                   arcs={10}
                   onPick={(p) => nav(`/map?from=${p}`)}
                   label={target ? `Map of the routes into ${name}${fromNames.length ? `. Most of the list would come from ${fromNames.join(", ")}` : ""}. The list of species beside it says the same in words.` : "World map"}

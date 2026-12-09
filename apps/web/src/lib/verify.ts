@@ -6,8 +6,8 @@ import { answersRevision, cacheKey } from "../engine/cache";
 import { engine } from "../engine/client";
 import type { QueryResult } from "../engine/types";
 import { TODAY, type FetchedList, type ListAsk } from "./lists";
-import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactTrack } from "./precomputed";
-import { computeReveal, lastTime, mapView, overview, overviewDetails, pageList, revealView, ruleLists, spainStory, type Details, type MapView, type Story, type Track } from "./views";
+import { compactDetails, compactList, compactMap, compactReveal, compactRules, compactSources, compactTrack } from "./precomputed";
+import { computeReveal, lastTime, listSources, mapView, overview, overviewDetails, pageList, revealView, ruleLists, spainStory, type Details, type MapView, type Story, type Track } from "./views";
 
 /** Mark a result as checked live in this tab (it was computed ahead of time). */
 function checked(r: QueryResult | undefined) {
@@ -90,6 +90,18 @@ export async function verifySeeds(): Promise<void> {
       } else {
         console.warn("STOWAWAY: a precomputed map differs from the live one; showing the live one", a);
         mapView.replace(a, live);
+      }
+      changed = true;
+    }
+    // the map's "Your list"
+    for (const a of listSources.seedsUsed()) {
+      if (!listSources.seeded(a) || !once("sources", a)) continue;
+      const seeded = listSources.peek(a)!;
+      const live = await listSources.live(a);
+      if (same(compactSources(seeded), compactSources(live))) checked(seeded as unknown as QueryResult);
+      else {
+        console.warn("STOWAWAY: a precomputed map list differs from the live one; showing the live one", a);
+        listSources.replace(a, live);
       }
       changed = true;
     }

@@ -14,6 +14,7 @@ import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult, SeenRow, WatchRow } from "../engine/types";
 import { fetchJson, YEARS, type PlaceRow } from "./data";
 import { rankList, SHOW, TODAY, type FetchedList, type ListAsk } from "./lists";
+import { LIST_LEN, type ListSourceRow } from "./listSources";
 import type { Details, HubRow, MapRoute, MapView, NearRow, RevealView, RuleList, RuleRow, Rules, Track } from "./views";
 
 export const FORMAT = 1;
@@ -36,6 +37,9 @@ interface RulesC { s: RuleRowC[]; n: RuleRowC[]; ms: [number, number] }
 type HitC = [number, number];
 /** Reveal: the hits of the list's top 20 (g), of the size rule's (s) and of the neighbour rule's (n) */
 interface RevealC { g: HitC[]; s: HitC[]; n: HitC[]; ms: [number, number, number] }
+/** [source place id, its part of the list's score, listed species it holds, largest observed moves, strongest route];
+ *  its name and position come from places.json */
+type SourceC = [number, number, number, number, number];
 
 export interface PlaceFile {
   v: number;
@@ -54,6 +58,8 @@ export interface PlaceFile {
   rules?: Record<string, RulesC>;
   /** "<year> <group or all>", the sealed years: what Reveal shows */
   reveal?: Record<string, RevealC>;
+  /** "<year> <group or all>": where the list's top 100 come from, the map's "Your list" (queries/list_sources.cypher) */
+  sources?: Record<string, { rows: SourceC[]; ms: number }>;
   /** species id: the GBIF records in the place's country, 1 to 9, for the species on today's lists that GBIF was asked
    *  about. Too few to set a species aside, so not in the graph (SEEN_IN holds 10 or more): read by the precompute
    *  from the committed GBIF cache SEEN_IN was built from (data/gbif/occurrences_by_country.csv). The tab has
@@ -112,6 +118,12 @@ export function compactRules(r: Rules, species: PlaceFile["species"]): RulesC {
   const rows = (l: RuleList): RuleRowC[] => l.rows.map((x) => [x.id, x.count]);
   return { s: rows(r.size), n: rows(r.neighbour), ms: [round(r.size.result.ms), round(r.neighbour.result.ms)] };
 }
+
+/** The map's "Your list", compacted. */
+export const compactSources = (r: QueryResult<ListSourceRow>): NonNullable<PlaceFile["sources"]>[string] => ({
+  rows: r.rows.map((x) => [x.id, x.contribution, x.species, x.moves, x.q]),
+  ms: round(r.ms),
+});
 
 /** Reveal, compacted: only the species that were recorded, by year then id. */
 export function compactReveal(r: RevealView): RevealC {
@@ -198,6 +210,8 @@ export interface Expanded {
   reveals: [ListAsk, RevealView][];
   /** species id: GBIF records in the place's country, 1 to 9 (today's lists) */
   few: Map<number, number>;
+  /** the map's "Your list", by year and group */
+  sources: [{ place: number; year: number; group: string | null }, QueryResult<ListSourceRow>][];
 }
 
 export function expandPlace(file: PlaceFile, hubs?: CommonFile["hubs"], ps?: PlaceRow[]): Expanded {
@@ -220,6 +234,16 @@ export function expandPlace(file: PlaceFile, hubs?: CommonFile["hubs"], ps?: Pla
     const rv = file.reveal?.[key];
     if (rv) reveals.push([ask, expandReveal(ask, rv, list, rl)]);
   }
+  const sources: Expanded["sources"] = [];
+  for (const year of YEARS) for (const group of GROUPS) {
+    const c = file.sources?.[listKey(year, group)];
+    if (!c) continue;
+    const rows: ListSourceRow[] = c.rows.map(([id, contribution, species, moves, q]) => {
+      const p = places?.get(id);
+      return { id, name: p?.name ?? String(id), lat: p?.lat ?? 0, lon: p?.lon ?? 0, contribution, species, moves, q };
+    });
+    sources.push([{ place, year, group }, result("list_sources", { place, asOf: year, limit: LIST_LEN, group }, rows, c.ms)]);
+  }
   const routes = expandRoutes(file.details.routes);
   const details: Details = { place, routes, near: file.details.near, result: result("routes_into", { place, asOf: TODAY, limit: 200 }, routes, file.details.ms) as unknown as QueryResult };
   const lastTime: Track = "none" in file.lastTime ? { place, none: true } : { place, ...file.lastTime };
@@ -238,7 +262,7 @@ export function expandPlace(file: PlaceFile, hubs?: CommonFile["hubs"], ps?: Pla
     });
   }
   const few = new Map(Object.entries(file.few ?? {}).map(([id, n]) => [Number(id), n]));
-  return { lists, details, lastTime, maps, rules, reveals, few };
+  return { lists, details, lastTime, maps, rules, reveals, few, sources };
 }
 
 let hubsNow: CommonFile["hubs"] | null = null;

@@ -161,6 +161,7 @@ function seedOnce(place: number): Promise<unknown> {
     for (const m of e.maps) mapView.seed({ place, year: m.year }, m);
     for (const [ask, r] of e.rules) ruleLists.seed(ask, r);
     for (const [ask, r] of e.reveals) revealView.seed(ask, r);
+    for (const [a, r] of e.sources) listSources.seed(a, r);
     gbifFew.set(place, e.few);
   });
 }
@@ -210,11 +211,14 @@ const revealKept = keep<ListAsk, RevealView>(
 );
 export const revealView = { ...revealKept, get: (a: ListAsk) => revealKept.get(norm(a)), peek: (a: ListAsk) => revealKept.peek(norm(a)) };
 
-/** Where a place's watch list comes from (the map's shading): each source place's share of the list's score. */
-export const listSources = keep("list-sources", async (a: { place: number; year: number; group: string | null }): Promise<QueryResult<ListSourceRow>> => {
-  await engine.routes(a.year);
-  return engine.query<ListSourceRow>("list_sources", { place: a.place, asOf: a.year, limit: LIST_LEN, group: a.group });
-});
+/** Where a place's watch list comes from (the map's "Your list"): each source place's share of the list's score. */
+export async function computeListSources(host: ListHost, a: { place: number; year: number; group: string | null }): Promise<QueryResult<ListSourceRow>> {
+  await host.routes(a.year);
+  return host.query<ListSourceRow>("list_sources", { place: a.place, asOf: a.year, limit: LIST_LEN, group: a.group });
+}
+
+/** The map's "Your list": seeded from the precomputed file until the tab's graph answers (lib/verify.ts checks it). */
+export const listSources = keep("list-sources", (a: { place: number; year: number; group: string | null }) => computeListSources(engine, a), { before: placeOf });
 
 /* ------------------------------------------------------------------ one species */
 export interface SpeciesView {

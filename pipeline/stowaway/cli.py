@@ -1,4 +1,4 @@
-"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | beyond | forecasts | export | all | gbif | score-live"""
+"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | beyond | forecasts | export | all | gbif | score-live | gaps | spotcheck"""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "beyond", "forecasts", "export", "all", "gbif", "score-live"])
+    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "beyond", "forecasts", "export", "all", "gbif", "score-live", "gaps", "spotcheck"])
     ap.add_argument("--fetch", action="store_true", help="validate: download the official lists again into data/external/ first")
     ap.add_argument("--json", action="store_true", help="verify: print the results as one JSON object instead of the report")
     a = ap.parse_args()
@@ -63,6 +63,12 @@ def main() -> None:
     if a.step == "beyond":   # exploratory: the registered grading, split by what the neighbour rule also picks
         from .beyond import write as beyond
         beyond(d)
+    if a.step == "gaps":   # exploratory: what the data cannot tell
+        from .gaps import write as gaps
+        gaps(d)
+    if a.step == "spotcheck":   # exploratory: 30 of the registered back-test's hits, traced to their FirstRecords rows
+        from .spotcheck import write as spotcheck
+        spotcheck(d)
     if a.step in ("export", "all"):
         from .export import run as export
         export()

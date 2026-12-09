@@ -1,0 +1,283 @@
+{
+ "note": "Exploratory: reads the data, changes nothing in the registered test.",
+ "records": {
+  "cleaned": 79621,
+  "places": {
+   "places": 267,
+   "median": 32.0,
+   "max": 7882,
+   "fewerThan": {
+    "10": 55,
+    "50": 155
+   },
+   "fewest": [
+    {
+     "place": "Sint Maarten",
+     "records": 1
+    },
+    {
+     "place": "Bonaire",
+     "records": 1
+    },
+    {
+     "place": "Western Sahara",
+     "records": 1
+    },
+    {
+     "place": "Greenland",
+     "records": 1
+    },
+    {
+     "place": "Isle of Man",
+     "records": 1
+    },
+    {
+     "place": "Saint-Martin",
+     "records": 1
+    },
+    {
+     "place": "Tajikistan",
+     "records": 1
+    },
+    {
+     "place": "Timor-Leste",
+     "records": 1
+    },
+    {
+     "place": "Burkina Faso",
+     "records": 2
+    },
+    {
+     "place": "Jersey",
+     "records": 2
+    },
+    {
+     "place": "Mali",
+     "records": 2
+    },
+    {
+     "place": "Rodriguez Island",
+     "records": 2
+    },
+    {
+     "place": "San Marino",
+     "records": 2
+    },
+    {
+     "place": "\u00c5land",
+     "records": 3
+    },
+    {
+     "place": "Armenia",
+     "records": 3
+    }
+   ],
+   "fewerThan10": [
+    "Afghanistan",
+    "Andorra",
+    "Anguilla",
+    "Armenia",
+    "Ascension",
+    "Azerbaijan",
+    "Belize",
+    "Benin",
+    "Bonaire",
+    "Brunei",
+    "Burkina Faso",
+    "Chagos Archipelago",
+    "Christmas Island",
+    "Cura\u00e7ao",
+    "Djibouti",
+    "Equatorial Guinea",
+    "Eritrea",
+    "French Guiana",
+    "Gabon",
+    "Gambia",
+    "Greenland",
+    "Guinea",
+    "Guinea-Bissau",
+    "Heard Island and McDonald Island",
+    "Isle of Man",
+    "Jersey",
+    "Lesotho",
+    "Liberia",
+    "Maldives",
+    "Mali",
+    "Mauritania",
+    "Monaco",
+    "Montserrat",
+    "Nauru",
+    "Niger",
+    "Niue",
+    "Pitcairn Islands",
+    "Republic of the Congo",
+    "Rodriguez Island",
+    "Saint-Martin",
+    "San Marino",
+    "Senegal",
+    "Sierra Leone",
+    "Sint Maarten",
+    "Somalia",
+    "Suriname",
+    "Tajikistan",
+    "Timor-Leste",
+    "Togo",
+    "Tokelau",
+    "Tuvalu",
+    "Wallis and Futuna",
+    "Western Sahara",
+    "Zanzibar Island",
+    "\u00c5land"
+   ]
+  },
+  "perYear": {
+   "total": 79621,
+   "perYear": {
+    "2000": 798,
+    "2001": 691,
+    "2002": 768,
+    "2003": 755,
+    "2004": 669,
+    "2005": 699,
+    "2006": 589,
+    "2007": 554,
+    "2008": 471,
+    "2009": 533,
+    "2010": 524,
+    "2011": 417,
+    "2012": 287,
+    "2013": 322,
+    "2014": 281,
+    "2015": 230,
+    "2016": 149,
+    "2017": 117,
+    "2018": 100,
+    "2019": 66,
+    "2020": 53,
+    "2021": 7,
+    "2022": 4,
+    "2023": 1
+   },
+   "perDecade": {
+    "1900": 3976,
+    "1910": 3133,
+    "1920": 3581,
+    "1930": 4150,
+    "1940": 3280,
+    "1950": 4473,
+    "1960": 5230,
+    "1970": 5609,
+    "1980": 6317,
+    "1990": 7268,
+    "2000": 6527,
+    "2010": 2493,
+    "2020": 65
+   },
+   "before1900": 23519,
+   "lastYear": 2023,
+   "meanPerYear": {
+    "2000-2009": 652.7,
+    "2010-2019": 249.3,
+    "2020-last": 16.25
+   },
+   "from2010": 2558,
+   "after2019": 65
+  }
+ },
+ "species": {
+  "species": 26303,
+  "noTaxonomicGroup": 555,
+  "noGbifMatch": 1207,
+  "inOtherGroup": 6863,
+  "inOneRegionOnly": 15377,
+  "byGroup": {
+   "plants": 14820,
+   "insects": 4620,
+   "other": 6863
+  }
+ },
+ "raw": {
+  "rows": 90023,
+  "noSpeciesOrPlace": 4639,
+  "absent": 410,
+  "lowConfidence": 5387,
+  "yearNotANumber": 0,
+  "rowsUsed": 79621,
+  "uncertainStatusKept": 4001,
+  "notMarkedHighConfidence": 7224,
+  "yearBefore1500": 11,
+  "sources": 160,
+  "topSources": [
+   {
+    "source": "DAISIE (2014)",
+    "rows": 9161
+   },
+   {
+    "source": "Robeck et al (2024)",
+    "rows": 8990
+   },
+   {
+    "source": "GISD (2015)",
+    "rows": 5787
+   },
+   {
+    "source": "NOBANIS (2018)",
+    "rows": 3605
+   },
+   {
+    "source": "GAVIA (2017)",
+    "rows": 3109
+   }
+  ],
+  "topFiveShare": 0.3849738134411776,
+  "noDatasetName": 46287
+ },
+ "routes": [
+  {
+   "asOf": 1980,
+   "learnedUntil": 1980,
+   "routes": 32040,
+   "withNoMoves": 24925,
+   "under3Moves": 30529,
+   "placesNoIncomingRoute": 0,
+   "placesNoRouteWithAMove": 77,
+   "placesNoRouteWith3Moves": 153,
+   "share": 0.9528401997503121
+  },
+  {
+   "asOf": 1990,
+   "learnedUntil": 1990,
+   "routes": 32040,
+   "withNoMoves": 23753,
+   "under3Moves": 30501,
+   "placesNoIncomingRoute": 0,
+   "placesNoRouteWithAMove": 48,
+   "placesNoRouteWith3Moves": 146,
+   "share": 0.9519662921348314
+  },
+  {
+   "asOf": 2000,
+   "learnedUntil": 2000,
+   "routes": 32040,
+   "withNoMoves": 22626,
+   "under3Moves": 30860,
+   "placesNoIncomingRoute": 0,
+   "placesNoRouteWithAMove": 34,
+   "placesNoRouteWith3Moves": 154,
+   "share": 0.9631710362047441
+  },
+  {
+   "asOf": 2010,
+   "learnedUntil": 2010,
+   "routes": 32040,
+   "withNoMoves": 23228,
+   "under3Moves": 30717,
+   "placesNoIncomingRoute": 0,
+   "placesNoRouteWithAMove": 53,
+   "placesNoRouteWith3Moves": 155,
+   "share": 0.9587078651685393
+  }
+ ],
+ "routesToday": "The 'today' lists (2023) use the routes learned up to 2010, so they are the 2010 row.",
+ "scoredPlaces": 30
+}

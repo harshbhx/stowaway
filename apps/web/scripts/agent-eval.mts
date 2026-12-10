@@ -19,6 +19,7 @@ const HELP = `Usage: node --experimental-strip-types scripts/agent-eval.mts [opt
   --only ID,ID           only these questions
   --arms graph,flat,none,placebo   default graph,flat,none; placebo = the graph tools on a graph with shuffled routes (a control)
   --reps N               runs per question, default 1
+  --tools recorded|all   recorded (default): the 13 tools of the recorded run; all: every tool the site has
   --max-tokens N         default 4096 for every arm (the site sends 2048)
   --concurrency N        tasks at once, default 3
   --timeout-s N          one arm on one question, default 300
@@ -46,7 +47,7 @@ function num(name: string, def: number): number {
   if (!Number.isFinite(n) || n <= 0) throw new Error(`${name} must be a positive number`);
   return n;
 }
-const known = new Set(["--dry-run", "--write-gold", "--check-key", "--model", "--max-usd", "--max-usd-per-question", "--limit", "--only", "--arms", "--reps", "--max-tokens", "--concurrency", "--timeout-s", "--out"]);
+const known = new Set(["--dry-run", "--write-gold", "--check-key", "--model", "--max-usd", "--max-usd-per-question", "--limit", "--only", "--arms", "--reps", "--max-tokens", "--concurrency", "--timeout-s", "--out", "--tools"]);
 for (const a of argv) if (a.startsWith("--") && !known.has(a)) throw new Error(`unknown option ${a} (see --help)`);
 
 const webDir = fileURLToPath(new URL("..", import.meta.url));
@@ -59,6 +60,8 @@ const { module } = await runnerImport<typeof import("../src/eval/main.ts")>(file
 
 const arms = (value("--arms") ?? "graph,flat,none").split(",").map((a) => a.trim());
 for (const a of arms) if (!module.ALL_ARMS.includes(a as never)) throw new Error(`--arms takes graph, flat, none and placebo, not ${a}`);
+const tools = value("--tools") ?? "recorded";
+if (tools !== "recorded" && tools !== "all") throw new Error(`--tools takes recorded or all, not ${tools}`);
 const limit = value("--limit");
 const only = value("--only");
 
@@ -77,6 +80,7 @@ const code = await module.main({
   reps: num("--reps", 1),
   concurrency: num("--concurrency", 3),
   timeoutMs: num("--timeout-s", 300) * 1000,
+  allTools: tools === "all",
   out: value("--out") ?? null,
   key: process.env.ANTHROPIC_API_KEY || undefined,
   command: `node --experimental-strip-types scripts/agent-eval.mts ${argv.join(" ")}`.trim(),

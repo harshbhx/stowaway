@@ -31,6 +31,8 @@ export interface MainOptions {
   reps: number;
   concurrency: number;
   timeoutMs: number;
+  /** offer the graph and placebo arms every tool the site has (--tools all), not the recorded run's 13 */
+  allTools?: boolean;
   out: string | null;
   /** the key, from the environment; never printed */
   key: string | undefined;
@@ -126,6 +128,7 @@ export async function main(o: MainOptions): Promise<number> {
     flat,
     taskCapUsd: o.taskCapUsd,
     timeoutMs: o.timeoutMs,
+    allTools: o.allTools ?? false,
     questions,
     arms: o.arms,
     reps: o.reps,
@@ -151,10 +154,11 @@ export async function main(o: MainOptions): Promise<number> {
     task_cap_usd: o.taskCapUsd,
     key_check_usd: keyCheckUsd,
     prices: { [o.model]: PRICES[o.model], per: "USD per million tokens", as_of: PRICES_AS_OF },
+    tools: o.allTools ? "all" : "recorded",
     placebo_seed: o.arms.includes("placebo") ? PLACEBO_SEED : undefined,
     command: o.command,
   };
-  const w = writeOutputs(out, meta, questions, run);
+  const w = writeOutputs(out, meta, questions, run, join(o.webDir, "..", ".."));
   o.log(`\n${w.summary.map((s) => `${s.arm} ${s.passed}/${s.scored}`).join(", ")} · $${(run.spent).toFixed(4)} spent${o.dryRun ? " (fake usage)" : ""}`);
   o.log(`Wrote ${w.md}\n      ${w.json}\n      ${w.transcripts}`);
   if (run.stopped) o.log(`Stopped early: ${run.stopped}`);

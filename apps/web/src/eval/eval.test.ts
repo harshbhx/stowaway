@@ -191,6 +191,10 @@ describe("the arms", () => {
   it("share one system prompt but for the note on their tools", () => {
     for (const a of ARMS) expect(systemFor(a).replace(TOOLS_NOTE[a], "")).toBe(systemFor("graph").replace(TOOLS_NOTE.graph, ""));
     expect(toolsFor("graph")).toHaveLength(13);
+    const all = toolsFor("graph", true).map((t) => t.name);
+    expect(all).toContain("how_it_could_get_here");
+    expect(all.length).toBeGreaterThan(13);
+    expect(JSON.stringify(toolsFor("placebo", true))).toBe(JSON.stringify(toolsFor("graph", true)));
     expect(toolsFor("flat").map((t) => t.name)).toEqual(["query_table"]);
     expect(toolsFor("none")).toEqual([]);
   });

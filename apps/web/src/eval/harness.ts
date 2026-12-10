@@ -28,6 +28,10 @@ export const ARM_LABEL: Record<Arm, string> = {
   placebo: "placebo: the same 13 tools on a graph with shuffled routes",
 };
 
+/** An arm's label, with the tool count of this run (`all`: every tool the site has). */
+export const armLabel = (arm: Arm, all = false) =>
+  all ? ARM_LABEL[arm].replace("the 13 ", `the ${toolSpecs.length} `).replace("same 13 ", `same ${toolSpecs.length} `) : ARM_LABEL[arm];
+
 const GRAPH_NOTE = "Tools in this session: STOWAWAY's graph tools, as listed.";
 export const TOOLS_NOTE: Record<Arm, string> = {
   graph: GRAPH_NOTE,
@@ -50,8 +54,9 @@ export const systemFor = (arm: Arm) => `${SYSTEM}\n\n${TOOLS_NOTE[arm]}\n\n${EVA
  *  offers the same 13 tools the recorded one did and compares like with like. */
 export const ADDED_AFTER_RUN = new Set(["how_it_could_get_here"]);
 
-export function toolsFor(arm: Arm): ToolSpec[] {
-  if (arm === "graph" || arm === "placebo") return toolSpecs.filter((t) => !ADDED_AFTER_RUN.has(t.name));
+/** The graph and placebo arms get the recorded run's 13 tools, or with `all` every tool the site has. */
+export function toolsFor(arm: Arm, all = false): ToolSpec[] {
+  if (arm === "graph" || arm === "placebo") return all ? toolSpecs : toolSpecs.filter((t) => !ADDED_AFTER_RUN.has(t.name));
   if (arm === "flat") return [{ name: FLAT_TOOL.name, description: FLAT_TOOL.description, input_schema: FLAT_TOOL.input_schema }];
   return [];
 }
@@ -112,6 +117,8 @@ export interface RunDeps {
   /** one arm on one question may spend at most this */
   taskCapUsd: number;
   timeoutMs: number;
+  /** offer the graph and placebo arms every tool the site has, not the recorded run's 13 */
+  allTools?: boolean;
 }
 
 function blank(q: Question, arm: Arm, rep: number): TaskResult {
@@ -169,7 +176,7 @@ export async function runTask(q: Question, arm: Arm, rep: number, d: RunDeps): P
   const r = blank(q, arm, rep);
   const messages: Message[] = [{ role: "user", content: `${q.question}\n\n${q.format}` }];
   const system: ApiRequest["system"] = [{ type: "text", text: systemFor(arm), cache_control: { type: "ephemeral" } }];
-  const tools = toolsFor(arm);
+  const tools = toolsFor(arm, d.allTools);
   const armHost = arm === "graph" ? d.host : arm === "placebo" ? d.placeboHost ?? null : null;
   const ctx: ToolContext | null = armHost ? { host: armHost, shortlist: memoryShortlist(), baseUrl: SITE } : null;
   const ctl = new AbortController();

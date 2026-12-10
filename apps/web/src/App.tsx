@@ -97,7 +97,7 @@ function NotFound() {
  *  visitors on; this route does the same when the app itself is asked for it (dev, or a stale cache). */
 function SharedList() {
   const { id = "" } = useParams();
-  return <Navigate to={/^\d+$/.test(id) ? listPath(id, TODAY) : "/watch"} replace />;
+  return <Navigate to={/^\d+$/.test(id) ? listPath(id, TODAY) : `/watch?place=${encodeURIComponent(id)}`} replace />;
 }
 
 // Booted sits beside the page inside its Suspense boundary, so it commits (and the boot layer fades) only once the

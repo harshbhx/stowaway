@@ -84,6 +84,37 @@ export function int(input: Record<string, unknown>, key: string): number {
   return v;
 }
 
+/** An optional list of whole numbers; absent gives null. Anything else the schema forbids is refused. */
+export function intList(input: Record<string, unknown>, key: string): number[] | null {
+  const v = input[key];
+  if (v === undefined || v === null) return null;
+  if (!Array.isArray(v) || !v.every((x) => typeof x === "number" && Number.isInteger(x))) throw new ToolError(`${key} must be a list of whole numbers`);
+  return v as number[];
+}
+
+/** A required piece of text. */
+export function text(input: Record<string, unknown>, key: string): string {
+  const v = input[key];
+  if (typeof v !== "string") throw new ToolError(`${key} must be text`);
+  return v;
+}
+
+/** A place_id that names a place in the graph; the host already holds them, so this is one indexed lookup. */
+export async function placeId(host: AgentHost, input: Record<string, unknown>, key = "place_id"): Promise<number> {
+  const id = int(input, key);
+  const r = await host.cypher<{ n: number }>("MATCH (r:Region {id: $id}) RETURN count(r) AS n", { id });
+  if (!r.rows[0]?.n) throw new ToolError(`no place with id ${id}; use find_place to look up a place_id`);
+  return id;
+}
+
+/** A species_id that names a species in the graph. */
+export async function speciesId(host: AgentHost, input: Record<string, unknown>, key = "species_id"): Promise<number> {
+  const id = int(input, key);
+  const r = await host.cypher<{ n: number }>("MATCH (t:Taxon {id: $id}) RETURN count(t) AS n", { id });
+  if (!r.rows[0]?.n) throw new ToolError(`no species with id ${id}; use find_species to look up a species_id`);
+  return id;
+}
+
 export function asOf(input: Record<string, unknown>): number {
   const v = input.as_of ?? TODAY;
   if (typeof v !== "number" || !(CAPSULES as readonly number[]).includes(v)) {
@@ -149,9 +180,10 @@ export const READ_TOOLS: ToolDef[] = [
     input_schema: { type: "object", properties: { name: { type: "string", description: "Place name, e.g. 'India' or 'United Kingdom'" } }, required: ["name"] },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const text = plainWords(String(input.name ?? ""));
-      if (!text) throw new ToolError("name is empty");
-      const r = await q<{ id: number; name: string; subregion: string }>(host, "search_place", { text, limit: 5 }, queries);
+      const name = text(input, "name");
+      const words = plainWords(name);
+      if (!words) throw new ToolError("name is empty");
+      const r = await q<{ id: number; name: string; subregion: string }>(host, "search_place", { text: words, limit: 5 }, queries);
       return { output: { matches: r.rows.map(({ id, name, subregion }) => ({ place_id: id, name, subregion })) }, queries };
     },
   },
@@ -163,7 +195,7 @@ export const READ_TOOLS: ToolDef[] = [
     input_schema: { type: "object", properties: { name: { type: "string", description: "Scientific or common name, e.g. 'Asian tiger mosquito'" } }, required: ["name"] },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const words = plainWords(String(input.name ?? "")).split(" ").filter(Boolean);
+      const words = plainWords(text(input, "name")).split(" ").filter(Boolean);
       if (!words.length) throw new ToolError("name is empty");
       // all the words first; if that finds nothing, any of them
       let r = await q<{ id: number; name: string; common: string | null; group: string; places: number; firstSeen: number }>(host, "search_species", { text: words.join(" AND "), limit: 5 }, queries);
@@ -192,7 +224,7 @@ export const READ_TOOLS: ToolDef[] = [
     },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const place = int(input, "place_id");
+      const place = await placeId(host, input);
       const year = asOf(input);
       const g = group(input);
       const n = limit(input, 10, 50);
@@ -227,7 +259,7 @@ export const READ_TOOLS: ToolDef[] = [
     },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const taxon = int(input, "species_id");
+      const taxon = await speciesId(host, input);
       const year = asOf(input);
       await host.routes(year);
       const r = await q<{ id: number; name: string; subregion: string; score: number; via: WatchRow["via"] }>(host, "where_next", { taxon, asOf: year, limit: limit(input, 10, 25) }, queries);
@@ -266,8 +298,8 @@ export const READ_TOOLS: ToolDef[] = [
     },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const taxon = int(input, "species_id");
-      const place = int(input, "place_id");
+      const taxon = await speciesId(host, input);
+      const place = await placeId(host, input);
       const year = asOf(input);
       await host.routes(year);
       const path = await q<{ id: number; year: number }>(host, "species_path", { id: taxon }, queries);
@@ -319,10 +351,10 @@ export const READ_TOOLS: ToolDef[] = [
     },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const place = int(input, "place_id");
+      const place = await placeId(host, input);
       const year = asOf(input);
       const g = group(input);
-      const from = Array.isArray(input.from_place_ids) ? input.from_place_ids.filter((x): x is number => Number.isInteger(x)) : null;
+      const from = intList(input, "from_place_ids");
       await host.routes(year);
       const r = await q<{ id: number; name: string; group: string; q: number; moved: number; eligible: number }>(host, "routes_into", { place, asOf: year, limit: 400 }, queries);
       const win = await capsule(host, year, queries);
@@ -350,10 +382,10 @@ export const READ_TOOLS: ToolDef[] = [
     },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const place = int(input, "place_id");
+      const place = await placeId(host, input);
       const year = asOf(input);
       if (year === TODAY) throw new ToolError("today's list can't be checked yet: its ten years haven't happened");
-      const ids = Array.isArray(input.species_ids) ? input.species_ids.filter((x): x is number => Number.isInteger(x)) : [];
+      const ids = intList(input, "species_ids") ?? [];
       if (!ids.length) throw new ToolError("species_ids is empty");
       const r = await q<{ id: number; arrived: number }>(host, "reveal", { place, asOf: year, ids }, queries);
       return { output: { place_id: place, as_of: year, window: [year + 1, year + 10], checked: ids.length, arrived: r.rows.map((x) => ({ species_id: x.id, first_recorded: x.arrived })) }, queries };
@@ -367,11 +399,13 @@ export const READ_TOOLS: ToolDef[] = [
       "Run any read-only Cypher query on the graph (no CREATE, MERGE, SET, DELETE or REMOVE). Schema: (:Taxon {id, name, common, group, taxaGroup})-[:RECORDED_IN {year}]->(:Region {id, name, subregion, continent, iso2, location}); (:Region)-[:ROUTE {asOf, group, q, moved, eligible}]->(:Region) for the as_of values whose routes are loaded; (:Taxon)-[:SEEN_IN {records}]->(:Region) is GBIF's present-day evidence. The agent's own trail is kept in the same graph: (:Session {id})-[:HAS_CALL {ts}]->(:ToolCall {seq, turn, name, ask, status, rows})-[:TOUCHED]->(:Region | :Taxon) for every earlier lookup, and (:Session)-[:ANSWERED {ts}]->(:Answer {turn, ask, text})-[:BASED_ON]->(:ToolCall) for every earlier answer; ts is epoch milliseconds. Returns at most 50 rows.",
     input_schema: { type: "object", properties: { query: { type: "string" }, params: { type: "object" } }, required: ["query"] },
     async run(input, { host }) {
-      const text = String(input.query ?? "");
-      if (!text.trim()) throw new ToolError("query is empty");
-      if (!isReadOnly(text)) throw new ToolError("only read queries are allowed here");
-      const params = input.params && typeof input.params === "object" ? (input.params as Params) : {};
-      const r = await host.cypher(text, params);
+      const cypher = text(input, "query");
+      if (!cypher.trim()) throw new ToolError("query is empty");
+      if (!isReadOnly(cypher)) throw new ToolError("only read queries are allowed here");
+      const given = input.params;
+      if (given !== undefined && given !== null && (typeof given !== "object" || Array.isArray(given))) throw new ToolError("params must be an object");
+      const params = (given ?? {}) as Params;
+      const r = await host.cypher(cypher, params);
       return { output: { columns: r.columns, rows: r.rows.slice(0, 50), total_rows: r.rows.length }, queries: [trace({ ...r, name: "cypher" } as QueryResult)] };
     },
   },

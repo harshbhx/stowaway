@@ -47,7 +47,7 @@ pip install -e pipeline
 stowaway verify
 ```
 
-This is what it printed from a fresh clone on a Windows laptop (piped, so plain ASCII; in a terminal it adds colour and tick marks). Every check prints its own time, which depends on the machine; this run took 153.2 seconds in all. `stowaway verify --json` prints the same results as one JSON object.
+This is what it printed from a fresh clone on a Windows laptop (piped, so plain ASCII; in a terminal it adds colour and tick marks). Every check prints its own time, which depends on the machine; the whole check takes about a minute on a typical machine (a fresh clone measured 61 seconds), and this slower Windows laptop took 153.2 seconds in all. `stowaway verify --json` prints the same results as one JSON object.
 
 <!-- verify:start -->
 ```text

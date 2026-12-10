@@ -232,6 +232,9 @@ export function Engine() {
                 : { value: "…", label: "where the graph is kept" },
             ]}
           />
+          <p className="small" style={{ margin: 0, color: "var(--t2)" }}>
+            These counts are what this tab has loaded: the places and species, and one capsule's routes and GBIF evidence on demand, so they are a subset. The full store's counts are in <A href={`${REPO}/blob/main/JUDGE.md`}>JUDGE.md</A> and in <code>stowaway verify</code>.
+          </p>
           {info ? (
             <Hash title={`SHA-256 of data/stowaway.rl, built ${new Date(info.builtAt).toUTCString()}`} value={build?.sha256 ?? info.sha256} />
           ) : (

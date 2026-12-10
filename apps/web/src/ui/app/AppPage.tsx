@@ -14,7 +14,6 @@ import { Link } from "@astryxdesign/core/Link";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Layout, LayoutContent, LayoutHeader, LayoutPanel } from "@astryxdesign/core/Layout";
 import { HStack } from "@astryxdesign/core/HStack";
-import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, Check } from "../icons";
@@ -87,8 +86,8 @@ export function AppPage({
   const header = (
     <LayoutHeader hasDivider padding={4} label="Page header" className="page-top">
       <VStack gap={4}>
-        <HStack gap={3} vAlign="start" wrap={isNarrow ? "wrap" : "nowrap"}>
-          <StackItem size="fill">
+        <div className="page-headrow">
+          <div className="page-headtext">
             <VStack gap={1}>
               {back ? (
                 <Link href={back.href} onClick={back.onClick} color="secondary">
@@ -112,9 +111,9 @@ export function AppPage({
               {description && <Text type="body" color="secondary">{description}</Text>}
               {context && <PageContext items={context} />}
             </VStack>
-          </StackItem>
-          {actions && <HStack gap={2} wrap={isNarrow ? "wrap" : "nowrap"}>{actions}</HStack>}
-        </HStack>
+          </div>
+          {actions && <div className="page-actions">{actions}</div>}
+        </div>
         {controls}
       </VStack>
     </LayoutHeader>

@@ -4,6 +4,7 @@ import init, { RelateDb } from "@relate/relate-wasm";
 import wasmUrl from "@relate/relate-wasm/relate_bg.wasm?url";
 import { QUERIES, loadCore, loadRoutes, routeBatches, must, routesLoaded, loadGenome, genomeLoaded, loadSeen, seenLoaded, seenLoadedFor, stats, isReadOnly, type Core, type Exec, type RoutesFile, type GenomeFile, type SeenFile } from "./graph";
 import { readPlan } from "./plan";
+import { openWithRetry } from "./openRetry";
 import { readTrail, trailWriter, type TrailOp } from "./trail";
 import type { EngineInfo, FromWorker, Stage, ToWorker } from "./types";
 
@@ -105,7 +106,7 @@ async function boot(id: number, kept = false): Promise<EngineInfo> {
   let stalled = false;
   for (let tries = 0; ; tries++) {
     try {
-      const opening = RelateDb.open(name);
+      const opening = openWithRetry(() => RelateDb.open(name));
       const timer = new Promise<"stalled">((go) => setTimeout(() => go("stalled"), OPEN_LIMIT_MS));
       const got = await Promise.race([opening, timer]);
       if (got === "stalled") {

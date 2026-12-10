@@ -414,7 +414,7 @@ function WatchList() {
               {view === "board" && (
                 <HStack gap={2} vAlign="center" className="rule-switch">
                   <Text type="supporting" color="secondary" aria-hidden>Ranked by</Text>
-                  <SegmentedControl label="Ranked by" value={rule} onChange={(v) => set({ rule: v === "graph" ? null : v }, ["fine", "reveal"])} size="sm">
+                  <SegmentedControl label="Ranked by" className="rule-segments" value={rule} onChange={(v) => set({ rule: v === "graph" ? null : v }, ["fine", "reveal"])} size="sm">
                     <SegmentedControlItem value="graph" label="Route graph" />
                     <SegmentedControlItem value="neighbour" label="Neighbour rule" />
                     <SegmentedControlItem value="size" label="Size rule" />

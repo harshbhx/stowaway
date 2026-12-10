@@ -27,6 +27,21 @@ function lastName(id: number | null): string | null {
   }
 }
 
+const NARROW = "(max-width: 600px)";
+
+/** True on a phone-width screen, where the placeholder is the short one. */
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const m = window.matchMedia(NARROW);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener("change", on);
+    on();
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
 /** After the page has painted and gone quiet: nothing on the fold waits for this. */
 const whenIdle = (f: () => void) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300));
 
@@ -68,6 +83,8 @@ export function AskBar() {
     if (text.trim()) nav(askHref(text, id));
   };
   const who = answerer(site);
+  const narrow = useNarrow();
+  const where = name ? the(name) : "your country";
   return (
     <div className="hero-ask">
       <PromptBox
@@ -76,7 +93,7 @@ export function AskBar() {
         onChange={setQ}
         onSubmit={go}
         label="Your question for the agent"
-        placeholder={`Ask what could reach ${name ? the(name) : "your country"}, and why`}
+        placeholder={narrow ? `Ask about ${where}` : `Ask what could reach ${where}, and why`}
         inputRef={input}
         tools={<Answerer tone={who.tone}>{who.text}</Answerer>}
         actions={<span className="pkeys" aria-hidden="true"><Kbd keys="/" /> to ask</span>}

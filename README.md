@@ -1000,7 +1000,7 @@ For **Claude Desktop** (`claude_desktop_config.json`) or **Cursor** (`.cursor/mc
 }
 ```
 
-Options: `--graph-dir DIR` (default `apps/web/public/graph`), `--shortlist FILE` (or `STOWAWAY_SHORTLIST`; default `~/.stowaway/shortlist.json`), `--help`. Logs go to stderr; stdout carries only the protocol. The server builds the graph in about 5 seconds and needs no key: your MCP client's own model does the asking.
+Options: `--graph-dir DIR` (default `apps/web/public/graph`), `--shortlist FILE` (or `STOWAWAY_SHORTLIST`; default `~/.stowaway/shortlist.json`), `--query-timeout SECONDS` (or `STOWAWAY_QUERY_TIMEOUT`; default 30), `--help`. Logs go to stderr; stdout carries only the protocol. The graph runs in a worker thread: Relate can't interrupt a running query ([relatedb/relate#1393](https://github.com/relatedb/relate/issues/1393)), so a query that runs past the limit is stopped by restarting the graph, the call says how to narrow it, and the next call works again after a reload of about 5 seconds. The server builds the graph in about 5 seconds and needs no key: your MCP client's own model does the asking.
 
 **A sealed past graph, for an agent that must not see the future:** `relate serve --mcp stdio --database data/capsules/2000.rl --read-only`. The config is in [`agent/mcp.json`](agent/mcp.json) and the brief in [`agent/PROMPT.md`](agent/PROMPT.md). Keep it apart from the STOWAWAY server, which holds today's graph. The servers, recipes and grader are tested; the blinded agent run hasn't happened yet ([`agent/README.md`](agent/README.md)).
 

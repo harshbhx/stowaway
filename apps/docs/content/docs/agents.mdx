@@ -123,6 +123,7 @@ claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"
 | --- | --- | --- |
 | `--graph-dir DIR` | `apps/web/public/graph` | The exported graph |
 | `--shortlist FILE` | `$STOWAWAY_SHORTLIST`, else `~/.stowaway/shortlist.json` | Where the shortlist is kept |
+| `--query-timeout SECONDS` | `$STOWAWAY_QUERY_TIMEOUT`, else `30` | A query running longer is stopped by restarting the graph's worker thread (Relate can't interrupt a running query); the next call reloads the graph in about 5 seconds |
 | `--help` | | Usage |
 
 Prompts: `watch_briefing` (a one-page briefing for a place) and `check_past_list` (grade a past list). Resources: `stowaway://guide` (how the graph and tools work) and `stowaway://about` (data, results, limits). The server's instructions tell the model to explain with numbers from the tools and never to overstate a list.

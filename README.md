@@ -102,6 +102,8 @@ Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen
 
 He found that the map highlighted countries that were not real source regions; that is fixed. And he added his view, in his words: predicting routes between continents "likely requires more information than first records only", and the approach can only be judged against held-out data. We ran that check, and it supports him: in the back-test, picks whose strongest route starts on the same continent as the place were recorded there 10.0 times in 100, picks whose strongest route comes from another continent 3.8 times in 100, about what the simple neighbour rule gets. [Limits](https://stowaway.byharsh.cv/docs/limits) has the numbers.
 
+Dr Tim Adriaens (Research Institute for Nature and Forest, INBO, Belgium), named with his permission, went through Belgium's list name by name and found several species on it already recorded in Belgium, among them the red oak *Quercus rubra*, long established there. That led to two fixes now on the live site: the GBIF check looks every species up under its accepted name ([the correction](#the-graph-model)), and today's lists also set aside species on the country's GRIIS checklist, at his suggestion.
+
 ## What it does
 
 ![The start page's story, scrolling from the first screen to the pinned Spain 2000 board: the clock counts the records the graph can see up to 2000, the Asian tiger mosquito comes out first, then the clock runs on to 2004 and it is marked Arrived 2004, with 2 of the 5 recorded by 2010](docs/media/gif/story.gif)

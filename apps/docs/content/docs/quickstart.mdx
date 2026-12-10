@@ -10,9 +10,9 @@ Pick the row that fits; each section below has the commands.
 | [Use it](#open-the-site) | Open [stowaway.byharsh.cv](https://stowaway.byharsh.cv) | A browser |
 | [Check the result](#check-the-result) | `stowaway verify` | Python 3.10 or later |
 | [Skip every install](#or-open-it-in-a-codespace) | Open a Codespace | A GitHub account |
-| [Query the graph](#query-the-committed-file-with-the-relate-cli) | `relate -d data/stowaway.rl --read-only …` | The Relate CLI 1.5.0 |
-| [Give an agent the graph](#give-an-agent-the-graph) | `relate serve --mcp stdio …`, or STOWAWAY's own MCP server | The Relate CLI, or Node 22.18+ and pnpm |
-| [Rebuild everything](#rebuild-everything-from-source) | `stowaway all` | Python 3.10+, the Relate CLI and a network; Node 22.18+ and pnpm for the site |
+| [Query the graph](#query-the-committed-file-with-the-relate-cli) | `relate -d data/stowaway.rl --read-only …` | The Relate CLI 1.5.0 or later, always with `--read-only` |
+| [Give an agent the graph](#give-an-agent-the-graph) | `relate serve --mcp stdio …`, or STOWAWAY's own MCP server | The Relate CLI, or Node 22.6+ (22.18+ recommended) and pnpm |
+| [Rebuild everything](#rebuild-everything-from-source) | `stowaway all` | Python 3.10+, the Relate CLI and a network; Node 22.6+ (22.18+ recommended) and pnpm for the site |
 
 ## Open the site
 
@@ -42,7 +42,7 @@ It ends with *16 of 16 checks hold* and *Verdict PASS, reproduced*. The full exp
 
 ## Or open it in a Codespace
 
-[Open STOWAWAY in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) and skip the installs on this page. The container sets up what CI sets up: the pipeline with Relate 1.5.0, the latest Relate CLI, pnpm and the site's packages. When its terminal says *STOWAWAY is ready*, run any command here, or:
+[Open STOWAWAY in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1) and skip the installs on this page. The container sets up what CI sets up: the pipeline with Relate 1.5.0 (`relate-db`), the newest Relate CLI, pnpm and the site's packages. When its terminal says *STOWAWAY is ready*, run any command here, or:
 
 ```sh title="Codespace terminal"
 stowaway verify   # the registered test, re-run in Relate, and every published hash
@@ -58,7 +58,7 @@ CI builds the same container and runs `stowaway verify` and the unit tests insid
 
 ### Install Relate
 
-```sh title="Terminal"
+```sh title="Terminal (bash, macOS or WSL)"
 curl -sSfL https://relatedb.ai/install.sh | bash
 relate --version   # Relate 1.5.0 or later: the installer fetches the newest release
 ```
@@ -105,7 +105,7 @@ More in [CLI recipes](/docs/cli); every query file is on [Queries](/docs/queries
 
 Everything the graph holds is one 7.6 MB file in the repository. Install Relate as above, download the file and ask it questions; nothing else is needed. Always pass `--read-only`: a newer Relate that opens the store for writing upgrades its file format.
 
-```sh title="Terminal"
+```sh title="Terminal (bash, macOS or WSL)"
 curl -LO https://raw.githubusercontent.com/harshbhx/stowaway/main/data/stowaway.rl
 
 # how many species and places
@@ -132,11 +132,11 @@ relate skill install --agent claude-code
 relate serve --mcp stdio --database data/capsules/2000.rl --read-only
 ```
 
-STOWAWAY's own MCP server lends the site's 14 tools to Claude Desktop, Cursor or Claude Code: `pnpm install && pnpm build:mcp`, then point the client at `node apps/web/dist-mcp/main.js`. [Agents](/docs/agents) has the config, the forecasting prompt and the shared ledger.
+STOWAWAY's own MCP server lends the site's 14 tools to Claude Desktop, Cursor or Claude Code: `pnpm install && pnpm build:mcp` (in Windows PowerShell 5.1, write `;` instead of `&&`), then point the client at `node apps/web/dist-mcp/main.js`. [Agents](/docs/agents) has the config, the forecasting prompt and the shared ledger.
 
 ## Rebuild everything from source
 
-```sh title="Terminal"
+```sh title="Terminal (bash, macOS or WSL)"
 python -m venv .venv && . .venv/bin/activate
 pip install -e "pipeline[dev]"
 stowaway all          # download, build the stores, run the back-test, export for the browser

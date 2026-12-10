@@ -12,7 +12,9 @@ permissions:
 jobs:
   pipeline:
     name: Stores, capsules and back-test
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is moving to 26.04, which may lack setup-python builds for the Python versions used here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,7 +45,9 @@ jobs:
     # `stowaway verify` and the store-reading tests against the committed stores and capsules. No Relate CLI is
     # needed: these tests use the Python package only.
     name: The same answers on other Relate versions (${{ matrix.relate }})
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is moving to 26.04, which may lack setup-python builds for the Python versions used here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -79,6 +83,7 @@ jobs:
   web:
     name: Site, docs and browser parity
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -106,6 +111,7 @@ jobs:
     # Pinned: ubuntu-latest is moving to 26.04, where `playwright install --with-deps` asks for font packages
     # (fonts-tlwg-loma-otf, fonts-freefont-ttf) that 26.04 no longer ships, so the install fails.
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -134,11 +140,13 @@ jobs:
     # builds the site with `pnpm install` and `pnpm build`; the web job above builds it on Linux.
     name: A judge's first run, from a fresh clone (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, python: "3.10", site: false }
+          # ubuntu-24.04, not ubuntu-latest (moving to 26.04): setup-python may lack 3.10 builds there
+          - { os: ubuntu-24.04, python: "3.10", site: false }
           - { os: macos-latest, python: "3.12", site: false }
           - { os: windows-latest, python: "3.13", site: true }
     steps:
@@ -183,7 +191,8 @@ jobs:
     # runs each with a time limit and lists what ran and what was skipped (and why) in the job summary. A shell block
     # with no marker fails pipeline/tests/test_doc_commands.py, so a new command can't be added without being run.
     name: The commands in the docs, run as written
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is moving to 26.04, which may lack setup-python builds for the Python versions used here.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       RELATE_TELEMETRY: "off"
@@ -212,7 +221,9 @@ jobs:
   rebuild:
     name: Rebuild from source and re-run the test
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is moving to 26.04, which may lack setup-python builds for the Python versions used here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

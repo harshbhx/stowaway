@@ -6,14 +6,14 @@
   "scripts": {
     "sync-brand": "node scripts/sync-brand.mjs",
     "theme": "node scripts/sync-brand.mjs && astryx theme build src/themes/stowaway/stowawayTheme.ts && astryx theme add stowaway",
-    "dev": "node scripts/sync-brand.mjs && node scripts/live-snapshot.mjs && vite",
-    "build": "node scripts/sync-brand.mjs && node scripts/quick-board.mjs && node scripts/live-snapshot.mjs && tsc -b && vite build && node scripts/share-pages.mjs",
+    "dev": "node scripts/sync-brand.mjs && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/live-snapshot.mjs && vite",
+    "build": "node scripts/sync-brand.mjs && node scripts/quick-board.mjs && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/live-snapshot.mjs && tsc -b && vite build && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/share-pages.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
     "screenshots": "node scripts/screenshots.mjs",
-    "cards": "node scripts/share-cards.mjs",
+    "cards": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/share-cards.mjs",
     "build:mcp": "vite build --ssr src/mcp/main.ts --outDir dist-mcp --emptyOutDir",
     "precompute": "node --experimental-strip-types scripts/precompute.mts",
     "mcp": "node dist-mcp/main.js"

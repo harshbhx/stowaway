@@ -840,8 +840,8 @@ stowaway:6178,Aedes albopictus,Asian tiger mosquito,https://www.gbif.org/species
 | You need | For |
 | --- | --- |
 | Python 3.10+ | `stowaway verify` and the pipeline |
-| Node 22.18+ and pnpm (`corepack enable` installs the version in [`package.json`](package.json)) | The site, the docs, the tests and the MCP server |
-| The Relate CLI 1.5.0 | Querying the store from a shell, Relate's MCP server, and compacting stores in a rebuild |
+| Node 22.6+ (22.18+ recommended) and pnpm (`corepack enable` installs the version in [`package.json`](package.json)) | The site, the docs, the tests and the MCP server |
+| The Relate CLI 1.5.0 or later, always with `--read-only` | Querying the store from a shell, Relate's MCP server, and compacting stores in a rebuild |
 
 Or skip all of it: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/harshbhx/stowaway?quickstart=1)
 
@@ -921,7 +921,7 @@ The checks: the SHA-256 of the pre-registration, of the five stores and of the s
 
 ### Open it in a Codespace
 
-[Open STOWAWAY in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1). The container installs what CI installs: the pipeline with Relate 1.5.0, the latest Relate CLI, pnpm and the site's packages. When its terminal says *STOWAWAY is ready*, everything on this page works in it, and `pnpm dev` opens the site on a forwarded port. CI builds the same container and runs `stowaway verify` and the unit tests inside it ([`.devcontainer/`](.devcontainer), [`devcontainer.yml`](.github/workflows/devcontainer.yml)).
+[Open STOWAWAY in a Codespace](https://codespaces.new/harshbhx/stowaway?quickstart=1). The container installs what CI installs: the pipeline with Relate 1.5.0 (`relate-db`), the newest Relate CLI, pnpm and the site's packages. When its terminal says *STOWAWAY is ready*, everything on this page works in it, and `pnpm dev` opens the site on a forwarded port. CI builds the same container and runs `stowaway verify` and the unit tests inside it ([`.devcontainer/`](.devcontainer), [`devcontainer.yml`](.github/workflows/devcontainer.yml)).
 
 ### Query the committed graph with the Relate CLI
 
@@ -982,9 +982,9 @@ pnpm build        # site + docs in apps/web/dist
 
 <!-- runnable timeout=600 omit-lines="^claude mcp add" -->
 ```sh
-pnpm install && pnpm build:mcp                                       # writes apps/web/dist-mcp/main.js
+pnpm install && pnpm build:mcp                                       # writes apps/web/dist-mcp/main.js (Windows PowerShell 5.1: use ; instead of &&)
 node apps/web/dist-mcp/main.js --help                                # what CI runs
-claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"      # Claude Code (bash, zsh or PowerShell)
+claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"      # Claude Code (bash, zsh or PowerShell 7; `$PWD` works in PowerShell too)
 ```
 
 <details>

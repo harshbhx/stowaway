@@ -96,7 +96,7 @@ It exits 0 when every check holds and 1 otherwise; a failed check prints what it
 
 ## 3. Every headline number, where it lives, and how to reproduce it
 
-These are the numbers the README, the Devpost text and the site's start page state. [`results/facts.json`](results/facts.json) holds all of them, written by `python -m stowaway.facts` from the files below, never by hand. [`test_facts.py`](pipeline/tests/test_facts.py) fails CI if that file falls behind its sources, or if README.md or this page states any of these numbers differently. `python -m stowaway.facts --check` recomputes them all on your machine (it counts the store through `relate-db` and needs `pip install -e "pipeline[dev]"` for the test count). The Relate CLI commands need the [Relate CLI](https://relatedb.ai) 1.5.0, which installs with a shell script (on Windows, use WSL or the Codespace).
+These are the numbers the README, the Devpost text and the site's start page state. [`results/facts.json`](results/facts.json) holds all of them, written by `python -m stowaway.facts` from the files below, never by hand. [`test_facts.py`](pipeline/tests/test_facts.py) fails CI if that file falls behind its sources, or if README.md or this page states any of these numbers differently. `python -m stowaway.facts --check` recomputes them all on your machine (it counts the store through `relate-db` and needs `pip install -e "pipeline[dev]"` for the test count). The Relate CLI commands need the [Relate CLI](https://relatedb.ai) 1.5.0 or later, always with `--read-only`, which installs with a shell script (on Windows, use WSL or the Codespace).
 
 <!-- facts:start -->
 **The data and the graph**

@@ -3,6 +3,7 @@
 //   the question, with the visitor's place already picked and the globe drawing the routes into it (ui/landing/Hero)
 //   the proof in human terms: the list the graph made in 2000, and the mosquito Spain recorded in 2004 (CaseStory)
 //   the proof counted: the graph against no graph, in 30 places and two test years (WithAndWithout)
+//   what invasion scientists said about it, in their words, and what changed because of them (Scientists)
 //   the visitor's own list (QuickBoard), and how a species reaches it, drawn from that list (HowItWorks)
 //   what other visitors are watching this week, when there is a count (Watching)
 //   plain answers, and the way in.
@@ -30,6 +31,7 @@ import { A, SiteHead } from "../ui/kit";
 import { CaseStory } from "../ui/landing/CaseStory";
 import { Hero } from "../ui/landing/Hero";
 import { HowItWorks } from "../ui/landing/HowItWorks";
+import { Scientists } from "../ui/landing/Scientists";
 import { Watching } from "../ui/landing/Watching";
 import { WithAndWithout } from "../ui/landing/WithAndWithout";
 import { Pip } from "../ui/pip/Pip";
@@ -93,6 +95,7 @@ export function Landing() {
       <div className="wrap page lpage">
         <CaseStory places={y00?.places.length} />
         <WithAndWithout card={card} />
+        <Scientists />
 
         <div className="llist" id="list">
           <QuickBoard q={q} limit={5} />

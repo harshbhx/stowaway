@@ -150,7 +150,10 @@ export function Bulletin() {
 
             <section aria-labelledby="b-read">
               <h2 id="b-read">How to read this</h2>
-              <p>This is a forecast, not a record: none of these species has been recorded in {tn}, and most of the names will miss. They are the ones whose routes into {tn} look strongest, so they are the ones worth knowing by sight.</p>
+              <p>{today
+                ? <>This is a forecast, not a record. None of these species has a first record for {tn} in FirstRecords, and none was set aside by the other checks (10 or more GBIF records there, or a GRIIS checklist entry), but a few may already be present. Most of the names will miss.</>
+                : <>This is a forecast from the records up to {year}: none of these species had a first record for {tn} by then, and most of the names will miss.</>}
+                {" "}They are the ones whose routes into {tn} look strongest, so they are the ones worth knowing by sight.</p>
               <p>If you find one of them, or something you cannot name, check with your plant-protection office.</p>
             </section>
 

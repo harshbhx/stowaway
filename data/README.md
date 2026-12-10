@@ -10,7 +10,7 @@
 Open any of them with the Relate CLI, read-only:
 
 ```sh
-relate -d data/stowaway.rl "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {name: 'United Kingdom'}) RETURN t.name, r.year ORDER BY r.year DESC LIMIT 5"
+relate -d data/stowaway.rl --read-only "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {name: 'United Kingdom'}) RETURN t.name, r.year ORDER BY r.year DESC LIMIT 5"
 ```
 
 Rebuild everything from the source with `stowaway build` (see the root README). `raw/` holds the downloads and is not committed.

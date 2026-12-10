@@ -29,3 +29,6 @@ scratch/
 # playwright
 test-results/
 playwright-report/
+
+# the docs tell judges to tee the verify output here
+verify.log

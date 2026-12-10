@@ -57,6 +57,7 @@ jobs:
     name: All places, one artifact
     needs: shard
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/download-artifact@v4
         with:

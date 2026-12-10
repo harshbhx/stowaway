@@ -103,7 +103,9 @@ jobs:
 
   e2e:
     name: Every page in a real browser, with axe
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is moving to 26.04, where `playwright install --with-deps` asks for font packages
+    # (fonts-tlwg-loma-otf, fonts-freefont-ttf) that 26.04 no longer ships, so the install fails.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

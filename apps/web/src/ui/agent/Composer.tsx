@@ -27,6 +27,8 @@ export interface ComposerProps {
   value: string;
   onChange: (v: string) => void;
   onSubmit: (v: string) => void;
+  /** an empty question was sent: the box says what to type */
+  nudge?: boolean;
   onStop: () => void;
   busy: boolean;
   disabled: boolean;
@@ -86,7 +88,7 @@ export function Composer(p: ComposerProps) {
         busy={p.busy}
         disabled={p.disabled}
         label="Your question"
-        placeholder="Ask about a place, a species or a past list"
+        placeholder={p.nudge ? "Type a question first, for example: What should India watch for next?" : "Ask about a place, a species or a past list"}
         inputRef={p.inputRef}
         drawer={
           claude && !p.siteOn ? (

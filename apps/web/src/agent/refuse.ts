@@ -58,7 +58,7 @@ export function declineText(d: Declined, o: { place?: string; species?: string }
     case "control":
       return {
         missing: "The graph holds no control, eradication, treatment or legal information. It has first records and the routes learned from them, nothing about what to do once a species arrives or what the rules require.",
-        instead: `It can say whether ${sp} is on ${o.place ? `${where}'s` : "a place's"} watch list and by which routes it would arrive, so you know what to look for. Your plant-protection office can advise on control and the rules.`,
+        instead: `It can say whether ${sp} is on ${o.place ? `${where}${where.endsWith("s") ? "'" : "'s"}` : "a place's"} watch list and by which routes it would arrive, so you know what to look for. Your plant-protection office can advise on control and the rules.`,
       };
     case "cost":
       return {

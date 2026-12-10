@@ -141,6 +141,20 @@ export function plainWords(text: string): string {
   return text.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/** Letters without accents, lower case, so "México" and "Curaçao" meet "mexico" and "curacao". Letters that don't decompose get their usual plain spelling. */
+export function foldText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[‘’]/g, "'")
+    .replace(/ß/g, "ss")
+    .replace(/[æÆ]/g, "ae")
+    .replace(/[øØ]/g, "o")
+    .replace(/[đĐ]/g, "d")
+    .replace(/ł/gi, "l")
+    .toLowerCase();
+}
+
 export async function q<R>(host: AgentHost, name: QueryName, params: Params, queries: TraceQuery[]) {
   const r = await host.query<R>(name, params);
   queries.push(trace(r as unknown as QueryResult));
@@ -183,7 +197,21 @@ export const READ_TOOLS: ToolDef[] = [
       const name = text(input, "name");
       const words = plainWords(name);
       if (!words) throw new ToolError("name is empty");
-      const r = await q<{ id: number; name: string; subregion: string }>(host, "search_place", { text: words, limit: 5 }, queries);
+      type Row = { id: number; name: string; subregion: string };
+      let r = await q<Row>(host, "search_place", { text: words, limit: 5 }, queries);
+      // the index keeps accents: try the plain spelling, then compare the plain spelling of every place name
+      const plain = foldText(words);
+      if (!r.rows.length && plain !== words.toLowerCase()) r = await q<Row>(host, "search_place", { text: plain, limit: 5 }, queries);
+      if (!r.rows.length) {
+        const all = await host.cypher<Row>("MATCH (r:Region) RETURN r.id AS id, r.name AS name, r.subregion AS subregion ORDER BY r.name");
+        queries.push(trace({ ...all, name: "cypher" } as unknown as QueryResult));
+        const want = plain.split(" ");
+        const rows = all.rows.filter((x) => {
+          const have = foldText(x.name).split(/[^a-z]+/);
+          return want.every((w) => have.includes(w));
+        });
+        r = { ...all, rows: rows.slice(0, 5) };
+      }
       return { output: { matches: r.rows.map(({ id, name, subregion }) => ({ place_id: id, name, subregion })) }, queries };
     },
   },
@@ -197,9 +225,17 @@ export const READ_TOOLS: ToolDef[] = [
       const queries: TraceQuery[] = [];
       const words = plainWords(text(input, "name")).split(" ").filter(Boolean);
       if (!words.length) throw new ToolError("name is empty");
+      type Row = { id: number; name: string; common: string | null; group: string; places: number; firstSeen: number };
       // all the words first; if that finds nothing, any of them
-      let r = await q<{ id: number; name: string; common: string | null; group: string; places: number; firstSeen: number }>(host, "search_species", { text: words.join(" AND "), limit: 5 }, queries);
-      if (!r.rows.length && words.length > 1) r = await q(host, "search_species", { text: words.join(" OR "), limit: 5 }, queries);
+      const look = async (ws: string[]) => {
+        let found = await q<Row>(host, "search_species", { text: ws.join(" AND "), limit: 5 }, queries);
+        if (!found.rows.length && ws.length > 1) found = await q<Row>(host, "search_species", { text: ws.join(" OR "), limit: 5 }, queries);
+        return found;
+      };
+      let r = await look(words);
+      // the index keeps accents: if the name as typed finds nothing, try it without them
+      const plain = foldText(words.join(" ")).split(" ").filter(Boolean);
+      if (!r.rows.length && plain.join(" ") !== words.join(" ").toLowerCase()) r = await look(plain);
       return {
         output: { matches: r.rows.map((x) => ({ species_id: x.id, name: x.name, common: x.common, group: x.group, recorded_in_places: x.places, first_recorded: x.firstSeen })) },
         queries,

@@ -106,6 +106,39 @@ jobs:
           path: apps/web/dist
           retention-days: 7
 
+  mcp-package:
+    # The npm package stowaway-mcp (packages/stowaway-mcp) as a user gets it: `npm pack` (which runs build.mjs on
+    # top of pnpm build:mcp), the tarball installed in an empty folder outside the repository, then a client's
+    # conversation over stdio (initialize, the 14 tools, find_place and New Zealand's insect watch list), once with
+    # the package's command and once with the command in the Claude Code plugin's .mcp.json.
+    name: The npm package and the plugin's MCP server, packed and run over stdio
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and pack the package
+        working-directory: packages/stowaway-mcp
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Install the tarball in an empty folder outside the repository
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/stowaway-mcp-*.tgz
+          npx --no-install stowaway-mcp --version
+          npx --no-install stowaway-mcp --help
+      - name: Talk to it over stdio as a client does
+        working-directory: ${{ runner.temp }}/try
+        run: node "$GITHUB_WORKSPACE/packages/stowaway-mcp/smoke.mjs" -- npx --no-install stowaway-mcp
+      - name: The same with the command in plugin/.mcp.json (npx finds the package installed here)
+        working-directory: ${{ runner.temp }}/try
+        run: node "$GITHUB_WORKSPACE/packages/stowaway-mcp/smoke.mjs" --mcp-json "$GITHUB_WORKSPACE/plugin/.mcp.json"
+
   e2e:
     name: Every page in a real browser, with axe
     # Pinned: ubuntu-latest is moving to 26.04, where `playwright install --with-deps` asks for font packages

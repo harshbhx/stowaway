@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "stowaway": {
+      "command": "npx",
+      "args": ["-y", "stowaway-mcp"]
+    }
+  }
+}

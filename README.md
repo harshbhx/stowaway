@@ -56,7 +56,7 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 | --- | --- |
 | **Open the site** | [stowaway.byharsh.cv](https://stowaway.byharsh.cv). No install, no account, no key. The graph builds in your tab |
 | **Check the result** | `pip install -e pipeline && stowaway verify`. It re-runs the registered test in Relate from the committed files: 16 checks, no download ([details](#verify-in-about-a-minute)) |
-| **Use it from your agent** | `pnpm install && pnpm build:mcp`, then add `node apps/web/dist-mcp/main.js` to Claude Desktop, Cursor or Claude Code ([details](#give-your-own-agent-the-tools-over-mcp)) |
+| **Use it from your agent** | `npx -y stowaway-mcp` in Claude Desktop, Cursor or Claude Code, or from source with `pnpm install && pnpm build:mcp` ([details](#give-your-own-agent-the-tools-over-mcp)) |
 
 ### The 60-second judge tour
 
@@ -979,6 +979,18 @@ pnpm build        # site + docs in apps/web/dist
 `/ask?q=…` asks a question on arrival with the built-in planner, so a link can carry one: [why is the red palm weevil on the USA's list?](https://stowaway.byharsh.cv/ask?q=Why%20is%20the%20red%20palm%20weevil%20on%20the%20USA%27s%20list%3F)
 
 ### Give your own agent the tools over MCP
+
+The quickest way is the npm package [`stowaway-mcp`](packages/stowaway-mcp), published from this repository: the same server with the graph inside, so there is nothing to clone or build. It needs Node 22.18 or later.
+
+<!-- runnable skip-ci="runs the package from the npm registry; the mcp-package job in ci.yml packs it from the commit under test and runs it over stdio instead" -->
+```sh
+npx -y stowaway-mcp --help                          # the first run installs it (about 40 MB with its dependencies)
+claude mcp add stowaway -- npx -y stowaway-mcp      # Claude Code (on native Windows: claude mcp add stowaway -- cmd /c npx -y stowaway-mcp)
+```
+
+For **Claude Desktop**, **Cursor** and most other clients, the server is `"command": "npx", "args": ["-y", "stowaway-mcp"]` under `mcpServers`; the package's [README](packages/stowaway-mcp/README.md) has the blocks, the tools and the options. **As a Claude Code plugin** ([`plugin/`](plugin), with a skill that says when and how to use the tools): `/plugin install stowaway --marketplace harshbhx/stowaway`, or on Claude Code before 2.1.275 `/plugin marketplace add harshbhx/stowaway`, then `/plugin install stowaway@stowaway`.
+
+**From source**, with the graph in this checkout:
 
 <!-- runnable timeout=600 omit-lines="^claude mcp add" -->
 ```sh

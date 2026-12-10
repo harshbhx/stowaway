@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Entity } from "./grade";
-import { ARM_LABEL, EVAL_NOTE, MAX_TURNS, TOOLS_NOTE, UNSCORED, type Arm, type EvalRun, type Status, type TaskResult } from "./harness";
+import { armLabel, EVAL_NOTE, MAX_TURNS, TOOLS_NOTE, UNSCORED, type Arm, type EvalRun, type Status, type TaskResult } from "./harness";
 import type { Question } from "./questions";
 
 export interface RunMeta {
@@ -22,6 +22,8 @@ export interface RunMeta {
   task_cap_usd: number;
   key_check_usd: number;
   prices: unknown;
+  /** "all": the graph and placebo arms had every tool the site has; absent or "recorded": the recorded run's 13 */
+  tools?: "all" | "recorded";
   /** the seed of the placebo graph's route shuffle, when that arm ran */
   placebo_seed?: number;
   command: string;
@@ -136,7 +138,7 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
   for (const s of sums) {
     const t = s.tokens;
     out.push(
-      `| ${ARM_LABEL[s.arm]} | **${s.passed}/${s.scored}** (${pct(s.pass_rate)}, 95% CI ${pct(s.ci95[0])}–${pct(s.ci95[1])}) | ${s.mean_score.toFixed(2)} | ${s.tool_calls_per_task.toFixed(1)}${s.tool_errors ? ` (${s.tool_errors} refused)` : ""} | ${k(t.input + t.cache_write + t.cache_read)} / ${k(t.output)} (${k(t.cache_read)}) | ${usd(s.cost_usd)} (${usd(s.cost_per_question.mean)} / ${usd(s.cost_per_question.median)}) | ${s.median_s.toFixed(1)} s |`,
+      `| ${armLabel(s.arm, meta.tools === "all")} | **${s.passed}/${s.scored}** (${pct(s.pass_rate)}, 95% CI ${pct(s.ci95[0])}–${pct(s.ci95[1])}) | ${s.mean_score.toFixed(2)} | ${s.tool_calls_per_task.toFixed(1)}${s.tool_errors ? ` (${s.tool_errors} refused)` : ""} | ${k(t.input + t.cache_write + t.cache_read)} / ${k(t.output)} (${k(t.cache_read)}) | ${usd(s.cost_usd)} (${usd(s.cost_per_question.mean)} / ${usd(s.cost_per_question.median)}) | ${s.median_s.toFixed(1)} s |`,
     );
   }
   const odd = sums.flatMap((s) => Object.entries(s.statuses).filter(([st]) => st !== "answered").map(([st, n]) => `${s.arm}: ${n} ${st}`));
@@ -165,7 +167,7 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
   for (const q of questions) {
     const row = meta.arms.map((a) => {
       const rs = results.filter((r) => r.id === q.id && r.arm === a && r.status !== "skipped");
-      if (!rs.length) return "�";
+      if (!rs.length) return "–";
       const c = rs.reduce((x, r) => x + r.cost_usd, 0) / rs.length;
       const i = rs.reduce((x, r) => x + r.usage.input + r.usage.cache_write + r.usage.cache_read, 0) / rs.length;
       const o = rs.reduce((x, r) => x + r.usage.output, 0) / rs.length;
@@ -190,12 +192,12 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
     "",
     `- **Questions**: ${meta.questions} questions an officer could ask, in three kinds (above), in [\`${meta.questions_file}\`](../${meta.questions_file}) with their gold answers. Each gold answer was computed on the graph with the agent's own tools (watch_list, where_next, what_arrived, what_if and run_cypher on the same Cypher), and \`src/eval/eval.test.ts\` checks the file still matches the graph.`,
     "- **Arms**: the same model, question, system prompt, max_tokens, loop and tool-result cap; only the tools differ.",
-    `  - ${ARM_LABEL.graph}: the registry the site and the MCP server use, run in Node on the same graph (\`engine/nodeHost.ts\`).`,
-    `  - ${ARM_LABEL.flat}: \`query_table\` (src/eval/flat.ts) over places, species, first records and GBIF records built from the same export: filter, sort, page, count by a column. No links, no learned routes, no scores; not SQL (no joins), so a join takes several calls.`,
-    `  - ${ARM_LABEL.none}.`,
+    `  - ${armLabel("graph", meta.tools === "all")}: the registry the site and the MCP server use, run in Node on the same graph (\`engine/nodeHost.ts\`).`,
+    `  - ${armLabel("flat", meta.tools === "all")}: \`query_table\` (src/eval/flat.ts) over places, species, first records and GBIF records built from the same export: filter, sort, page, count by a column. No links, no learned routes, no scores; not SQL (no joins), so a join takes several calls.`,
+    `  - ${armLabel("none", meta.tools === "all")}.`,
     ...(meta.arms.includes("placebo")
       ? [
-          `  - ${ARM_LABEL.placebo}: a control. Same tool names, schemas and descriptions, the same system prompt (the tools note is word for word the graph arm's), the same loop and cap; the tools run on a copy of the graph in which each route's strength is kept but pointed from a random place (src/eval/placebo.ts, seed ${meta.placebo_seed}, the idea of the model's own shuffled-routes test in pipeline/stowaway/robustness.py). Records, species and GBIF evidence are the real ones. If the graph arm's lead came only from having tool-shaped data to look at, this arm would score like it; if it came from the learned routes, this arm falls.`,
+          `  - ${armLabel("placebo", meta.tools === "all")}: a control. Same tool names, schemas and descriptions, the same system prompt (the tools note is word for word the graph arm's), the same loop and cap; the tools run on a copy of the graph in which each route's strength is kept but pointed from a random place (src/eval/placebo.ts, seed ${meta.placebo_seed}, the idea of the model's own shuffled-routes test in pipeline/stowaway/robustness.py). Records, species and GBIF evidence are the real ones. If the graph arm's lead came only from having tool-shaped data to look at, this arm would score like it; if it came from the learned routes, this arm falls.`,
         ]
       : []),
     `- **System prompt**: the site's own \`SYSTEM\` (src/agent/claude.ts), then one sentence on which tools the session has (graph: "${TOOLS_NOTE.graph}"; flat and none say the graph tools are not available and what they have instead), then: "${EVAL_NOTE}"`,

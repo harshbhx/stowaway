@@ -13,8 +13,8 @@ an expert asked of the sealed lists:
   C. Routes within and between continents. Prompted by Dr Hanno Seebens (FirstRecords) who doubted routes between
      continents can be read from first records alone. The graph's top 100 are split by where the strongest route
      into the pick starts: same continent as the place, or another one.
-  D. A climate proxy (latitude.py). The model has no climate input; an ecologist doubted two of Austria's insect picks
-     for that reason. Each pick is split by whether GBIF holds the species, before the cutoff year, anywhere within the
+  D. A climate proxy (latitude.py). The model has no climate input, and two of Austria's insect picks look
+     doubtful for that reason. Each pick is split by whether GBIF holds the species, before the cutoff year, anywhere within the
      band of latitudes the place spans (read from the committed results/latitude-check.json, never the network).
 
 It reuses robustness.Frame (the places and the grading), model.learn_routes and model.graph_score (via Frame.graph)
@@ -473,8 +473,8 @@ def _render_latitudes(r: dict) -> list[str]:
     nb = r["beyond"]["k"]["100"]["pooled"]["neighbourAll"]["per100"]
     nby = {y: r["beyond"]["k"]["100"]["years"][y]["neighbourAll"]["per100"] for y in ys}
     L = ["", "## D. A climate proxy: recorded at the place's latitudes?", "",
-         "**Exploratory and post-hoc, like the rest of this file.** An invasion ecologist said that two of Austria's top insect picks, the mimosa psyllid "
-         "and the red palm weevil, are unlikely there: both are spreading in the Mediterranean countries next door, but Austria's climate does not suit them. "
+         "**Exploratory and post-hoc, like the rest of this file.** Two of Austria's top insect picks, the mimosa psyllid "
+         "and the red palm weevil, are spreading in the Mediterranean countries next door, but Austria's climate may well not suit them. "
          "The model has no climate input. This tests a crude, explainable proxy.", "",
          f"**Method.** The registered back-test, unchanged: the same graph top 100 for each of the 30 places and both test years, graded the same way. "
          f"Each pick is flagged *recorded at these latitudes* when GBIF holds at least {st['minRecords']} occurrences of the species with coordinates and no geospatial "

@@ -1,8 +1,7 @@
 """A simple climate proxy for the back-test picks: was the species recorded at the place's latitudes before the cutoff?
 
-Exploratory and post-hoc (section D of results/BEYOND.md). The model has no climate input. An invasion ecologist
-said two of Austria's top insect picks are invading the Mediterranean next door but Austria's climate does not suit
-them. The proxy tested here is deliberately crude and explainable:
+Exploratory and post-hoc (section D of results/BEYOND.md). The model has no climate input, and two of Austria's top
+insect picks are invading the Mediterranean next door though Austria's climate may not suit them. The proxy tested here is deliberately crude and explainable:
 
     Has GBIF a georeferenced occurrence of the species, dated up to the forecast's cutoff year, anywhere within the
     band of latitudes the place spans (padded by MARGIN degrees), in either hemisphere?

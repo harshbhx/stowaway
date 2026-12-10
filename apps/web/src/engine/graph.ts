@@ -21,6 +21,7 @@ import fineGroups from "@queries/fine_groups.cypher?raw";
 import hubs from "@queries/hubs.cypher?raw";
 import listSources from "@queries/list_sources.cypher?raw";
 import routeChains from "@queries/route_chains.cypher?raw";
+import supportSet from "@queries/support_set.cypher?raw";
 import type { QueryName } from "./types";
 
 export const QUERIES: Record<QueryName, string> = {
@@ -45,6 +46,7 @@ export const QUERIES: Record<QueryName, string> = {
   fine_groups: fineGroups,
   hubs,
   route_chains: routeChains,
+  support_set: supportSet,
 };
 
 export interface Envelope<R = Record<string, unknown>> {

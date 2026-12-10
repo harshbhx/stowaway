@@ -1,0 +1,46 @@
+import { describe, it } from "vitest";
+import { fileURLToPath } from "node:url";
+import { nodeHost } from "../engine/nodeHost";
+import { fetchList } from "../lib/lists";
+import { howSolid, rescore, type SupportRecord } from "../lib/support";
+import { QUERIES } from "../engine/graph";
+
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
+const host = nodeHost({ graphDir: `${root}apps/web/public/graph/`, wasmPath: `${root}apps/web/node_modules/@relate/relate-wasm/relate_bg.wasm` });
+
+const LISTS: [string, number, number, string | null][] = [
+  ["NZ insects 2023", 188, 2023, "insects"], ["Germany 2023", 67, 2023, null], ["Spain insects 2000", 80, 2000, "insects"],
+  ["UK 2000", 91, 2000, null], ["India 2023", 118, 2023, null], ["Australia plants 1990", 20, 1990, "plants"], ["USA 2023", 256, 2023, null],
+];
+
+describe("explore", () => {
+  it("timings and distribution", async () => {
+    await host.ready();
+    for (const T of [1990, 2000, 2023]) await host.routes(T);
+    for (const [name, place, year, group] of LISTS) {
+      const ask = { place, year, group, fine: null };
+      if (year === 2023) await host.seen(place);
+      let t0 = performance.now();
+      const got = await fetchList(ask, host);
+      const tl = performance.now() - t0;
+      t0 = performance.now();
+      const deep = await host.query("watchlist", { place, asOf: year, limit: 100000, group, fine: null });
+      const td = performance.now() - t0;
+      const dist: Record<string, number> = {};
+      const rows: string[] = [];
+      let maxMs = 0, maxQ = 0;
+      const { rankList } = await import("../lib/lists");
+      const ranked = rankList(got.rows, got.seen, 20, place).ranked;
+      for (const r of ranked) {
+        const s = await howSolid(ask, r.id, host);
+        maxMs = Math.max(maxMs, s.ms.total); maxQ = Math.max(maxQ, s.ms.query);
+        const re = rescore(s.result!.rows as SupportRecord[], year);
+        if (Math.abs(re.score - r.score) > 1e-12) rows.push(`MISMATCH ${r.id} ${re.score} ${r.score}`);
+        dist[s.label] = (dist[s.label] ?? 0) + 1;
+        const a = s.after;
+        rows.push(`#${s.rank} ${r.common ?? r.name} score=${r.score.toFixed(3)} routed=${s.evidence.length} recs=${s.records} set=${s.set.length} (${s.how}) after=${a.kind === "ranked" ? `#${a.rank}${a.atLeast ? "+" : ""}` : a.kind} set=${s.set.map((x) => `${x.place} ${x.year} ${(x.term).toFixed(3)}`).join("; ")}`);
+      }
+      console.log(`\n== ${name}: list ${tl.toFixed(0)} ms (rows ${got.rows.length}), full watchlist ${td.toFixed(0)} ms (${deep.rows.length} rows); support max total ${maxMs.toFixed(1)} ms, max query ${maxQ.toFixed(1)} ms\n${JSON.stringify(dist)}\n${rows.join("\n")}`);
+    }
+  }, 600000);
+});

@@ -22,7 +22,8 @@ export type QueryName =
   | "species_card"
   | "fine_groups"
   | "hubs"
-  | "route_chains";
+  | "route_chains"
+  | "support_set";
 
 export type Params = Record<string, unknown>;
 

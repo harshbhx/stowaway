@@ -14,7 +14,7 @@
     "PATH": "${containerEnv:PATH}:/home/vscode/.local/bin"
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "forwardPorts": [5173, 3001],
+  "forwardPorts": [5173, 3001, 4173],
   "portsAttributes": {
     "5173": { "label": "Site (pnpm dev)", "onAutoForward": "openBrowser" },
     "3001": { "label": "Docs (pnpm dev:docs)", "onAutoForward": "notify" },

@@ -21,7 +21,8 @@ concurrency:
 jobs:
   score:
     name: Score the sealed forecasts against GBIF
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is moving to 26.04, which may lack setup-python builds for the Python versions used here.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

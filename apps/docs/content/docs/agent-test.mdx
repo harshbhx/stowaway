@@ -44,6 +44,18 @@ It ran on 10 December 2026 (commit `55c2aea`) beside a second run of the graph a
 
 Shuffling the routes, and nothing else, took the route-model questions from 9/9 to 0/9, while every question about records still passed. So the graph arm's lead on forecasts comes from the learned routes, not from having tool-shaped data to look at or from the model's own knowledge. The graph arm passed 24/24 again, so that result has now held on two runs.
 
+## In three models, three runs each
+
+On 11 December 2026 the test ran again in **Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5**, each question three times, with the placebo arm, on GitHub Actions ($17.03 in all; [`results/agent-eval-2026-12-11`](https://github.com/harshbhx/stowaway/tree/main/results/agent-eval-2026-12-11)).
+
+| Model | Graph tools | Flat tables | Placebo | No tools |
+| --- | --- | --- | --- | --- |
+| Claude Haiku 5.5 | **72/72** | 45/72 | 45/72 | 10/72 |
+| Claude Sonnet 5.5 | **72/72** | 45/72 | 45/72 | 9/72 |
+| Claude Opus 5.5 | **72/72** | 45/72 | 45/72 | 9/72 |
+
+The flat and placebo arms missed the same nine route-model questions in every model and every run, and passed every question about the records. With all 14 tools (`--tools all`, adding route chains) the graph arm again scored 72/72 and the placebo 45/72 in all three models. The graph's lead does not depend on the model.
+
 ## How it is graded
 
 The questions and their gold answers are in [`apps/web/eval/questions.json`](https://github.com/harshbhx/stowaway/blob/main/apps/web/eval/questions.json); each gold answer was computed on the graph with the agent's own tools, and a test checks the file still matches the graph. Grading is automatic with no model judge: the reply's last line `ANSWER: ...` is matched by scientific name, common name or alias; top-k questions need enough of the top k, sets must be exact, numbers must be within the stated tolerance, and a reply with no `ANSWER` line fails. The harness has 53 tests and a dry run.

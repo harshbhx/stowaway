@@ -158,7 +158,7 @@ export async function main(o: MainOptions): Promise<number> {
     placebo_seed: o.arms.includes("placebo") ? PLACEBO_SEED : undefined,
     command: o.command,
   };
-  const w = writeOutputs(out, meta, questions, run);
+  const w = writeOutputs(out, meta, questions, run, join(o.webDir, "..", ".."));
   o.log(`\n${w.summary.map((s) => `${s.arm} ${s.passed}/${s.scored}`).join(", ")} · $${(run.spent).toFixed(4)} spent${o.dryRun ? " (fake usage)" : ""}`);
   o.log(`Wrote ${w.md}\n      ${w.json}\n      ${w.transcripts}`);
   if (run.stopped) o.log(`Stopped early: ${run.stopped}`);

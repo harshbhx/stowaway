@@ -2,7 +2,7 @@
 // with the answer and the gold answer side by side, the cost, and the method and its caveats. Written as
 // results/agent-eval.json (with the conversations in agent-eval.transcripts.json) and results/AGENT-EVAL.md.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import type { Entity } from "./grade";
 import { armLabel, EVAL_NOTE, MAX_TURNS, TOOLS_NOTE, UNSCORED, type Arm, type EvalRun, type Status, type TaskResult } from "./harness";
 import type { Question } from "./questions";
@@ -117,7 +117,8 @@ function mark(r: TaskResult | undefined, q: Question): string {
   return `${r.pass ? "✓" : "✗"}${part}${r.status !== "answered" ? ` (${r.status})` : ""}`;
 }
 
-export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sums: ArmSummary[]): string {
+/** `toRoot`: the repository root as seen from the folder the report is written to, for its relative links. */
+export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sums: ArmSummary[], toRoot = ".."): string {
   const { results } = run;
   const total = results.reduce((a, r) => a + r.cost_usd, 0) + meta.key_check_usd;
   const line = sums.map((s) => `${s.arm} ${s.passed}/${s.scored}`).join(", ");
@@ -190,7 +191,7 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
     "",
     "## Method",
     "",
-    `- **Questions**: ${meta.questions} questions an officer could ask, in three kinds (above), in [\`${meta.questions_file}\`](../${meta.questions_file}) with their gold answers. Each gold answer was computed on the graph with the agent's own tools (watch_list, where_next, what_arrived, what_if and run_cypher on the same Cypher), and \`src/eval/eval.test.ts\` checks the file still matches the graph.`,
+    `- **Questions**: ${meta.questions} questions an officer could ask, in three kinds (above), in [\`${meta.questions_file}\`](${toRoot}/${meta.questions_file}) with their gold answers. Each gold answer was computed on the graph with the agent's own tools (watch_list, where_next, what_arrived, what_if and run_cypher on the same Cypher), and \`src/eval/eval.test.ts\` checks the file still matches the graph.`,
     "- **Arms**: the same model, question, system prompt, max_tokens, loop and tool-result cap; only the tools differ.",
     `  - ${armLabel("graph", meta.tools === "all")}: the registry the site and the MCP server use, run in Node on the same graph (\`engine/nodeHost.ts\`).`,
     `  - ${armLabel("flat", meta.tools === "all")}: \`query_table\` (src/eval/flat.ts) over places, species, first records and GBIF records built from the same export: filter, sort, page, count by a column. No links, no learned routes, no scores; not SQL (no joins), so a join takes several calls.`,
@@ -219,7 +220,7 @@ export function markdown(meta: RunMeta, questions: Question[], run: EvalRun, sum
   return out.join("\n");
 }
 
-export function writeOutputs(dir: string, meta: RunMeta, questions: Question[], run: EvalRun): { json: string; md: string; transcripts: string; summary: ArmSummary[] } {
+export function writeOutputs(dir: string, meta: RunMeta, questions: Question[], run: EvalRun, repoRoot?: string): { json: string; md: string; transcripts: string; summary: ArmSummary[] } {
   mkdirSync(dir, { recursive: true });
   const summary = summarise(run.results, meta.arms);
   const json = join(dir, "agent-eval.json");
@@ -228,6 +229,7 @@ export function writeOutputs(dir: string, meta: RunMeta, questions: Question[], 
   const tasks = run.results.map(({ transcript: _t, ...r }) => r);
   writeFileSync(json, `${JSON.stringify({ meta, stopped: run.stopped, summary, tasks }, null, 2)}\n`);
   writeFileSync(transcripts, `${JSON.stringify(run.results.map((r) => ({ id: r.id, arm: r.arm, rep: r.rep, messages: r.transcript })), null, 1)}\n`);
-  writeFileSync(md, markdown(meta, questions, run, summary));
+  const toRoot = repoRoot ? relative(dir, repoRoot).replace(/\\/g, "/") || "." : "..";
+  writeFileSync(md, markdown(meta, questions, run, summary, toRoot));
   return { json, md, transcripts, summary };
 }

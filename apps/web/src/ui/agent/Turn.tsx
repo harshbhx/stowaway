@@ -16,6 +16,7 @@ import { download } from "../../lib/csv";
 import { plural } from "../../lib/names";
 import { ArrowRight, Pin, Undo } from "../icons";
 import { Pip } from "../pip/Pip";
+import { usePipPrefs } from "../pip/prefs";
 import type { PipMood } from "../pip/pipSvg";
 import { REPO } from "../Shell";
 import { AnswerTrail } from "../Trail";
@@ -123,6 +124,8 @@ export function TurnView({ turn, latest, onAgain, next, onAsk }: { turn: Turn; l
   const [reveal, setReveal] = useState<{ id: string; n: number } | null>(null);
   // on a phone the reply takes the full width: Pip moves from a column of its own to beside the name
   const narrow = useMediaQuery("(max-width: 720px)");
+  // With Pip switched off, Pip draws nothing, but a chat message given any avatar still keeps a column for it.
+  const pipOn = usePipPrefs().on;
   const running = turn.answer === null && !turn.error;
   const steps = turn.items.filter((i) => i.type === "step").length;
   const stepRunning = turn.items.some((i) => i.type === "step" && i.step.status === "running");
@@ -139,7 +142,7 @@ export function TurnView({ turn, latest, onAgain, next, onAsk }: { turn: Turn; l
       <ChatMessage
         sender="assistant"
         name={narrow ? <span className="ask-name"><Pip mood={faceFor(turn, latest)} size={24} className={running ? "pip-alive pip-busy" : undefined} />STOWAWAY</span> : "STOWAWAY"}
-        avatar={narrow ? undefined : <Pip mood={faceFor(turn, latest)} size={36} className={running ? "ask-avatar pip-alive pip-busy" : latest ? "ask-avatar pip-alive" : "ask-avatar"} />}
+        avatar={narrow || !pipOn ? undefined : <Pip mood={faceFor(turn, latest)} size={36} className={running ? "ask-avatar pip-alive pip-busy" : latest ? "ask-avatar pip-alive" : "ask-avatar"} />}
       >
         <div className="ask-reply">
           <Trace items={turn.items} running={running} ms={turn.ms} since={turn.started} reader={reader} reveal={reveal} />

@@ -305,18 +305,23 @@ button.viz-src:focus-visible { outline: 2px solid var(--accent-2); outline-offse
 
 /* ---------------------------------------------------------------- before anything is asked */
 .ask-hello { display: grid; gap: 22px; padding: 4px 0 8px; container-type: inline-size; }
-.ask-hello-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 8px; align-items: center; }
-.ask-hello-head .pip { grid-row: span 2; align-self: start; }
+/* One column of words; Pip, when shown, takes a column of its own to the left. Pip can be switched off from the sidebar,
+   and then renders nothing, so the words are always placed in the last column rather than in whichever one is free. */
+.ask-hello-head { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+.ask-hello-head:has(> .pip) { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; }
+.ask-hello-head > :not(.pip) { grid-column: -2 / -1; }
+.ask-hello-head .pip { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
 .ask-hello-head h2 { text-wrap: balance; }
 .ask-hello-lede { margin: 0; max-width: 62ch; font-size: 15.5px; line-height: 24px; color: var(--t2); text-wrap: pretty; }
 .ask-ex { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .ask-ex > li { min-width: 0; }
-@container (max-width: 640px) { .ask-ex { grid-template-columns: minmax(0, 1fr); } .ask-hello-head { grid-template-columns: minmax(0, 1fr); } .ask-hello-head .pip { grid-row: auto; } }
-.ask-ex-card { display: grid; gap: 10px; align-content: start; height: 100%; text-align: start; }
+@container (max-width: 640px) { .ask-ex { grid-template-columns: minmax(0, 1fr); } .ask-hello-head, .ask-hello-head:has(> .pip) { grid-template-columns: minmax(0, 1fr); } .ask-hello-head .pip { grid-row: auto; } }
+/* the last row (the tools) takes the slack, so the tool tags line up along the bottom of cards of different heights */
+.ask-ex-card { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; height: 100%; text-align: start; }
 .ask-ex-shape { width: 64px; height: 40px; overflow: visible; }
 .ask-ex-q { font-size: 15px; line-height: 21px; font-weight: 560; color: var(--t1); text-wrap: pretty; }
 .ask-ex-shows { font-size: 13px; line-height: 19px; color: var(--t3); text-wrap: pretty; }
-.ask-ex-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
+.ask-ex-tools { display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: 6px; padding-top: 4px; }
 .ask-ex-tools code { font-size: 11px; line-height: 16px; padding: 1px 6px; border-radius: 5px; color: var(--t3); background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
 .ask-ex-tools svg { margin-inline-start: auto; color: var(--accent-2); transition: transform 160ms ease; }
 .ask-ex li:hover .ask-ex-tools svg { transform: translateX(3px); }

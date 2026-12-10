@@ -28,7 +28,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const FILES = process.env.DOC_COMMAND_FILES ? process.env.DOC_COMMAND_FILES.split(",") : ["README.md", "JUDGE.md"];
+const FILES = process.env.DOC_COMMAND_FILES ? process.env.DOC_COMMAND_FILES.split(",") : ["README.md", "JUDGE.md", "docs/RELATE.md", "docs/AGENT.md", "docs/REPRODUCE.md"];
 const SHELL_LANGS = new Set(["sh", "bash", "zsh", "shell", "console", "powershell", "pwsh", "ps1"]);
 const DEFAULT_TIMEOUT = 300;
 const CLONE = /^\s*git clone\b/;

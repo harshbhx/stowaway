@@ -27,6 +27,7 @@ import { localShortlist } from "../agent/shortlist";
 import { useAnswer } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
 import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
+import { hasCorrectedPoint } from "../lib/mapPoint";
 import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
 import { PrintBulletin } from "../ui/PrintBulletin";
@@ -124,6 +125,7 @@ export function Dashboard() {
   const short = useSyncExternalStore(localShortlist.subscribe, localShortlist.list, localShortlist.list);
   const [ask, setAsk] = useState("");
   const name = target ? the(target.name) : "your place";
+  const nearOff = id != null && hasCorrectedPoint(id);
   useFeedLink(target?.id, target?.name);
   const best = useMemo(() => {
     const m = new Map<number, RouteRow>();
@@ -236,7 +238,7 @@ export function Dashboard() {
                       <Icon icon={RouteIcon} size="sm" color="inherit" />
                       <span>{fromNames.length > 0 ? <>Most of the list would come by <Term k="route">routes</Term> from <b>{fromNames.join(", ").replace(/, ([^,]*)$/, " and $1")}</b>.</> : <>Too few records have been published for {name} to learn strong routes into it.</>}</span>
                     </li>
-                    {d.near != null && d.near > 0 && (
+                    {!nearOff && d.near != null && d.near > 0 && (
                       <li>
                         <Icon icon={Pin} size="sm" color="inherit" />
                         <span><b>{d.near.toLocaleString()}</b> more foreign species are already recorded within 800 km.</span>
@@ -289,7 +291,7 @@ export function Dashboard() {
             shown?.length ? <Mix rows={shown} /> : null,
           )}
           {stat(<>Biggest <Term k="source">source</Term></>, !d.routes ? <Pending height={30} width={140} /> : source && source.moved > 0 ? source.name : "None yet", !d.routes ? "" : source && source.moved > 0 ? `${source.moved} species moved here, 2001 to 2010` : "No single place sent species here in 2001 to 2010")}
-          {stat(<Term k="nearby">Within 800 km</Term>, d.near == null ? <Pending height={30} width={80} /> : <CountUp to={d.near} />, "species close by, not yet here")}
+          {stat(<Term k="nearby">Within 800 km</Term>, nearOff ? "Not shown" : d.near == null ? <Pending height={30} width={80} /> : <CountUp to={d.near} />, nearOff ? "its stored point is off the mainland" : "species close by, not yet here")}
         </Grid>
 
         <Grid columns={{ minWidth: 380, max: 2, repeat: "fit" }} gap={4}>

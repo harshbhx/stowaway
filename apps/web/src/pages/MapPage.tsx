@@ -26,6 +26,7 @@ import { yearLabel } from "../lib/data";
 import { useHome } from "../lib/place";
 import { revealPicked } from "../lib/reveal";
 import { the } from "../lib/names";
+import { hasCorrectedPoint } from "../lib/mapPoint";
 import { fewRecords, sourceRoutes, type ListSourceRow } from "../lib/listSources";
 import { AppPage } from "../ui/app/AppPage";
 import { CloseRoute } from "../ui/app/CloseRoute";
@@ -254,7 +255,9 @@ export function MapPage() {
           <Card>
             <VStack gap={3}>
               <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Already within 800 km</Heading><Tip k="nearby" /></HStack>
-              {!near ? (
+              {place != null && hasCorrectedPoint(place) ? (
+                <Text type="body" color="secondary">Not shown for {name}: its stored point is off the mainland, so the distances would be wrong.</Text>
+              ) : !near ? (
                 <PendingRows rows={5} height={26} />
               ) : near.rows.length === 0 ? (
                 <Text type="body" color="secondary">Nothing recorded within 800 km that isn't already here.</Text>

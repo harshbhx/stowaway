@@ -9,6 +9,7 @@ import { feature } from "topojson-client";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type { Topology } from "topojson-specification";
 import { useJson, type PlaceRow } from "../lib/data";
+import { mapPoint } from "../lib/mapPoint";
 
 export interface MapRoute { from: number; q: number; label?: string }
 export interface MapMark { id: number; kind: "here" | "hit" | "miss" | "cand"; label?: string }
@@ -85,13 +86,13 @@ export function CountryMap({ places, target, routes = [], marks = [], onPick, la
   const classOf = useMemo(() => routeClasses(strength), [strength]);
   const markBy = useMemo(() => new Map(marks.map((m) => [m.id, m])), [marks]);
   const t = target != null ? byId.get(target) : undefined;
-  const at = (p: PlaceRow) => projection([p.lon, p.lat]) ?? [0, 0];
+  const at = (p: PlaceRow) => projection(mapPoint(p)) ?? [0, 0];
   const [tx, ty] = t ? at(t) : [0, 0];
 
   // a new target: go back to the whole world (or to the zoom asked for, on the target), then the visitor can zoom in
   useEffect(() => {
     if (!zoom || !t) return setView(FIT);
-    const [x, y] = projection([t.lon, t.lat]) ?? [W / 2, H / 2];
+    const [x, y] = projection(mapPoint(t)) ?? [W / 2, H / 2];
     const k = clampK(zoom);
     setView({ k, x: Math.min(0, Math.max(W - W * k, W / 2 - x * k)), y: Math.min(0, Math.max(H - H * k, H / 2 - y * k)) });
   }, [target, t, zoom, projection]);

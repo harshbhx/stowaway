@@ -1,4 +1,4 @@
-"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | beyond | forecasts | export | all | gbif | gbif-accepted | griis | score-live | gaps | spotcheck"""
+"""stowaway verify | validate | build | evaluate | robustness | ablate | impact | beyond | forecasts | export | all | gbif | gbif-accepted | latitude-check | griis | score-live | gaps | spotcheck"""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from . import config as C
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="stowaway")
-    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "beyond", "forecasts", "export", "all", "gbif", "gbif-accepted", "griis", "score-live", "gaps", "spotcheck"])
+    ap.add_argument("step", choices=["verify", "validate", "build", "evaluate", "robustness", "ablate", "impact", "beyond", "forecasts", "export", "all", "gbif", "gbif-accepted", "latitude-check", "griis", "score-live", "gaps", "spotcheck"])
     ap.add_argument("--fetch", action="store_true", help="validate: download the official lists again into data/external/ first")
     ap.add_argument("--json", action="store_true", help="verify: print the results as one JSON object instead of the report")
     a = ap.parse_args()
@@ -41,6 +41,10 @@ def main() -> None:
     d = data.load()
     print(f"loaded {len(d.records):,} first records, {len(d.taxa):,} species, {len(d.regions)} places "
           f"in {time.time() - t0:.1f}s")
+    if a.step == "latitude-check":   # exploratory: GBIF counts at each place's latitudes; the only step of section D that uses the network
+        from .latitude import run as latitude_check
+        latitude_check(d)
+        return
     if a.step == "gbif":   # present-day evidence and common names; resumable, about 40 minutes from scratch
         from . import gbif
         gbif.fetch(d)

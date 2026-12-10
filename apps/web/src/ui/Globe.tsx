@@ -6,6 +6,7 @@
 // canvas shorter than it is wide shows the globe rising from below, cropped.
 import { useEffect, useMemo, useRef } from "react";
 import { useJson, type PlaceRow } from "../lib/data";
+import { mapPoint } from "../lib/mapPoint";
 
 export interface GlobeRoute {
   from: number; // place id
@@ -63,7 +64,7 @@ export function Globe({ places, target, routes, label, tilt = 8, horizon = false
     return routes
       .map((r) => ({ src: byId.get(r.from), w: r.weight / max }))
       .filter((r): r is { src: PlaceRow; w: number } => !!r.src && r.src.id !== t.id)
-      .map((r) => ({ w: r.w, src: vec(r.src.lon, r.src.lat), pts: greatCircle(vec(r.src.lon, r.src.lat), vec(t.lon, t.lat)) }));
+      .map((r) => ({ w: r.w, src: vec(...mapPoint(r.src)), pts: greatCircle(vec(...mapPoint(r.src)), vec(...mapPoint(t))) }));
   }, [routes, t, byId]);
 
   // turn to the target: the place sits a little above centre so the routes into it have room below
@@ -71,10 +72,11 @@ export function Globe({ places, target, routes, label, tilt = 8, horizon = false
     if (!t) return;
     const s = state.current;
     s.from = { ...s.view };
-    let lon = t.lon;
+    const [tLon, tLat] = mapPoint(t);
+    let lon = tLon;
     while (lon - s.from.lon > 180) lon -= 360;
     while (lon - s.from.lon < -180) lon += 360;
-    s.to = { lon, lat: Math.max(-60, Math.min(60, t.lat - tilt)) };
+    s.to = { lon, lat: Math.max(-60, Math.min(60, tLat - tilt)) };
     s.turnAt = performance.now();
   }, [t, tilt]);
   useEffect(() => {
@@ -174,7 +176,7 @@ export function Globe({ places, target, routes, label, tilt = 8, horizon = false
 
       // the place itself
       if (t) {
-        const [x, y, z] = project(vec(t.lon, t.lat), s.view);
+        const [x, y, z] = project(vec(...mapPoint(t)), s.view);
         if (z > 0) {
           const pulse = still ? 0.5 : (now / 1600) % 1;
           ctx.beginPath();

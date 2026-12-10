@@ -45,7 +45,7 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 
 ![Hits per 100 picks as of 1990 and as of 2000. Routes learned in Relate: 8.17 and 5.53. Neighbour rule: 3.93 and 2.83. Size rule: 3.47 and 2.07. Shuffled routes: 3.96 and 2.67. Pre-registered test, passed.](docs/media/graph-vs-no-graph.png)
 
-- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools (all it had on 9 December; the 14th, route chains, came after) it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. Read it with its limits: we wrote the questions and the grading, on the forecast questions the gold answer is STOWAWAY's own ranking (so they test whether an agent can use the routes, not whether the routes are right), and it ran once. [Results and caveats](results/AGENT-EVAL.md#caveats), with every answer and its cost.
+- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools (all it had on 9 December; the 14th, route chains, came after) it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. Read it with its limits: we wrote the questions and the grading, on the forecast questions the gold answer is STOWAWAY's own ranking (so they test whether an agent can use the routes, not whether the routes are right), and the three-arm test ran once. **A placebo control** on 10 December gave the same tools a graph whose routes were shuffled: it scored 0/9 on the forecast questions and still 15/15 on the look-ups, while the real graph scored 24/24 again, so the forecast answers come from the learned routes ([placebo results](results/placebo-2026-12-10/AGENT-EVAL.md)). [Results and caveats](results/AGENT-EVAL.md#caveats), with every answer and its cost.
 - **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
 - **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)). We reported four more, each with a reproduction run on GitHub Actions and the line in Relate's source it comes from, and the Relate team fixed every one, two of them crediting Harsh Bhanushali as co-author ([all five](#everything-we-reported-to-relate)).
 
@@ -101,6 +101,8 @@ Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen
 > "This is indeed an impressive visualisation tool."
 
 He found that the map highlighted countries that were not real source regions; that is fixed. And he added his view, in his words: predicting routes between continents "likely requires more information than first records only", and the approach can only be judged against held-out data. We ran that check, and it supports him: in the back-test, picks whose strongest route starts on the same continent as the place were recorded there 10.0 times in 100, picks whose strongest route comes from another continent 3.8 times in 100, about what the simple neighbour rule gets. [Limits](https://stowaway.byharsh.cv/docs/limits) has the numbers.
+
+Dr Tim Adriaens (Research Institute for Nature and Forest, INBO, Belgium), named with his permission, went through Belgium's list name by name and found several species on it already recorded in Belgium, among them the red oak *Quercus rubra*, long established there. That led to two fixes now on the live site: the GBIF check looks every species up under its accepted name ([the correction](#the-graph-model)), and today's lists also set aside species on the country's GRIIS checklist, at his suggestion.
 
 ## What it does
 
@@ -701,6 +703,13 @@ Exploratory, run once on 9 December 2026. Claude Sonnet 5.5 answered 24 question
 | **STOWAWAY's 13 graph tools** | **24/24** | 9/9 | 7/7 | 8/8 | $0.24 | 5.4 s |
 | The same records as flat tables, one filter tool | 15/24 | 0/9 | 7/7 | 8/8 | $0.95 | 9.9 s |
 | No tools | 3/24 | 0/9 | 0/7 | 3/8 | $0.18 | 5.9 s |
+
+**Placebo control, 10 December** ([`results/placebo-2026-12-10/AGENT-EVAL.md`](results/placebo-2026-12-10/AGENT-EVAL.md)): the same 13 tools on a copy of the graph in which every learned route keeps its strength but starts from a random place (seed 20261203), run beside the graph arm with the same model and questions, $0.49 of a $2 cap.
+
+| Claude with | Passed | Forecast questions (9) | Connected records (7) | Single records (8) |
+| --- | --- | --- | --- | --- |
+| **STOWAWAY's 13 graph tools** (second run) | **24/24** | 9/9 | 7/7 | 8/8 |
+| The same tools, routes shuffled | 15/24 | **0/9** | 7/7 | 8/8 |
 
 Read it fairly: on lookups, flat tables get there too, at four times the cost and twice the time. The forecast questions (watch lists, where a species goes next, a what-if) need the learned routes, which only the graph has; their gold answers are STOWAWAY's own ranking, so they show an agent can use the routes, not that the routes are right. Whether they are right is the registered test above. The questions and grading are ours, and it ran once.
 

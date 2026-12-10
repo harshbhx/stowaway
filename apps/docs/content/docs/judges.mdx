@@ -232,7 +232,7 @@ Exploratory, defined after the test. Page: [Robustness](/docs/robustness).
 | Check | Headline | Page | Re-run with |
 | --- | --- | --- | --- |
 | Ablation and impact count | With no routes the model is the size rule; 411 place-and-species pairs, 288 distinct species, were on the lists from the 1990 and 2000 capsules and arrived | [What earns the result](/docs/ablation) | `stowaway ablate`, `stowaway impact` |
-| An agent with the graph, and without it | 24/24 with the 13 graph tools, 15/24 with flat tables, 3/24 with no tools (one run) | [The agent A/B test](/docs/agent-test) | `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` (your own key) |
+| An agent with the graph, and without it | 24/24 with the 13 graph tools, 15/24 with flat tables, 3/24 with no tools; placebo control with shuffled routes 0/9 on the forecast questions, graph 24/24 again | [The agent A/B test](/docs/agent-test) | `node --experimental-strip-types scripts/agent-eval.mts` in `apps/web` (your own key) |
 | Official watch lists | Mixed: ahead of EPPO's lists, behind the neighbour rule on the EU's | [Official watch lists](/docs/official-lists) | `stowaway validate` |
 | Early signals since sealing | 256 of 12,904 sealed picks have a GBIF record from 2024 on and none before (first run) | [Early signals](/docs/live-signals) | `stowaway score-live` |
 

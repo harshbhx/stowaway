@@ -163,6 +163,20 @@ html[data-mode="light"] .case { box-shadow: inset 0 0 0 1px var(--line), 0 1px 2
   .vs-rules .per100-grid { gap: 2px; }
 }
 
+/* ---------------------------------------------------------------- checked by invasion scientists */
+.lsci { display: grid; gap: clamp(28px, 3vw, 40px); }
+.sci-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 72px); }
+.sci-fig { margin: 0; display: grid; gap: 14px; align-content: start; padding-left: clamp(16px, 2vw, 24px); border-left: 2px solid var(--accent); }
+.sci-q { margin: 0; }
+.sci-q p { margin: 0; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.3; font-weight: 560; letter-spacing: -0.015em; color: var(--t1); text-wrap: balance; }
+.sci-by { font-size: 14px; line-height: 22px; color: var(--t2); max-width: 46ch; }
+.sci-found { display: grid; gap: 16px; }
+.sci-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
+.sci-list li { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: 1px solid var(--line); }
+@media (max-width: 860px) {
+  .sci-quotes, .sci-list { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------------------------------------------------------------- how a species reaches your list */
 .lhow { display: grid; gap: clamp(24px, 3vw, 36px); }
 .how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }

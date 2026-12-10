@@ -70,3 +70,7 @@ Same model, question, system prompt (bar one sentence), max_tokens 4096, at most
 - Blinding hides names, not structure: a model could in principle try to recognise a famous species from its pattern of records. It is told not to, and the report counts any real name it writes.
 - The graph arm's `likely_next` is STOWAWAY's own score, so a graph arm that copies it scores close to STOWAWAY's list. That is a fair use of the tool; the test is whether Claude with the graph does better than Claude without it, and the overlap column shows how much it copied.
 - One cutoff (2000) and 30 places: the intervals are over places, and places differ a lot.
+
+## Notes added after the plan was committed
+
+- **11 December 2026, after the first Sonnet run (before any other run).** (1) The count of real names the model wrote was scanning whole response blocks, including the base64 signature of each thinking block, whose letter runs matched one-word common names ("Box", "Ant", "Klu", "Asp"): 10 false flags in that run, none in the model's text or tool calls (checked on its transcript). From the next run on, only the model's text, thinking text and tool inputs are scanned. Nothing sent to the model or graded changes. (2) "No extended thinking" above is wrong: the requests set no thinking parameter, as in the existing agent test, and Claude Sonnet 5.5 thinks by default (its thinking text is not returned). Every arm and model runs at its default; nothing changes.

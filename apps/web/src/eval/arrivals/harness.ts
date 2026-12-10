@@ -222,7 +222,9 @@ export async function runTask(q: ArrivalQuestion, arm: Arm, rep: number, d: RunD
         .map((b) => b.text ?? "")
         .join("\n\n")
         .trim();
-      for (const n of findLeaks(JSON.stringify(response.content), d.names)) named.add(n);
+      // the model's own words only: a thinking block's signature is base64, whose letter runs can look like a short name
+      const own = response.content.map((b) => (b.type === "text" ? (b.text ?? "") : b.type === "tool_use" ? JSON.stringify(b.input ?? {}) : b.type === "thinking" ? String(b.thinking ?? "") : "")).join("\n");
+      for (const n of findLeaks(own, d.names)) named.add(n);
       if (response.stop_reason === "refusal") {
         r.status = "refusal";
         r.answer = text;

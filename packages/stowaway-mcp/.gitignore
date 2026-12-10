@@ -1,0 +1,3 @@
+# made by build.mjs (npm pack runs it); dist-mcp/ is ignored at the repository root
+public/
+*.tgz

@@ -6,8 +6,8 @@ import { nodeHost } from "../engine/nodeHost";
 import { capsuleFor, findGroup, findPlace, parse, runPlanner, speciesWords, type PlaceName } from "./planner";
 import { memoryShortlist } from "./shortlist";
 import { runTool, type AgentEvent } from "./steps";
-import { TOOLS } from "./registry";
-import { plainWords, type Offer, type ToolContext } from "./tools";
+import { TOOL, TOOLS } from "./registry";
+import { plainWords, ToolError, type Offer, type ToolContext } from "./tools";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const graphDir = `${root}apps/web/public/graph/`;
@@ -240,6 +240,43 @@ describe("tools and planner on the graph", () => {
       expect(text).toContain("isn't in the data");
       expect(text).toContain("267 places");
       expect(events.some((e) => e.type === "step" && e.step.tool === "watch_list")).toBe(false);
+    }, 60_000);
+  });
+
+  describe("bad input is refused, not answered with an empty success", () => {
+    const refused = (tool: string, input: Record<string, unknown>, message: RegExp) =>
+      expect(TOOL[tool].run(input, ctx)).rejects.toSatisfy((e: unknown) => e instanceof ToolError && message.test(e.message));
+    const spain = () => byName("Spain").id;
+
+    it("an unknown place_id names the id and points to find_place", async () => {
+      await refused("watch_list", { place_id: 99999 }, /no place with id 99999.*find_place/);
+      await refused("route_evidence", { place_id: -1 }, /no place with id -1/);
+      await refused("what_arrived", { place_id: 99999, as_of: 2000, species_ids: [1] }, /no place with id 99999/);
+      await refused("export_csv", { place_id: 99999 }, /no place with id 99999/);
+      await refused("open_view", { view: "watch", place_id: 99999 }, /no place with id 99999/);
+      await refused("how_it_could_get_here", { species_id: 1, place_id: 99999 }, /no place with id 99999/);
+    }, 60_000);
+    it("an unknown species_id names the id and points to find_species", async () => {
+      await refused("where_next", { species_id: -1 }, /no species with id -1.*find_species/);
+      await refused("how_it_could_get_here", { species_id: -1, place_id: spain() }, /no species with id -1/);
+      await refused("what_if", { species_id: -1, found_in_place_id: spain(), place_id: spain() }, /no species with id -1/);
+      await refused("what_if", { species_id: 1, found_in_place_id: 99999, place_id: spain() }, /no place with id 99999/);
+      await refused("open_view", { view: "species", species_id: -1 }, /no species with id -1/);
+      await refused("remove_from_shortlist", { species_id: -1, place_id: spain() }, /no species with id -1/);
+    }, 60_000);
+    it("refuses the wrong types the schemas forbid", async () => {
+      await refused("find_place", { name: 123 }, /name must be text/);
+      await refused("find_species", { name: ["x"] }, /name must be text/);
+      await refused("run_cypher", { query: "RETURN 1", params: "bad" }, /params must be an object/);
+      await refused("run_cypher", { query: 5 }, /query must be text/);
+      await refused("route_evidence", { place_id: spain(), from_place_ids: "x" }, /from_place_ids must be a list of whole numbers/);
+      await refused("route_evidence", { place_id: spain(), from_place_ids: [1, "a"] }, /from_place_ids must be a list/);
+      await refused("what_arrived", { place_id: spain(), as_of: 2000, species_ids: "x" }, /species_ids must be a list/);
+      await refused("watch_list", { place_id: "22" }, /place_id must be a whole number/);
+    }, 60_000);
+    it("still answers a real place and species", async () => {
+      const r = await TOOL.where_next.run({ species_id: 1 }, ctx).catch((e: unknown) => e);
+      expect(r instanceof ToolError && /no species/.test(r.message)).toBe(false);
     }, 60_000);
   });
 });

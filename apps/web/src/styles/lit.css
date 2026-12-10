@@ -8,6 +8,10 @@
 .page-top { background-image: radial-gradient(ellipse 680px 240px at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%); }
 html[data-mode="light"] .page-top { background-image: radial-gradient(ellipse 680px 240px at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%); }
 .page-kind { display: inline-flex; align-items: center; gap: 6px; width: fit-content; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--accent-2); }
+/* the title takes the room it needs and the buttons wrap under it, so a long row of buttons never squeezes it into a sliver */
+.page-headrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.page-headtext { flex: 1 1 24rem; min-width: min(100%, 24rem); }
+.page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .page-title h1 { font-size: clamp(24px, 2.1vw, 30px); line-height: 1.2; letter-spacing: -0.022em; }
 
 /* ---------------------------------------------------------------- cards catch the light */

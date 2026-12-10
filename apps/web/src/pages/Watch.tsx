@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -34,7 +34,7 @@ import { provenance } from "../lib/verify";
 import { fewGbifRecords, pageList, revealView, ruleLists } from "../lib/views";
 import { precomputedState } from "../lib/precomputed";
 import { sharePath } from "../lib/share-page";
-import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, yearLabel } from "../lib/data";
+import { GROUP_LABEL, longDate, useForecastSeal, usePlaces, YEARS, yearLabel } from "../lib/data";
 import { the } from "../lib/names";
 import { useHome } from "../lib/place";
 import { countList } from "../lib/pulse";
@@ -55,16 +55,67 @@ import { WatchDetail } from "../ui/WatchDetail";
 /** The species picked on each list in this visit, so coming back to a list (or to its year or group) keeps it. */
 const picked = new Map<string, number>();
 
+/** A place in the address that names no place: said plainly, with the way to choose one. Never another country's list. */
+function PlaceNotFound({ asked }: { asked: string }) {
+  const places = usePlaces();
+  const navigate = useNavigate();
+  const shown = asked.length > 40 ? `${asked.slice(0, 40)}…` : asked;
+  return (
+    <AppPage title="Place not found" description="This link asks for a place that isn't in the data, so there is no list to show.">
+      <VStack gap={4} padding={4}>
+        <EmptyState
+          title={`No place with the id "${shown}"`}
+          description="Place ids are whole numbers from the places STOWAWAY holds. Pick a place below, or go back to your own."
+        />
+        {places && (
+          <Selector
+            label="Choose a place"
+            placeholder="Search 267 places"
+            options={places.map((p) => ({ value: String(p.id), label: p.name, description: `${p.subregion}, ${p.records.toLocaleString()} records` }))}
+            value={null}
+            onChange={(v) => v && navigate(`/watch?place=${v}`)}
+            hasClear
+            hasSearch
+            width="100%"
+          />
+        )}
+        <HStack gap={2} wrap="wrap">
+          <Button variant="primary" label="Open my place's list" href="/watch" />
+          <Button label="Browse places on the map" href="/map" />
+        </HStack>
+      </VStack>
+    </AppPage>
+  );
+}
+
 export function Watch() {
+  const places = usePlaces();
+  const [sp] = useSearchParams();
+  const asked = sp.get("place");
+  // a place in the address must be one we hold; only when it is absent does the visitor's own place stand in
+  if (asked !== null && places && !(/^\d+$/.test(asked) && places.some((p) => p.id === Number(asked)))) return <PlaceNotFound asked={asked} />;
+  return <WatchList />;
+}
+
+/** The nearest year the capsules hold, for a year in the address that none does. */
+const nearestYear = (y: number) => YEARS.reduce((best, c) => (Math.abs(c - y) < Math.abs(best - y) ? c : best), YEARS[0]);
+
+function WatchList() {
   const places = usePlaces();
   const home = useHome();
   const { info } = useEngine();
   const [sp, setSp] = useSearchParams();
+  // a year or group the data doesn't have is snapped to the nearest one or to "all", and the page says so
+  const rawYear = sp.get("year");
+  const wantYear = rawYear === null ? 2023 : /^\d+$/.test(rawYear) ? Number(rawYear) : NaN;
+  const yearOk = (YEARS as readonly number[]).includes(wantYear);
+  const rawGroup = sp.get("group");
+  const groupOk = !rawGroup || rawGroup === "all" || rawGroup in GROUP_LABEL;
   // the visitor's place, today, all species, unless the address says otherwise (shared links keep working)
   const ask: ListAsk = {
     place: Number(sp.get("place") ?? home.id ?? 80),
-    year: Number(sp.get("year") ?? 2023),
-    group: sp.get("group") === "all" || !sp.get("group") ? null : sp.get("group"),
+    year: yearOk ? wantYear : Number.isNaN(wantYear) ? 2023 : nearestYear(wantYear),
+    group: !groupOk || rawGroup === "all" || !rawGroup ? null : rawGroup,
     fine: sp.get("fine"),
   };
   const wantReveal = sp.get("reveal") === "1";
@@ -274,6 +325,12 @@ export function Watch() {
           </Guide>
           {today && !target?.gbif && (
             <Banner status="warning" title={`No GBIF check for ${tn}`} description="GBIF counts records by country, and this place shares its country code with others. Some species listed may already be here." />
+          )}
+          {!yearOk && (
+            <Banner status="warning" title={`No list for ${rawYear}`} description={<>The data holds lists for {YEARS.map((y, i) => <span key={y}>{i ? (i === YEARS.length - 1 ? " and " : ", ") : ""}<A href={`/watch?${new URLSearchParams({ ...Object.fromEntries(sp), year: String(y) })}`}>{yearLabel(y).toLowerCase() === "today" ? "today" : y}</A></span>)}. Showing {yearLabel(ask.year) === "Today" ? "today" : ask.year}, the nearest.</>} />
+          )}
+          {!groupOk && (
+            <Banner status="warning" title={`No group called "${rawGroup}"`} description={<>The groups are insects, plants and other animals and more. Showing all species.</>} />
           )}
           {year === 2010 && <Banner status="warning" title="2010 is a partial capsule" description="Records after 2010 are thin, so fewer arrivals show up for every method." />}
           {target && target.records < 200 && <Banner status="warning" title="Thin data for this place" description={`Only ${target.records} first records exist for ${tn}, so its routes are learned from little.`} />}

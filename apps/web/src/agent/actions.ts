@@ -3,7 +3,7 @@
 import type { QueryResult } from "../engine/types";
 import { watchListCsv } from "../lib/csv";
 import { fetchList, rankList, TODAY } from "../lib/lists";
-import { asOf, CAPSULES, GROUPS, group, int, limit, q, ToolError, trace, type ToolDef, type TraceQuery } from "./tools";
+import { asOf, CAPSULES, GROUPS, group, limit, placeId, q, speciesId, ToolError, trace, type ToolDef, type TraceQuery } from "./tools";
 
 export const ACTION_TOOLS: ToolDef[] = [
   {
@@ -24,9 +24,9 @@ export const ACTION_TOOLS: ToolDef[] = [
     },
     async run(input, { host }) {
       const queries: TraceQuery[] = [];
-      const taxon = int(input, "species_id");
-      const at = int(input, "found_in_place_id");
-      const place = int(input, "place_id");
+      const taxon = await speciesId(host, input);
+      const at = await placeId(host, input, "found_in_place_id");
+      const place = await placeId(host, input);
       const year = asOf(input);
       await host.routes(year);
       // every candidate, possibly native ones too, so both rankings count the same species
@@ -68,8 +68,8 @@ export const ACTION_TOOLS: ToolDef[] = [
     },
     async run(input, { host, shortlist }) {
       const queries: TraceQuery[] = [];
-      const taxon = int(input, "species_id");
-      const place = int(input, "place_id");
+      const taxon = await speciesId(host, input);
+      const place = await placeId(host, input);
       const year = asOf(input);
       const sp = await host.cypher<{ name: string; common: string | null }>("MATCH (t:Taxon {id: $id}) RETURN t.name AS name, t.common AS common", { id: taxon });
       queries.push(trace(sp as unknown as QueryResult));
@@ -88,8 +88,8 @@ export const ACTION_TOOLS: ToolDef[] = [
     title: "Remove from the shortlist",
     description: "Remove a species from the person's shortlist for a place.",
     input_schema: { type: "object", properties: { species_id: { type: "integer" }, place_id: { type: "integer" } }, required: ["species_id", "place_id"] },
-    async run(input, { shortlist }) {
-      const items = shortlist.remove(int(input, "species_id"), int(input, "place_id"));
+    async run(input, { host, shortlist }) {
+      const items = shortlist.remove(await speciesId(host, input), await placeId(host, input));
       return { output: { shortlist_size: items.length }, queries: [] };
     },
   },
@@ -115,7 +115,7 @@ export const ACTION_TOOLS: ToolDef[] = [
     },
     async run(input, { host, baseUrl, offer }) {
       const queries: TraceQuery[] = [];
-      const place = int(input, "place_id");
+      const place = await placeId(host, input);
       const year = asOf(input);
       const g = group(input);
       const got = await fetchList({ place, year, group: g }, host);
@@ -151,12 +151,12 @@ export const ACTION_TOOLS: ToolDef[] = [
       },
       required: ["view"],
     },
-    async run(input, { baseUrl, offer }) {
+    async run(input, { host, baseUrl, offer }) {
       const year = asOf(input);
       const p = new URLSearchParams();
       const view = String(input.view);
-      if (view === "watch" || view === "routes") p.set("place", String(int(input, "place_id")));
-      if (view === "species") p.set("taxon", String(int(input, "species_id")));
+      if (view === "watch" || view === "routes") p.set("place", String(await placeId(host, input)));
+      if (view === "species") p.set("taxon", String(await speciesId(host, input)));
       p.set("year", String(year));
       if (view === "watch") p.set("group", group(input) ?? "all");
       if (view === "watch" && input.reveal === true && year !== TODAY) p.set("reveal", "1");

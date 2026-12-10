@@ -34,6 +34,9 @@ html[data-mode="light"] .pbox .astryx-chat-composer > :has(.astryx-chat-composer
 .pbox .astryx-chat-composer-input > * { font-size: 16px; line-height: 24px; }
 .pbox-hero .astryx-chat-composer-input [role="textbox"] { padding-inline: 2px; }
 .pbox-hero .astryx-chat-composer-input [aria-hidden="true"] { padding-inline: 2px; }
+/* the placeholder is drawn over the one-line input and cannot push the footer down, so it stays on one line and is
+   cut with an ellipsis rather than wrapping onto the line under it */
+.pbox .astryx-chat-composer-input > [aria-hidden="true"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-sizing: border-box; }
 
 /* the start page's box says who answers in its footer, where Ask's box has its selector */
 .pbox .astryx-chat-composer .pwho { padding-inline: 2px; font-size: 13px; line-height: 18px; color: var(--t3); }

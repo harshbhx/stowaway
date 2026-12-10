@@ -431,3 +431,7 @@ html[data-mode="light"] .cmap-legend .sw.step { background: color-mix(in srgb, v
 /* the "On GRIIS <country>" badge links to the checklist on GBIF */
 .griis-link { display: inline-flex; text-decoration: none; border-radius: 6px; }
 .griis-link:hover { filter: brightness(1.15); }
+
+/* Watch, "Ranked by": the three rules wrap onto their own row on a phone and scroll sideways rather than clip. */
+.rule-switch { max-width: 100%; flex-wrap: wrap; }
+.rule-segments { max-width: 100%; overflow-x: auto; }

@@ -43,8 +43,13 @@ export function shortlistCsv(items: { name: string; common: string | null; place
   return [...head, "place,scientific_name,common_name,list_as_of,note,added", ...lines].join("\n") + "\n";
 }
 
+/** Excel reads a CSV as the local code page unless the file starts with a byte order mark, so accented names
+ *  (Cote d'Ivoire, Curacao, authors) turn to mojibake. The mark is added to the downloaded file, not to the text. */
+export const BOM = "\uFEFF";
+export const withBom = (text: string, type: string) => (/^text\/csv/.test(type) && !text.startsWith(BOM) ? BOM + text : text);
+
 export function download(name: string, text: string, type = "text/csv;charset=utf-8") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  const url = URL.createObjectURL(new Blob([withBom(text, type)], { type }));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;

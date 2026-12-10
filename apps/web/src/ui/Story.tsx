@@ -7,6 +7,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { engine, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import { project, useMap, usePlaces } from "../lib/data";
+import { mapPoint } from "../lib/mapPoint";
 
 const SPAIN = 80;
 const TIGER = 6178; // Aedes albopictus
@@ -63,7 +64,7 @@ export function Story() {
 
   const byId = useMemo(() => new Map((places ?? []).map((p) => [p.id, p])), [places]);
   const spain = byId.get(SPAIN);
-  const [sx, sy] = spain ? project(spain.lat, spain.lon) : [0, 0];
+  const [sx, sy] = spain ? project(mapPoint(spain)[1], mapPoint(spain)[0]) : [0, 0];
   const before = (journey ?? []).filter((s) => s.year <= 2000);
   const viaIds = new Set((row?.via ?? []).map((v) => v.placeId));
   const first = before[0];
@@ -122,7 +123,7 @@ export function Story() {
               {[...Array(5)].map((_, i) => <path key={`h${i}`} className="grat" d={`M0 ${i * 100 + 50}H1000`} />)}
               {map && <path className="land" d={map.land} />}
               {(places ?? []).map((p) => {
-                const [x, y] = project(p.lat, p.lon);
+                const [x, y] = project(mapPoint(p)[1], mapPoint(p)[0]);
                 return <circle key={p.id} className="dot" cx={x} cy={y} r={2} />;
               })}
               {/* routes into Spain */}
@@ -130,7 +131,7 @@ export function Story() {
                 {(routes ?? []).map((r, i) => {
                   const p = byId.get(r.id);
                   if (!p) return null;
-                  const [x, y] = project(p.lat, p.lon);
+                  const [x, y] = project(mapPoint(p)[1], mapPoint(p)[0]);
                   return (
                     <path key={r.id} className={`route${viaIds.has(r.id) ? " via" : ""}`} d={arc(x, y)} pathLength={1}
                       style={{ strokeWidth: 0.8 + 3.2 * (r.q / routeMax), "--d": `${i * 22}ms` } as CSSProperties} />
@@ -142,7 +143,7 @@ export function Story() {
                 {before.map((s, i) => {
                   const p = byId.get(s.id);
                   if (!p) return null;
-                  const [x, y] = project(p.lat, p.lon);
+                  const [x, y] = project(mapPoint(p)[1], mapPoint(p)[0]);
                   return (
                     <g key={s.id} className={`stop${viaIds.has(s.id) ? " via" : ""}`} style={{ "--d": `${i * 70}ms` } as CSSProperties}>
                       <circle cx={x} cy={y} r={11} className="halo" />

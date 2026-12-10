@@ -3378,5 +3378,681 @@
    ]
   }
  },
- "seconds": 214.2
+ "latitudes": {
+  "years": {
+   "1990": {
+    "places": 30,
+    "picks": 3000,
+    "hits": 245,
+    "per100": 8.166666666666666,
+    "cells": {
+     "band": {
+      "not recorded at these latitudes": [
+       1023,
+       55
+      ],
+      "recorded at these latitudes": [
+       1965,
+       190
+      ],
+      "no GBIF key": [
+       12,
+       0
+      ]
+     }
+    }
+   },
+   "2000": {
+    "places": 30,
+    "picks": 3000,
+    "hits": 166,
+    "per100": 5.533333333333333,
+    "cells": {
+     "band": {
+      "recorded at these latitudes": [
+       2074,
+       123
+      ],
+      "not recorded at these latitudes": [
+       918,
+       43
+      ],
+      "no GBIF key": [
+       8,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "pooled": {
+   "band": {
+    "not recorded at these latitudes": [
+     1941,
+     98
+    ],
+    "recorded at these latitudes": [
+     4039,
+     313
+    ],
+    "no GBIF key": [
+     20,
+     0
+    ]
+   }
+  },
+  "order": {
+   "band": [
+    "recorded at these latitudes",
+    "not recorded at these latitudes",
+    "no GBIF key"
+   ]
+  },
+  "settings": {
+   "marginDegrees": 2.0,
+   "minRecords": 5,
+   "firstYear": 1500,
+   "queryCache": "results/latitude-check.json",
+   "cached": "2026-12-10",
+   "counts": 6019
+  },
+  "bands": {
+   "20": {
+    "name": "Australia",
+    "min": -43.64,
+    "max": -9.24,
+    "abs": [
+     7.2,
+     45.6
+    ],
+    "source": "ne_10m_admin_0_map_subunits: Australia + Tasmania"
+   },
+   "22": {
+    "name": "Austria",
+    "min": 46.38,
+    "max": 49.01,
+    "abs": [
+     44.4,
+     51.0
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "25": {
+    "name": "Belgium",
+    "min": 50.69,
+    "max": 51.5,
+    "abs": [
+     48.7,
+     53.5
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "48": {
+    "name": "Canada",
+    "min": 41.67,
+    "max": 83.12,
+    "abs": [
+     39.7,
+     85.1
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "51": {
+    "name": "Chile",
+    "min": -55.92,
+    "max": -17.51,
+    "abs": [
+     15.5,
+     57.9
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "52": {
+    "name": "China",
+    "min": 20.24,
+    "max": 53.57,
+    "abs": [
+     18.2,
+     55.6
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "66": {
+    "name": "Czech Republic",
+    "min": 48.56,
+    "max": 51.04,
+    "abs": [
+     46.6,
+     53.0
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "67": {
+    "name": "Germany",
+    "min": 47.27,
+    "max": 55.07,
+    "abs": [
+     45.3,
+     57.1
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "70": {
+    "name": "Denmark",
+    "min": 54.57,
+    "max": 57.75,
+    "abs": [
+     52.6,
+     59.8
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "80": {
+    "name": "Spain",
+    "min": 35.17,
+    "max": 43.79,
+    "abs": [
+     33.2,
+     45.8
+    ],
+    "source": "ne_10m_admin_0_map_subunits: Spain + Balearic Is."
+   },
+   "81": {
+    "name": "Estonia",
+    "min": 57.52,
+    "max": 59.67,
+    "abs": [
+     55.5,
+     61.7
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "86": {
+    "name": "France",
+    "min": 41.37,
+    "max": 51.09,
+    "abs": [
+     39.4,
+     53.1
+    ],
+    "source": "ne_10m_admin_0_map_subunits: France + Corsica"
+   },
+   "91": {
+    "name": "United Kingdom",
+    "min": 49.91,
+    "max": 60.85,
+    "abs": [
+     47.9,
+     62.8
+    ],
+    "source": "ne_10m_admin_0_map_subunits: England + Wales + Scotland + N. Ireland"
+   },
+   "115": {
+    "name": "Hungary",
+    "min": 45.74,
+    "max": 48.57,
+    "abs": [
+     43.7,
+     50.6
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "118": {
+    "name": "India",
+    "min": 8.08,
+    "max": 35.5,
+    "abs": [
+     6.1,
+     37.5
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "121": {
+    "name": "Ireland",
+    "min": 51.45,
+    "max": 55.39,
+    "abs": [
+     49.4,
+     57.4
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "126": {
+    "name": "Italy",
+    "min": 36.65,
+    "max": 47.09,
+    "abs": [
+     34.7,
+     49.1
+    ],
+    "source": "ne_10m_admin_0_map_subunits: Italy + Sicily + Sardinia"
+   },
+   "132": {
+    "name": "Japan",
+    "min": 24.28,
+    "max": 45.47,
+    "abs": [
+     22.3,
+     47.5
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "159": {
+    "name": "Mexico",
+    "min": 14.55,
+    "max": 32.71,
+    "abs": [
+     12.5,
+     34.7
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "185": {
+    "name": "Norway",
+    "min": 57.99,
+    "max": 71.17,
+    "abs": [
+     56.0,
+     73.2
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "188": {
+    "name": "New Zealand",
+    "min": -47.28,
+    "max": -34.14,
+    "abs": [
+     32.1,
+     49.3
+    ],
+    "source": "ne_10m_admin_0_map_subunits: North I. + South I."
+   },
+   "197": {
+    "name": "Poland",
+    "min": 48.99,
+    "max": 54.84,
+    "abs": [
+     47.0,
+     56.8
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "200": {
+    "name": "Azores",
+    "min": 36.93,
+    "max": 39.73,
+    "abs": [
+     34.9,
+     41.7
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "202": {
+    "name": "Portugal",
+    "min": 36.97,
+    "max": 42.15,
+    "abs": [
+     35.0,
+     44.2
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "229": {
+    "name": "Slovakia",
+    "min": 47.75,
+    "max": 49.6,
+    "abs": [
+     45.8,
+     51.6
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "231": {
+    "name": "Sweden",
+    "min": 55.34,
+    "max": 69.04,
+    "abs": [
+     53.3,
+     71.0
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "248": {
+    "name": "Taiwan",
+    "min": 21.9,
+    "max": 25.29,
+    "abs": [
+     19.9,
+     27.3
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "251": {
+    "name": "Ukraine",
+    "min": 45.21,
+    "max": 52.37,
+    "abs": [
+     43.2,
+     54.4
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "255": {
+    "name": "Hawaii",
+    "min": 18.91,
+    "max": 28.4,
+    "abs": [
+     16.9,
+     30.4
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "256": {
+    "name": "United States of America",
+    "min": 24.54,
+    "max": 49.37,
+    "abs": [
+     22.5,
+     51.4
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   },
+   "273": {
+    "name": "South Africa",
+    "min": -34.82,
+    "max": -22.13,
+    "abs": [
+     20.1,
+     36.8
+    ],
+    "source": "ne_10m_admin_0_map_subunits"
+   }
+  },
+  "austria": {
+   "band": [
+    44.4,
+    51.0
+   ],
+   "year": 2023,
+   "list": "insects",
+   "rows": [
+    {
+     "rank": 1,
+     "taxon": 6081,
+     "name": "Acizzia jamatonica",
+     "count": 28,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 2,
+     "taxon": 6178,
+     "name": "Aedes albopictus",
+     "count": 34362,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 3,
+     "taxon": 12542,
+     "name": "Rhynchophorus ferrugineus",
+     "count": 28,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 4,
+     "taxon": 11576,
+     "name": "Paysandisia archon",
+     "count": 488,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 5,
+     "taxon": 6554,
+     "name": "Anoplophora chinensis",
+     "count": 11,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 6,
+     "taxon": 7395,
+     "name": "Callidiellum rufipennis",
+     "count": 146,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 7,
+     "taxon": 7370,
+     "name": "Cacyreus marshalli",
+     "count": 16633,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 8,
+     "taxon": 12992,
+     "name": "Stephanitis pyrioides",
+     "count": 34,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 9,
+     "taxon": 8390,
+     "name": "Dasineura gleditchiae",
+     "count": 395,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 10,
+     "taxon": 6289,
+     "name": "Aleurocanthus spiniferus",
+     "count": 2,
+     "flag": "not recorded at these latitudes"
+    },
+    {
+     "rank": 11,
+     "taxon": 9524,
+     "name": "Halyomorpha halys",
+     "count": 26166,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 12,
+     "taxon": 7867,
+     "name": "Cinara curvipes",
+     "count": 25,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 13,
+     "taxon": 11953,
+     "name": "Platygaster robiniae",
+     "count": 10,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 14,
+     "taxon": 11805,
+     "name": "Phyllocnistis vitegenella",
+     "count": 536,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 15,
+     "taxon": 6983,
+     "name": "Attagenus smirnovi",
+     "count": 644,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 16,
+     "taxon": 13392,
+     "name": "Torymus sinensis",
+     "count": 12,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 17,
+     "taxon": 8283,
+     "name": "Ctenarytaina eucalypti",
+     "count": 5,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 18,
+     "taxon": 6134,
+     "name": "Acyrthosiphon caraganae",
+     "count": 40,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 19,
+     "taxon": 7128,
+     "name": "Bemisia tabaci",
+     "count": 112,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 20,
+     "taxon": 13461,
+     "name": "Trichoferus campestris",
+     "count": 331,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 21,
+     "taxon": 9372,
+     "name": "Glycaspis brimblecombei",
+     "count": 0,
+     "flag": "not recorded at these latitudes"
+    },
+    {
+     "rank": 22,
+     "taxon": 9018,
+     "name": "Eriosoma lanigerum",
+     "count": 253,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 23,
+     "taxon": 6891,
+     "name": "Aspidapion validum",
+     "count": 222,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 24,
+     "taxon": 8660,
+     "name": "Dorypteryx domestica",
+     "count": 92,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 25,
+     "taxon": 6719,
+     "name": "Aphis illinoisensis",
+     "count": 11,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 26,
+     "taxon": 10962,
+     "name": "Neoclytus acuminatus",
+     "count": 561,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 27,
+     "taxon": 8786,
+     "name": "Ectopsocus briggsi",
+     "count": 518,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 28,
+     "taxon": 13678,
+     "name": "Vespa velutina nigrithorax",
+     "count": 28180,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 29,
+     "taxon": 13746,
+     "name": "Xyleborus germanus",
+     "count": 39789,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 30,
+     "taxon": 11283,
+     "name": "Orientus ishidae",
+     "count": 2292,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 31,
+     "taxon": 11230,
+     "name": "Ophraella communa",
+     "count": 645,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 32,
+     "taxon": 12208,
+     "name": "Pseudococcus longispinus",
+     "count": 77,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 33,
+     "taxon": 12823,
+     "name": "Sirex cyaneus cyaneus",
+     "count": 0,
+     "flag": "not recorded at these latitudes"
+    },
+    {
+     "rank": 34,
+     "taxon": 6291,
+     "name": "Aleuroclava aucubae",
+     "count": 10,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 35,
+     "taxon": 11529,
+     "name": "Paratrechina longicornis",
+     "count": 15,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 36,
+     "taxon": 9888,
+     "name": "Illinoia liriodendri",
+     "count": 23,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 37,
+     "taxon": 13791,
+     "name": "Xylotrechus smei",
+     "count": 154,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 38,
+     "taxon": 10204,
+     "name": "Linepithema humile",
+     "count": 72,
+     "flag": "recorded at these latitudes"
+    },
+    {
+     "rank": 39,
+     "taxon": 6529,
+     "name": "Anisandrus maiche",
+     "count": 21,
+     "flag": "recorded at these latitudes"
+    }
+   ],
+   "notRecorded": 3,
+   "n": 39
+  }
+ },
+ "seconds": 66.5
 }

@@ -13,6 +13,9 @@ an expert asked of the sealed lists:
   C. Routes within and between continents. Prompted by Dr Hanno Seebens (FirstRecords) who doubted routes between
      continents can be read from first records alone. The graph's top 100 are split by where the strongest route
      into the pick starts: same continent as the place, or another one.
+  D. A climate proxy (latitude.py). The model has no climate input; an ecologist doubted two of Austria's insect picks
+     for that reason. Each pick is split by whether GBIF holds the species, before the cutoff year, anywhere within the
+     band of latitudes the place spans (read from the committed results/latitude-check.json, never the network).
 
 It reuses robustness.Frame (the places and the grading), model.learn_routes and model.graph_score (via Frame.graph)
 and the neighbour rule in model.neighbour_rule. The numpy twin is used, which gives the same top 100 as Relate.
@@ -230,6 +233,46 @@ def continents(d: Data, frames: dict[int, Frame]) -> dict:
     return {"years": years, "pooled": pooled, "order": {"strongest": list(CONT_ORDER), "distance": list(DIST_ORDER), "share": list(SHARE_ORDER)}}
 
 
+LAT_ORDER = ("recorded at these latitudes", "not recorded at these latitudes", "no GBIF key")
+LAT_LABEL = {"recorded": LAT_ORDER[0], "not recorded": LAT_ORDER[1], "no key": LAT_ORDER[2]}
+AUSTRIA_NAMES = ("Acizzia jamatonica", "Rhynchophorus ferrugineus")
+
+
+def latitudes(d: Data, frames: dict[int, Frame]) -> dict:
+    """D. The graph's top 100 per registered place, split by the latitude proxy (see module doc and latitude.py)."""
+    from . import latitude as L
+    chk = L.Check()
+    ranges = L.place_ranges(d)
+    band = {b: L.abs_band(ranges[b][0], ranges[b][1], chk.margin) for b in {b for f in frames.values() for b in f.places}}
+    years, pooled = {}, {}
+    for T, f in frames.items():
+        cells: dict = {}
+        picks = hits = 0
+        picked = L.top_picks(d, {T: f})
+        for _, b, t, hit in picked:
+            picks += 1
+            hits += hit
+            _tally(cells, "band", LAT_LABEL[chk.flag(d, t, T, band[b])], hit)
+        years[str(T)] = {"places": len(f.places), "picks": picks, "hits": hits, "per100": 100.0 * hits / picks, "cells": cells}
+        for kind, cs in cells.items():
+            for key, (n, h) in cs.items():
+                tt = pooled.setdefault(kind, {}).setdefault(key, [0, 0])
+                tt[0] += n
+                tt[1] += h
+    aus = []   # the validation case: Austria's live (2023) insect list
+    for rank, b, t in L.live_austria(d):
+        n = chk.count(d, t, 2023, band[b])
+        aus.append({"rank": rank, "taxon": int(d.taxa.id[t]), "name": d.taxa.name[t], "count": n, "flag": LAT_LABEL[chk.flag(d, t, 2023, band[b])]})
+    ab = [b for b in band if d.regions.name[b] == "Austria"][0]
+    return {"years": years, "pooled": pooled, "order": {"band": list(LAT_ORDER)},
+            "settings": {"marginDegrees": chk.margin, "minRecords": chk.min_records, "firstYear": chk.doc["firstYear"], "queryCache": "results/latitude-check.json",
+                         "cached": chk.doc["date"], "counts": len(chk.doc["counts"])},
+            "bands": {str(int(d.regions.id[b])): {"name": d.regions.name[b], "min": round(ranges[b][0], 2), "max": round(ranges[b][1], 2), "abs": list(band[b]), "source": ranges[b][2]}
+                      for b in sorted(band)},
+            "austria": {"band": list(band[ab]), "year": 2023, "list": "insects", "rows": aus,
+                        "notRecorded": sum(r["flag"] == LAT_ORDER[1] for r in aus), "n": len(aus)}}
+
+
 def today(d: Data) -> dict:
     """Germany's sealed top 20, and what was first recorded in Germany and its world region 2014 to 2023."""
     fc = json.loads((C.RESULTS / "forecasts-2023.json").read_text(encoding="utf-8"))
@@ -266,7 +309,7 @@ def run(d: Data) -> dict:
     res = {"note": "Exploratory and post-hoc: defined after the registered test. Numpy twin; same top 100 as Relate.",
            "years": list(YEARS), "seed": SEED, "bootstrap": BOOT, "beyond": beyond_obvious(d, frames, rng),
            "groups": group_shares(d, frames), "groupsEurope": group_shares(d, frames, "Europe"), "today": today(d),
-           "continents": continents(d, frames)}
+           "continents": continents(d, frames), "latitudes": latitudes(d, frames)}
     for T in YEARS:   # the split must add back up to the registered numbers before anything else is trusted
         y100 = res["beyond"]["k"]["100"]["years"][str(T)]
         assert abs(y100["graphAll"]["per100"] - card["years"][str(T)]["relate"]["p100"]) < 1e-9, T
@@ -288,6 +331,11 @@ def run(d: Data) -> dict:
             else:   # those with no route sit in "strongest" only
                 nr = c["cells"]["strongest"].get("no route", [0, 0])
                 assert (n, h) == (c["picks"] - nr[0], c["hits"] - nr[1]), (T, kind)
+    for T in YEARS:   # D: the latitude split must add back to the registered per-100 numbers as well
+        c = res["latitudes"]["years"][str(T)]
+        assert abs(c["per100"] - card["years"][str(T)]["relate"]["p100"]) < 1e-9, T
+        assert c["picks"] == 100 * len(frames[T].places), T
+        assert (sum(v[0] for v in c["cells"]["band"].values()), sum(v[1] for v in c["cells"]["band"].values())) == (c["picks"], c["hits"]), T
     res["seconds"] = round(time.time() - t0, 1)
     print(f"beyond: {res['seconds']:.0f}s")
     return res
@@ -378,6 +426,7 @@ def render(r: dict) -> str:
     L += ["", "Records from the last decade are few (the registered test already treats post-2010 records as thin) and, in Germany, mostly marine invertebrates "
           "and algae. Whether that is what arrives or what gets reported and compiled first, the data cannot say. So 2014 to 2023 says little about insects or plants; the two earlier decades are the better guide to what arrives on land.", ""]
     L += _render_continents(r)
+    L += _render_latitudes(r)
     return "\n".join(L) + "\n"
 
 
@@ -415,6 +464,49 @@ def _render_continents(r: dict) -> list[str]:
           f"The neighbour rule, which has no routes at all, scores {nb:.1f} in 100 pooled.", "",
           "So routes between continents add little over the simple rule, and routes within a continent carry most of the graph's value. "
           "The data is first records only, which supports Dr Seebens' view that between continents it likely needs more information.", ""]
+    return L
+
+
+def _render_latitudes(r: dict) -> list[str]:
+    ys = [str(T) for T in r["years"]]
+    c, st = r["latitudes"], r["latitudes"]["settings"]
+    nb = r["beyond"]["k"]["100"]["pooled"]["neighbourAll"]["per100"]
+    nby = {y: r["beyond"]["k"]["100"]["years"][y]["neighbourAll"]["per100"] for y in ys}
+    L = ["", "## D. A climate proxy: recorded at the place's latitudes?", "",
+         "**Exploratory and post-hoc, like the rest of this file.** An invasion ecologist said that two of Austria's top insect picks, the mimosa psyllid "
+         "and the red palm weevil, are unlikely there: both are spreading in the Mediterranean countries next door, but Austria's climate does not suit them. "
+         "The model has no climate input. This tests a crude, explainable proxy.", "",
+         f"**Method.** The registered back-test, unchanged: the same graph top 100 for each of the 30 places and both test years, graded the same way. "
+         f"Each pick is flagged *recorded at these latitudes* when GBIF holds at least {st['minRecords']} occurrences of the species with coordinates and no geospatial "
+         f"issue, dated from {st['firstYear']} up to the forecast's cutoff year (so nothing after the cutoff is counted; records with no year drop out), "
+         f"anywhere inside the band of latitudes the place spans, padded by {st['marginDegrees']:g} degrees each side. The band is counted in either hemisphere "
+         "(a place at 47 degrees north also counts records between 45 and 49 degrees south), because climate is roughly symmetric. "
+         "The place's band is the minimum and maximum latitude of its Natural Earth polygon (the one the pipeline already placed it with; a few countries "
+         "use several named pieces, see `place_ranges` in `latitude.py`); the 16 places Natural Earth has no polygon for have only an approximate centroid, "
+         "so their band is that centroid plus and minus the margin. The species is looked up by its accepted GBIF key (`results/gbif-accepted.json`, "
+         f"else GBIF's species API). The margin and the minimum count were fixed before any outcome was looked at, and the split is post-hoc anyway. "
+         f"Every answer is cached in `results/latitude-check.json` ({st['counts']:,} counts, fetched {st['cached']}); this section reads only that file. "
+         "Cells are *hits per 100 picks (hits/picks)*. The parts add back up to the registered result, and the run stops if they do not.", ""]
+    out = [f"| Picks | " + " | ".join(ys) + " | Pooled |", "| --- | " + " | ".join("---:" for _ in ys) + " | ---: |"]
+    for lab in c["order"]["band"]:
+        out.append(f"| {lab} | " + " | ".join(_c_cell(c["years"][y]["cells"]["band"].get(lab)) for y in ys) + f" | {_c_cell(c['pooled']['band'].get(lab))} |")
+    out.append("| Neighbour rule, for comparison | " + " | ".join(f"{nby[y]:.1f}" for y in ys) + f" | {nb:.1f} |")
+    L += out + [""]
+    ps = c["pooled"]["band"]
+    rec, nrec = ps.get(LAT_ORDER[0]), ps.get(LAT_ORDER[1])
+    if rec and nrec:
+        L += [f"When the species had been recorded at the place's latitudes before the cutoff, {100 * rec[1] / rec[0]:.1f} picks in 100 were first recorded there "
+              f"within ten years ({rec[1]}/{rec[0]}); when it had not, {100 * nrec[1] / nrec[0]:.1f} in 100 ({nrec[1]}/{nrec[0]}). "
+              f"The neighbour rule scores {nb:.1f} in 100 pooled.", ""]
+    a = c["austria"]
+    L += [f"**Austria's live insect list** ({a['n']} species, cutoff {a['year']}, band {a['band'][0]:g} to {a['band'][1]:g} degrees latitude): "
+          f"{a['notRecorded']} are flagged *not recorded at these latitudes*.", "",
+          "| Rank | Species | GBIF records at these latitudes | Flag |", "| ---: | --- | ---: | --- |"]
+    for row in a["rows"]:
+        if row["name"] in AUSTRIA_NAMES:
+            n = "n/a" if row["count"] is None else f"{row['count']:,}"
+            L.append(f"| {row['rank']} | {row['name']} | {n} | {row['flag']} |")
+    L += [""]
     return L
 
 

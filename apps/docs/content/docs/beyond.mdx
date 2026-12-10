@@ -56,8 +56,20 @@ By distance from that source, pooled: under 1,500 km 11.7 (179/1,530), 1,500 to 
 
 **What it says.** Routes between continents add little over the simple rule, and routes within a continent carry most of the graph's value, which supports Dr Seebens' view. The split is post-hoc and exploratory; it changes no list and no ranking.
 
+## A climate proxy: recorded at the place's latitudes?
+
+An invasion ecologist said that two of Austria's top insect picks, the mimosa psyllid and the red palm weevil, are unlikely there: both are spreading in the Mediterranean countries next door, but Austria's climate does not suit them. The model has no climate input, so this tests a crude proxy that anyone can follow. A pick is flagged when GBIF holds at least 5 occurrences of the species, with coordinates, dated up to the forecast's cutoff year (nothing later, so no look-ahead; records with no year drop out), anywhere inside the band of latitudes the place spans, padded by 2 degrees each side and counted in either hemisphere. The margin and the minimum count were fixed before any outcome was looked at, and the split is post-hoc anyway. The band is the latitude range of the place's Natural Earth polygon (islands and small places have narrow bands; 16 places with no polygon use an approximate centroid plus and minus the margin). Species are looked up by their accepted GBIF key. Hits per 100 picks, with hits/picks:
+
+| Top 100 | 1990 | 2000 | Pooled |
+| --- | ---: | ---: | ---: |
+| Recorded at these latitudes | 9.7 (190/1,965) | 5.9 (123/2,074) | 7.7 (313/4,039) |
+| Not recorded at these latitudes | 5.4 (55/1,023) | 4.7 (43/918) | 5.0 (98/1,941) |
+| No GBIF key | 0.0 (0/12) | 0.0 (0/8) | 0.0 (0/20) |
+
+The neighbour rule scores 3.9 in 1990, 2.8 in 2000 and 3.4 pooled. **What it says.** The flag separates the picks a little: those recorded at the place's latitudes were recorded there more often later, but the others still beat the neighbour rule, and two thirds of the picks carry the flag. **Austria.** Both species the ecologist named are flagged as recorded at Austria's latitudes (44.4 to 51 degrees), with 28 GBIF records each up to 2023, so the proxy does not catch the case that prompted it. Of Austria's 39 live insect picks, 3 are flagged as never recorded there. A latitude band is far coarser than climate: these records may sit in warm lowlands, cities or greenhouses. The lists carry no tag for it.
+
 Full tables, per-year splits and the sealed-list make-up: [`results/BEYOND.md`](https://github.com/harshbhx/stowaway/blob/main/results/BEYOND.md). Re-run with `stowaway beyond` (seconds, no download once the data is in `data/raw/`). The split adds back up to the registered numbers, and the run stops if it does not.
 
 <Callout title="What this does not claim">
-All three checks are post-hoc and change nothing in the registered test. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
+All four checks are post-hoc and change nothing in the registered test. [What STOWAWAY does not claim](/docs/not-claimed) has the full list, each line with its evidence.
 </Callout>

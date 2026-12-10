@@ -173,3 +173,26 @@ When the strongest route starts on the same continent as the place, 10.0 picks i
 
 So routes between continents add little over the simple rule, and routes within a continent carry most of the graph's value. The data is first records only, which supports Dr Seebens' view that between continents it likely needs more information.
 
+
+## D. A climate proxy: recorded at the place's latitudes?
+
+**Exploratory and post-hoc, like the rest of this file.** An invasion ecologist said that two of Austria's top insect picks, the mimosa psyllid and the red palm weevil, are unlikely there: both are spreading in the Mediterranean countries next door, but Austria's climate does not suit them. The model has no climate input. This tests a crude, explainable proxy.
+
+**Method.** The registered back-test, unchanged: the same graph top 100 for each of the 30 places and both test years, graded the same way. Each pick is flagged *recorded at these latitudes* when GBIF holds at least 5 occurrences of the species with coordinates and no geospatial issue, dated from 1500 up to the forecast's cutoff year (so nothing after the cutoff is counted; records with no year drop out), anywhere inside the band of latitudes the place spans, padded by 2 degrees each side. The band is counted in either hemisphere (a place at 47 degrees north also counts records between 45 and 49 degrees south), because climate is roughly symmetric. The place's band is the minimum and maximum latitude of its Natural Earth polygon (the one the pipeline already placed it with; a few countries use several named pieces, see `place_ranges` in `latitude.py`); the 16 places Natural Earth has no polygon for have only an approximate centroid, so their band is that centroid plus and minus the margin. The species is looked up by its accepted GBIF key (`results/gbif-accepted.json`, else GBIF's species API). The margin and the minimum count were fixed before any outcome was looked at, and the split is post-hoc anyway. Every answer is cached in `results/latitude-check.json` (6,019 counts, fetched 2026-12-10); this section reads only that file. Cells are *hits per 100 picks (hits/picks)*. The parts add back up to the registered result, and the run stops if they do not.
+
+| Picks | 1990 | 2000 | Pooled |
+| --- | ---: | ---: | ---: |
+| recorded at these latitudes | 9.7 (190/1965) | 5.9 (123/2074) | 7.7 (313/4039) |
+| not recorded at these latitudes | 5.4 (55/1023) | 4.7 (43/918) | 5.0 (98/1941) |
+| no GBIF key | 0.0 (0/12) | 0.0 (0/8) | 0.0 (0/20) |
+| Neighbour rule, for comparison | 3.9 | 2.8 | 3.4 |
+
+When the species had been recorded at the place's latitudes before the cutoff, 7.7 picks in 100 were first recorded there within ten years (313/4039); when it had not, 5.0 in 100 (98/1941). The neighbour rule scores 3.4 in 100 pooled.
+
+**Austria's live insect list** (39 species, cutoff 2023, band 44.4 to 51 degrees latitude): 3 are flagged *not recorded at these latitudes*.
+
+| Rank | Species | GBIF records at these latitudes | Flag |
+| ---: | --- | ---: | --- |
+| 1 | Acizzia jamatonica | 28 | recorded at these latitudes |
+| 3 | Rhynchophorus ferrugineus | 28 | recorded at these latitudes |
+

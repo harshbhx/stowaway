@@ -84,3 +84,27 @@ def test_stored_continent_split_adds_back_and_same_continent_beats_other():
     pooled = c["pooled"]["strongest"]
     assert sum(v[0] for v in pooled.values()) == sum(c["years"][str(T)]["picks"] for T in C.TEST_YEARS)
     assert "## C. Routes within and between continents" in (ROOT / "results" / "BEYOND.md").read_text(encoding="utf-8")
+
+
+def test_abs_band_pads_and_counts_both_hemispheres():
+    from stowaway.latitude import abs_band, qkey
+    assert abs_band(46.0, 49.0, 2.0) == (44.0, 51.0)
+    assert abs_band(-47.0, -34.0, 2.0) == (32.0, 49.0)      # southern place: same band in absolute latitude
+    assert abs_band(-9.0, 5.0, 2.0) == (0.0, 11.0)          # a band over the equator starts at 0
+    assert abs_band(80.0, 89.0, 2.0) == (78.0, 90.0)        # clipped at the pole
+    assert qkey("2014023", 2023, (44.0, 51.0)) == "2014023|2023|44.0|51.0"
+
+
+def test_stored_latitude_split_adds_back_and_reads_the_cache():
+    b = json.loads((ROOT / "results" / "beyond.json").read_text(encoding="utf-8"))
+    card = json.loads((ROOT / "results" / "scorecard.json").read_text(encoding="utf-8"))
+    lat = b["latitudes"]
+    for T in C.TEST_YEARS:
+        y = lat["years"][str(T)]
+        assert abs(y["per100"] - card["years"][str(T)]["relate"]["p100"]) < 1e-9
+        cells = y["cells"]["band"]
+        assert sum(v[0] for v in cells.values()) == y["picks"] and sum(v[1] for v in cells.values()) == y["hits"]
+    cache = json.loads((ROOT / "results" / "latitude-check.json").read_text(encoding="utf-8"))
+    assert cache["failed"] == 0 and len(cache["counts"]) == lat["settings"]["counts"]
+    assert (cache["margin"], cache["minRecords"]) == (lat["settings"]["marginDegrees"], lat["settings"]["minRecords"])
+    assert "## D. A climate proxy" in (ROOT / "results" / "BEYOND.md").read_text(encoding="utf-8")

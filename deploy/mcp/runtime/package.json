@@ -1,0 +1,11 @@
+{
+  "name": "stowaway-mcp-container",
+  "private": true,
+  "description": "The runtime dependencies of apps/web/dist-mcp/main.js, installed in the container image (deploy/mcp/Dockerfile).",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@relate/relate-wasm": "1.5.0",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,6 @@
+# the image takes only these (see Dockerfile)
+*
+!Dockerfile
+!runtime/package.json
+!runtime/package-lock.json
+!app/

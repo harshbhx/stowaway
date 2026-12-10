@@ -1,0 +1,15 @@
+{
+  "name": "stowaway-mcp-worker",
+  "private": true,
+  "description": "The Worker in front of STOWAWAY's remote MCP server (a Cloudflare Container).",
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p .",
+    "deploy": "bash deploy.sh"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261207.1",
+    "typescript": "5.9.3",
+    "wrangler": "4.173.1"
+  }
+}

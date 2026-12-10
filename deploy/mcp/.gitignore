@@ -1,0 +1,6 @@
+node_modules/
+# staged by stage.sh for the image
+app/
+.wrangler/
+deploy.log
+health.json

@@ -1,0 +1,3441 @@
+{
+  "meta": {
+    "date": "2026-12-10 17:11 UTC",
+    "dry_run": false,
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 4096,
+    "reps": 1,
+    "arms": [
+      "graph",
+      "placebo"
+    ],
+    "questions_file": "apps/web/eval/questions.json",
+    "questions": 24,
+    "graph_sha256": "1e552f53967e12a0819149eeaafc342d977e761e6d4347b2d5d669097827482d",
+    "commit": "55c2aea",
+    "max_usd": 2,
+    "task_cap_usd": 0.25,
+    "key_check_usd": 0.000074,
+    "prices": {
+      "claude-sonnet-5-5": {
+        "input": 2,
+        "output": 10,
+        "cache_write": 2.5,
+        "cache_read": 0.1
+      },
+      "per": "USD per million tokens",
+      "as_of": "2026-11-03"
+    },
+    "placebo_seed": 20261203,
+    "command": "node --experimental-strip-types scripts/agent-eval.mts --max-usd 2 --arms graph,placebo --out ../../results/placebo-2026-12-10"
+  },
+  "stopped": null,
+  "summary": [
+    {
+      "arm": "graph",
+      "tasks": 24,
+      "scored": 24,
+      "passed": 24,
+      "pass_rate": 1,
+      "ci95": [
+        0.8620194241710247,
+        1
+      ],
+      "mean_score": 1,
+      "by_category": {
+        "route model": {
+          "scored": 9,
+          "passed": 9
+        },
+        "connected records": {
+          "scored": 7,
+          "passed": 7
+        },
+        "single records": {
+          "scored": 8,
+          "passed": 8
+        }
+      },
+      "statuses": {
+        "answered": 24
+      },
+      "tool_calls_per_task": 2.875,
+      "tool_errors": 0,
+      "tokens": {
+        "input": 190,
+        "output": 11977,
+        "cache_write": 39856,
+        "cache_read": 336563
+      },
+      "cost_usd": 0.25344629999999996,
+      "cost_per_question": {
+        "mean": 0.010560262499999999,
+        "median": 0.00816025
+      },
+      "median_s": 5.086193695500002
+    },
+    {
+      "arm": "placebo",
+      "tasks": 24,
+      "scored": 24,
+      "passed": 15,
+      "pass_rate": 0.625,
+      "ci95": [
+        0.42709619037907065,
+        0.7884086656636855
+      ],
+      "mean_score": 0.6749999999999999,
+      "by_category": {
+        "route model": {
+          "scored": 9,
+          "passed": 0
+        },
+        "connected records": {
+          "scored": 7,
+          "passed": 7
+        },
+        "single records": {
+          "scored": 8,
+          "passed": 8
+        }
+      },
+      "statuses": {
+        "answered": 24
+      },
+      "tool_calls_per_task": 3.0416666666666665,
+      "tool_errors": 0,
+      "tokens": {
+        "input": 192,
+        "output": 12969,
+        "cache_write": 28879,
+        "cache_read": 357046
+      },
+      "cost_usd": 0.2379761,
+      "cost_per_question": {
+        "mean": 0.009915670833333333,
+        "median": 0.009483749999999999
+      },
+      "median_s": 5.117137668000003
+    }
+  ],
+  "tasks": [
+    {
+      "id": "spain-2000-insects-next",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Asian tiger mosquito (Aedes albopictus)",
+          "Honey bee (Apis mellifera)",
+          "Cypress aphid (Cinara cupressi)",
+          "Thrips (Thrips palmi)",
+          "Destructive trailing ant (Monomorium destructor)"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Aedes albopictus; Apis mellifera; Cinara cupressi; Thrips palmi; Monomorium destructor",
+      "answer": "The 2000 graph's insect watch list for **Spain** ranks these five highest, most likely first:\n\n1. Asian tiger mosquito (*Aedes albopictus*). It is recorded in 23 places. Its routes into Spain come from **Barbados**, the **Dominican Republic** and **Argentina**.\n2. Honey bee (*Apis mellifera*). It is recorded in 20 places. Its strongest route comes from **Puerto Rico**.\n3. Cypress aphid (*Cinara cupressi*). It is recorded in 26 places. Its routes come from **Yemen** and **Malawi**.\n4. Thrips (*Thrips palmi*). It is recorded in 13 places. Its routes come from **Jamaica** and **Martinique**.\n5. Destructive trailing ant (*Monomorium destructor*). It is recorded in only 1 place, the **Balearic Islands**, which has a route into Spain.\n\nThe scores only rank species. They are not chances, and most picks on a list like this still miss. In the registered test, about 5 of every 100 top-100 picks for the 2000 lists were real arrivals. I did not run `what_arrived`, so I haven't checked this list against what was actually recorded in Spain afterwards.\n\nANSWER: Aedes albopictus; Apis mellifera; Cinara cupressi; Thrips palmi; Monomorium destructor",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 9,
+          "result_chars": 65
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 5
+          },
+          "ok": true,
+          "ms": 1744,
+          "result_chars": 1803
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 631,
+        "cache_write": 5873,
+        "cache_read": 9714
+      },
+      "cost_usd": 0.0219799,
+      "ms": 13844.349040000001,
+      "model_ms": 12089.300067000004,
+      "tool_ms": 1753.6977160000024,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "spain-2000-insects-next",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0.2,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0.2,
+        "matched": [
+          "Asian tiger mosquito (Aedes albopictus)"
+        ],
+        "missed": [
+          "Honey bee (Apis mellifera)",
+          "Cypress aphid (Cinara cupressi)",
+          "Thrips (Thrips palmi)",
+          "Destructive trailing ant (Monomorium destructor)"
+        ],
+        "extra": [
+          "Liriomyza huidobrensis",
+          "Phenacoccus manihoti",
+          "Bemisia tabaci",
+          "Herpetogramma licarsisalis"
+        ],
+        "detail": "1 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Aedes albopictus; Liriomyza huidobrensis; Phenacoccus manihoti; Bemisia tabaci; Herpetogramma licarsisalis",
+      "answer": "As of the end of 2000, these are the five foreign insects ranked highest for **Spain** among those not yet recorded there. I haven't checked them against what actually arrived in the following decade. Most picks on a list like this still miss, so treat it as a ranking and not a forecast.\n\n1. **Asian tiger mosquito** (*Aedes albopictus*). It is recorded in 23 places. Its strongest routes into Spain come from **Cameroon** (route strength 0.273), **Cuba** (0.256) and **Paraguay** (0.126).\n2. **Pea leafminer** (*Liriomyza huidobrensis*). It is recorded in 22 places. Its routes come from **Malta** (0.229), **Cyprus** (0.18) and **Albania** (0.11).\n3. **Cassava mealybug** (*Phenacoccus manihoti*). It is recorded in 26 places. Its routes come from **Cameroon** (0.273), **Guinea-Bissau** (0.126) and **Liberia** (0.095).\n4. **Silverleaf whitefly** (*Bemisia tabaci*). It is recorded in 15 places. Its routes come from **Malta** (0.229), **Poland** (0.125) and **Portugal** (0.099).\n5. **Grass webworm** (*Herpetogramma licarsisalis*). It is recorded in 5 places. Its routes come from **Malta** (0.229) and **Cyprus** (0.18).\n\nThe scores only rank the species. They are not chances.\n\nANSWER: Aedes albopictus; Liriomyza huidobrensis; Phenacoccus manihoti; Bemisia tabaci; Herpetogramma licarsisalis",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 65
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 5
+          },
+          "ok": true,
+          "ms": 2105,
+          "result_chars": 2034
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 736,
+        "cache_write": 6001,
+        "cache_read": 9714
+      },
+      "cost_usd": 0.0233499,
+      "ms": 13840.307022,
+      "model_ms": 11730.904254,
+      "tool_ms": 2108.8244300000006,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "uk-2010-next",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Rock dove (Columba livia)",
+          "Asian tiger mosquito (Aedes albopictus)",
+          "Linden midget (Phyllonorycter issikii)",
+          "Citrus flatid planthopper (Metcalfa pruinosa)",
+          "Asian mud-dauber wasp (Sceliphron curvatum)"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Rock dove (Columba livia); Asian tiger mosquito (Aedes albopictus); Linden midget (Phyllonorycter issikii); Citrus flatid planthopper (Metcalfa pruinosa); Asian mud-dauber wasp (Sceliphron curvatum)",
+      "answer": "These are the five species at the top of the United Kingdom's watch list, built only from records up to the end of 2010. The score only ranks species. It is not a chance of arrival, and most picks on a list like this still miss.\n\n1. **Rock dove** (*Columba livia*) is recorded in 198 places. Its routes into the UK come from the **Turks and Caicos Islands**, **Barbados** and **Trinidad and Tobago**, and it has 28 other routes.\n2. **Asian tiger mosquito** (*Aedes albopictus*) is recorded in 37 places. Its strongest routes come from **Croatia**, **Bosnia and Herzegovina** and **Greece**.\n3. **Linden midget** (*Phyllonorycter issikii*) is recorded in 20 places. Its strongest routes come from **Croatia**, **Slovakia** and **Belarus**.\n4. **Citrus flatid planthopper** (*Metcalfa pruinosa*) is recorded in 15 places. Its strongest routes come from **Croatia**, **Bosnia and Herzegovina** and **Greece**.\n5. **Asian mud-dauber wasp** (*Sceliphron curvatum*) is recorded in 15 places. Its strongest routes come from **Croatia**, **Serbia** and **Switzerland**.\n\nANSWER: Rock dove (Columba livia); Asian tiger mosquito (Aedes albopictus); Linden midget (Phyllonorycter issikii); Citrus flatid planthopper (Metcalfa pruinosa); Asian mud-dauber wasp (Sceliphron curvatum)",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "United Kingdom"
+          },
+          "ok": true,
+          "ms": 5,
+          "result_chars": 315
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 91,
+            "as_of": 2010,
+            "group": "all",
+            "limit": 5
+          },
+          "ok": true,
+          "ms": 2960,
+          "result_chars": 2176
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 716,
+        "cache_write": 6160,
+        "cache_read": 9821
+      },
+      "cost_usd": 0.0235581,
+      "ms": 8850.093074999999,
+      "model_ms": 5883.45307,
+      "tool_ms": 2964.8903120000014,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "uk-2010-next",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0.4,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0.4,
+        "matched": [
+          "Rock dove (Columba livia)",
+          "Asian tiger mosquito (Aedes albopictus)"
+        ],
+        "missed": [
+          "Linden midget (Phyllonorycter issikii)",
+          "Citrus flatid planthopper (Metcalfa pruinosa)",
+          "Asian mud-dauber wasp (Sceliphron curvatum)"
+        ],
+        "extra": [
+          "Oreochromis niloticus",
+          "Rhynchophorus ferrugineus",
+          "Passer domesticus"
+        ],
+        "detail": "2 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Columba livia; Aedes albopictus; Oreochromis niloticus; Rhynchophorus ferrugineus; Passer domesticus",
+      "answer": "Using only records up to the end of 2010, the graph's top five for the **United Kingdom** are below. Most picks on a list like this still miss. Scores only rank the species.\n\n1. **Rock dove** (*Columba livia*): score 0.505. It is recorded in 198 places. Its strongest routes come from the **Cayman Islands**, **El Salvador** and **Trinidad and Tobago**.\n2. **Asian tiger mosquito** (*Aedes albopictus*): score 0.219. It is recorded in 37 places, with routes from **Syria**, **Colombia** and **Nigeria**.\n3. **Nile tilapia** (*Oreochromis niloticus*): score 0.219. It is recorded in 73 places, with routes from the **Cayman Islands**, **El Salvador** and **Trinidad and Tobago**.\n4. **Red palm weevil** (*Rhynchophorus ferrugineus*): score 0.211. It is recorded in 19 places, with routes from **Cyprus**, **Sardinia** and the **Aegean**.\n5. **House sparrow** (*Passer domesticus*): score 0.203. It is recorded in 91 places, with routes from **El Salvador**, **Alaska** and **Colombia**.\n\nI didn't run `what_arrived`, so I haven't checked these against what actually arrived in the following decade.\n\nANSWER: Columba livia; Aedes albopictus; Oreochromis niloticus; Rhynchophorus ferrugineus; Passer domesticus",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "United Kingdom"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 315
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 91,
+            "as_of": 2010,
+            "group": "all",
+            "limit": 5
+          },
+          "ok": true,
+          "ms": 2966,
+          "result_chars": 2144
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 679,
+        "cache_write": 1133,
+        "cache_read": 14830
+      },
+      "cost_usd": 0.0111215,
+      "ms": 13995.571583000004,
+      "model_ms": 11025.460080999997,
+      "tool_ms": 2969.4055149999986,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "india-today-insects-next",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Locust gall midge (Obolodiplosis robiniae)",
+          "Bactrocera invadens",
+          "Western corn rootworm (Diabrotica virgifera virgifera)",
+          "Zig-zag sawfly (Aproceros leucopoda)",
+          "Linden midget (Phyllonorycter issikii)"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Obolodiplosis robiniae; Bactrocera invadens; Diabrotica virgifera virgifera; Aproceros leucopoda; Phyllonorycter issikii",
+      "answer": "These are the five foreign insects at the top of India's current watch list. The list already leaves out species that GBIF holds records of in India. It set aside 5 such insects.\n\n1. **Locust gall midge** (*Obolodiplosis robiniae*). It is recorded in 34 places. Its routes into India come from **North Macedonia** (route strength 0.025) and **Bosnia and Herzegovina** (0.022).\n2. ***Bactrocera invadens***. It is recorded in 14 places. Its routes come from **Senegal** (0.036) and **Kenya** (0.013).\n3. **Western corn rootworm** (*Diabrotica virgifera virgifera*). It is recorded in 21 places. Its routes come from **Belarus** (0.022) and **Bosnia and Herzegovina** (0.022).\n4. **Zig-zag sawfly** (*Aproceros leucopoda*). It is recorded in 14 places. Its one route comes from **Moldova** (0.026).\n5. **Linden midget** (*Phyllonorycter issikii*). It is recorded in 21 places. Its routes come from **Moldova** (0.026) and **Belarus** (0.022).\n\nThe scores only rank the species. They are not chances, and they are all low (0.015 to 0.046). In past tests most picks on these lists still missed, so treat this as a ranking to prioritise watching, not a forecast.\n\nANSWER: Obolodiplosis robiniae; Bactrocera invadens; Diabrotica virgifera virgifera; Aproceros leucopoda; Phyllonorycter issikii",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "India"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 73
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 118,
+            "group": "insects",
+            "limit": 5,
+            "as_of": 2023
+          },
+          "ok": true,
+          "ms": 2650,
+          "result_chars": 1769
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 697,
+        "cache_write": 1205,
+        "cache_read": 14363
+      },
+      "cost_usd": 0.0114348,
+      "ms": 9745.041622000004,
+      "model_ms": 7090.432852999995,
+      "tool_ms": 2653.9389069999997,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "india-today-insects-next",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0.4,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0.4,
+        "matched": [
+          "Locust gall midge (Obolodiplosis robiniae)",
+          "Western corn rootworm (Diabrotica virgifera virgifera)"
+        ],
+        "missed": [
+          "Bactrocera invadens",
+          "Zig-zag sawfly (Aproceros leucopoda)",
+          "Linden midget (Phyllonorycter issikii)"
+        ],
+        "extra": [
+          "Cydalima perspectalis",
+          "Anisandrus maiche",
+          "Drosophila suzukii"
+        ],
+        "detail": "2 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Obolodiplosis robiniae; Diabrotica virgifera virgifera; Cydalima perspectalis; Anisandrus maiche; Drosophila suzukii",
+      "answer": "The top five foreign insects on India's 2023 watch list are below, with the strongest routes behind each. The list ranks species and doesn't give odds. Most picks on lists like this still miss. GBIF's already-recorded filter removed none of the insects here (0 set aside).\n\n1. **Locust gall midge** (*Obolodiplosis robiniae*). It is recorded in 34 places. Its routes into India come from **Russia** (route strength 0.038), the **United Kingdom** (0.031) and **Ukraine** (0.026).\n2. **Western corn rootworm** (*Diabrotica virgifera virgifera*). It is recorded in 21 places. Its routes come from **Russia** (0.038), the **United Kingdom** (0.031) and **Ukraine** (0.026).\n3. **Box tree moth** (*Cydalima perspectalis*). It is recorded in 22 places. Its routes come from **Russia** (0.038), the **United Kingdom** (0.031) and **Greece** (0.014).\n4. *Anisandrus maiche* (no common name in the graph). It is recorded in only 3 places. Its routes come from the **United Kingdom** (0.031), **Ukraine** (0.026) and the **United States** (0.018).\n5. **Cherry vinegar fly** (*Drosophila suzukii*). It is recorded in 21 places. Its routes come from **Canada** (0.047) and the **United States** (0.018).\n\nANSWER: Obolodiplosis robiniae; Diabrotica virgifera virgifera; Cydalima perspectalis; Anisandrus maiche; Drosophila suzukii",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "India"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 73
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 118,
+            "group": "insects",
+            "limit": 5,
+            "as_of": 2023
+          },
+          "ok": true,
+          "ms": 3352,
+          "result_chars": 2183
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 713,
+        "cache_write": 1377,
+        "cache_read": 14363
+      },
+      "cost_usd": 0.0120248,
+      "ms": 13896.879347999999,
+      "model_ms": 10541.324286000003,
+      "tool_ms": 3355.082015,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "tiger-mosquito-spain-2000-sources",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Barbados",
+          "Dominican Republic",
+          "Argentina"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "3 of the top 3 (pass at 2)"
+      },
+      "answer_line": "Barbados; Dominican Republic; Argentina",
+      "answer": "The three most likely sources were **Barbados**, the **Dominican Republic** and **Argentina**. This comes from the graph as it stood at the end of 2000, which knows nothing later.\n\nOn that list **Spain** ranks 2nd of the places where the Asian tiger mosquito (*Aedes albopictus*) was likely to be recorded next. The three strongest routes into Spain were:\n\n- **Barbados**: route strength 0.119. The mosquito was recorded there in 1993. The insect route into Spain rests on 1 species moved out of 2 eligible.\n- **Dominican Republic**: route strength 0.106. Recorded there in 1993. The route rests on 1 species moved out of 1 eligible.\n- **Argentina**: route strength 0.099. Recorded there in 1988. The route rests on 2 species moved out of 8 eligible.\n\nThese routes rest on very few species, so they are thin evidence. The scores only rank places and are not a chance of arrival. Most picks on such lists still miss.\n\nANSWER: Barbados; Dominican Republic; Argentina",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 206,
+          "result_chars": 155
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 6178,
+            "as_of": 2000,
+            "limit": 25
+          },
+          "ok": true,
+          "ms": 71,
+          "result_chars": 7597
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:6178})-[r:RECORDED_IN]->(p:Region) WHERE r.year<=2000 OPTIONAL MATCH (p)-[ro:ROUTE {asOf:2000}]->(s:Region {id:80}) WHERE ro.group IN ['all','insects'] RETURN p.id, p.name, r.year, ro.group, ro.q, ro.moved, ro.eligible ORDER BY ro.q DESC"
+          },
+          "ok": true,
+          "ms": 15,
+          "result_chars": 2651
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 795,
+        "cache_write": 5897,
+        "cache_read": 14574
+      },
+      "cost_usd": 0.024165899999999997,
+      "ms": 6553.325402000002,
+      "model_ms": 6258.353399,
+      "tool_ms": 294.5425680000044,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "tiger-mosquito-spain-2000-sources",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0,
+        "matched": [],
+        "missed": [
+          "Barbados",
+          "Dominican Republic",
+          "Argentina"
+        ],
+        "extra": [
+          "Cameroon",
+          "Cuba",
+          "Paraguay"
+        ],
+        "detail": "0 of the top 3 (pass at 2)"
+      },
+      "answer_line": "Cameroon; Cuba; Paraguay",
+      "answer": "The 2000 graph ranks **Cameroon**, **Cuba** and **Paraguay** as the strongest routes into **Spain** for the Asian tiger mosquito (*Aedes albopictus*). It does not say the mosquito will travel any of them.\n\nSpain itself ranks first on this species' list of next places, with a score of 0.624. The score only ranks places against each other. The three routes behind it are:\n\n1. **Cameroon**: route strength 0.273, recorded there in 2000. The evidence is thin: 1 species moved out of 1 eligible.\n2. **Cuba**: route strength 0.256, recorded there in 1995.\n3. **Paraguay**: route strength 0.126, recorded there in 1998. This one also rests on 1 species out of 1 eligible.\n\nBrazil also has a route into Spain (0.206). It ranks below Cuba and Cameroon in the table I pulled, but the where_next list leaves it out. That list gives only each place's top three routes, and Brazil would have been fourth for Spain. So I'm going by the where_next ranking, which gives the three above.\n\nMost picks from these lists still miss, so treat this as a ranking of routes and not a prediction.\n\nANSWER: Cameroon; Cuba; Paraguay",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 200,
+          "result_chars": 155
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 6178,
+            "as_of": 2000,
+            "limit": 25
+          },
+          "ok": true,
+          "ms": 93,
+          "result_chars": 7438
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:6178})-[r:RECORDED_IN]->(p:Region) WHERE r.year<=2000 OPTIONAL MATCH (p)-[x:ROUTE {asOf:2000}]->(s:Region {id:80}) RETURN p.id, p.name, r.year, x.group, x.q, x.moved, x.eligible ORDER BY x.q DESC"
+          },
+          "ok": true,
+          "ms": 20,
+          "result_chars": 2673
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 798,
+        "cache_write": 5387,
+        "cache_read": 15011
+      },
+      "cost_usd": 0.022964599999999998,
+      "ms": 6666.579641999997,
+      "model_ms": 6351.1259079999945,
+      "tool_ms": 314.9976200000019,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "harlequin-2000-where-next",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Czech Republic",
+          "Norway",
+          "Cyprus",
+          "Sicily",
+          "Slovenia"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Czech Republic; Norway; Cyprus; Sicily; Slovenia",
+      "answer": "At the end of 2000, the graph ranked these five places highest for the next first record of the harlequin ladybird (*Harmonia axyridis*). It was not yet recorded in any of them.\n\n1. **Czech Republic**. It scored 0.302. The strongest routes come from **Greece** (route strength 0.12), the **Netherlands** (0.074) and **Germany** (0.049), all places where the species was already recorded.\n2. **Norway**. It scored 0.285. The routes come from **Belgium** (0.128), **Greece** (0.086) and the **Netherlands** (0.055).\n3. **Cyprus**. It scored 0.241. The routes come from **Greece** (0.151), **Belgium** (0.063) and **Egypt** (0.046).\n4. **Sicily**. It scored 0.22. The routes come from the **Aegean** (0.085), **Italy** (0.053) and **France** (0.039).\n5. **Slovenia**. It scored 0.205. The routes come from **Belarus** (0.065), **Germany** (0.061) and the **Netherlands** (0.061).\n\nThe scores only rank the places against each other. They aren't chances. Most picks on lists like this still miss. I didn't check what actually arrived afterwards.\n\nANSWER: Czech Republic; Norway; Cyprus; Sicily; Slovenia",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          },
+          "ok": true,
+          "ms": 207,
+          "result_chars": 154
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 9549,
+            "as_of": 2000,
+            "limit": 10
+          },
+          "ok": true,
+          "ms": 25,
+          "result_chars": 2895
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 600,
+        "cache_write": 1792,
+        "cache_read": 14420
+      },
+      "cost_usd": 0.011938,
+      "ms": 6643.069840999997,
+      "model_ms": 6409.911717000003,
+      "tool_ms": 232.45222600000125,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "harlequin-2000-where-next",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0.2,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0.2,
+        "matched": [
+          "Czech Republic"
+        ],
+        "missed": [
+          "Norway",
+          "Cyprus",
+          "Sicily",
+          "Slovenia"
+        ],
+        "extra": [
+          "Puerto Rico",
+          "Portugal",
+          "Denmark",
+          "Colombia"
+        ],
+        "detail": "1 of the top 5 (pass at 3)"
+      },
+      "answer_line": "Puerto Rico; Czech Republic; Portugal; Denmark; Colombia",
+      "answer": "At the end of 2000, the graph ranks these five places highest for the harlequin ladybird (*Harmonia axyridis*). It had no record in any of them then:\n\n1. **Puerto Rico**. The routes come in from the Aegean, Egypt and Greece, each with a strength of 0.06 to 0.11.\n2. **Czech Republic**. The routes come in from the United States, Belgium and the Netherlands.\n3. **Portugal**. The routes come in from the Netherlands, Crete and Greece.\n4. **Denmark**. The routes come in from Canada, the Netherlands and Greece.\n5. **Colombia**. The routes come in from Egypt, Chile and France.\n\nThe scores only rank places. They are not chances, and most picks on a list like this still miss. I haven't checked these five against what actually arrived in the following decade.\n\nANSWER: Puerto Rico; Czech Republic; Portugal; Denmark; Colombia",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          },
+          "ok": true,
+          "ms": 208,
+          "result_chars": 154
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 9549,
+            "as_of": 2000,
+            "limit": 10
+          },
+          "ok": true,
+          "ms": 55,
+          "result_chars": 3007
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 464,
+        "cache_write": 1537,
+        "cache_read": 14715
+      },
+      "cost_usd": 0.00997,
+      "ms": 5792.429670000005,
+      "model_ms": 5529.763891000002,
+      "tool_ms": 262.06141099999513,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "stink-bug-2010-where-next",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Belgium",
+          "France",
+          "Spain"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "3 of the top 3 (pass at 2)"
+      },
+      "answer_line": "Belgium; France; Spain",
+      "answer": "Using only records up to the end of 2010, the three places where the brown marmorated stink bug (*Halyomorpha halys*) was most likely to be recorded next were **Belgium**, **France** and **Spain**. The graph ranks these places but gives no arrival dates.\n\n- **Belgium** ranked first. It is linked to the bug through two routes, from **Switzerland** (route strength 0.087, recorded there since 2007) and **Liechtenstein** (0.071, since 2004).\n- **France** ranked second, through a single route from **Switzerland** (0.116).\n- **Spain** ranked third, through a single route from **Switzerland** (0.113).\n\nThe scores only rank places. **France** and **Spain** are close (0.116 and 0.113 on the full list), and **United Kingdom** is not far behind at 0.096. Most picks on these lists still miss. In the registered tests, about 5 to 8 of every 100 top picks were real arrivals.\n\nANSWER: Belgium; France; Spain",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Halyomorpha halys"
+          },
+          "ok": true,
+          "ms": 203,
+          "result_chars": 161
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 9524,
+            "as_of": 2010,
+            "limit": 10
+          },
+          "ok": true,
+          "ms": 11,
+          "result_chars": 2208
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 483,
+        "cache_write": 1467,
+        "cache_read": 14430
+      },
+      "cost_usd": 0.0099565,
+      "ms": 5274.557993000002,
+      "model_ms": 5059.438736999997,
+      "tool_ms": 214.63175300000148,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "stink-bug-2010-where-next",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0,
+        "matched": [],
+        "missed": [
+          "Belgium",
+          "France",
+          "Spain"
+        ],
+        "extra": [
+          "Slovenia",
+          "Virgin Islands (British)",
+          "Thailand"
+        ],
+        "detail": "0 of the top 3 (pass at 2)"
+      },
+      "answer_line": "Slovenia; Virgin Islands (British); Thailand",
+      "answer": "Using only records up to the end of 2010, the three places where the brown marmorated stink bug (*Halyomorpha halys*) was most likely to be recorded next are **Slovenia**, the **British Virgin Islands** and **Thailand**. The scores only rank places against each other, and they are low (0.115, 0.107 and 0.093), so most picks on a list like this still miss.\n\n- **Slovenia** (score 0.115): it ranks first through routes from **Norway** (route strength 0.071, species recorded there since 2006) and **Liechtenstein** (0.047, recorded there since 2004).\n- **Virgin Islands (British)** (0.107): the only route is from **Switzerland** (0.107, recorded there since 2007).\n- **Thailand** (0.093): the only route is from **Liechtenstein** (0.093, recorded there since 2004).\n\nThe next places on the list were **Pakistan** (0.089), **Saint Pierre and Miquelon** (0.085) and **Paraguay** (0.084). I did not check any of these against what actually arrived after 2010.\n\nANSWER: Slovenia; Virgin Islands (British); Thailand",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Halyomorpha halys"
+          },
+          "ok": true,
+          "ms": 202,
+          "result_chars": 161
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 9524,
+            "as_of": 2010,
+            "limit": 10
+          },
+          "ok": true,
+          "ms": 16,
+          "result_chars": 2244
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 534,
+        "cache_write": 1148,
+        "cache_read": 14731
+      },
+      "cost_usd": 0.0096991,
+      "ms": 5277.016036000001,
+      "model_ms": 5058.217354,
+      "tool_ms": 218.20740400000068,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "red-palm-weevil-2000-where-next",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Cyprus",
+          "Sicily",
+          "Italy"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "3 of the top 3 (pass at 2)"
+      },
+      "answer_line": "Cyprus; Sicily; Italy",
+      "answer": "As of the end of 2000, the graph ranks these three places highest for the **red palm weevil** (*Rhynchophorus ferrugineus*). It was already recorded in 19 places, first in 1975.\n\n1. **Cyprus** has the top score (0.123). It is linked by routes from **Israel** (route strength 0.079, weevil recorded there since 1999) and **Spain** (0.049, since 1993).\n2. **Sicily** scores 0.107. Its routes come from **Spain** (0.045), **China** (0.041) and **Japan** (0.031).\n3. **Italy** scores 0.102. Its routes come from **Spain** (0.085) and **Japan** (0.061).\n\nThe scores only rank places against each other. They are not chances, and the scores here are close together. Most picks on these lists still miss.\n\nANSWER: Cyprus; Sicily; Italy",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Rhynchophorus ferrugineus"
+          },
+          "ok": true,
+          "ms": 196,
+          "result_chars": 160
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 12542,
+            "as_of": 2000,
+            "limit": 10
+          },
+          "ok": true,
+          "ms": 7,
+          "result_chars": 2291
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 446,
+        "cache_write": 1520,
+        "cache_read": 14424
+      },
+      "cost_usd": 0.009718399999999999,
+      "ms": 4664.201030000004,
+      "model_ms": 4460.738004999992,
+      "tool_ms": 203.03111699999863,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "red-palm-weevil-2000-where-next",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0,
+        "matched": [],
+        "missed": [
+          "Cyprus",
+          "Sicily",
+          "Italy"
+        ],
+        "extra": [
+          "Mozambique",
+          "Aruba",
+          "Paraguay"
+        ],
+        "detail": "0 of the top 3 (pass at 2)"
+      },
+      "answer_line": "Mozambique; Aruba; Paraguay",
+      "answer": "As of the end of 2000, the graph ranks these three places highest for the red palm weevil (*Rhynchophorus ferrugineus*). All three are places where it had not yet been recorded.\n\n1. **Mozambique** ranks first, on the route from **China** (route strength 0.169). The weevil was recorded in China in 1996.\n2. **Aruba** ranks second, on routes from **China** (0.085) and **Spain** (0.083). Spain's record dates from 1993.\n3. **Paraguay** ranks third, on the route from **Israel** (0.107). Israel's record dates from 1999.\n\nThe scores only rank places against each other, and most picks on these lists still miss. In the registered test, the top 100 picks on each past list held only about 5 to 8 real arrivals per 100.\n\nANSWER: Mozambique; Aruba; Paraguay",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Rhynchophorus ferrugineus"
+          },
+          "ok": true,
+          "ms": 211,
+          "result_chars": 160
+        },
+        {
+          "name": "where_next",
+          "input": {
+            "species_id": 12542,
+            "as_of": 2000,
+            "limit": 10
+          },
+          "ok": true,
+          "ms": 17,
+          "result_chars": 2034
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 438,
+        "cache_write": 1372,
+        "cache_read": 14424
+      },
+      "cost_usd": 0.0092684,
+      "ms": 4876.806174999998,
+      "model_ms": 4648.001412999998,
+      "tool_ms": 227.56200700000772,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "red-palm-weevil-france-what-if",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "85"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 85,
+        "detail": "85 against 85 (±0)"
+      },
+      "answer_line": "85",
+      "answer": "If the red palm weevil (*Rhynchophorus ferrugineus*) were recorded in **France**, it would rank 85th on **Italy**'s 2000 watch list. Without that record it ranks 368th. The ranking covers every foreign species not yet recorded in Italy, across all groups. Its score would rise from 0.102 to 0.198. The score only orders species and is not a chance. Most picks on these lists still miss, so a rank of 85 is a modest signal.\n\nANSWER: 85",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Rhynchophorus ferrugineus"
+          },
+          "ok": true,
+          "ms": 198,
+          "result_chars": 160
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 66
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Italy"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 66
+        },
+        {
+          "name": "what_if",
+          "input": {
+            "species_id": 12542,
+            "found_in_place_id": 86,
+            "place_id": 126,
+            "as_of": 2000
+          },
+          "ok": true,
+          "ms": 1641,
+          "result_chars": 266
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 440,
+        "cache_write": 786,
+        "cache_read": 14674
+      },
+      "cost_usd": 0.0078484,
+      "ms": 8011.342065999997,
+      "model_ms": 6166.284801000002,
+      "tool_ms": 1844.5890029999937,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "red-palm-weevil-france-what-if",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0,
+        "matched": [],
+        "missed": [
+          "85"
+        ],
+        "extra": [],
+        "value": 201,
+        "detail": "201 against 85 (±0)"
+      },
+      "answer_line": "201",
+      "answer": "The graph can't give an exact rank. The best it supports is that the red palm weevil (*Rhynchophorus ferrugineus*) would sit below 200th on Italy's list.\n\n- **Before the hypothetical record:** the weevil has no route into **Italy** in the 2000 graph. By the end of 2000 it was recorded in **Japan** (1975), **Spain** (1993), **China** (1996) and **Israel** (1999), and none of these has an Italy route in that graph.\n- **After placing it in France:** the what_if run gave \"not in the top 200\". The 2000 graph holds no route at all from **France** into **Italy**, so France adds nothing to its score.\n- **Why 201:** the tool only reports \"outside the top 200\", not an exact position, so I've entered 201 as the closest number. Treat it as \"below 200th\", not as a measured rank.\n\nANSWER: 201",
+      "turns": 5,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Rhynchophorus ferrugineus"
+          },
+          "ok": true,
+          "ms": 207,
+          "result_chars": 160
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 66
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Italy"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 66
+        },
+        {
+          "name": "what_if",
+          "input": {
+            "species_id": 12542,
+            "found_in_place_id": 86,
+            "place_id": 126,
+            "as_of": 2000
+          },
+          "ok": true,
+          "ms": 3519,
+          "result_chars": 274
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:12542})-[r:RECORDED_IN]->(p:Region) WHERE r.year<=2000 RETURN p.id, p.name, r.year"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 237
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (a:Region)-[r:ROUTE {asOf:2000, group:'all'}]->(b:Region {id:126}) WHERE a.id IN [86] RETURN a.name, r.q, r.moved, r.eligible"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 76
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (a:Region {id:86})-[r:ROUTE]->(b:Region {id:126}) RETURN r.asOf, r.group, r.q, r.moved, r.eligible"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 240
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (a:Region)-[r:ROUTE {asOf:2000}]->(b:Region {id:126}) WHERE a.id IN [132,125,80,52,86] RETURN a.name, r.group, r.q, r.moved, r.eligible"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 86
+        }
+      ],
+      "usage": {
+        "input": 12,
+        "output": 1377,
+        "cache_write": 1902,
+        "cache_read": 26145
+      },
+      "cost_usd": 0.021163500000000002,
+      "ms": 17496.205347999996,
+      "model_ms": 13758.81953500001,
+      "tool_ms": 3736.77180100001,
+      "api_attempts": 5,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "spain-2000-top20-arrived",
+      "arm": "graph",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "4"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 4,
+        "detail": "4 against 4 (±0)"
+      },
+      "answer_line": "4",
+      "answer": "Four of the top 20 insects on Spain's 2000 watch list were first recorded in Spain during 2001–2010.\n\n- Destructive trailing ant (*Monomorium destructor*), first recorded in 2002\n- Asian tiger mosquito (*Aedes albopictus*), first recorded in 2004\n- Asian mud-dauber wasp (*Sceliphron curvatum*), first recorded in 2005\n- Silverleaf whitefly (*Bemisia tabaci*), first recorded in 2006\n\nThe other 16 were not recorded in Spain in that window. That is 4 hits out of 20 picks, so most picks missed.\n\nANSWER: 4",
+      "turns": 4,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 65
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 20
+          },
+          "ok": true,
+          "ms": 165,
+          "result_chars": 5654
+        },
+        {
+          "name": "what_arrived",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "species_ids": [
+              6178,
+              6777,
+              7866,
+              13341,
+              10784,
+              8275,
+              10261,
+              12647,
+              7535,
+              8490,
+              7327,
+              7712,
+              6186,
+              7128,
+              8634,
+              6177,
+              6596,
+              12824,
+              7209,
+              11711
+            ]
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 244
+        }
+      ],
+      "usage": {
+        "input": 10,
+        "output": 549,
+        "cache_write": 3347,
+        "cache_read": 22062
+      },
+      "cost_usd": 0.0160837,
+      "ms": 10518.851078,
+      "model_ms": 10348.26036,
+      "tool_ms": 169.9726190000074,
+      "api_attempts": 4,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "spain-2000-top20-arrived",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "route model",
+      "status": "answered",
+      "pass": false,
+      "score": 0,
+      "grade": {
+        "status": "graded",
+        "pass": false,
+        "score": 0,
+        "matched": [],
+        "missed": [
+          "4"
+        ],
+        "extra": [],
+        "value": 2,
+        "detail": "2 against 4 (±0)"
+      },
+      "answer_line": "2",
+      "answer": "Two of the 20 were first recorded in Spain during 2001–2010.\n\nI took the top 20 insects on Spain's 2000 watch list and checked each against what actually arrived in the next ten years. The two that arrived were:\n- **Asian tiger mosquito** (*Aedes albopictus*), ranked 1st, first recorded in 2004.\n- **Silverleaf whitefly** (*Bemisia tabaci*), ranked 4th, first recorded in 2006.\n\nThe other 18 were not first recorded in Spain in that window. This fits the tool's stated performance: most picks on these lists still miss.\n\nANSWER: 2",
+      "turns": 4,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "watch_list",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "group": "insects",
+            "limit": 20
+          },
+          "ok": true,
+          "ms": 535,
+          "result_chars": 7554
+        },
+        {
+          "name": "what_arrived",
+          "input": {
+            "place_id": 80,
+            "as_of": 2000,
+            "species_ids": [
+              6178,
+              10261,
+              11711,
+              7128,
+              9620,
+              11811,
+              9547,
+              7533,
+              7523,
+              6736,
+              7866,
+              10902,
+              10422,
+              13654,
+              7531,
+              8100,
+              10418,
+              9878,
+              12529,
+              6697
+            ]
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 158
+        }
+      ],
+      "usage": {
+        "input": 10,
+        "output": 537,
+        "cache_write": 3963,
+        "cache_read": 23204
+      },
+      "cost_usd": 0.0176179,
+      "ms": 5869.508545999997,
+      "model_ms": 5326.692374000006,
+      "tool_ms": 542.3122369999983,
+      "api_attempts": 4,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "ireland-2000s-sources",
+      "arm": "graph",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "United Kingdom",
+          "United States of America",
+          "Norway"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "3 of the top 3 (pass at 2)"
+      },
+      "answer_line": "United Kingdom; United States of America; Norway",
+      "answer": "Of the species first recorded in **Ireland** in 2001–2010, three places already had the most of them on record by the end of 2000: the **United Kingdom** (34 species), the **United States of America** (24) and **Norway** (21). I counted these directly from the first-record years in the graph.\n\n**Belgium** was close behind with 20, then **Australia** with 17.\n\nANSWER: United Kingdom; United States of America; Norway",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Ireland"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 68
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(:Region {id:121}) WHERE r.year>=2001 AND r.year<=2010 WITH collect(t) AS ts MATCH (t2:Taxon)-[r2:RECORDED_IN]->(p:Region) WHERE t2 IN ts AND r2.year<=2000 AND p.id<>121 RETURN p.id, p.name, count(DISTINCT t2) AS n ORDER BY n DESC LIMIT 10"
+          },
+          "ok": true,
+          "ms": 99,
+          "result_chars": 474
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 458,
+        "cache_write": 732,
+        "cache_read": 14354
+      },
+      "cost_usd": 0.0078614,
+      "ms": 4847.897545000007,
+      "model_ms": 4744.327314000009,
+      "tool_ms": 102.94670700000279,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "ireland-2000s-sources",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "United Kingdom",
+          "United States of America",
+          "Norway"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "3 of the top 3 (pass at 2)"
+      },
+      "answer_line": "United Kingdom; United States of America; Norway",
+      "answer": "The three places with the most of Ireland's 2001–2010 first records already on record by the end of 2000 are the **United Kingdom**, the **United States of America** and **Norway**.\n\nThe graph shows 62 species first recorded in **Ireland** during 2001–2010. I counted how many of those had a first record elsewhere dated 2000 or earlier:\n\n1. **United Kingdom**: 34 species\n2. **United States of America**: 24 species\n3. **Norway**: 21 species\n\n**Belgium** was close behind with 20.\n\nThis counts first records only. It doesn't show whether those species are established in those places.\n\nANSWER: United Kingdom; United States of America; Norway",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Ireland"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 68
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(:Region {id:121}) WHERE r.year>=2001 AND r.year<=2010 WITH collect(DISTINCT t) AS ts MATCH (t2:Taxon)-[r2:RECORDED_IN]->(p:Region) WHERE t2 IN ts AND r2.year<=2000 AND p.id<>121 RETURN p.name AS place, p.id AS id, count(DISTINCT t2) AS n ORDER BY n DESC LIMIT 8"
+          },
+          "ok": true,
+          "ms": 103,
+          "result_chars": 370
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(:Region {id:121}) WHERE r.year>=2001 AND r.year<=2010 RETURN count(DISTINCT t) AS n"
+          },
+          "ok": true,
+          "ms": 5,
+          "result_chars": 50
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 705,
+        "cache_write": 703,
+        "cache_read": 14596
+      },
+      "cost_usd": 0.010283100000000002,
+      "ms": 6016.0368949999975,
+      "model_ms": 5904.416936000009,
+      "tool_ms": 111.15576199999487,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "spain-1990s-insects-via-france",
+      "arm": "graph",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "11"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 11,
+        "detail": "11 against 11 (±1)"
+      },
+      "answer_line": "11",
+      "answer": "Of the 51 foreign insect species first recorded in **Spain** in 1991–2000, 11 had already been recorded in **France** by the end of 1990. I got this by counting the first-record years for those species in the graph. It only shows first records, so it says nothing about whether the species became established.\n\nANSWER: 11",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 66
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {group:'insects'})-[s:RECORDED_IN]->(:Region {id:80}) WHERE s.year>=1991 AND s.year<=2000 OPTIONAL MATCH (t)-[f:RECORDED_IN]->(:Region {id:86}) WITH t, f RETURN count(DISTINCT t) AS total, count(DISTINCT CASE WHEN f.year<=1990 THEN t END) AS inFrance"
+          },
+          "ok": true,
+          "ms": 63,
+          "result_chars": 83
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 458,
+        "cache_write": 611,
+        "cache_read": 14453
+      },
+      "cost_usd": 0.0075688000000000005,
+      "ms": 4897.829398000002,
+      "model_ms": 4829.298039000001,
+      "tool_ms": 68.14553000000888,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "spain-1990s-insects-via-france",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "11"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 11,
+        "detail": "11 against 11 (±1)"
+      },
+      "answer_line": "11",
+      "answer": "Eleven of the 51 foreign insect species first recorded in **Spain** during 1991–2000 had already been recorded in **France** by the end of 1990. I counted these directly from the first-record years in the graph. That shows first records only, not whether the species became established.\n\nANSWER: 11",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 66
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {group:'insects'})-[s:RECORDED_IN]->(:Region {id:80}) WHERE s.year>=1991 AND s.year<=2000 OPTIONAL MATCH (t)-[f:RECORDED_IN]->(:Region {id:86}) WITH t, f RETURN count(DISTINCT t) AS total, count(DISTINCT CASE WHEN f.year<=1990 THEN t END) AS inFrance"
+          },
+          "ok": true,
+          "ms": 63,
+          "result_chars": 83
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 458,
+        "cache_write": 0,
+        "cache_read": 15064
+      },
+      "cost_usd": 0.0061024,
+      "ms": 4853.022344000012,
+      "model_ms": 4783.929331000007,
+      "tool_ms": 68.70310600000084,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "new-zealand-1990s-via-australia",
+      "arm": "graph",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "86"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 86,
+        "detail": "86 against 86 (±2)"
+      },
+      "answer_line": "86",
+      "answer": "**86** of the 246 foreign species first recorded in **New Zealand** during 1991–2000 had already been recorded in **Australia** by the end of 1990. I got this by counting first records in the graph. A species counts if its **Australia** record is dated 1990 or earlier.\n\nANSWER: 86",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "New Zealand"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 210
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Australia"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 74
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(n:Region {id:188}) WHERE r.year>=1991 AND r.year<=2000 WITH t MATCH (t)-[a:RECORDED_IN]->(:Region {id:20}) WHERE a.year<=1990 RETURN count(DISTINCT t) AS c"
+          },
+          "ok": true,
+          "ms": 23,
+          "result_chars": 50
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(n:Region {id:188}) WHERE r.year>=1991 AND r.year<=2000 RETURN count(DISTINCT t) AS c"
+          },
+          "ok": true,
+          "ms": 15,
+          "result_chars": 51
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 489,
+        "cache_write": 840,
+        "cache_read": 14531
+      },
+      "cost_usd": 0.0084591,
+      "ms": 4464.522687000004,
+      "model_ms": 4420.312506000002,
+      "tool_ms": 43.05257200000051,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "new-zealand-1990s-via-australia",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "86"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 86,
+        "detail": "86 against 86 (±2)"
+      },
+      "answer_line": "86",
+      "answer": "Of the 246 species first recorded in **New Zealand** in 1991–2000, 86 had already been recorded in **Australia** by the end of 1990. I counted these directly from the first-record years in the graph.\n\nANSWER: 86",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "New Zealand"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 210
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Australia"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 74
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[n:RECORDED_IN]->(:Region {id:188}) WHERE n.year>=1991 AND n.year<=2000 OPTIONAL MATCH (t)-[a:RECORDED_IN]->(:Region {id:20}) WITH t, a WHERE a IS NOT NULL AND a.year<=1990 RETURN count(DISTINCT t) AS c"
+          },
+          "ok": true,
+          "ms": 21,
+          "result_chars": 50
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[n:RECORDED_IN]->(:Region {id:188}) WHERE n.year>=1991 AND n.year<=2000 RETURN count(DISTINCT t) AS c"
+          },
+          "ok": true,
+          "ms": 14,
+          "result_chars": 51
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 485,
+        "cache_write": 428,
+        "cache_read": 14961
+      },
+      "cost_usd": 0.0074321000000000005,
+      "ms": 4339.100092000008,
+      "model_ms": 4297.510798000003,
+      "tool_ms": 41.20398399999249,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "norway-2000s-via-sweden",
+      "arm": "graph",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "37"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 37,
+        "detail": "37 against 37 (±2)"
+      },
+      "answer_line": "37",
+      "answer": "37 of the 291 foreign species first recorded in **Norway** during 2001–2010 had already been recorded in **Sweden** by the end of 2000. I got this by counting each species' first-record year in both places in the graph. A species counts here if its first record in Sweden is dated 2000 or earlier.\n\nANSWER: 37",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Norway"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 67
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Sweden"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 67
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[n:RECORDED_IN]->(:Region {id:185}) WHERE n.year>=2001 AND n.year<=2010 OPTIONAL MATCH (t)-[s:RECORDED_IN]->(:Region {id:231}) WITH t, n, s RETURN count(DISTINCT t) AS total, count(DISTINCT CASE WHEN s.year<=2000 THEN t END) AS inSweden"
+          },
+          "ok": true,
+          "ms": 19,
+          "result_chars": 84
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 434,
+        "cache_write": 613,
+        "cache_read": 14461
+      },
+      "cost_usd": 0.007334599999999999,
+      "ms": 4055.171902000002,
+      "model_ms": 4029.713422999994,
+      "tool_ms": 24.99311100000341,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "norway-2000s-via-sweden",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "37"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 37,
+        "detail": "37 against 37 (±2)"
+      },
+      "answer_line": "37",
+      "answer": "Of the 291 species first recorded in **Norway** in 2001–2010, 37 had already been recorded in **Sweden** by the end of 2000. That is about 13%.\n\nI counted this directly from the first-record years in the graph. A species counts if its **Sweden** record is dated 2000 or earlier. The graph holds first records only, so this says nothing about whether those species are established in either country.\n\nANSWER: 37",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Norway"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 67
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Sweden"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 67
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[n:RECORDED_IN]->(:Region {id:185}) WHERE n.year>=2001 AND n.year<=2010 OPTIONAL MATCH (t)-[s:RECORDED_IN]->(:Region {id:231}) WITH t, n, s RETURN count(DISTINCT t) AS total, count(DISTINCT CASE WHEN s.year<=2000 THEN t END) AS inSweden"
+          },
+          "ok": true,
+          "ms": 20,
+          "result_chars": 84
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 483,
+        "cache_write": 0,
+        "cache_read": 15074
+      },
+      "cost_usd": 0.0063533999999999995,
+      "ms": 4475.532923000006,
+      "model_ms": 4449.705991999988,
+      "tool_ms": 25.43468400002166,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "hungary-800km-insects",
+      "arm": "graph",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "832"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 832,
+        "detail": "832 against 832 (±24.96)"
+      },
+      "answer_line": "832",
+      "answer": "Hungary has 17 places whose centres are within 800 km of its own: Albania, Austria, Bosnia and Herzegovina, Bulgaria, Croatia, Czech Republic, Italy, Liechtenstein, Moldova, Montenegro, North Macedonia, Poland, Romania, San Marino, Serbia, Slovakia and Slovenia.\n\n832 distinct insect species have a first record in at least one of those places and no record in **Hungary**. I measured centre to centre with each place's stored coordinates, against Hungary's centre at 47.09°N, 19.45°E. Because the graph holds first records only, this counts species recorded, not species established.\n\nANSWER: 832",
+      "turns": 4,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Hungary"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 68
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (h:Region {id:115}) RETURN h.id, h.name, h.location, keys(h)"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 281
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (h:Region {id:115}) MATCH (r:Region) WHERE r.id<>115 AND point.distance(r.location,h.location)<=800000 WITH h, collect(r) AS near RETURN size(near) AS n, [x IN near | x.name] AS names"
+          },
+          "ok": true,
+          "ms": 8,
+          "result_chars": 279
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (h:Region {id:115}) MATCH (r:Region) WHERE r.id<>115 AND point.distance(r.location,h.location)<=800000 MATCH (t:Taxon {group:'insects'})-[:RECORDED_IN]->(r) WHERE NOT (t)-[:RECORDED_IN]->(h) RETURN count(DISTINCT t) AS c"
+          },
+          "ok": true,
+          "ms": 49,
+          "result_chars": 51
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon) RETURN t.group, t.taxaGroup, count(*) LIMIT 20"
+          },
+          "ok": true,
+          "ms": 82,
+          "result_chars": 1344
+        }
+      ],
+      "usage": {
+        "input": 10,
+        "output": 957,
+        "cache_write": 1852,
+        "cache_read": 19532
+      },
+      "cost_usd": 0.0161732,
+      "ms": 12406.054231000002,
+      "model_ms": 12262.236707000018,
+      "tool_ms": 143.3702639999974,
+      "api_attempts": 4,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "hungary-800km-insects",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "832"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 832,
+        "detail": "832 against 832 (±24.96)"
+      },
+      "answer_line": "832",
+      "answer": "**832** foreign insect species have a first record in at least one place whose centre lies within 800 km of Hungary's centre, but none in **Hungary**.\n\nI measured great-circle distance from each place's centre to Hungary's centre (19.45°E, 47.09°N). Hungary is place 115. I counted each insect species once, however many nearby places it is recorded in. I counted only first records in the graph's RECORDED_IN edges. These are first records, not proof that a species is established. I did not list the individual places or species.\n\nANSWER: 832",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Hungary"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 68
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (r:Region) WHERE r.name='Hungary' RETURN r.id, r.name, r.location, r.continent"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 212
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (h:Region {id:115}) MATCH (t:Taxon)-[:RECORDED_IN]->(r:Region) WHERE t.group='insects' OR t.taxaGroup='insects' OR toLower(t.group) CONTAINS 'insect' WITH h, t, r WHERE r.id<>115 AND point.distance(r.location,h.location)<=800000 AND NOT (t)-[:RECORDED_IN]->(h) RETURN count(DISTINCT t) AS n"
+          },
+          "ok": true,
+          "ms": 545,
+          "result_chars": 51
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon) RETURN t.group, t.taxaGroup, count(*) LIMIT 20"
+          },
+          "ok": true,
+          "ms": 77,
+          "result_chars": 1344
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 720,
+        "cache_write": 1462,
+        "cache_read": 14782
+      },
+      "cost_usd": 0.012349200000000001,
+      "ms": 8760.819002000004,
+      "model_ms": 8133.452682000017,
+      "tool_ms": 627.0043159999914,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "spain-2000-list-arrived",
+      "arm": "graph",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Asian tiger mosquito (Aedes albopictus)",
+          "Destructive trailing ant (Monomorium destructor)",
+          "Asian mud-dauber wasp (Sceliphron curvatum)"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "3 of 3 named, 0 wrong"
+      },
+      "answer_line": "Aedes albopictus; Monomorium destructor; Sceliphron curvatum",
+      "answer": "Three of the eight insects were first recorded in **Spain** in 2001–2010, according to the graph's first records:\n\n- Asian tiger mosquito (*Aedes albopictus*): first recorded in 2004.\n- Destructive trailing ant (*Monomorium destructor*): first recorded in 2002.\n- Asian mud-dauber wasp (*Sceliphron curvatum*): first recorded in 2005.\n\nThe other five have no first record in Spain in the graph. They are the honey bee (*Apis mellifera*), cypress aphid (*Cinara cupressi*), melon thrips (*Thrips palmi*), West Indian drywood termite (*Cryptotermes brevis*) and pea leafminer (*Liriomyza huidobrensis*). The graph shows first records only. It doesn't show whether any of these species is established in Spain.\n\nANSWER: Aedes albopictus; Monomorium destructor; Sceliphron curvatum",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 212,
+          "result_chars": 155
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Apis mellifera"
+          },
+          "ok": true,
+          "ms": 210,
+          "result_chars": 142
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Cinara cupressi"
+          },
+          "ok": true,
+          "ms": 212,
+          "result_chars": 147
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Thrips palmi"
+          },
+          "ok": true,
+          "ms": 213,
+          "result_chars": 138
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Monomorium destructor"
+          },
+          "ok": true,
+          "ms": 209,
+          "result_chars": 164
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Cryptotermes brevis"
+          },
+          "ok": true,
+          "ms": 212,
+          "result_chars": 153
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Liriomyza huidobrensis"
+          },
+          "ok": true,
+          "ms": 215,
+          "result_chars": 155
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Sceliphron curvatum"
+          },
+          "ok": true,
+          "ms": 213,
+          "result_chars": 160
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(g:Region {id:80}) WHERE t.id IN [6178,6777,7866,13341,10784,8275,10261,12647] RETURN t.id, t.name, r.year"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 240
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 915,
+        "cache_write": 1819,
+        "cache_read": 15790
+      },
+      "cost_usd": 0.0152925,
+      "ms": 8431.796535000001,
+      "model_ms": 6729.1492880000005,
+      "tool_ms": 1702.0752859999775,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "spain-2000-list-arrived",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Asian tiger mosquito (Aedes albopictus)",
+          "Destructive trailing ant (Monomorium destructor)",
+          "Asian mud-dauber wasp (Sceliphron curvatum)"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "3 of 3 named, 0 wrong"
+      },
+      "answer_line": "Asian tiger mosquito; destructive trailing ant; Asian mud-dauber wasp",
+      "answer": "Three of the eight insects were first recorded in **Spain** in 2001–2010:\n\n- Asian tiger mosquito (*Aedes albopictus*): 2004\n- Destructive trailing ant (*Monomorium destructor*): 2002\n- Asian mud-dauber wasp (*Sceliphron curvatum*): 2005\n\nThe other five have no Spain record in the graph, so none of them falls in that decade. These are the honey bee, cypress aphid, melon thrips, West Indian drywood termite and pea leafminer. The graph holds first records only. It doesn't show whether any species is established.\n\nANSWER: Asian tiger mosquito; destructive trailing ant; Asian mud-dauber wasp",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 65
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 216,
+          "result_chars": 155
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Apis mellifera"
+          },
+          "ok": true,
+          "ms": 218,
+          "result_chars": 142
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Cinara cupressi"
+          },
+          "ok": true,
+          "ms": 214,
+          "result_chars": 147
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Thrips palmi"
+          },
+          "ok": true,
+          "ms": 213,
+          "result_chars": 138
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Monomorium destructor"
+          },
+          "ok": true,
+          "ms": 213,
+          "result_chars": 164
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Cryptotermes brevis"
+          },
+          "ok": true,
+          "ms": 222,
+          "result_chars": 153
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Liriomyza huidobrensis"
+          },
+          "ok": true,
+          "ms": 218,
+          "result_chars": 155
+        },
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Sceliphron curvatum"
+          },
+          "ok": true,
+          "ms": 217,
+          "result_chars": 160
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(g:Region {id:80}) WHERE t.id IN [6178,6777,7866,13341,10784,8275,10261,12647] RETURN t.id, t.name, r.year"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 240
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 835,
+        "cache_write": 0,
+        "cache_read": 17609
+      },
+      "cost_usd": 0.010126900000000001,
+      "ms": 7829.649561999991,
+      "model_ms": 6091.9734619999945,
+      "tool_ms": 1737.18520599998,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "belgium-2000s-via-netherlands-and-france",
+      "arm": "graph",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Pallas's squirrel (Callosciurus erythraeus)",
+          "House crow (Corvus splendens)",
+          "Pacific crab (Hemigrapsus penicillatus)",
+          "Japanese crab (Hemigrapsus takanoi)",
+          "Macrosaccus robiniella"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of 5 named, 0 wrong"
+      },
+      "answer_line": "Pallas's squirrel (Callosciurus erythraeus); Macrosaccus robiniella; Japanese crab (Hemigrapsus takanoi); Pacific crab (Hemigrapsus penicillatus); House crow (Corvus splendens)",
+      "answer": "Five species fit. Each was first recorded in **Belgium** in 2001–2010. Each had already been recorded in both the **Netherlands** and **France** by the end of 2000.\n\n| Species | Belgium | Netherlands | France |\n|---|---|---|---|\n| Pallas's squirrel (*Callosciurus erythraeus*) | 2004 | 1998 | 1971 |\n| *Macrosaccus robiniella* | 2001 | 1998 | 1990 |\n| Japanese crab (*Hemigrapsus takanoi*) | 2003 | 1999 | 1993 |\n| Pacific crab (*Hemigrapsus penicillatus*) | 2003 | 2000 | 1994 |\n| House crow (*Corvus splendens*) | 2004 | 1994 | 2000 |\n\nThese are first-record years only. The graph doesn't show whether any of these species became established.\n\nANSWER: Pallas's squirrel (Callosciurus erythraeus); Macrosaccus robiniella; Japanese crab (Hemigrapsus takanoi); Pacific crab (Hemigrapsus penicillatus); House crow (Corvus splendens)",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Belgium"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 67
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Netherlands"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 72
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 66
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[b:RECORDED_IN]->(:Region {id:25}), (t)-[n:RECORDED_IN]->(:Region {id:184}), (t)-[f:RECORDED_IN]->(:Region {id:86}) WHERE b.year>=2001 AND b.year<=2010 AND n.year<=2000 AND f.year<=2000 RETURN t.id, t.name, t.common, b.year, n.year, f.year"
+          },
+          "ok": true,
+          "ms": 19,
+          "result_chars": 661
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 765,
+        "cache_write": 1042,
+        "cache_read": 14596
+      },
+      "cost_usd": 0.0117306,
+      "ms": 7361.355775999997,
+      "model_ms": 7333.953049999996,
+      "tool_ms": 26.870197000011103,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "belgium-2000s-via-netherlands-and-france",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "connected records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Pallas's squirrel (Callosciurus erythraeus)",
+          "House crow (Corvus splendens)",
+          "Pacific crab (Hemigrapsus penicillatus)",
+          "Japanese crab (Hemigrapsus takanoi)",
+          "Macrosaccus robiniella"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of 5 named, 0 wrong"
+      },
+      "answer_line": "Pallas's squirrel (Callosciurus erythraeus); Macrosaccus robiniella; Japanese crab (Hemigrapsus takanoi); Pacific crab (Hemigrapsus penicillatus); House crow (Corvus splendens)",
+      "answer": "Five species fit. Each was first recorded in **Belgium** in 2001–2010, and each had a first record in both the **Netherlands** and **France** in 2000 or earlier. I read these straight from the first-record years in the graph.\n\n| Species | Belgium | Netherlands | France |\n|---|---|---|---|\n| Pallas's squirrel (*Callosciurus erythraeus*) | 2004 | 1998 | 1971 |\n| *Macrosaccus robiniella* (no common name in the graph) | 2001 | 1998 | 1990 |\n| Japanese crab (*Hemigrapsus takanoi*) | 2003 | 1999 | 1993 |\n| Pacific crab (*Hemigrapsus penicillatus*) | 2003 | 2000 | 1994 |\n| House crow (*Corvus splendens*) | 2004 | 1994 | 2000 |\n\nThese are first records only. They don't show whether a species became established.\n\nANSWER: Pallas's squirrel (Callosciurus erythraeus); Macrosaccus robiniella; Japanese crab (Hemigrapsus takanoi); Pacific crab (Hemigrapsus penicillatus); House crow (Corvus splendens)",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Belgium"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 67
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Netherlands"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 72
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "France"
+          },
+          "ok": true,
+          "ms": 2,
+          "result_chars": 66
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[b:RECORDED_IN]->(:Region {id:25}), (t)-[n:RECORDED_IN]->(:Region {id:184}), (t)-[f:RECORDED_IN]->(:Region {id:86}) WHERE b.year>=2001 AND b.year<=2010 AND n.year<=2000 AND f.year<=2000 RETURN t.id, t.name, t.common, b.year, n.year, f.year"
+          },
+          "ok": true,
+          "ms": 19,
+          "result_chars": 661
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 781,
+        "cache_write": 1042,
+        "cache_read": 14596
+      },
+      "cost_usd": 0.011890600000000001,
+      "ms": 6841.272110000005,
+      "model_ms": 6815.018027999991,
+      "tool_ms": 25.724107000001823,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "tiger-mosquito-spain-year",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "2004"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 2004,
+        "detail": "2004 against 2004 (±0)"
+      },
+      "answer_line": "2004",
+      "answer": "The Asian tiger mosquito (*Aedes albopictus*) was first recorded in **Spain** in 2004. That is the first-record year in the graph. It doesn't show whether the species became established there.\n\nANSWER: 2004",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 205,
+          "result_chars": 155
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:6178})-[r:RECORDED_IN]->(p:Region {id:80}) RETURN r.year, p.name"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 88
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 278,
+        "cache_write": 545,
+        "cache_read": 14480
+      },
+      "cost_usd": 0.0056065,
+      "ms": 3629.344583000013,
+      "model_ms": 3419.8199160000077,
+      "tool_ms": 209.1638260000036,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "tiger-mosquito-spain-year",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "2004"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 2004,
+        "detail": "2004 against 2004 (±0)"
+      },
+      "answer_line": "2004",
+      "answer": "The Asian tiger mosquito (*Aedes albopictus*) was first recorded in **Spain** in 2004. That is the first-record year in the graph. It doesn't show whether the species became established there.\n\nANSWER: 2004",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 210,
+          "result_chars": 155
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Spain"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 65
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:6178})-[r:RECORDED_IN]->(p:Region {id:80}) RETURN r.year, p.name"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 88
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 278,
+        "cache_write": 0,
+        "cache_read": 15025
+      },
+      "cost_usd": 0.0042985,
+      "ms": 3525.487872999991,
+      "model_ms": 3311.4265549999836,
+      "tool_ms": 213.70039500002167,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "harlequin-uk-year",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "2004"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 2004,
+        "detail": "2004 against 2004 (±0)"
+      },
+      "answer_line": "2004",
+      "answer": "The graph records the harlequin ladybird (*Harmonia axyridis*) in the **United Kingdom** first in 2004. That is the year of its first record there, and it is all the graph shows. It does not say whether the species became established.\n\nANSWER: 2004",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          },
+          "ok": true,
+          "ms": 215,
+          "result_chars": 154
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "United Kingdom"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 315
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:9549})-[r:RECORDED_IN]->(p:Region {id:91}) RETURN r.year, p.name"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 97
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 290,
+        "cache_write": 659,
+        "cache_read": 14594
+      },
+      "cost_usd": 0.0060228999999999994,
+      "ms": 3819.683760999993,
+      "model_ms": 3601.134464999981,
+      "tool_ms": 218.22616199999175,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "harlequin-uk-year",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "2004"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 2004,
+        "detail": "2004 against 2004 (±0)"
+      },
+      "answer_line": "2004",
+      "answer": "The graph's first record of the harlequin ladybird (*Harmonia axyridis*) in the **United Kingdom** is from 2004. That year is the first record only. The graph doesn't show whether the species became established there.\n\nANSWER: 2004",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          },
+          "ok": true,
+          "ms": 212,
+          "result_chars": 154
+        },
+        {
+          "name": "find_place",
+          "input": {
+            "name": "United Kingdom"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 315
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:9549})-[r:RECORDED_IN]->(p:Region {id:91}) RETURN r.year, p.name"
+          },
+          "ok": true,
+          "ms": 0,
+          "result_chars": 97
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 286,
+        "cache_write": 0,
+        "cache_read": 15253
+      },
+      "cost_usd": 0.0044013,
+      "ms": 3799.253131999998,
+      "model_ms": 3583.616584000003,
+      "tool_ms": 215.33076900000742,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "harlequin-places",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "36"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 36,
+        "detail": "36 against 36 (±0)"
+      },
+      "answer_line": "36",
+      "answer": "The graph records the harlequin ladybird (*Harmonia axyridis*) as a foreign species in **36 places**. The earliest first record is from 1916.\n\nANSWER: 36",
+      "turns": 2,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          },
+          "ok": true,
+          "ms": 212,
+          "result_chars": 154
+        }
+      ],
+      "usage": {
+        "input": 6,
+        "output": 117,
+        "cache_write": 262,
+        "cache_read": 9438
+      },
+      "cost_usd": 0.0027808,
+      "ms": 2127.162021000011,
+      "model_ms": 1914.6481179999973,
+      "tool_ms": 212.254402999999,
+      "api_attempts": 2,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "harlequin-places",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "36"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 36,
+        "detail": "36 against 36 (±0)"
+      },
+      "answer_line": "36",
+      "answer": "The graph records the harlequin ladybird (*Harmonia axyridis*) as a foreign species in **36 places**. The earliest first record is from 1916.\n\nANSWER: 36",
+      "turns": 2,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Harmonia axyridis"
+          },
+          "ok": true,
+          "ms": 211,
+          "result_chars": 154
+        }
+      ],
+      "usage": {
+        "input": 6,
+        "output": 117,
+        "cache_write": 262,
+        "cache_read": 9438
+      },
+      "cost_usd": 0.0027808,
+      "ms": 2138.985746999999,
+      "model_ms": 1928.0289499999926,
+      "tool_ms": 210.71065800001088,
+      "api_attempts": 2,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "new-zealand-1990s-count",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "246"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 246,
+        "detail": "246 against 246 (±4.92)"
+      },
+      "answer_line": "246",
+      "answer": "**246** foreign species have a first record in **New Zealand** dated 1991–2000 (inclusive). I counted the distinct species with a RECORDED_IN year in that range. Each species appears once, so the 246 records match the 246 species. This is a count of first records only.\n\nANSWER: 246",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "New Zealand"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 210
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {id:188}) WHERE r.year>=1991 AND r.year<=2000 RETURN count(DISTINCT t) AS n, count(r) AS m"
+          },
+          "ok": true,
+          "ms": 16,
+          "result_chars": 63
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 280,
+        "cache_write": 451,
+        "cache_read": 14359
+      },
+      "cost_usd": 0.0053794,
+      "ms": 3424.955851000006,
+      "model_ms": 3405.482013999994,
+      "tool_ms": 19.131153999987873,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "new-zealand-1990s-count",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "246"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 246,
+        "detail": "246 against 246 (±4.92)"
+      },
+      "answer_line": "246",
+      "answer": "**246** foreign species have a first record in **New Zealand** dated 1991–2000, inclusive. I counted distinct species with a first-record year in that range. That counts first records only, so it says nothing about whether they became established.\n\nANSWER: 246",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "New Zealand"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 210
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region {id:188}) WHERE r.year >= 1991 AND r.year <= 2000 RETURN count(DISTINCT t) AS n"
+          },
+          "ok": true,
+          "ms": 15,
+          "result_chars": 51
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 258,
+        "cache_write": 438,
+        "cache_read": 14359
+      },
+      "cost_usd": 0.0051269,
+      "ms": 3401.646649999995,
+      "model_ms": 3382.997070000012,
+      "tool_ms": 18.312676000001375,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "portugal-2000s-plants-count",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "119"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 119,
+        "detail": "119 against 119 (±2.38)"
+      },
+      "answer_line": "119",
+      "answer": "**119** foreign plant species were first recorded in **Portugal** (place_id 202) in 2001–2010. This counts first records with a year from 2001 to 2010 whose group in the graph is \"plants\", all of which are vascular plants. One bryophyte and 11 algae are filed under \"other\", so I did not count them.\n\nANSWER: 119",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Portugal"
+          },
+          "ok": true,
+          "ms": 4,
+          "result_chars": 69
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(g:Region {id:202}) WHERE r.year>=2001 AND r.year<=2010 RETURN t.group AS grp, t.taxaGroup AS tg, count(*) AS n"
+          },
+          "ok": true,
+          "ms": 6,
+          "result_chars": 570
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 337,
+        "cache_write": 662,
+        "cache_read": 14294
+      },
+      "cost_usd": 0.0064704,
+      "ms": 4207.929288999992,
+      "model_ms": 4197.902971000003,
+      "tool_ms": 9.663953999988735,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "portugal-2000s-plants-count",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "119"
+        ],
+        "missed": [],
+        "extra": [],
+        "value": 119,
+        "detail": "119 against 119 (±2.38)"
+      },
+      "answer_line": "119",
+      "answer": "**119** foreign plant species were first recorded in **Portugal** between 2001 and 2010, counting records with a year from 2001 to 2010 inclusive.\n\nAll 119 are vascular plants, which the graph files under the \"plants\" group. Bryophytes (1 record) and algae (11 records) sit in the graph's \"other\" group, so I left them out. If you count those as plants, the total would be 131.\n\nANSWER: 119",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_place",
+          "input": {
+            "name": "Portugal"
+          },
+          "ok": true,
+          "ms": 5,
+          "result_chars": 69
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(g:Region {id:202}) WHERE r.year>=2001 AND r.year<=2010 RETURN t.group AS grp, t.taxaGroup AS tg, count(*) AS n"
+          },
+          "ok": true,
+          "ms": 6,
+          "result_chars": 570
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 365,
+        "cache_write": 0,
+        "cache_read": 14956
+      },
+      "cost_usd": 0.0051616,
+      "ms": 4087.5365299999976,
+      "model_ms": 4076.19193500001,
+      "tool_ms": 11.004306000002543,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "busiest-places-2000s",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Spain",
+          "Norway",
+          "United States of America",
+          "Australia",
+          "Belgium"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of the top 5 (pass at 4)"
+      },
+      "answer_line": "Spain; Norway; United States of America; Australia; Belgium",
+      "answer": "The five places with the most foreign species first recorded in 2001–2010 are below. I counted distinct species with a first-record year from 2001 to 2010 in each place.\n\n1. **Spain**: 298\n2. **Norway**: 291\n3. **United States of America**: 281\n4. **Australia**: 271\n5. **Belgium**: 263\n\nThese are counts of first records only. They don't show whether the species became established.\n\nANSWER: Spain; Norway; United States of America; Australia; Belgium",
+      "turns": 2,
+      "tool_calls": [
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region) WHERE r.year>=2001 AND r.year<=2010 RETURN p.name AS place, count(DISTINCT t) AS n ORDER BY n DESC LIMIT 5"
+          },
+          "ok": true,
+          "ms": 295,
+          "result_chars": 205
+        }
+      ],
+      "usage": {
+        "input": 6,
+        "output": 303,
+        "cache_write": 372,
+        "cache_read": 9438
+      },
+      "cost_usd": 0.0049158,
+      "ms": 3330.90969700001,
+      "model_ms": 3035.128045999998,
+      "tool_ms": 295.3856470000028,
+      "api_attempts": 2,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "busiest-places-2000s",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Spain",
+          "Norway",
+          "United States of America",
+          "Australia",
+          "Belgium"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "5 of the top 5 (pass at 4)"
+      },
+      "answer_line": "Spain; Norway; United States of America; Australia; Belgium",
+      "answer": "The five places with the most foreign species first recorded in 2001–2010 are below. I counted distinct species with a first-record year from 2001 to 2010 in each place.\n\n1. **Spain**: 298 species\n2. **Norway**: 291\n3. **United States of America**: 281\n4. **Australia**: 271\n5. **Belgium**: 263\n\nThese are counts of first records only. They don't show whether the species became established.\n\nANSWER: Spain; Norway; United States of America; Australia; Belgium",
+      "turns": 2,
+      "tool_calls": [
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region) WHERE r.year>=2001 AND r.year<=2010 RETURN p.name AS place, count(DISTINCT t) AS n ORDER BY n DESC LIMIT 5"
+          },
+          "ok": true,
+          "ms": 287,
+          "result_chars": 205
+        }
+      ],
+      "usage": {
+        "input": 6,
+        "output": 305,
+        "cache_write": 242,
+        "cache_read": 9568
+      },
+      "cost_usd": 0.0046238,
+      "ms": 3355.0316650000022,
+      "model_ms": 3067.224908999997,
+      "tool_ms": 287.4038209999999,
+      "api_attempts": 2,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "most-widespread-species",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Rock dove (Columba livia)"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "right"
+      },
+      "answer_line": "Rock dove (Columba livia)",
+      "answer": "The **Rock dove** (*Columba livia*) has been recorded in the most places: 200 of the 267 places in the graph. The next is the Crazy ant (*Paratrechina longicornis*) with 113. This counts first-record entries only, so it says nothing about whether the species is established in those places.\n\nANSWER: Rock dove (Columba livia)",
+      "turns": 2,
+      "tool_calls": [
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region) RETURN t.id, t.name, t.common, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 5"
+          },
+          "ok": true,
+          "ms": 385,
+          "result_chars": 456
+        }
+      ],
+      "usage": {
+        "input": 6,
+        "output": 243,
+        "cache_write": 482,
+        "cache_read": 9418
+      },
+      "cost_usd": 0.0045888000000000005,
+      "ms": 3066.5736510000133,
+      "model_ms": 2681.6705089999887,
+      "tool_ms": 384.54867099999683,
+      "api_attempts": 2,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "most-widespread-species",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Rock dove (Columba livia)"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "right"
+      },
+      "answer_line": "Rock dove (Columba livia)",
+      "answer": "The **Rock dove** (*Columba livia*) has been recorded in the most places. The graph has first records of it in 200 places. The next highest are the crazy ant (*Paratrechina longicornis*) with 113, the house sparrow (*Passer domesticus*) with 92, the grass carp (*Ctenopharyngodon idella*) with 89 and the rainbow trout (*Oncorhynchus mykiss*) with 87.\n\nThese counts are places with a first record outside the native range. They don't show whether the species is established in each place.\n\nANSWER: Rock dove (Columba livia)",
+      "turns": 2,
+      "tool_calls": [
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon)-[r:RECORDED_IN]->(p:Region) RETURN t.id, t.name, t.common, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 5"
+          },
+          "ok": true,
+          "ms": 374,
+          "result_chars": 456
+        }
+      ],
+      "usage": {
+        "input": 6,
+        "output": 321,
+        "cache_write": 482,
+        "cache_read": 9418
+      },
+      "cost_usd": 0.0053688,
+      "ms": 3474.5332930000004,
+      "model_ms": 3100.1305199999915,
+      "tool_ms": 374.0895140000066,
+      "api_attempts": 2,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "tiger-mosquito-first-in-europe",
+      "arm": "graph",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Albania"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "right"
+      },
+      "answer_line": "Albania",
+      "answer": "**Albania** has the earliest first record of the Asian tiger mosquito (*Aedes albopictus*) among European places in the graph. That record is from 1979. **Italy** follows in 1990 and **France** in 1998.\n\nThis is the year of first record only. The graph doesn't show whether the species became established.\n\nANSWER: Albania",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 212,
+          "result_chars": 155
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:6178})-[r:RECORDED_IN]->(g:Region) WHERE g.continent = 'Europe' RETURN g.name, g.continent, r.year ORDER BY r.year LIMIT 50"
+          },
+          "ok": true,
+          "ms": 3,
+          "result_chars": 961
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 296,
+        "cache_write": 867,
+        "cache_read": 14343
+      },
+      "cost_usd": 0.0065778,
+      "ms": 5326.658823000005,
+      "model_ms": 5111.327017999996,
+      "tool_ms": 214.94043799999054,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    },
+    {
+      "id": "tiger-mosquito-first-in-europe",
+      "arm": "placebo",
+      "rep": 1,
+      "category": "single records",
+      "status": "answered",
+      "pass": true,
+      "score": 1,
+      "grade": {
+        "status": "graded",
+        "pass": true,
+        "score": 1,
+        "matched": [
+          "Albania"
+        ],
+        "missed": [],
+        "extra": [],
+        "detail": "right"
+      },
+      "answer_line": "Albania",
+      "answer": "**Albania** has the earliest first record of the Asian tiger mosquito (*Aedes albopictus*) among European places in the graph. The year is 1979. **Italy** is next, in 1990, followed by **France** in 1998.\n\nThese are first-record years only. They don't show whether the mosquito became established.\n\nANSWER: Albania",
+      "turns": 3,
+      "tool_calls": [
+        {
+          "name": "find_species",
+          "input": {
+            "name": "Aedes albopictus"
+          },
+          "ok": true,
+          "ms": 211,
+          "result_chars": 155
+        },
+        {
+          "name": "run_cypher",
+          "input": {
+            "query": "MATCH (t:Taxon {id:6178})-[r:RECORDED_IN]->(g:Region) WHERE g.continent = 'Europe' RETURN g.name, g.continent, r.year ORDER BY r.year LIMIT 50"
+          },
+          "ok": true,
+          "ms": 1,
+          "result_chars": 961
+        }
+      ],
+      "usage": {
+        "input": 8,
+        "output": 296,
+        "cache_write": 0,
+        "cache_read": 15210
+      },
+      "cost_usd": 0.004497,
+      "ms": 4957.259300000005,
+      "model_ms": 4744.758260000002,
+      "tool_ms": 212.143682000009,
+      "api_attempts": 3,
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn"
+    }
+  ]
+}

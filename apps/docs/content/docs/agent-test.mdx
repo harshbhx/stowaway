@@ -29,9 +29,20 @@ By kind of question:
 
 The graph arm spent $1.37 of an $8.00 cap for the whole run. The flat arm cost about four times the graph arm per question.
 
-## Placebo arm: added, not yet run
+## Placebo arm: the control
 
-The harness now has a fourth arm, `placebo`, selected with `--arms graph,flat,none,placebo`. It is a control: the model gets the same 13 tools with the same names, schemas and descriptions, the same system prompt (the note on its tools is word for word the graph arm's) and the same questions, budget and grader, but the tools run on a copy of the graph in which each learned route keeps its strength and is pointed from a random place. It is the agent-side twin of the model's own shuffled-routes stress test (seed 20261203; see `src/eval/placebo.ts`). Records, species and GBIF evidence are unchanged. If the graph arm's lead came only from having tool-shaped data to look at, the placebo arm would match it; if it came from the learned routes, the placebo arm should fall on the route-model questions. **No result exists yet: the placebo arm has only been run against a scripted fake model, to test the wiring.** Reports now also give tokens and cost per question for every arm.
+The harness now has a fourth arm, `placebo`, selected with `--arms graph,flat,none,placebo`. It is a control: the model gets the same 13 tools with the same names, schemas and descriptions, the same system prompt (the note on its tools is word for word the graph arm's) and the same questions, budget and grader, but the tools run on a copy of the graph in which each learned route keeps its strength and is pointed from a random place. It is the agent-side twin of the model's own shuffled-routes stress test (seed 20261203; see `src/eval/placebo.ts`). Records, species and GBIF evidence are unchanged. If the graph arm's lead came only from having tool-shaped data to look at, the placebo arm would match it; if it came from the learned routes, the placebo arm should fall on the route-model questions.
+
+It ran on 10 December 2026 (commit `55c2aea`) beside a second run of the graph arm, with the same model and questions: $0.49 of a $2 cap ([`results/placebo-2026-12-10/AGENT-EVAL.md`](https://github.com/harshbhx/stowaway/blob/main/results/placebo-2026-12-10/AGENT-EVAL.md), with every answer and its cost).
+
+| Kind | Questions | graph | placebo |
+| --- | ---: | ---: | ---: |
+| Route model | 9 | 9/9 | **0/9** |
+| Connected records | 7 | 7/7 | 7/7 |
+| Single records | 8 | 8/8 | 8/8 |
+| All | 24 | **24/24** | 15/24 |
+
+Shuffling the routes, and nothing else, took the route-model questions from 9/9 to 0/9, while every question about records still passed. So the graph arm's lead on forecasts comes from the learned routes, not from having tool-shaped data to look at or from the model's own knowledge. The graph arm passed 24/24 again, so that result has now held on two runs.
 
 ## How it is graded
 

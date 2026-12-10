@@ -19,3 +19,9 @@ export function the(name: string): string {
     (/Islands( \(.+\))?$/.test(name) && !name.startsWith("South Georgia"));
   return takes ? `the ${name}` : name;
 }
+
+/** "the Netherlands'", "Spain's", "the United Kingdom's": the possessive of a place as it reads in a sentence. */
+export function possessive(name: string): string {
+  const x = the(name);
+  return x.endsWith("s") ? `${x}'` : `${x}'s`;
+}

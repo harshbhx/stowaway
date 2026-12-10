@@ -84,7 +84,7 @@ export function followUps(items: TraceItem[], question: string, claude: boolean,
  *  otherwise have nothing to look up (so a question about a species stays about the species), Claude always. */
 export function placeFor(question: string, places: PlaceName[], ctx: PlaceName | null, claude: boolean): PlaceName | null {
   if (!ctx || !/[a-z]{3,}/i.test(question) || findPlace(question, places)) return null;
-  if (!claude && parse(question, places).kind !== "unknown") return null;
+  if (!claude && !["unknown", "followup"].includes(parse(question, places).kind)) return null;
   return ctx;
 }
 

@@ -54,6 +54,7 @@ export function Ask() {
   const [sp, setSp] = useSearchParams();
   const saved = useMemo(loadSession, []);
   const [question, setQuestion] = useState("");
+  const [nudge, setNudge] = useState(false);
   // who answers: the built-in planner, or a Claude model
   const [answerer, setAnswerer] = useState<string>(PLANNER);
   const chosen = useRef(false);
@@ -288,8 +289,9 @@ export function Ask() {
         </div>
         <Composer
           value={question}
-          onChange={setQuestion}
-          onSubmit={(v) => void ask(v)}
+          onChange={(v) => { setNudge(false); setQuestion(v); }}
+          nudge={nudge}
+          onSubmit={(v) => (v.trim() ? void ask(v) : setNudge(true))}
           onStop={() => abort.current?.abort()}
           busy={busy}
           disabled={off}

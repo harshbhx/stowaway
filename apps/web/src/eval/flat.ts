@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Core, SeenFile } from "../engine/graph";
 
-type Cell = string | number | null;
-type Row = Record<string, Cell>;
+export type Cell = string | number | null;
+export type Row = Record<string, Cell>;
 
 export interface FlatTables {
   places: Row[];
@@ -133,9 +133,15 @@ const whole = (v: unknown, def: number, max: number, what: string) => {
 
 /** Run one query_table call. */
 export function queryTable(tables: FlatTables, input: Record<string, unknown>): unknown {
-  const table = String(input.table ?? "") as keyof FlatTables;
-  const cols = COLUMNS[table];
-  if (!cols) throw new FlatError(`no table ${table}: use places, species, first_records or gbif_records`);
+  return queryRows(tables as unknown as Record<string, Row[]>, COLUMNS, input);
+}
+
+/** query_table over any set of tables and their columns (the arrivals test's blinded tables use it too). */
+export function queryRows(tables: Record<string, Row[]>, columns: Record<string, string[]>, input: Record<string, unknown>): unknown {
+  const table = String(input.table ?? "");
+  const cols = Object.hasOwn(columns, table) ? columns[table] : undefined;
+  const names = Object.keys(columns);
+  if (!cols) throw new FlatError(`no table ${table}: use ${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`);
   const known = (c: unknown, what: string) => {
     if (typeof c !== "string" || !cols.includes(c)) throw new FlatError(`${what} ${String(c)} is not a column of ${table}: ${cols.join(", ")}`);
     return c;

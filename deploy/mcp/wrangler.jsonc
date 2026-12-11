@@ -22,9 +22,9 @@
   "exports": { "McpBox": { "type": "durable-object", "storage": "sqlite" } },
   // requests per minute from one address (src/index.ts RATE_PER_MINUTE)
   "ratelimits": [{ "name": "RATE", "namespace_id": "4411", "simple": { "limit": 120, "period": 60 } }],
-  // keep warm: every hour, ping each instance's /health, which starts it if it is asleep (it sleeps 2 h after
-  // its last request)
-  "triggers": { "crons": ["0 * * * *"] },
+  // always on: every 5 minutes, ping each instance's /health, which keeps it running all the time and starts it
+  // again if it has stopped (src/index.ts scheduled())
+  "triggers": { "crons": ["*/5 * * * *"] },
   "vars": {
     // deploy.sh sets GEN to the commit, so each deploy's instances start from that deploy's image
     "GEN": "dev",

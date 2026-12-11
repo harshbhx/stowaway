@@ -24,9 +24,9 @@ echo "MCP_URL=$url" >> "${GITHUB_ENV:-/dev/null}"
 
 if [ "${WAKE:-1}" = "0" ]; then echo "Deployed: $url/mcp (left asleep)"; exit 0; fi
 
-# wake the new generation: /health waits for the container to start and load the graph
+# wake the new generation: /health waits (up to 5 min a try) for the container to start and load the graph
 t0=$(date +%s)
-for i in $(seq 1 30); do
+for i in $(seq 1 3); do
   code=$(curl -s -o health.json -w '%{http_code}' --max-time 330 "$url/health" || true)
   [ "$code" = "200" ] && break
   echo "health: $code; waiting"

@@ -16,7 +16,7 @@
   <a href="https://youtu.be/NsQCyk3WTo4"><img src="https://img.shields.io/badge/Watch%20the%20film-1%3A59-B23A48?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the film (1:59)"></a>
 </p>
 
-**Contents:** [Try it](#try-it-on-the-live-site) · [Use case](#use-case-the-problem-and-who-its-for) · [What it does](#what-it-does) · [With and without the graph](#with-the-graph-and-without-it) · [How it uses Relate](#how-it-uses-relate) · [Setup and run](#setup-and-run) · [Where the data lives](#where-the-data-lives) · [Architecture](#architecture) · [Results](#results) · [For judges](#for-judges) · [Repository](#whats-in-this-repository) · [Tools used](#statement-of-tools-used) · [How it was built](#how-it-was-built-and-checked) · [Cite and licence](#cite-licence-and-credits)
+**Contents:** [Try it](#try-it-on-the-live-site) · [Use case](#use-case-the-problem-and-who-its-for) · [How it uses Relate](#how-it-uses-relate) · [With and without the graph](#with-the-graph-and-without-it) · [What it does](#what-it-does) · [Setup and run](#setup-and-run) · [Where the data lives](#where-the-data-lives) · [Architecture](#architecture) · [Results](#results) · [For judges](#for-judges) · [Repository](#whats-in-this-repository) · [Tools used](#statement-of-tools-used) · [How it was built](#how-it-was-built-and-checked) · [Cite and licence](#cite-licence-and-credits)
 
 ## Try it on the live site
 
@@ -74,117 +74,6 @@ Dr Hanno Seebens (Ecological Informatics Group, Justus-Liebig University Giessen
 He found that the map highlighted countries that were not real source regions; that is fixed. And he added his view, in his words: predicting routes between continents "likely requires more information than first records only", and the approach can only be judged against held-out data. We ran that check, and it supports him: in the back-test, picks whose strongest route starts on the same continent as the place were recorded there 10.0 times in 100, picks whose strongest route comes from another continent 3.8 times in 100, about what the simple neighbour rule gets. [Limits](https://stowaway.byharsh.cv/docs/limits) has the numbers.
 
 Dr Tim Adriaens (Research Institute for Nature and Forest, INBO, Belgium), named with his permission, went through Belgium's list name by name and found several species on it already recorded in Belgium, among them the red oak *Quercus rubra*, long established there. That led to two fixes now on the live site: the GBIF check looks every species up under its accepted name ([the correction](#the-graph-model)), and today's lists also set aside species on the country's GRIIS checklist, at his suggestion.
-
-## What it does
-
-![The start page's story, scrolling from the first screen to the pinned Spain 2000 board: the clock counts the records the graph can see up to 2000, the Asian tiger mosquito comes out first, then the clock runs on to 2004 and it is marked Arrived 2004, with 2 of the 5 recorded by 2010](docs/media/gif/story.gif)
-
-![Spain's insect list as of 2000: pressing Reveal 2001 to 2010 shows 4 of the 20 were first recorded in Spain within ten years, against 3 for each simple rule, and marks each species Arrived or Not recorded](docs/media/gif/reveal.gif)
-
-![Spain's insect list as of 2000, revealed: 4 of the top 20 were first recorded within ten years, against 3 for each simple rule; the Asian tiger mosquito is marked Arrived 2004 and its panel says why it was on the list](docs/media/watch-reveal.png)
-
-<sub>Spain's insect list as of 2000, revealed. The mosquito sits on five routes into Spain; it was first recorded there in 2004.</sub>
-
-- **A ranked watch list for any of 267 places,** today or as of 1980, 1990, 2000 or 2010, for all species or for plants, insects or the rest. Every name carries its routes: which places it is already in, how strong each route into yours is, and since when.
-- **It grades itself.** On a past list, **Reveal** marks what really arrived in the next ten years, next to both simple rules. Today's lists set aside species [GBIF](https://www.gbif.org) already holds records of in that country, and say how many. Today's top 20 for every place are [sealed with a hash](#sealed-forecasts), to be graded in the 2030s.
-- **An agent that shows its work.** Ask in plain words. Ask STOWAWAY answers with 14 tools that are Relate queries, shows every lookup with its Cypher, and keeps each lookup in the graph. It answers with no key (a built-in planner) or with Claude, and the same tools run as an MCP server for your own agent.
-- **For people with no science background.** The first time you open a page of the app, **Pip**, a beetle who crossed the world hidden in cargo, says what it shows and one thing to try, then waits, folded. Words that may be new carry an (i), everyday names come before scientific ones, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Select any word and press **Ask Pip** to have it explained. It works on a phone, and every page passes axe at WCAG 2.2 AA in dark and light.
-
-Nothing to install, no account, no key: the graph loads into your tab, and the records and everything you do stay there. The only things sent are which place's list you open (anonymous, at most once a day per place, and nothing at all if your browser sends Global Privacy Control or Do Not Track) and, if you ask Claude, your question, which goes to Anthropic. [More](#what-leaves-your-tab).
-
-<details>
-<summary><b>Every page on the site</b></summary>
-
-| Page | What it does |
-| --- | --- |
-| [Start page](https://stowaway.byharsh.cv) | The question, and your country's answer on the first screen: its top species from the sealed forecast at once, then Relate's live answer. How it works, the track record, what visitors opened this week, and plain answers, for anyone |
-| [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the answer in a sentence, how the method did there last time (in squares), the top 10 to watch with where each would come from and a **Why?** for each, a map of routes, a question for the agent, what to do if you see one |
-| [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded in five named classes by how much each place contributes to your watch list (the list's score, split by the place each species is already in), with the ten largest drawn. A single route learned from few records can look strong by chance (for Germany, Belarus insects: 2 of 2), so such routes are marked "few records". Zoom, pan, pick a country or a row for its route in sentences ("2 of 48 plants found in New Caledonia…"). The stepping-stone places species pass through |
-| [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Pick a species for why it is on the list: its routes in numbers, its journey so far, a what-if, and species that spread like it. Press **Reveal** to see what really arrived, next to both simple rules; switch to **Graph** for the Relate graph behind the list; download as CSV or copy a link (a link to today's list previews that place's own top three wherever it is shared) |
-| [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
-| [Follow a species](https://stowaway.byharsh.cv/species) | Search by everyday or scientific name (the species people mean comes first) and see where one species is likely to turn up next (the weaker view; the page says so) |
-| [Ask](https://stowaway.byharsh.cv/ask) | The agent: ask in plain words, see every lookup it made, let it act |
-| [Agent's trail](https://stowaway.byharsh.cv/trail) | Every lookup the agent made in your browser and every answer, kept in the graph and read back with Cypher: each answer drawn with the lookups behind it and the places and species they touched, how often each tool ran, acted or was refused, and what was looked at most. Kept between visits; only you can clear it |
-| [Shortlist](https://stowaway.byharsh.cv/shortlist) | The species you saved, by place: a CSV, or a one-page printed briefing with the date, the source and who to tell. Kept in your browser |
-| [For judges](https://stowaway.byharsh.cv/judges) | The criteria one by one, the one-command check, the architecture, the test and every Relate feature in use |
-| [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, every capsule, the stress tests, where it fails, and the sealed forecasts |
-| [Engine room](https://stowaway.byharsh.cv/engine) | The live schema, the graph behind one list, every query (runnable), and a read-only Cypher console on the graph in your tab |
-| [Docs](https://stowaway.byharsh.cv/docs/) | A user guide for newcomers, and the model, architecture, data, results and limits in full |
-
-On a phone, the app's panels become sheets, the links move into a menu, and wide tables and drawings scroll in their own box.
-
-</details>
-
-<details>
-<summary><b>More screenshots</b></summary>
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/media/landing.png" alt="The start page: the question, a place picker, and the country's list on the first screen"></td>
-    <td width="50%"><img src="docs/media/dashboard.png" alt="The overview for India: Pip's note, the answer in a sentence, last time's record as squares, three counts, the top ten with where each would come from, and a map of the routes in"></td>
-  </tr>
-  <tr>
-    <td>The start page: the question, and your country's list on the first screen</td>
-    <td>The overview: your place at a glance</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/map.png" alt="The map of routes into India on real country shapes, shaded in five classes from very weak to very strong, with the route from New Caledonia opened in the side panel and explained in sentences, one per species group"></td>
-    <td><img src="docs/media/species.png" alt="Follow a species: the Asian tiger mosquito as of 2000, the places it was recorded in and the routes it could take on a world map, with the routes into Puerto Rico, its most likely next place, listed beside it"></td>
-  </tr>
-  <tr>
-    <td>The map of routes: pick a country to see its route</td>
-    <td>Follow a species: where the Asian tiger mosquito could go next, as of 2000</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/today-gbif.png" alt="Germany's list today: 13 species GBIF already holds records of are set aside, and the American grapevine leafhopper tops what is left, each row marked GBIF: none in Germany"></td>
-    <td><img src="docs/media/story.png" alt="How a species reaches the list, step by step on the judges' page: 267 places keep records of foreign species, drawn as dots on a world map"></td>
-  </tr>
-  <tr>
-    <td>Today's list, checked against GBIF</td>
-    <td>How a species reaches the list, step by step</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/scorecard.png" alt="The scorecard: hits per 100 picks for lists made with records up to 1990 and 2000, the route graph against both rules in squares, each rule's check, and the SHA-256 of PREREG.md"></td>
-    <td><img src="docs/media/engine.png" alt="The engine room: the watch-list query in Cypher with a Run it button, after the graph behind Spain's list"></td>
-  </tr>
-  <tr>
-    <td>The scorecard: the registered test, with the pre-registration's hash</td>
-    <td>The engine room: schema, queries, console</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/judges.png" alt="The judges' page: check the result in about a minute with one command, then cards for the LLM features, where to look first, agents and honesty"></td>
-    <td><img src="docs/media/phone.png" width="240" alt="The overview for India on a phone: the app's menu button, Pip's note and the answer in a sentence"></td>
-  </tr>
-  <tr>
-    <td>For judges: the one-command check, and where to look first</td>
-    <td>On a phone</td>
-  </tr>
-</table>
-
-</details>
-
-## With the graph, and without it
-
-Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each method names 100 species for each of the 30 places with the most records, and we count how many were first recorded there in the next ten years. The rules were written down and hashed before the test ran: [`docs/PREREG.md`](docs/PREREG.md).
-
-| Hits per 100 picks, in each place's top 100 | As of 1990 | As of 2000 |
-| --- | ---: | ---: |
-| **Routes learned in Relate** (the graph) | **8.17** | **5.53** |
-| Shuffled routes: the same strengths, pointed from random places (a graph with the wrong edges)\* | 3.96 | 2.67 |
-| Neighbour rule: species already in the most places of the same world region (a flat rule, no routes) | 3.93 | 2.83 |
-| Size rule: the most widespread species (a flat rule, no routes) | 3.47 | 2.07 |
-| Chance | 0.44 | 0.34 |
-
-**Result: PASS** in both years. The graph found 2.36 and 2.68 times as many real arrivals as the size rule (the bar was 1.5), and 2.08 and 1.95 times as many as the neighbour rule (the bar was 1.25). Most picks still miss, because a first record in a given place within ten years is rare: picking at random finds 0.44 and 0.34 per 100. The site shows the misses. [Full results](results/RESULTS.md) · [stress tests](results/ROBUSTNESS.md).
-
-<sub>\* The shuffled routes are a stress test defined after the registered one: the average of 200 shuffles.</sub>
-
-![Hits per 100 picks as of 1990 and as of 2000. Routes learned in Relate: 8.17 and 5.53. Neighbour rule: 3.93 and 2.83. Size rule: 3.47 and 2.07. Shuffled routes: 3.96 and 2.67. Pre-registered test, passed.](docs/media/graph-vs-no-graph.png)
-
-- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools (all it had on 9 December; the 14th, route chains, came after) it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. Read it with its limits: we wrote the questions and the grading, on the forecast questions the gold answer is STOWAWAY's own ranking (so they test whether an agent can use the routes, not whether the routes are right). **A placebo control** on 10 December gave the same tools a graph whose routes were shuffled: it scored 0/9 on the forecast questions and still 15/15 on the look-ups, while the real graph scored 24/24 again, so the forecast answers come from the learned routes ([placebo results](results/placebo-2026-12-10/AGENT-EVAL.md)). **In three models, three runs each** (11 December): Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 each scored 72/72 with the graph, 45/72 with flat tables and 45/72 with shuffled routes (the same nine forecast questions missed every time), and offering all 14 tools changed nothing ([three models](results/agent-eval-2026-12-11/README.md)). **Graded against what really arrived** (11 December, exploratory): with every species and place coded and only the records up to 2000, Claude found about 5.6 real 2001–2010 arrivals per 100 picks with the graph tools in all three models, against 2.4 to 3.9 with shuffled routes and none with no tools, but on Sonnet, the primary model, not clearly more than with flat tables (4.7; the 95% interval of the difference spans 0) ([arrivals test](results/arrivals-2026-12-11/ARRIVALS-EVAL.md)). [Results and caveats](results/AGENT-EVAL.md#caveats), with every answer and its cost.
-- **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
-- **Checked by invasion scientists.** Seven researchers in six countries checked the list for their own country and wrote back. Two are quoted and one is named, each with permission ([what they said](#what-invasion-scientists-said)); their checks led to three fixes on the live site.
-- **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)). In all we reported seven issues, and the Relate team fixed every one on `main` (six are closed; #1449's fix, [#1511](https://github.com/relatedb/relate/pull/1511), is merged while the issue stays open): the four after #1227 each came with a reproduction run on GitHub Actions and the line in Relate's source it comes from, and two of the fixes credit Harsh Bhanushali as co-author ([all seven](#everything-we-reported-to-relate)).
 
 ## How it uses Relate
 
@@ -514,6 +403,117 @@ STOWAWAY is built and pinned on Relate 1.5.0 (`relate-db` 1.5.0 in the pipeline,
 pandas cleans the raw CSV before loading, and GBIF's counts arrive as a CSV. Everything after that, learning the routes and ranking the species, is Cypher running in Relate. A numpy twin exists only as a cross-check and for the stress tests; it learns the same routes and agrees on 100% of every top 100.
 
 **Shortest paths over one capsule's routes.** The route graph holds five capsules and three species groups, so a shortest path has to keep to one capsule's routes of one group. In Relate 1.5.0, `shortestPath()` refuses a property map on its relationship ("properties are not supported in the shortestPath() function"). With the filter in `WHERE all(r IN rs WHERE …)` it answers at once when the shortest path over all routes already passes the filter, and not when it doesn't: Crete is one route from Spain over all routes but four insect routes of 2000 away, and that search had not answered in three minutes, on a graph holding only the routes. `ANY SHORTEST` with the filter inside a quantified relationship answers once it is bounded (`{1,2}` from one place in 0.4 s), which is what a bounded chain already does. Relate 1.6.0's changelog lists shortest paths that honour relationship predicates inside the search. So [`route_chains.cypher`](queries/route_chains.cypher) and [`graph/chains.cypher`](queries/graph/chains.cypher) walk bounded chains, with the capsule and group in the variable-length pattern's property map; the chains into Spain answer in about 0.3 s in the browser.
+
+## With the graph, and without it
+
+Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each method names 100 species for each of the 30 places with the most records, and we count how many were first recorded there in the next ten years. The rules were written down and hashed before the test ran: [`docs/PREREG.md`](docs/PREREG.md).
+
+| Hits per 100 picks, in each place's top 100 | As of 1990 | As of 2000 |
+| --- | ---: | ---: |
+| **Routes learned in Relate** (the graph) | **8.17** | **5.53** |
+| Shuffled routes: the same strengths, pointed from random places (a graph with the wrong edges)\* | 3.96 | 2.67 |
+| Neighbour rule: species already in the most places of the same world region (a flat rule, no routes) | 3.93 | 2.83 |
+| Size rule: the most widespread species (a flat rule, no routes) | 3.47 | 2.07 |
+| Chance | 0.44 | 0.34 |
+
+**Result: PASS** in both years. The graph found 2.36 and 2.68 times as many real arrivals as the size rule (the bar was 1.5), and 2.08 and 1.95 times as many as the neighbour rule (the bar was 1.25). Most picks still miss, because a first record in a given place within ten years is rare: picking at random finds 0.44 and 0.34 per 100. The site shows the misses. [Full results](results/RESULTS.md) · [stress tests](results/ROBUSTNESS.md).
+
+<sub>\* The shuffled routes are a stress test defined after the registered one: the average of 200 shuffles.</sub>
+
+![Hits per 100 picks as of 1990 and as of 2000. Routes learned in Relate: 8.17 and 5.53. Neighbour rule: 3.93 and 2.83. Size rule: 3.47 and 2.07. Shuffled routes: 3.96 and 2.67. Pre-registered test, passed.](docs/media/graph-vs-no-graph.png)
+
+- **An agent with the graph, and without it.** Claude (Sonnet 5.5) answered 24 officer questions three ways: with STOWAWAY's 13 graph tools (all it had on 9 December; the 14th, route chains, came after) it got **24/24**; with the same records as flat tables, 15/24 at four times the cost; with no tools, 3/24. On lookups the tables tie the graph; only the graph can answer the forecast questions. Read it with its limits: we wrote the questions and the grading, on the forecast questions the gold answer is STOWAWAY's own ranking (so they test whether an agent can use the routes, not whether the routes are right). **A placebo control** on 10 December gave the same tools a graph whose routes were shuffled: it scored 0/9 on the forecast questions and still 15/15 on the look-ups, while the real graph scored 24/24 again, so the forecast answers come from the learned routes ([placebo results](results/placebo-2026-12-10/AGENT-EVAL.md)). **In three models, three runs each** (11 December): Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 each scored 72/72 with the graph, 45/72 with flat tables and 45/72 with shuffled routes (the same nine forecast questions missed every time), and offering all 14 tools changed nothing ([three models](results/agent-eval-2026-12-11/README.md)). **Graded against what really arrived** (11 December, exploratory): with every species and place coded and only the records up to 2000, Claude found about 5.6 real 2001–2010 arrivals per 100 picks with the graph tools in all three models, against 2.4 to 3.9 with shuffled routes and none with no tools, but on Sonnet, the primary model, not clearly more than with flat tables (4.7; the 95% interval of the difference spans 0) ([arrivals test](results/arrivals-2026-12-11/ARRIVALS-EVAL.md)). [Results and caveats](results/AGENT-EVAL.md#caveats), with every answer and its cost.
+- **The same Cypher everywhere.** Every query is one file in [`queries/`](queries). The pipeline runs it in Python, the site runs it in your browser tab (Relate WebAssembly), the MCP server runs it under Node, and you can paste it into the Relate CLI. [`parity.test.ts`](apps/web/src/engine/parity.test.ts) checks that the browser's graph returns exactly the rows `data/stowaway.rl` returns, and [`test_learn_parity.py`](pipeline/tests/test_learn_parity.py) that every sealed capsule learns the same routes as the full store.
+- **Checked by invasion scientists.** Seven researchers in six countries checked the list for their own country and wrote back. Two are quoted and one is named, each with permission ([what they said](#what-invasion-scientists-said)); their checks led to three fixes on the live site.
+- **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)). In all we reported seven issues, and the Relate team fixed every one on `main` (six are closed; #1449's fix, [#1511](https://github.com/relatedb/relate/pull/1511), is merged while the issue stays open): the four after #1227 each came with a reproduction run on GitHub Actions and the line in Relate's source it comes from, and two of the fixes credit Harsh Bhanushali as co-author ([all seven](#everything-we-reported-to-relate)).
+
+## What it does
+
+![The start page's story, scrolling from the first screen to the pinned Spain 2000 board: the clock counts the records the graph can see up to 2000, the Asian tiger mosquito comes out first, then the clock runs on to 2004 and it is marked Arrived 2004, with 2 of the 5 recorded by 2010](docs/media/gif/story.gif)
+
+![Spain's insect list as of 2000: pressing Reveal 2001 to 2010 shows 4 of the 20 were first recorded in Spain within ten years, against 3 for each simple rule, and marks each species Arrived or Not recorded](docs/media/gif/reveal.gif)
+
+![Spain's insect list as of 2000, revealed: 4 of the top 20 were first recorded within ten years, against 3 for each simple rule; the Asian tiger mosquito is marked Arrived 2004 and its panel says why it was on the list](docs/media/watch-reveal.png)
+
+<sub>Spain's insect list as of 2000, revealed. The mosquito sits on five routes into Spain; it was first recorded there in 2004.</sub>
+
+- **A ranked watch list for any of 267 places,** today or as of 1980, 1990, 2000 or 2010, for all species or for plants, insects or the rest. Every name carries its routes: which places it is already in, how strong each route into yours is, and since when.
+- **It grades itself.** On a past list, **Reveal** marks what really arrived in the next ten years, next to both simple rules. Today's lists set aside species [GBIF](https://www.gbif.org) already holds records of in that country, and say how many. Today's top 20 for every place are [sealed with a hash](#sealed-forecasts), to be graded in the 2030s.
+- **An agent that shows its work.** Ask in plain words. Ask STOWAWAY answers with 14 tools that are Relate queries, shows every lookup with its Cypher, and keeps each lookup in the graph. It answers with no key (a built-in planner) or with Claude, and the same tools run as an MCP server for your own agent.
+- **For people with no science background.** The first time you open a page of the app, **Pip**, a beetle who crossed the world hidden in cargo, says what it shows and one thing to try, then waits, folded. Words that may be new carry an (i), everyday names come before scientific ones, and the track record is counted in plain numbers ("about 6 in every 100 species named"). Select any word and press **Ask Pip** to have it explained. It works on a phone, and every page passes axe at WCAG 2.2 AA in dark and light.
+
+Nothing to install, no account, no key: the graph loads into your tab, and the records and everything you do stay there. The only things sent are which place's list you open (anonymous, at most once a day per place, and nothing at all if your browser sends Global Privacy Control or Do Not Track) and, if you ask Claude, your question, which goes to Anthropic. [More](#what-leaves-your-tab).
+
+<details>
+<summary><b>Every page on the site</b></summary>
+
+| Page | What it does |
+| --- | --- |
+| [Start page](https://stowaway.byharsh.cv) | The question, and your country's answer on the first screen: its top species from the sealed forecast at once, then Relate's live answer. How it works, the track record, what visitors opened this week, and plain answers, for anyone |
+| [Overview](https://stowaway.byharsh.cv/dashboard) | The app's home for your place (picked once, remembered): the answer in a sentence, how the method did there last time (in squares), the top 10 to watch with where each would come from and a **Why?** for each, a map of routes, a question for the agent, what to do if you see one |
+| [Map of routes](https://stowaway.byharsh.cv/map) | Every route into your place on real country shapes, shaded in five named classes by how much each place contributes to your watch list (the list's score, split by the place each species is already in), with the ten largest drawn. A single route learned from few records can look strong by chance (for Germany, Belarus insects: 2 of 2), so such routes are marked "few records". Zoom, pan, pick a country or a row for its route in sentences ("2 of 48 plants found in New Caledonia…"). The stepping-stone places species pass through |
+| [Watch list](https://stowaway.byharsh.cv/watch?place=80&year=2000&group=insects) | Any place, year and species group. Pick a species for why it is on the list: its routes in numbers, its journey so far, a what-if, and species that spread like it. Press **Reveal** to see what really arrived, next to both simple rules; switch to **Graph** for the Relate graph behind the list; download as CSV or copy a link (a link to today's list previews that place's own top three wherever it is shared) |
+| [Today, checked against GBIF](https://stowaway.byharsh.cv/watch?place=67&year=2023&group=all) | Today's lists set aside species GBIF already holds records of in that country, and say how many |
+| [Follow a species](https://stowaway.byharsh.cv/species) | Search by everyday or scientific name (the species people mean comes first) and see where one species is likely to turn up next (the weaker view; the page says so) |
+| [Ask](https://stowaway.byharsh.cv/ask) | The agent: ask in plain words, see every lookup it made, let it act |
+| [Agent's trail](https://stowaway.byharsh.cv/trail) | Every lookup the agent made in your browser and every answer, kept in the graph and read back with Cypher: each answer drawn with the lookups behind it and the places and species they touched, how often each tool ran, acted or was refused, and what was looked at most. Kept between visits; only you can clear it |
+| [Shortlist](https://stowaway.byharsh.cv/shortlist) | The species you saved, by place: a CSV, or a one-page printed briefing with the date, the source and who to tell. Kept in your browser |
+| [For judges](https://stowaway.byharsh.cv/judges) | The criteria one by one, the one-command check, the architecture, the test and every Relate feature in use |
+| [Scorecard](https://stowaway.byharsh.cv/scorecard) | The registered test, every capsule, the stress tests, where it fails, and the sealed forecasts |
+| [Engine room](https://stowaway.byharsh.cv/engine) | The live schema, the graph behind one list, every query (runnable), and a read-only Cypher console on the graph in your tab |
+| [Docs](https://stowaway.byharsh.cv/docs/) | A user guide for newcomers, and the model, architecture, data, results and limits in full |
+
+On a phone, the app's panels become sheets, the links move into a menu, and wide tables and drawings scroll in their own box.
+
+</details>
+
+<details>
+<summary><b>More screenshots</b></summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/landing.png" alt="The start page: the question, a place picker, and the country's list on the first screen"></td>
+    <td width="50%"><img src="docs/media/dashboard.png" alt="The overview for India: Pip's note, the answer in a sentence, last time's record as squares, three counts, the top ten with where each would come from, and a map of the routes in"></td>
+  </tr>
+  <tr>
+    <td>The start page: the question, and your country's list on the first screen</td>
+    <td>The overview: your place at a glance</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/map.png" alt="The map of routes into India on real country shapes, shaded in five classes from very weak to very strong, with the route from New Caledonia opened in the side panel and explained in sentences, one per species group"></td>
+    <td><img src="docs/media/species.png" alt="Follow a species: the Asian tiger mosquito as of 2000, the places it was recorded in and the routes it could take on a world map, with the routes into Puerto Rico, its most likely next place, listed beside it"></td>
+  </tr>
+  <tr>
+    <td>The map of routes: pick a country to see its route</td>
+    <td>Follow a species: where the Asian tiger mosquito could go next, as of 2000</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/today-gbif.png" alt="Germany's list today: 13 species GBIF already holds records of are set aside, and the American grapevine leafhopper tops what is left, each row marked GBIF: none in Germany"></td>
+    <td><img src="docs/media/story.png" alt="How a species reaches the list, step by step on the judges' page: 267 places keep records of foreign species, drawn as dots on a world map"></td>
+  </tr>
+  <tr>
+    <td>Today's list, checked against GBIF</td>
+    <td>How a species reaches the list, step by step</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/scorecard.png" alt="The scorecard: hits per 100 picks for lists made with records up to 1990 and 2000, the route graph against both rules in squares, each rule's check, and the SHA-256 of PREREG.md"></td>
+    <td><img src="docs/media/engine.png" alt="The engine room: the watch-list query in Cypher with a Run it button, after the graph behind Spain's list"></td>
+  </tr>
+  <tr>
+    <td>The scorecard: the registered test, with the pre-registration's hash</td>
+    <td>The engine room: schema, queries, console</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/judges.png" alt="The judges' page: check the result in about a minute with one command, then cards for the LLM features, where to look first, agents and honesty"></td>
+    <td><img src="docs/media/phone.png" width="240" alt="The overview for India on a phone: the app's menu button, Pip's note and the answer in a sentence"></td>
+  </tr>
+  <tr>
+    <td>For judges: the one-command check, and where to look first</td>
+    <td>On a phone</td>
+  </tr>
+</table>
+
+</details>
 
 ## Setup and run
 <a name="run-it-yourself"></a>

@@ -1,0 +1,35 @@
+{
+  // STOWAWAY's public remote MCP server: the Worker "stowaway-mcp" (src/index.ts) in front of the MCP server in a
+  // Cloudflare Container (./Dockerfile). Separate from the site's Worker ("stowaway", the root wrangler.jsonc),
+  // which this never changes. Deploy with ./deploy.sh, which builds the server and stages the image's files first
+  // (the image is built with Docker, so it runs in GitHub Actions: .github/workflows/mcp-deploy.yml).
+  "name": "stowaway-mcp",
+  "account_id": "ce26b52f735d01c85c31b3ff4c74d3bd", // DualMind Labs (an id, not a secret)
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "McpBox",
+      // the Durable Object starts the container and picks its size (INSTANCE_TYPE); a fixed pool of INSTANCES
+      // names is the most that can run at once
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./Dockerfile", "build_context": "." } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "MCP", "class_name": "McpBox" }] },
+  "exports": { "McpBox": { "type": "durable-object", "storage": "sqlite" } },
+  // requests per minute from one address (src/index.ts RATE_PER_MINUTE)
+  "ratelimits": [{ "name": "RATE", "namespace_id": "4411", "simple": { "limit": 120, "period": 60 } }],
+  // always on: every 5 minutes, ping each instance's /health, which keeps it running all the time and starts it
+  // again if it has stopped (src/index.ts scheduled())
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    // deploy.sh sets GEN to the commit, so each deploy's instances start from that deploy's image
+    "GEN": "dev",
+    "INSTANCES": "1",
+    // 1 vCPU, 6 GiB: the server peaks near 500 MiB with the whole graph loaded; the vCPU is for loading it fast
+    "INSTANCE_TYPE": "standard-2"
+  }
+}

@@ -1,0 +1,68 @@
+name: Deploy the remote MCP server
+
+# Builds STOWAWAY's MCP server, builds its container image (the runner has Docker) and deploys the Worker
+# "stowaway-mcp" with its container (deploy/mcp/deploy.sh), then wakes the new instance. The site's Worker is
+# separate and untouched. Needs the repository secret CLOUDFLARE_API_TOKEN with Workers Scripts and Containers
+# edit rights on the account in deploy/mcp/wrangler.jsonc.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - deploy/mcp/**
+      - apps/web/src/mcp/**
+      - .github/workflows/mcp-deploy.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Check the token
+        env:
+          RAW_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          token=$(printf '%s' "$RAW_TOKEN" | tr -d '[:space:]"'"'" | sed -E 's/^[Bb]earer//')
+          if [ -z "$token" ]; then echo "::error::CLOUDFLARE_API_TOKEN is not set"; exit 1; fi
+          echo "::add-mask::$token"
+          if printf '%s' "$token" | grep -Eq '^[0-9a-f]{32}$'; then
+            echo "::error::CLOUDFLARE_API_TOKEN looks like an ID, not the token itself"; exit 1
+          fi
+          echo "CLOUDFLARE_API_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build, deploy and wake
+        run: bash deploy/mcp/deploy.sh
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Remote MCP server"
+            echo
+            echo "Endpoint: ${MCP_URL:-not deployed}/mcp"
+            echo
+            echo '```'
+            cat deploy/mcp/health.json 2>/dev/null || true
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

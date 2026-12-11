@@ -55,14 +55,25 @@ const RESOURCES = [
   },
 ];
 
-export function createServer(ctx: Omit<ToolContext, "offer" | "baseUrl">, log: (m: string) => void = () => {}): Server {
-  const server = new Server({ name: "stowaway", title: "STOWAWAY", version: VERSION }, { capabilities: { tools: {}, resources: {}, prompts: {} }, instructions: SYSTEM });
+/** What the public remote server (http.ts) adds: it keeps nothing between requests. */
+const REMOTE_NOTE =
+  "This is STOWAWAY's public remote MCP server. It keeps nothing between requests: no trail of earlier lookups in the graph, and a shortlist that lasts only for the request that changed it. To keep a shortlist, use export_csv or the site.";
+const SHORTLIST_NOTE = " On the remote server the shortlist lasts only for this one request; nothing is kept.";
+
+export interface ServerOptions {
+  /** the public HTTP server: say in the instructions and the shortlist tools that nothing is kept */
+  remote?: boolean;
+}
+
+export function createServer(ctx: Omit<ToolContext, "offer" | "baseUrl">, log: (m: string) => void = () => {}, opts: ServerOptions = {}): Server {
+  const instructions = opts.remote ? `${SYSTEM}\n\n${REMOTE_NOTE}` : SYSTEM;
+  const server = new Server({ name: "stowaway", title: "STOWAWAY", version: VERSION }, { capabilities: { tools: {}, resources: {}, prompts: {} }, instructions });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: TOOLS.map((t) => ({
       name: t.name,
       title: t.title,
-      description: t.description,
+      description: opts.remote && t.name.endsWith("shortlist") ? `${t.description}${SHORTLIST_NOTE}` : t.description,
       inputSchema: t.input_schema,
       annotations: { title: t.title, readOnlyHint: t.kind === "read", destructiveHint: false, idempotentHint: t.kind === "read", openWorldHint: false },
     })),

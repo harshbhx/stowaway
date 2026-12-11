@@ -1,0 +1,48 @@
+# Publishes the MCP server (packages/stowaway-mcp) to GitHub Packages as @harshbhx/stowaway-mcp, so it is listed
+# beside the repository. The same package is on npm as stowaway-mcp (`npx -y stowaway-mcp`). GitHub Packages names
+# npm packages by owner scope, and its npm registry asks for a token even to install a public package, so npm stays
+# the way to install it; this copy is linked to the repository and its releases.
+name: Publish the MCP package to GitHub Packages
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Build, pack and publish @harshbhx/stowaway-mcp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Name it for GitHub Packages
+        working-directory: packages/stowaway-mcp
+        run: npm pkg set name=@harshbhx/stowaway-mcp publishConfig.registry=https://npm.pkg.github.com
+      - name: Skip if this version is already there
+        id: have
+        working-directory: packages/stowaway-mcp
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}\n@harshbhx:registry=https://npm.pkg.github.com\n' > "$RUNNER_TEMP/.npmrc"
+          v=$(node -p "require('./package.json').version")
+          if NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc" npm view "@harshbhx/stowaway-mcp@$v" version >/dev/null 2>&1; then
+            echo "@harshbhx/stowaway-mcp@$v is already published"; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish (prepack builds the server and copies the graph in)
+        if: steps.have.outputs.skip != 'true'
+        working-directory: packages/stowaway-mcp
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc" npm publish

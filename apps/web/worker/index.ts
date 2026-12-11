@@ -2,6 +2,7 @@
 // (wrangler.jsonc: assets.run_worker_first). There are four routes: /api/claude (claude.ts), Claude on the site's key,
 // and /api/pulse (pulse.ts), a few anonymous weekly counts, both keeping what they keep in the KV namespace PULSE; and
 // /api/live-score (live.ts), which only reads the daily early-signals value from the same namespace.
+// It also passes /mcp, the public MCP endpoint, unchanged to the Worker "stowaway-mcp" (deploy/mcp) over a service binding.
 import { handleClaude, type ClaudeEnv } from "./claude";
 import { feedScope, handleFeed } from "./feeds";
 import { handleLive } from "./live";
@@ -19,6 +20,8 @@ interface Env extends ClaudeEnv {
   ASK_SITE?: RateLimit;
   /** the pulse and the cache of answers */
   PULSE?: KV;
+  /** the Worker "stowaway-mcp", in front of the MCP server's container */
+  MCP?: { fetch(req: Request): Promise<Response> };
 }
 
 interface Ctx {
@@ -31,6 +34,13 @@ export default {
     const later = (work: Promise<unknown>) => ctx.waitUntil(work);
     // the IP is only a key for the rate limiter, which counts in memory for a minute; it is never stored
     const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
+    if (url.pathname === "/mcp") {
+      if (!env.MCP) {
+        const body = { jsonrpc: "2.0", error: { code: -32000, message: "The MCP server is not available here." }, id: null };
+        return new Response(JSON.stringify(body), { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+      }
+      return env.MCP.fetch(req);
+    }
     if (url.pathname === "/api/pulse") {
       return handlePulse(req, env, {
         waitUntil: later,

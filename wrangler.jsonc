@@ -15,7 +15,7 @@
     "not_found_handling": "single-page-application",
     "html_handling": "auto-trailing-slash",
     // every file is served without running the Worker; only /api/* and the feeds (/feeds/*) run it
-    "run_worker_first": ["/api/*", "/feeds/*"]
+    "run_worker_first": ["/api/*", "/feeds/*", "/mcp"]
   },
   // model calls per minute: for each visitor (by IP), and for the whole site
   "ratelimits": [
@@ -26,5 +26,8 @@
   // site's key. Namespace "stowaway-pulse", created with `wrangler kv namespace create stowaway-pulse`.
   "kv_namespaces": [{ "binding": "PULSE", "id": "b26b84aaa13f4ec5ad6fef742b7e28e1" }],
   "observability": { "enabled": false },
+  // /mcp, the public MCP endpoint, is passed to the Worker "stowaway-mcp" (deploy/mcp), whose container runs the
+  // MCP server with the whole graph loaded
+  "services": [{ "binding": "MCP", "service": "stowaway-mcp" }],
   "routes": [{ "pattern": "stowaway.byharsh.cv", "custom_domain": true }]
 }

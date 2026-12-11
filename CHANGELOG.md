@@ -2,6 +2,7 @@
 
 ## Unreleased (v4)
 
+- **The sealed forecast is timestamped in Bitcoin.** OpenTimestamps proofs for `results/forecasts-2023.json` and `results/scorecard.json` (`.ots` files beside them) anchor both, unchanged, in Bitcoin block 979,643 (11 December 2026, 04:47 UTC). See `results/FORECASTS.md`.
 - **Ask, with Pip switched off.** The heading and its description no longer sit side by side in a cramped column when Pip is off (they were placed in the column kept for Pip), answers no longer keep an empty avatar column, and the tool tags on the three example cards line up along the bottom.
 - **The agent test in three models.** Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5, three runs each with the placebo arm: 72/72 with the graph tools in every model, 45/72 with flat tables and with shuffled routes, 9 or 10 of 72 with no tools ([`results/agent-eval-2026-12-11`](results/agent-eval-2026-12-11/README.md)). `--tools all` offers every site tool (the default stays the recorded run's 13); with it the graph arm scored 72/72 again. The report's link to the questions now resolves from any results folder.
 - **Checked by invasion scientists, on the start page.** A section after the back-test says seven researchers in six countries checked their own country's list, quotes the two who gave permission (Dr Hanno Seebens and Prof. Cang Hui), and lists what they found and what changed: the map's source shading, the accepted-name and GRIIS checks, and lists sealed now to be graded later.

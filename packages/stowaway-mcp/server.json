@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.harshbhx/stowaway",
+  "title": "STOWAWAY",
+  "description": "Which invasive species reaches a country next: watch lists and routes from a Relate graph.",
+  "websiteUrl": "https://stowaway.byharsh.cv",
+  "repository": {
+    "url": "https://github.com/harshbhx/stowaway",
+    "source": "github",
+    "subfolder": "packages/stowaway-mcp"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "stowaway-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "stowaway-mcp",
+  "version": "1.0.0",
+  "description": "Which invasive species reaches a country next? STOWAWAY's 14 tools on a Relate graph of 79,621 first records, as an MCP server over stdio. The graph is included.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "relate",
+    "neo4j",
+    "graph",
+    "cypher",
+    "biosecurity",
+    "invasive-species"
+  ],
+  "homepage": "https://stowaway.byharsh.cv",
+  "bugs": {
+    "url": "https://github.com/harshbhx/stowaway/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harshbhx/stowaway.git",
+    "directory": "packages/stowaway-mcp"
+  },
+  "license": "MIT",
+  "author": "Harsh Bhanushali",
+  "type": "module",
+  "bin": {
+    "stowaway-mcp": "bin/stowaway-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "dist-mcp/main.js",
+    "public/graph/"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs",
+    "smoke": "node smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@relate/relate-wasm": "1.5.0",
+    "zod": "4.6.7"
+  },
+  "mcpName": "io.github.harshbhx/stowaway"
+}

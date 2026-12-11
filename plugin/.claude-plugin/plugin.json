@@ -1,0 +1,17 @@
+{
+  "name": "stowaway",
+  "version": "1.0.0",
+  "description": "Which invasive species reaches a country next? STOWAWAY's 14 tools on a Relate graph of 79,621 first records (watch lists, routes, what arrived), plus a skill for answering biosecurity questions with them.",
+  "author": {
+    "name": "Harsh Bhanushali",
+    "url": "https://github.com/harshbhx"
+  },
+  "homepage": "https://stowaway.byharsh.cv",
+  "repository": "https://github.com/harshbhx/stowaway",
+  "license": "MIT",
+  "keywords": ["mcp", "biosecurity", "invasive-species", "graph", "relate", "neo4j", "cypher"],
+  "icon": "./icon.png",
+  "network": {
+    "hosts": ["registry.npmjs.org"]
+  }
+}

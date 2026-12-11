@@ -13,7 +13,7 @@
   <a href="https://stowaway.byharsh.cv"><img src="https://img.shields.io/badge/Try%20it%20live-stowaway.byharsh.cv-5E6AD2?style=for-the-badge" alt="Try it live: stowaway.byharsh.cv"></a>
   <a href="https://stowaway.byharsh.cv/docs/"><img src="https://img.shields.io/badge/Docs-read%20them-0B1524?style=for-the-badge" alt="Docs"></a>
   <a href="JUDGE.md"><img src="https://img.shields.io/badge/For%20judges-one%20page-8A6D1F?style=for-the-badge" alt="For judges: the one-page guide"></a>
-  <a href="https://youtu.be/NsQCyk3WTo4"><img src="https://img.shields.io/badge/Watch%20the%20film-1%3A59-B23A48?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the film (1:59)"></a>
+  <a href="https://youtu.be/UT5VY9sLZ8k"><img src="https://img.shields.io/badge/Watch%20the%20film-1%3A56-B23A48?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the film (1:56)"></a>
 </p>
 
 **Contents:** [Use case](#use-case) · [How it uses Relate](#how-it-uses-relate) · [Setup and run](#setup-and-run) · [Where the data lives](#where-the-data-lives) · [With and without the graph](#with-the-graph-and-without-it) · [What it does](#what-it-does) · [Relate in depth](#relate-in-depth) · [Architecture](#architecture) · [Results](#results) · [For judges](#for-judges) · [Repository](#whats-in-this-repository) · [Tools used](#statement-of-tools-used) · [How it was built](#how-it-was-built-and-checked) · [Cite and licence](#cite-licence-and-credits)
@@ -1115,7 +1115,7 @@ The same list is on the site as [What STOWAWAY does not claim](https://stowaway.
 | The rules ask for | Here |
 | --- | --- |
 | Setup instructions a judge can follow | [Run it yourself](#setup-and-run), or [a Codespace](#open-it-in-a-codespace) with everything installed |
-| A demo | [The live site](https://stowaway.byharsh.cv) and [the film (1:59)](https://youtu.be/NsQCyk3WTo4) |
+| A demo | [The live site](https://stowaway.byharsh.cv) and [the film (1:56)](https://youtu.be/UT5VY9sLZ8k) |
 | Relate capabilities, third-party tools and AI tools used | [Statement of tools used](#statement-of-tools-used) and [every Relate feature in use](#every-relate-feature-in-use) |
 | For LLM features: the provider, the model, and where a judge enters their own key | [The agent: provider, models and your own key](#the-agent-provider-models-and-your-own-key) |
 

@@ -24,7 +24,7 @@
 | --- | --- |
 | **Open the site** | [stowaway.byharsh.cv](https://stowaway.byharsh.cv). No install, no account, no key. The graph builds in your tab |
 | **Check the result** | `pip install -e pipeline && stowaway verify`. It re-runs the registered test in Relate from the committed files: 16 checks, no download ([details](#verify-in-about-a-minute)) |
-| **Use it from your agent** | Add **`https://stowaway.byharsh.cv/mcp`** as a connector: always on, read-only, no sign-in. In Claude Code: `claude mcp add --transport http stowaway https://stowaway.byharsh.cv/mcp`; in Claude: Settings › Connectors › Add custom connector. Or run it yourself: `npx -y stowaway-mcp` in Claude Desktop, Cursor or Claude Code, or from source with `pnpm install && pnpm build:mcp` ([details](#give-your-own-agent-the-tools-over-mcp)) |
+| **Use it from your agent** | Add **`https://stowaway.byharsh.cv/mcp`** as a connector: always on, read-only, no sign-in. In Claude Code: `claude mcp add --transport http stowaway https://stowaway.byharsh.cv/mcp`; in Claude: Customize › Connectors › Add custom connector ([every client](#remote-mcp-server)). Or run it yourself: `npx -y stowaway-mcp` in Claude Desktop, Cursor or Claude Code, or from source with `pnpm install && pnpm build:mcp` ([details](#give-your-own-agent-the-tools-over-mcp)) |
 
 ### The 60-second judge tour
 
@@ -662,7 +662,26 @@ pnpm build        # site + docs in apps/web/dist
 
 ### Give your own agent the tools over MCP
 
-**Hosted, with nothing to install.** The same server runs at **`https://stowaway.byharsh.cv/mcp`** (Streamable HTTP, read-only, no sign-in, nothing kept between requests, always on), with all 14 tools on the whole graph. In Claude Code: `claude mcp add --transport http stowaway https://stowaway.byharsh.cv/mcp`. In Claude (claude.ai or Claude Desktop): Settings › Connectors › Add custom connector, with that URL. In Cursor: `{"mcpServers": {"stowaway": {"url": "https://stowaway.byharsh.cv/mcp"}}}` in `mcp.json`. The site's Worker passes `/mcp` to a second Worker, `stowaway-mcp`, in front of a Cloudflare Container that keeps the server and the graph loaded.
+#### Remote MCP server
+
+STOWAWAY's MCP server is hosted at **`https://stowaway.byharsh.cv/mcp`**. It uses Streamable HTTP, is read-only, needs no sign-in and is always on. Nothing to install:
+
+<!-- runnable skip-ci="adds a server to your Claude Code settings and calls the live server" -->
+```sh
+claude mcp add --transport http stowaway https://stowaway.byharsh.cv/mcp      # Claude Code
+```
+
+| Client | How to add it |
+|---|---|
+| Claude Code | the command above |
+| claude.ai and Claude Desktop | Customize > Connectors, **+ Add**, **Add custom connector**, URL `https://stowaway.byharsh.cv/mcp`, sign-in method **No sign-in** |
+| Cursor | in `.cursor/mcp.json` (one project) or `~/.cursor/mcp.json` (all): `{"mcpServers":{"stowaway":{"url":"https://stowaway.byharsh.cv/mcp"}}}` |
+| VS Code | in the workspace's `.mcp.json`: `{"mcpServers":{"stowaway":{"type":"http","url":"https://stowaway.byharsh.cv/mcp"}}}`; the older `.vscode/mcp.json` takes the same entry under `"servers"` |
+| Nothing hosted | run it on your own machine: `npx -y stowaway-mcp` ([below](#run-it-on-your-own-machine)) |
+
+It keeps nothing between requests: no trail, and the shortlist lasts one request. The server runs with `--http` ([`http.ts`](apps/web/src/mcp/http.ts)) in a Cloudflare Container behind a Worker of its own, `stowaway-mcp` ([`deploy/mcp/`](deploy/mcp)). The site's Worker forwards `/mcp` to it. The container loads the whole graph before it answers. The Worker pings it every 5 minutes, so it keeps running and starts again within 5 minutes if it ever stops. Each address may make 120 requests a minute.
+
+#### Run it on your own machine
 
 The quickest way is the npm package [`stowaway-mcp`](packages/stowaway-mcp), published from this repository: the same server with the graph inside, so there is nothing to clone or build. It needs Node 22.18 or later.
 

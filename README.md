@@ -18,7 +18,7 @@
 
 **Contents:** [Try it](#try-it-on-the-live-site) · [Use case](#use-case-the-problem-and-who-its-for) · [How it uses Relate](#how-it-uses-relate) · [With and without the graph](#with-the-graph-and-without-it) · [What it does](#what-it-does) · [Setup and run](#setup-and-run) · [Where the data lives](#where-the-data-lives) · [Architecture](#architecture) · [Results](#results) · [For judges](#for-judges) · [Repository](#whats-in-this-repository) · [Tools used](#statement-of-tools-used) · [How it was built](#how-it-was-built-and-checked) · [Cite and licence](#cite-licence-and-credits)
 
-## Try it on the live site
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Try it on the live site
 
 | | |
 | --- | --- |
@@ -36,7 +36,7 @@
 
 Then run `stowaway verify` ([how](#verify-in-about-a-minute)) to check the headline yourself. [`JUDGE.md`](JUDGE.md) is the same tour on one page, with the expected output and every headline number mapped to its file and command.
 
-## Use case: the problem, and who it's for
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Use case: the problem, and who it's for
 <a name="the-problem-and-who-its-for"></a>
 
 
@@ -75,7 +75,7 @@ He found that the map highlighted countries that were not real source regions; t
 
 Dr Tim Adriaens (Research Institute for Nature and Forest, INBO, Belgium), named with his permission, went through Belgium's list name by name and found several species on it already recorded in Belgium, among them the red oak *Quercus rubra*, long established there. That led to two fixes now on the live site: the GBIF check looks every species up under its accepted name ([the correction](#the-graph-model)), and today's lists also set aside species on the country's GRIIS checklist, at his suggestion.
 
-## How it uses Relate
+## <img src="docs/media/heading-mark.svg" height="26" alt="">How it uses Relate
 
 Relate is the engine here, not a store on the side. Relate learns the routes in Cypher, ranks the species in Cypher, runs the same graph in your browser tab, answers every agent tool, and keeps the agent's own lookups as nodes in the graph. Each claim below links to the file that shows it.
 
@@ -404,7 +404,7 @@ pandas cleans the raw CSV before loading, and GBIF's counts arrive as a CSV. Eve
 
 **Shortest paths over one capsule's routes.** The route graph holds five capsules and three species groups, so a shortest path has to keep to one capsule's routes of one group. In Relate 1.5.0, `shortestPath()` refuses a property map on its relationship ("properties are not supported in the shortestPath() function"). With the filter in `WHERE all(r IN rs WHERE …)` it answers at once when the shortest path over all routes already passes the filter, and not when it doesn't: Crete is one route from Spain over all routes but four insect routes of 2000 away, and that search had not answered in three minutes, on a graph holding only the routes. `ANY SHORTEST` with the filter inside a quantified relationship answers once it is bounded (`{1,2}` from one place in 0.4 s), which is what a bounded chain already does. Relate 1.6.0's changelog lists shortest paths that honour relationship predicates inside the search. So [`route_chains.cypher`](queries/route_chains.cypher) and [`graph/chains.cypher`](queries/graph/chains.cypher) walk bounded chains, with the capsule and group in the variable-length pattern's property map; the chains into Spain answer in about 0.3 s in the browser.
 
-## With the graph, and without it
+## <img src="docs/media/heading-mark.svg" height="26" alt="">With the graph, and without it
 
 Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each method names 100 species for each of the 30 places with the most records, and we count how many were first recorded there in the next ten years. The rules were written down and hashed before the test ran: [`docs/PREREG.md`](docs/PREREG.md).
 
@@ -427,7 +427,7 @@ Give STOWAWAY the records up to 1990, or up to 2000, and nothing after. Each met
 - **Checked by invasion scientists.** Seven researchers in six countries checked the list for their own country and wrote back. Two are quoted and one is named, each with permission ([what they said](#what-invasion-scientists-said)); their checks led to three fixes on the live site.
 - **Fixed upstream.** Building the sealed forecasts, we found and traced a hang in Relate itself and reported it with the cause and a diff ([relatedb/relate#1227](https://github.com/relatedb/relate/issues/1227)); the Relate team merged the fix, with a regression test, as [relatedb/relate#1410](https://github.com/relatedb/relate/pull/1410) on 8 December ([the story](#a-bug-we-found-and-fixed-in-relate)). In all we reported seven issues, and the Relate team fixed every one on `main` (six are closed; #1449's fix, [#1511](https://github.com/relatedb/relate/pull/1511), is merged while the issue stays open): the four after #1227 each came with a reproduction run on GitHub Actions and the line in Relate's source it comes from, and two of the fixes credit Harsh Bhanushali as co-author ([all seven](#everything-we-reported-to-relate)).
 
-## What it does
+## <img src="docs/media/heading-mark.svg" height="26" alt="">What it does
 
 ![The start page's story, scrolling from the first screen to the pinned Spain 2000 board: the clock counts the records the graph can see up to 2000, the Asian tiger mosquito comes out first, then the clock runs on to 2004 and it is marked Arrived 2004, with 2 of the 5 recorded by 2010](docs/media/gif/story.gif)
 
@@ -515,7 +515,7 @@ On a phone, the app's panels become sheets, the links move into a menu, and wide
 
 </details>
 
-## Setup and run
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Setup and run
 <a name="run-it-yourself"></a>
 
 
@@ -765,7 +765,7 @@ The browser tests run against `vite preview`, which only uses a real Anthropic k
 
 </details>
 
-## Where the data lives
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Where the data lives
 
 The store is committed as built, so you can open it without building anything: `data/stowaway.rl`, four sealed capsules in `data/capsules/`, and `data/BUILD.json` with every count and hash.
 
@@ -790,9 +790,17 @@ relate -d data/stowaway.rl --read-only "MATCH ()-[r]->() RETURN type(r) AS rel, 
 
 </details>
 
-## Architecture
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Architecture
 
 One Relate graph, used in four places: the Python pipeline that builds and grades it, the website that rebuilds it in your tab, the agent that answers on it, and an MCP server that lends the agent's tools to other clients. The site is static files on Cloudflare plus two server routes in one Worker, `/api/claude` and `/api/pulse`, which keep their data in one KV namespace, `PULSE`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/architecture-dark.png">
+  <img src="docs/media/architecture-light.png" alt="STOWAWAY drawn as a Relate graph: FirstRecords builds data/stowaway.rl, which learns 160,200 ROUTE edges, is sealed into capsules, graded by the registered back-test and sealed as the forecast; the store loads into Relate WASM in your browser tab, where the pages and the 14-tool agent query it; the agent calls the site Worker on Cloudflare, which calls the Anthropic API; the remote MCP server runs in a Cloudflare Container at stowaway.byharsh.cv/mcp, called by any MCP client; a daily GitHub Action asks GBIF and writes to KV" width="100%">
+</picture>
+
+<details>
+<summary><b>The same, as a Mermaid diagram</b></summary>
 
 ```mermaid
 flowchart LR
@@ -828,6 +836,8 @@ flowchart LR
   MCP --> CL["Claude Desktop, Cursor,<br/>Claude Code"]
   RM --> CL
 ```
+
+</details>
 
 <details>
 <summary><b>Every part, and the two server routes: what each sends, keeps and refuses</b></summary>
@@ -875,7 +885,7 @@ taxonID,scientificName,vernacularName,taxonConceptID,locality,countryCode,occurr
 stowaway:6178,Aedes albopictus,Asian tiger mosquito,https://www.gbif.org/species/1651430,United Arab Emirates,AE,absent,1,0.1235,2023,Insects,false,forecast: not yet recorded here,https://stowaway.byharsh.cv/watch?place=10&year=2023&group=insects
 ```
 
-## Results
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Results
 
 ### The registered test
 
@@ -1081,7 +1091,7 @@ The same list is on the site as [What STOWAWAY does not claim](https://stowaway.
 
 [`stowaway gaps`](results/GAPS.md) counts what FirstRecords and the learned routes cannot support: places with very few first records, how first records thin out after 2010, species without a taxonomic group, learned routes that rest on fewer than three observed moves, and how concentrated the sources are. [`stowaway spotcheck`](results/SPOT-CHECK.md) draws a fixed-seed random sample of 30 of the registered test's hits and traces each to its FirstRecords row, with the source it cites, so a reader can check each against the paper; the page says what was checked by machine and what a person still has to. Both are exploratory and change nothing in the registered test. [On the site](https://stowaway.byharsh.cv/docs/data-gaps).
 
-## For judges
+## <img src="docs/media/heading-mark.svg" height="26" alt="">For judges
 
 | Criterion | Where to look |
 | --- | --- |
@@ -1098,7 +1108,7 @@ The same list is on the site as [What STOWAWAY does not claim](https://stowaway.
 | Relate capabilities, third-party tools and AI tools used | [Statement of tools used](#statement-of-tools-used) and [every Relate feature in use](#every-relate-feature-in-use) |
 | For LLM features: the provider, the model, and where a judge enters their own key | [The agent: provider, models and your own key](#the-agent-provider-models-and-your-own-key) |
 
-## What's in this repository
+## <img src="docs/media/heading-mark.svg" height="26" alt="">What's in this repository
 
 <details>
 <summary><b>Every top-level folder</b></summary>
@@ -1120,7 +1130,7 @@ The same list is on the site as [What STOWAWAY does not claim](https://stowaway.
 
 </details>
 
-## Statement of tools used
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Statement of tools used
 
 - **Relate 1.5.0** (Neo4j): the CLI (queries, `relate clone`, `relate serve` for MCP, HTTP and Bolt, the agent skill), `relate-db` for Python, `@relate/relate-wasm` in the browser and in the MCP server, and Relate's MCP server. The features used are listed [above](#every-relate-feature-in-use).
 - **Data:** FirstRecords v4.0, Seebens & Renard Truong (2026), [doi:10.5281/zenodo.18759840](https://doi.org/10.5281/zenodo.18759840), CC BY 4.0. GBIF.org (December 2026), occurrence counts by country and vernacular names, [gbif.org](https://www.gbif.org). Map: [Natural Earth](https://www.naturalearthdata.com) (public domain).
@@ -1130,7 +1140,7 @@ The same list is on the site as [What STOWAWAY does not claim](https://stowaway.
 - **The demo film:** Remotion, from recordings of the live site; scenes built from bought getdesign.md HyperFrames video templates, filled with STOWAWAY's own tools, numbers and results and labelled as illustrations; voices from Sarvam's Bulbul v4; music written in code ([D48](docs/DECISIONS.md)).
 - **AI tools:** the code, docs, brand and design were written with AI coding assistance (Claude), directed and reviewed by Harsh Bhanushali. The product calls Claude only when a visitor asks Claude on the Ask page or in Ask Pip.
 
-## How it was built and checked
+## <img src="docs/media/heading-mark.svg" height="26" alt="">How it was built and checked
 
 Pipeline, unit and browser tests in CI on every pull request; every page checked with axe (WCAG 2.0 to 2.2, A and AA) in dark and light, on a desktop and a phone; the pre-registration, the decisions log and ten rounds of red-teaming in [`docs/`](docs).
 
@@ -1152,7 +1162,7 @@ Pipeline, unit and browser tests in CI on every pull request; every page checked
 
 </details>
 
-## Cite, licence and credits
+## <img src="docs/media/heading-mark.svg" height="26" alt="">Cite, licence and credits
 
 If you use STOWAWAY or its sealed forecasts, cite it with [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button), and cite FirstRecords for the data.
 

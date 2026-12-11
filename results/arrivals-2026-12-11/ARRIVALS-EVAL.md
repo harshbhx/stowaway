@@ -102,7 +102,7 @@ All four runs passed every check.
 - **The plan's hash.**
   - The plan was committed in 7e8ced3 and pushed before the first paid run. SHA-256 `8ccc750636ec04be12bbfa0161a6944d8bce0c2f7d3c07d90edbc4df5133f3c8`.
   - After the first Sonnet run, and before any other, a dated note was added at the end in 55b1d07. It fixes the false name flags above (a reporting fix) and corrects the thinking sentence. The file's SHA-256 is now `38da45c2d955b885e2f6218df1904ac58b11603087dec2a7680dee3c74cfe99e`, and each run records the hash it ran under.
-  - Rebasing this branch onto main renamed the commits (7e8ced3 is now 2b87931 and 55b1d07 is now af9358a). The file is byte for byte the same.
+  - Rebasing this branch onto main renamed the commits (7e8ced3 is now 79147ac and 55b1d07 is now b8d4853). The file is byte for byte the same.
 - **Blinding hides names, not structure.** A model could still try to recognise a place or species from its pattern of records. Once in 840 tasks it guessed a place; it never named a species.
 - **Copying the list.** `likely_next` is STOWAWAY's own score, so a graph arm that returns it scores about what STOWAWAY's list scores. The test asks whether Claude with the graph does better than Claude without it, and the overlap column shows how much it copied.
 - **Flat answers that ran out of rounds** count as 0 hits, as planned. This is a real cost of the flat arm, but it also widens the gap, most of all on Opus.

@@ -1,6 +1,6 @@
 // STOWAWAY's public remote MCP server: this Worker in front of the MCP server (apps/web/src/mcp/http.ts) running
 // in a Cloudflare Container (./Dockerfile). Each container belongs to one Durable Object, McpBox, which starts it,
-// waits until its graph is loaded, keeps it running (SLEEP_AFTER_MS, 7 days, after the last call), and forwards
+// waits until its graph is loaded, keeps it running (SLEEP_AFTER_MS, 5 hours, after the last call), and forwards
 // requests to it. The Worker answers / itself, adds CORS for browser-based MCP clients, limits each address's
 // requests and the size of a request, and spreads requests over INSTANCES containers by the caller's address.
 // A Cron Trigger pings every instance's /health every 5 minutes, which keeps it running all the time and starts it
@@ -23,8 +23,9 @@ interface Env {
 type InstanceType = "lite" | "basic" | "standard-1" | "standard-2" | "standard-3" | "standard-4";
 
 const PORT = 8080;
-/** far longer than the 5-minute keep-alive ping, so the container never goes to sleep */
-const SLEEP_AFTER_MS = 7 * 24 * 60 * 60_000;
+/** far longer than the 5-minute keep-alive ping, so the container never goes to sleep (Cloudflare allows at most
+ *  6 hours: "the maximum amount of time that a container can stay disconnected from a Durable Object") */
+const SLEEP_AFTER_MS = 5 * 60 * 60_000;
 /** how long a request waits for a cold container: starting it and loading the whole graph */
 const READY_TIMEOUT_MS = 5 * 60_000;
 const MAX_BODY = 64 * 1024;

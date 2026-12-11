@@ -28,7 +28,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Name it for GitHub Packages
         working-directory: packages/stowaway-mcp
-        run: npm pkg set name=@harshbhx/stowaway-mcp publishConfig.registry=https://npm.pkg.github.com
+        # server.json (for the MCP Registry, not shipped in the package) names the npm package; build.mjs checks
+        # that it matches package.json, so rename it there too in this copy.
+        run: |
+          npm pkg set name=@harshbhx/stowaway-mcp publishConfig.registry=https://npm.pkg.github.com
+          node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('server.json','utf8'));for(const p of s.packages)if(p.identifier==='stowaway-mcp')p.identifier='@harshbhx/stowaway-mcp';fs.writeFileSync('server.json',JSON.stringify(s,null,2)+'\\n')"
       - name: Skip if this version is already there
         id: have
         working-directory: packages/stowaway-mcp

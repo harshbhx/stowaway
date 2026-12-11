@@ -1,11 +1,12 @@
 {
   "name": "stowaway-mcp-container",
   "private": true,
-  "description": "The runtime dependencies of apps/web/dist-mcp/main.js, installed in the container image (deploy/mcp/Dockerfile).",
+  "description": "The runtime dependencies of apps/web/dist-mcp/main.js, installed in the container image (deploy/mcp/Dockerfile). react: the bundle keeps a bare import of it from the agent's shared code.",
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@relate/relate-wasm": "1.5.0",
+    "react": "19.3.1",
     "zod": "4.6.7"
   }
 }

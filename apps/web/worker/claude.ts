@@ -15,7 +15,7 @@
 // pulse); when they run out, the put fails and the answer simply isn't kept.
 // The key is a Worker secret on the live site (wrangler secret put ANTHROPIC_API_KEY) and the
 // ANTHROPIC_API_KEY environment variable in local development (vite.config.ts). It never reaches the browser.
-import spec from "./agent-spec.json";
+import spec from "./agent-spec.json" with { type: "json" };
 import type { KV, Later } from "./pulse";
 
 export const API_URL = "https://api.anthropic.com/v1/messages";

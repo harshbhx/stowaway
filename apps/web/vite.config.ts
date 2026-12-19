@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import { readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { ServerResponse } from "node:http";
-import { handleClaude } from "./worker/claude";
-import { handleLive } from "./worker/live";
-import { Counter, handlePulse, memoryKV } from "./worker/pulse";
+import { handleClaude } from "./worker/claude.ts";
+import { handleLive } from "./worker/live.ts";
+import { Counter, handlePulse, memoryKV } from "./worker/pulse.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 

@@ -22,7 +22,7 @@
 //   - A read is kept per isolate for MEMO_MS and the browser may keep the answer for 60 s, so showing the pulse costs
 //     about one KV read a minute per isolate. If KV is missing or fails, GET answers zeros, never an error.
 import type { Pulse } from "../src/lib/pulse";
-import places from "../public/graph/places.json";
+import places from "../public/graph/places.json" with { type: "json" };
 
 /** The KV methods the pulse and the cache of answers use: Cloudflare's KVNamespace has them, and so does memoryKV(). */
 export interface KV {

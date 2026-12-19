@@ -2,6 +2,15 @@
 
 ## Unreleased (v4)
 
+- **After the hackathon (19 December 2026).** The version that was judged is commit [`2cbe178`](https://github.com/harshbhx/stowaway/tree/2cbe178), the last before the deadline; the README and AGENTS.md now say so, and no longer call the repository frozen. Changed since:
+  - The Species page's search box finds names with accents ("flavescence dorée", "Forsskål"). It split words at the accent, and Relate's full-text index keeps those words whole, so both found nothing.
+  - On Ask, Claude putting its answer's components in a mistaken call to a tool named `a2ui` no longer shows as a refused lookup; it is told where the components go and carries on.
+  - The 800 km "nearby" radius is one constant (`lib/near.ts`) used by the queries' parameters, the map, the overview, the engine room and the glossary, instead of the number written out at each use.
+  - New tests: the pulse's privacy promises (one count a day per place, nothing under Global Privacy Control or Do Not Track), the date, year, number and map helpers, the glossary against the data and the queries, the search box, and the `a2ui` case above.
+  - The Python is linted with ruff (`ruff.toml`; `ruff check .`), in CI before the tests; it found eleven unused imports and empty f-strings, now fixed.
+  - The Worker's routes and JSON are imported with explicit extensions and import attributes, which Vite's native config loader needs (it warned on every dev start).
+  - The docs' agents page covers the hosted MCP server, `npx -y stowaway-mcp` and the server's `--http` options, as the README did.
+
 - **The sealed forecast is timestamped in Bitcoin.** OpenTimestamps proofs for `results/forecasts-2023.json` and `results/scorecard.json` (`.ots` files beside them) anchor both, unchanged, in Bitcoin block 979,643 (11 December 2026, 04:47 UTC). See `results/FORECASTS.md`.
 - **The agent test, graded against what really arrived.** A new exploratory test ([`results/arrivals-2026-12-11/ARRIVALS-EVAL.md`](results/arrivals-2026-12-11/ARRIVALS-EVAL.md), plan committed before the paid runs): every species and place coded, only the records up to 2000, the 30 registered places, 100 picks each, graded on the real first records of 2001–2010. With the graph tools Claude found about 5.6 real arrivals per 100 picks in Haiku, Sonnet and Opus 5.5, beating shuffled routes (2.4 to 3.9) and no tools (0); on Sonnet, the primary model, it did not clearly beat flat tables (4.7; difference +0.87, 95% interval −0.47 to +2.29), where Claude worked out a recency-weighted neighbour rule of its own. Code in `apps/web/src/eval/arrivals/` and `apps/web/scripts/arrivals-eval.mts`.
 - **Ask, with Pip switched off.** The heading and its description no longer sit side by side in a cramped column when Pip is off (they were placed in the column kept for Pip), answers no longer keep an empty avatar column, and the tool tags on the three example cards line up along the bottom.

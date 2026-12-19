@@ -33,6 +33,7 @@ pnpm --filter @stowaway/web cards          # redraw the share cards (public/og/)
 pnpm build:mcp                             # the MCP server, apps/web/dist-mcp/main.js
 pnpm --filter @stowaway/web precompute     # re-make public/precomputed/ (the first screens' answers) after the graph changes
 pip install -e "pipeline[dev]" && pytest pipeline/tests
+ruff check .                               # lint the Python (ruff.toml); CI runs the same
 stowaway verify                            # the published result, from committed files, in about a minute
 stowaway validate                          # exploratory: the lists against EU and EPPO watch lists (results/VALIDATION.md)
 ```

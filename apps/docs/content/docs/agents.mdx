@@ -90,6 +90,34 @@ RETURN c.seq, c.name, c.status, t.name ORDER BY c.seq
 
 ## The STOWAWAY MCP server
 
+The same 14 tools, three ways: hosted (nothing to install), from npm, or built from the repository.
+
+### Hosted, nothing to install
+
+The server runs at **`https://stowaway.byharsh.cv/mcp`** over Streamable HTTP: read-only, no sign-in, always on. It is stateless, so there is no shortlist file or trail between calls.
+
+```sh title="Terminal"
+claude mcp add --transport http stowaway https://stowaway.byharsh.cv/mcp      # Claude Code
+```
+
+| Client | How |
+| --- | --- |
+| claude.ai and Claude Desktop | Customize > Connectors, **+ Add**, **Add custom connector**, URL `https://stowaway.byharsh.cv/mcp`, sign-in method **No sign-in** |
+| Cursor | `.cursor/mcp.json` (one project) or `~/.cursor/mcp.json` (all): `{"mcpServers":{"stowaway":{"url":"https://stowaway.byharsh.cv/mcp"}}}` |
+| VS Code | the workspace's `.mcp.json`: `{"mcpServers":{"stowaway":{"type":"http","url":"https://stowaway.byharsh.cv/mcp"}}}` |
+
+### From npm, on your own machine
+
+`npx -y stowaway-mcp` runs the same server over stdio with the graph inside the package: no clone, no build, no key. It needs Node.js 22.18 or later; the first run installs about 40 MB.
+
+```sh title="Terminal"
+claude mcp add stowaway -- npx -y stowaway-mcp      # Claude Code (native Windows: claude mcp add stowaway -- cmd /c npx -y stowaway-mcp)
+```
+
+Claude Desktop and Cursor take `{"mcpServers":{"stowaway":{"command":"npx","args":["-y","stowaway-mcp"]}}}`.
+
+### From the repository
+
 Build it once, from the repository root:
 
 ```sh title="Terminal"
@@ -124,6 +152,9 @@ claude mcp add stowaway -- node "$PWD/apps/web/dist-mcp/main.js"
 | `--graph-dir DIR` | `apps/web/public/graph` | The exported graph |
 | `--shortlist FILE` | `$STOWAWAY_SHORTLIST`, else `~/.stowaway/shortlist.json` | Where the shortlist is kept |
 | `--query-timeout SECONDS` | `$STOWAWAY_QUERY_TIMEOUT`, else `30` | A query running longer is stopped by restarting the graph's worker thread (Relate can't interrupt a running query); the next call reloads the graph in about 5 seconds |
+| `--http` | off (stdio) | Serve Streamable HTTP at `/mcp` instead, as the hosted server does: stateless, no shortlist file and no trail; `GET /health` answers 200 once the whole graph is loaded |
+| `--port N` | `8080` | The HTTP port, with `--http` |
+| `--host ADDR` | `127.0.0.1` | The address to listen on, with `--http` (`0.0.0.0` in a container) |
 | `--help` | | Usage |
 
 Prompts: `watch_briefing` (a one-page briefing for a place) and `check_past_list` (grade a past list). Resources: `stowaway://guide` (how the graph and tools work) and `stowaway://about` (data, results, limits). The server's instructions tell the model to explain with numbers from the tools and never to overstate a list.

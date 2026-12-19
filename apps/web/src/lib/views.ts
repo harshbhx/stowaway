@@ -10,6 +10,7 @@ import { keep } from "../engine/cache";
 import { engine } from "../engine/client";
 import type { QueryResult, SpeciesCard, WatchRow, WhereRow } from "../engine/types";
 import { fetchList, rankList, SHOW, TODAY, type FetchedList, type ListAsk, type ListHost } from "./lists";
+import { NEAR_KM } from "./near";
 import { LIST_LEN, type ListSourceRow } from "./listSources";
 import { expandPlace, fetchPlace, fetchStory } from "./precomputed";
 
@@ -22,7 +23,7 @@ export interface Overview {
   list: FetchedList;
   /** today's routes into the place */
   routes: RouteIn[];
-  /** foreign species recorded within 800 km and not yet here */
+  /** foreign species recorded within NEAR_KM km and not yet here */
   near: number;
 }
 
@@ -32,7 +33,7 @@ export async function computeDetails(host: ListHost, place: number): Promise<Det
   await host.routes(TODAY);
   const [r, n] = await Promise.all([
     host.query<RouteIn>("routes_into", { place, asOf: TODAY, limit: 200 }),
-    host.query<{ id: number }>("near_border", { place, asOf: TODAY, km: 800, limit: 2000 }),
+    host.query<{ id: number }>("near_border", { place, asOf: TODAY, km: NEAR_KM, limit: 2000 }),
   ]);
   return { place, routes: r.rows, near: n.rows.length, result: r as unknown as QueryResult };
 }
@@ -68,7 +69,7 @@ export async function computeMap(host: ListHost, { place, year }: { place: numbe
   await host.routes(year);
   const [routes, near, h] = await Promise.all([
     host.query<MapRoute>("routes_into", { place, asOf: year, limit: 400 }),
-    host.query<NearRow>("near_border", { place, asOf: year, km: 800, limit: 10 }),
+    host.query<NearRow>("near_border", { place, asOf: year, km: NEAR_KM, limit: 10 }),
     hubs ? computeHubs(host, year) : Promise.resolve(null),
   ]);
   return { place, year, routes, near, hubs: h ?? ({ name: "hubs", query: "", params: {}, rows: [], columns: [], ms: 0 } as QueryResult<HubRow>) };

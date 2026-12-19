@@ -1,6 +1,8 @@
 // The words STOWAWAY uses, in plain language. One table: the info tips on the pages (ui/Term.tsx),
 // the start page's "Words we use" and the docs glossary all read it, so a word means one thing everywhere.
 
+import { NEAR_KM } from "./near";
+
 export interface Word {
   word: string;
   text: string;
@@ -40,8 +42,8 @@ export const WORDS = {
     text: "The number the routes give each species on a list. A higher score ranks higher. It is not a chance: most species on any list are never recorded within ten years.",
   },
   nearby: {
-    word: "within 800 km",
-    text: "Species already recorded in a place less than 800 km from yours, but not in yours. Being close is one way species spread.",
+    word: `within ${NEAR_KM} km`,
+    text: `Species already recorded in a place less than ${NEAR_KM} km from yours, but not in yours. Being close is one way species spread.`,
   },
   hub: {
     word: "stepping stone",

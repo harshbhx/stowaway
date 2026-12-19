@@ -28,6 +28,7 @@ import { useAnswer } from "../engine/client";
 import { download, watchListCsv } from "../lib/csv";
 import { dwcChecklistCsv, dwcFilename } from "../lib/dwc";
 import { hasCorrectedPoint } from "../lib/mapPoint";
+import { NEAR_KM } from "../lib/near";
 import { useFeedLink } from "../lib/feedLink";
 import { FollowFeed } from "../ui/FollowFeed";
 import { PrintBulletin } from "../ui/PrintBulletin";
@@ -241,7 +242,7 @@ export function Dashboard() {
                     {!nearOff && d.near != null && d.near > 0 && (
                       <li>
                         <Icon icon={Pin} size="sm" color="inherit" />
-                        <span><b>{d.near.toLocaleString()}</b> more foreign species are already recorded within 800 km.</span>
+                        <span><b>{d.near.toLocaleString()}</b> more foreign species are already recorded within {NEAR_KM} km.</span>
                       </li>
                     )}
                   </ul>
@@ -291,7 +292,7 @@ export function Dashboard() {
             shown?.length ? <Mix rows={shown} /> : null,
           )}
           {stat(<>Biggest <Term k="source">source</Term></>, !d.routes ? <Pending height={30} width={140} /> : source && source.moved > 0 ? source.name : "None yet", !d.routes ? "" : source && source.moved > 0 ? `${source.moved} species moved here, 2001 to 2010` : "No single place sent species here in 2001 to 2010")}
-          {stat(<Term k="nearby">Within 800 km</Term>, nearOff ? "Not shown" : d.near == null ? <Pending height={30} width={80} /> : <CountUp to={d.near} />, nearOff ? "its stored point is off the mainland" : "species close by, not yet here")}
+          {stat(<Term k="nearby">Within {NEAR_KM} km</Term>, nearOff ? "Not shown" : d.near == null ? <Pending height={30} width={80} /> : <CountUp to={d.near} />, nearOff ? "its stored point is off the mainland" : "species close by, not yet here")}
         </Grid>
 
         <Grid columns={{ minWidth: 380, max: 2, repeat: "fit" }} gap={4}>

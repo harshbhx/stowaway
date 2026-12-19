@@ -19,6 +19,7 @@ import { engine, useAnswer, useEngine } from "../engine/client";
 import { QUERIES } from "../engine/graph";
 import type { QueryName, QueryResult } from "../engine/types";
 import { useJson, usePlaces } from "../lib/data";
+import { NEAR_KM } from "../lib/near";
 import { GroupControl, PlacePicker, YearControl } from "../ui/controls";
 import { LiveGraph } from "../ui/LiveGraph";
 import { SchemaView } from "../ui/SchemaView";
@@ -42,7 +43,7 @@ const EXAMPLES: { name: QueryName; title: string; params: Record<string, unknown
   { name: "routes_into", title: "Strongest routes into Spain", params: { place: 80, asOf: 2000, limit: 10 }, needs: 2000 },
   { name: "search_species", title: "Full-text search by common name: tiger mosquito", params: { text: "tiger mosquito", limit: 5 } },
   { name: "species_path", title: "A species' journey (Asian tiger mosquito)", params: { id: 0 } },
-  { name: "near_border", title: "Within 800 km of Spain, as of 2000", params: { place: 80, asOf: 2000, km: 800, limit: 10 } },
+  { name: "near_border", title: `Within ${NEAR_KM} km of Spain, as of 2000`, params: { place: 80, asOf: 2000, km: NEAR_KM, limit: 10 } },
   { name: "spreads_like", title: "Vector search: spreads like the Asian tiger mosquito", params: { id: 0, limit: 6 }, genome: true },
   { name: "seen_in", title: "GBIF evidence: Germany's list today", params: { place: 0, ids: [] }, needs: 2023, seen: true },
   { name: "capsule_info", title: "The capsules", params: {} },

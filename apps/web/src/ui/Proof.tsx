@@ -15,6 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { engine, useEngine } from "../engine/client";
 import type { WatchRow } from "../engine/types";
 import type { Scorecard } from "../lib/data";
+import { NEAR_KM } from "../lib/near";
 import { Tally } from "./kit";
 import { SpeciesList } from "./app/SpeciesList";
 
@@ -94,7 +95,7 @@ export const LEDGER: [string, string, string][] = [
   ["WebAssembly and OPFS", "This site rebuilds the same graph in a worker and keeps it in browser storage. No server, no account.", "@relate/relate-wasm"],
   ["Full-text index", "Find a species by its scientific or common name.", "search_species.cypher"],
   ["Vector index", "Find species whose spread across the world looks like another's.", "spreads_like.cypher"],
-  ["Point index", "What is already within 800 km of your border.", "near_border.cypher"],
+  ["Point index", `What is already within ${NEAR_KM} km of your border.`, "near_border.cypher"],
   ["Transactions", "The what-if writes a sighting, re-scores and removes it inside one statement.", "whatif.cypher"],
   ["Agent tools", "Ask STOWAWAY: an agent answers in plain words by calling 14 tools on the graph in this tab, and shows every query. It can act too: a what-if, a shortlist, a CSV.", "src/agent/registry.ts"],
   ["Tool-call provenance", "Every lookup the agent makes is kept as a ToolCall node, linked to the places and species it touched and to the answer written from it, under a NODE KEY. It stays in browser storage, and you can read it back on the agent's trail.", "queries/trail/*.cypher"],

@@ -15,6 +15,7 @@ import type { QueryName, QueryResult, SeenRow, WatchRow } from "../engine/types"
 import { fetchJson, YEARS, type PlaceRow } from "./data";
 import { CHECKS, onGriis, rankList, SHOW, TODAY, type FetchedList, type ListAsk } from "./lists";
 import { LIST_LEN, type ListSourceRow } from "./listSources";
+import { NEAR_KM } from "./near";
 import type { Details, HubRow, MapRoute, MapView, NearRow, RevealView, RuleList, RuleRow, Rules, Track } from "./views";
 
 export const FORMAT = 1;
@@ -259,7 +260,7 @@ export function expandPlace(file: PlaceFile, hubs?: CommonFile["hubs"], ps?: Pla
       place,
       year,
       routes: result("routes_into", { place, asOf: year, limit: 400 }, expandRoutes(m.routes), m.ms[0]),
-      near: result("near_border", { place, asOf: year, km: 800, limit: 10 }, near, m.ms[1]),
+      near: result("near_border", { place, asOf: year, km: NEAR_KM, limit: 10 }, near, m.ms[1]),
       hubs: result("hubs", { asOf: year, group: null, limit: 12 }, h.rows, h.ms),
     });
   }

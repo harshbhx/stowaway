@@ -27,6 +27,7 @@ import { useHome } from "../lib/place";
 import { revealPicked } from "../lib/reveal";
 import { the } from "../lib/names";
 import { hasCorrectedPoint } from "../lib/mapPoint";
+import { NEAR_KM } from "../lib/near";
 import { fewRecords, sourceRoutes, type ListSourceRow } from "../lib/listSources";
 import { AppPage } from "../ui/app/AppPage";
 import { CloseRoute } from "../ui/app/CloseRoute";
@@ -254,13 +255,13 @@ export function MapPage() {
         <Grid columns={{ minWidth: 340, max: 2, repeat: "fit" }} gap={4} align="start">
           <Card>
             <VStack gap={3}>
-              <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Already within 800 km</Heading><Tip k="nearby" /></HStack>
+              <HStack gap={1} vAlign="center"><Heading level={4} accessibilityLevel={2}>Already within {NEAR_KM} km</Heading><Tip k="nearby" /></HStack>
               {place != null && hasCorrectedPoint(place) ? (
                 <Text type="body" color="secondary">Not shown for {name}: its stored point is off the mainland, so the distances would be wrong.</Text>
               ) : !near ? (
                 <PendingRows rows={5} height={26} />
               ) : near.rows.length === 0 ? (
-                <Text type="body" color="secondary">Nothing recorded within 800 km that isn't already here.</Text>
+                <Text type="body" color="secondary">Nothing recorded within {NEAR_KM} km that isn't already here.</Text>
               ) : (
                 // one row per species: its name (scientific, so in italics), where it is, and how far, set as a number
                 <div className="near-list">

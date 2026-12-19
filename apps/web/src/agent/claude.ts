@@ -149,6 +149,12 @@ async function call(auth: Auth, model: string, messages: Message[], signal?: Abo
   return (await res.json()) as { content: Block[]; stop_reason: string };
 }
 
+/** The components go in a fenced block named a2ui (UI_NOTE), and a model sometimes calls "a2ui" as if it were a tool.
+ *  The page used to run that as a tool, so the answer's trace showed a refused step named a2ui. */
+const UI_BLOCK = "a2ui";
+export const MISPLACED_UI =
+  "a2ui is not a tool. Put the components in one fenced code block, language a2ui, at the end of your final answer, and call no tool for them.";
+
 /** One question, answered by Claude with the tools. Returns the conversation so far, for follow-ups. */
 export async function runClaude(o: {
   auth: Auth;
@@ -172,6 +178,11 @@ export async function runClaude(o: {
     if (text) o.emit({ type: "note", text });
     const results: Block[] = [];
     for (const u of uses) {
+      if (u.name === UI_BLOCK) {
+        // not a lookup that failed, so not shown as a refused step: say where the components go, and carry on
+        results.push({ type: "tool_result", tool_use_id: u.id, content: MISPLACED_UI, is_error: true });
+        continue;
+      }
       try {
         const out = await runTool(u.name, u.input ?? {}, o.ctx, o.emit, u.id);
         results.push({ type: "tool_result", tool_use_id: u.id, content: forModel(out.output) });

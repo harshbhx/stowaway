@@ -16,7 +16,7 @@
   <a href="https://youtu.be/UT5VY9sLZ8k"><img src="https://img.shields.io/badge/Watch%20the%20film-1%3A56-B23A48?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the film (1:56)"></a>
 </p>
 
-<p align="center">Built for the <a href="https://relate.devpost.com">Relate by Neo4j hackathon</a> (December 2026). The version that was judged is the tag <a href="https://github.com/harshbhx/stowaway/tree/relate-hackathon-submission"><code>relate-hackathon-submission</code></a>; what changed since is in <a href="CHANGELOG.md">CHANGELOG.md</a>.</p>
+<p align="center">Built for the <a href="https://relate.devpost.com">Relate by Neo4j hackathon</a> (December 2026). The version that was judged is commit <a href="https://github.com/harshbhx/stowaway/tree/2cbe178"><code>2cbe178</code></a>, the last before the deadline; what changed since is in <a href="CHANGELOG.md">CHANGELOG.md</a>.</p>
 
 **Contents:** [Use case](#use-case) · [How it uses Relate](#how-it-uses-relate) · [Setup and run](#setup-and-run) · [Where the data lives](#where-the-data-lives) · [With and without the graph](#with-the-graph-and-without-it) · [What it does](#what-it-does) · [Relate in depth](#relate-in-depth) · [Architecture](#architecture) · [Results](#results) · [For judges](#for-judges) · [Repository](#whats-in-this-repository) · [Tools used](#statement-of-tools-used) · [How it was built](#how-it-was-built-and-checked) · [Cite and licence](#cite-licence-and-credits)
 

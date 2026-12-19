@@ -51,7 +51,8 @@ def test_whatif_leaves_no_trace():
     before = conn.execute("MATCH ()-[r]->() RETURN count(r) AS n").fetchone()["n"]
     conn.close()
     # the what-if writes, so run it on a scratch copy
-    import shutil, tempfile
+    import shutil
+    import tempfile
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d) / "copy.rl"
         shutil.copy(path, tmp)

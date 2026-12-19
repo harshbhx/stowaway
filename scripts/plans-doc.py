@@ -11,7 +11,6 @@ The page is generated: edit this script, not the page.
 from __future__ import annotations
 
 import sys
-from pathlib import Path
 
 from stowaway import plans as P
 

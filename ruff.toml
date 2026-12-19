@@ -1,0 +1,9 @@
+# Lint rules for the Python in pipeline/, agent/, tools/ and scripts/: pyflakes (unused or undefined names) and the
+# pycodestyle errors. Two statements on one line (E702), a named lambda (E731) and a one-letter `l` (E741) are house
+# style in the pipeline's numeric code, so they stay allowed. Run it with `ruff check .`; CI runs the same.
+target-version = "py310"
+extend-exclude = ["scratch", "video", "node_modules", "apps", "data/raw"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E702", "E731", "E741"]

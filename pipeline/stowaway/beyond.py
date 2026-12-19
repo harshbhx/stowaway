@@ -487,7 +487,7 @@ def _render_latitudes(r: dict) -> list[str]:
          f"else GBIF's species API). The margin and the minimum count were fixed before any outcome was looked at, and the split is post-hoc anyway. "
          f"Every answer is cached in `results/latitude-check.json` ({st['counts']:,} counts, fetched {st['cached']}); this section reads only that file. "
          "Cells are *hits per 100 picks (hits/picks)*. The parts add back up to the registered result, and the run stops if they do not.", ""]
-    out = [f"| Picks | " + " | ".join(ys) + " | Pooled |", "| --- | " + " | ".join("---:" for _ in ys) + " | ---: |"]
+    out = ["| Picks | " + " | ".join(ys) + " | Pooled |", "| --- | " + " | ".join("---:" for _ in ys) + " | ---: |"]
     for lab in c["order"]["band"]:
         out.append(f"| {lab} | " + " | ".join(_c_cell(c["years"][y]["cells"]["band"].get(lab)) for y in ys) + f" | {_c_cell(c['pooled']['band'].get(lab))} |")
     out.append("| Neighbour rule, for comparison | " + " | ".join(f"{nby[y]:.1f}" for y in ys) + f" | {nb:.1f} |")

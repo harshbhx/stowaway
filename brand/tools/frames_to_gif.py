@@ -6,7 +6,10 @@ times.json holds each frame's capture time and the length of the recording. The 
 to a steady --fps (a frame is held until the next one arrives), one adaptive palette is shared by all
 frames, and the last frame is held for --hold seconds.
 """
-import argparse, bisect, json, os
+import argparse
+import bisect
+import json
+import os
 from PIL import Image
 
 ap = argparse.ArgumentParser()

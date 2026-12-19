@@ -207,7 +207,7 @@ def render(res: dict) -> str:
           "- **Membership changes.** The United Kingdom helped adopt the 2016, 2017 and 2019 lists but is not counted; EPPO "
           "members are today's.",
           "- **Parity.** The capsule lists here are computed as arrays from each capsule's own routes, the formula of "
-          f"`queries/watchlist.cypher`. Checked against Relate on France, Spain and Germany: "
+          "`queries/watchlist.cypher`. Checked against Relate on France, Spain and Germany: "
           + ", ".join(f"{T}: {p['identical']} of {p['places']} top {K} lists identical" for T, p in res["parity"].items())
           + " (the tests check more places).",
           "- **After the fact.** This check was designed after the registered test passed, by the same team, and is reported "

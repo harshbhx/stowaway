@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 
 import pandas as pd
-import pytest
 import relate
 
 from stowaway import config as C, spotcheck as S

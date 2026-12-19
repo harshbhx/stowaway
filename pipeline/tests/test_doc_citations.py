@@ -34,7 +34,7 @@ GENERATED = ("data/raw", "results/ledger.rl", "apps/web/dist", "apps/web/dist-mc
 REPO_URL = re.compile(r"^https://github\.com/harshbhx/stowaway/(?:blob|tree)/[^/]+/(.+)$")
 EXT = r"(?:py|ts|tsx|mts|mjs|js|json|jsonc|cypher|md|mdx|yml|yaml|toml|rl|csv|txt|svg|png|html|css|cff|sh)"
 # a path: a first segment, more segments, optionally a trailing slash or a file name with an extension
-PATH = rf"[A-Za-z0-9_.@\-]+(?:/[A-Za-z0-9_.@\-\[\]*{{}}]+)+/?"
+PATH = r"[A-Za-z0-9_.@\-]+(?:/[A-Za-z0-9_.@\-\[\]*{}]+)+/?"
 LINE = r"(?::L?(?P<a>\d+)(?:-L?(?P<b>\d+))?|#L(?P<c>\d+)(?:-L(?P<d>\d+))?)"
 INLINE = re.compile(rf"`(?P<path>{PATH})(?:{LINE})?`(?P<after>\s*\(`(?P<sym>[A-Za-z_][\w.$]*)(?:\(\))?`\))?")
 LINK = re.compile(rf"\]\((?P<target>[^)\s]+?)(?:{LINE})?(?:#(?P<anchor>[\w-]+))?\)")

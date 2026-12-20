@@ -30,10 +30,10 @@ NOTE = C.RESULTS / "FORECASTS.md"
 
 def one_list(conn, place: int, group: str | None) -> list[list]:
     """The Today list for one place and group, exactly as the site ranks it: [[taxon id, score], ...]."""
-    wl = conn.execute((C.QUERIES / "watchlist.cypher").read_text(),
+    wl = conn.execute((C.QUERIES / "watchlist.cypher").read_text(encoding="utf-8"),
                       {"place": place, "asOf": C.TODAY, "limit": FETCH, "group": group, "fine": None}).fetchall()
     keep = [r for r in wl if not r["possiblyNative"]]
-    seen = conn.execute((C.QUERIES / "seen_in.cypher").read_text(), {"place": place, "ids": [r["id"] for r in keep]}).fetchall()
+    seen = conn.execute((C.QUERIES / "seen_in.cypher").read_text(encoding="utf-8"), {"place": place, "ids": [r["id"] for r in keep]}).fetchall()
     there = {s["id"] for s in seen if s["records"] > 0}
     return [[int(r["id"]), round(float(r["score"]), 6)] for r in keep if r["id"] not in there][:TOP]
 
@@ -77,7 +77,7 @@ def build(workers: int = 2) -> dict:
 def write() -> str:
     doc = build()
     text = json.dumps(doc, indent=None, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n"
-    OUT.write_text(text)
+    OUT.write_text(text, encoding="utf-8")
     sha = hashlib.sha256(text.encode()).hexdigest()
     picks = sum(len(l["picks"]) for l in doc["lists"])
     NOTE.write_text(f"""# Sealed forecasts, {WINDOW[0]} to {WINDOW[1]}
@@ -115,6 +115,6 @@ sha256sum results/forecasts-2023.json       # must print the hash above
 pytest pipeline/tests/test_forecasts.py     # re-derives a sample of lists from the store
 stowaway forecasts                          # re-derives all of them (about 10 minutes)
 ```
-""")
+""", encoding="utf-8")
     print(f"sealed {len(doc['lists'])} lists, {picks} picks; sha256 {sha}")
     return sha

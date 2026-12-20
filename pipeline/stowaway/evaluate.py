@@ -20,7 +20,7 @@ from .data import Data
 
 
 def cypher_topk(conn, place_id: int, T: int, k: int) -> list[int]:
-    q = (C.QUERIES / "watchlist.cypher").read_text()
+    q = (C.QUERIES / "watchlist.cypher").read_text(encoding="utf-8")
     rows = conn.execute(q, {"place": place_id, "asOf": T, "limit": k + 60, "group": None, "fine": None}).fetchall()
     return [int(r["id"]) for r in rows if not r["possiblyNative"]][:k]
 
@@ -96,8 +96,8 @@ def run(d: Data) -> dict:
         "years": years,
         "verdict": verdict(years),
     }
-    (C.RESULTS / "scorecard.json").write_text(json.dumps(card, indent=2) + "\n")
-    (C.RESULTS / "RESULTS.md").write_text(render(card))
+    (C.RESULTS / "scorecard.json").write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+    (C.RESULTS / "RESULTS.md").write_text(render(card), encoding="utf-8")
     print("verdict:", card["verdict"]["result"])
     return card
 

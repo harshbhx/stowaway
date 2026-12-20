@@ -78,7 +78,7 @@ def place_ranges(d: D.Data) -> dict[int, tuple[float, float, str]]:
     idx: dict[str, tuple] = {}
     by_name: dict[str, tuple[float, float]] = {}
     for layer in LAYERS:
-        for ft in json.loads(files[layer].read_text())["features"]:
+        for ft in json.loads(files[layer].read_text(encoding="utf-8"))["features"]:
             p, rng = ft["properties"], None
             if layer == LAYERS[0]:
                 by_name[p["NAME"]] = _lat_range(ft["geometry"])

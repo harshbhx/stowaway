@@ -106,7 +106,7 @@ def gbif_link(key: int, country: str) -> str:
 
 def load_inputs(forecast: dict | None = None, store=None):
     """Sealed lists, plus {taxon id: info} and {place id: info} from the committed store (read only)."""
-    doc = forecast if forecast is not None else json.loads(FORECAST.read_text())
+    doc = forecast if forecast is not None else json.loads(FORECAST.read_text(encoding="utf-8"))
     ids = sorted({t for l in doc["lists"] for t, _ in l["picks"]})
     if store is None:
         import relate
@@ -212,7 +212,7 @@ def build(res: dict, client: Client, now: datetime, seconds: float, previous: di
     history = [h for h in (previous or {}).get("history", []) if h["date"] != now.date().isoformat()]
     history.append({"date": now.date().isoformat(), "picksChecked": head["picksChecked"], "signals": head["signals"],
                     "signalsSharedCountry": head["signalsSharedCountry"], "alreadyPresent": head["alreadyPresent"]})
-    forecast = json.loads(FORECAST.read_text()) if FORECAST.exists() else {}
+    forecast = json.loads(FORECAST.read_text(encoding="utf-8")) if FORECAST.exists() else {}
     return {
         "what": "Early signals for STOWAWAY's sealed 2023 forecasts, from GBIF occurrence records dated 2024 or later",
         "ranAt": now.replace(microsecond=0).isoformat(), "ranOn": now.date().isoformat(), "since": f"{SINCE}-01-01",

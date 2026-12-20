@@ -505,7 +505,7 @@ def fetch_counts() -> None:
     official = {full.gbif[i] for es in (eu_entries(), eppo_entries()) for m in match(es, full, gbif).values()
                 for i in m["rows"] if full.gbif[i]}
     sealed = json.loads((C.RESULTS / "forecasts-2023.json").read_bytes())
-    checked = set((C.DATA / "gbif" / "checked.txt").read_text().split())
+    checked = set((C.DATA / "gbif" / "checked.txt").read_text(encoding="utf-8").split())
     keys, scope = set(official), set()
     for f in ("eu_member_states.csv", "eppo_member_countries.csv"):
         cols, _ = places_of(full, [r["name"] for r in _read_csv(f)])

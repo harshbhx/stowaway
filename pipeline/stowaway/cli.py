@@ -54,7 +54,7 @@ def main() -> None:
         from .store import build_all
         t = time.time()
         rep = build_all(d)
-        (C.DATA / "BUILD.json").write_text(json.dumps(rep, indent=2) + "\n")
+        (C.DATA / "BUILD.json").write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
         print(f"stores written in {time.time() - t:.1f}s:", json.dumps(rep, indent=1))
     if a.step in ("evaluate", "all"):
         from .evaluate import run

@@ -170,7 +170,7 @@ def load() -> Data:
 def _place(regions: pd.DataFrame, files: dict[str, Path]) -> pd.DataFrame:
     idx: dict[str, tuple] = {}
     for layer in ("ne_10m_admin_0_map_subunits", "ne_50m_admin_0_map_units", "ne_50m_admin_0_countries"):
-        for ft in json.loads(files[layer].read_text())["features"]:
+        for ft in json.loads(files[layer].read_text(encoding="utf-8"))["features"]:
             p = ft["properties"]
             for k in ("NAME", "NAME_LONG", "ADMIN", "GEOUNIT", "SUBUNIT", "NAME_EN", "FORMAL_EN", "BRK_NAME",
                       "NAME_SORT"):

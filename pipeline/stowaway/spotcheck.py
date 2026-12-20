@@ -51,7 +51,7 @@ def check_graded(hit: dict, capsule, full) -> list[str]:
         problems.append("not in the place's top 100 on the sealed list")
     elif ids.index(hit["speciesId"]) + 1 != hit["rank"]:
         problems.append(f"rank is {ids.index(hit['speciesId']) + 1}, not {hit['rank']}")
-    q = (C.QUERIES / "reveal.cypher").read_text()
+    q = (C.QUERIES / "reveal.cypher").read_text(encoding="utf-8")
     got = {int(r["id"]): int(r["arrived"]) for r in
            full.execute(q, {"place": hit["placeId"], "asOf": hit["listYear"], "ids": [hit["speciesId"]]}).fetchall()}
     if hit["speciesId"] not in got:

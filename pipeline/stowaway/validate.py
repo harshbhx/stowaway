@@ -252,7 +252,7 @@ def run() -> dict:
     caps = {T: load(f"data/capsules/{T}.rl", [T]) for T in CAPSULES}
     gbif = {r["name"]: r for r in _csv("gbif_names.csv")}
     counts = {(r["gbif_key"], r["iso2"]): int(r["records"]) for r in _csv("gbif_country_counts.csv")}
-    checked = set((C.DATA / "gbif" / "checked.txt").read_text().split()) | {k for k, _ in counts}
+    checked = set((C.DATA / "gbif" / "checked.txt").read_text(encoding="utf-8").split()) | {k for k, _ in counts}
     present = V.in_gbif(full, counts)        # builds the lists: the same kind of evidence the sealed lists had
     by_species = {(r["gbif_key"], r["iso2"]): int(r["records"]) for r in _csv("gbif_species_counts.csv")}
     already = present | V.in_gbif(full, by_species)   # counts the hits: asked of the accepted species

@@ -181,7 +181,7 @@ def _median(v: list[int]) -> float | None:
 
 def parity(caps: dict[int, Store], places=(86, 80, 67), k: int = K) -> dict:
     """The array version of the watch list must give the same top k as queries/watchlist.cypher in Relate."""
-    q = (C.QUERIES / "watchlist.cypher").read_text()
+    q = (C.QUERIES / "watchlist.cypher").read_text(encoding="utf-8")
     out = {}
     for T, st in caps.items():
         conn = relate.connect(str(C.DATA / "capsules" / f"{T}.rl"), read_only=True)

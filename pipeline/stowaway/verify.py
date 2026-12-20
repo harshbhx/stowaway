@@ -34,7 +34,7 @@ def _sha(path) -> str:
 
 
 def _topk(conn, place: int, T: int, k: int = TOP_K) -> list[int]:
-    q = (C.QUERIES / "watchlist.cypher").read_text()
+    q = (C.QUERIES / "watchlist.cypher").read_text(encoding="utf-8")
     rows = conn.execute(q, {"place": place, "asOf": T, "limit": k + 60, "group": None, "fine": None}).fetchall()
     return [int(r["id"]) for r in rows if not r["possiblyNative"]][:k]
 
@@ -135,7 +135,7 @@ def checks(card: dict, build: dict, st, live: _Live):
                     hint="The capsule holds records from after its year, so it is not sealed. Rebuild it with `stowaway build`.")
 
     full = _open(C.DATA / "stowaway.rl")
-    reveal = (C.QUERIES / "reveal.cypher").read_text()
+    reveal = (C.QUERIES / "reveal.cypher").read_text(encoding="utf-8")
     verdict = []
     for T in C.TEST_YEARS:
         t0 = time.time()
@@ -174,8 +174,8 @@ def run(as_json: bool = False, out=None) -> bool:
     st = detect_style(out)
     live = _Live(out, st, enabled=out.isatty() and not as_json if hasattr(out, "isatty") else False)
     t_all = time.time()
-    card = json.loads((C.RESULTS / "scorecard.json").read_text())
-    build = json.loads((C.DATA / "BUILD.json").read_text())
+    card = json.loads((C.RESULTS / "scorecard.json").read_text(encoding="utf-8"))
+    build = json.loads((C.DATA / "BUILD.json").read_text(encoding="utf-8"))
     try:
         version = metadata.version("relate-db")
     except Exception:

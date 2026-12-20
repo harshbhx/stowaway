@@ -275,7 +275,7 @@ def run(d: Data) -> dict:
     rng = np.random.default_rng(SEED)
     frames = {T: Frame(d, T) for T in YEARS}
     # the fast evaluation must reproduce the registered numbers exactly before anything else is trusted
-    card = json.loads((C.RESULTS / "scorecard.json").read_text())
+    card = json.loads((C.RESULTS / "scorecard.json").read_text(encoding="utf-8"))
     for T, f in frames.items():
         for k, S in (("graph", f.graph()), ("size", f.size), ("neighbour", f.neighbour)):
             assert abs(f.hits(S).mean() - card["years"][str(T)]["methods"][k]["p100"]) < 1e-9, (T, k)
@@ -287,7 +287,7 @@ def run(d: Data) -> dict:
                      ("byContinent", lambda: by_continent(frames)), ("nativeFlag", lambda: native_flag(d)),
                      ("speciesView", lambda: species_view(d))):
         t = time.time(); res[name] = fn(); print(f"  {name}: {time.time() - t:.0f}s", flush=True)
-    (C.RESULTS / "robustness.json").write_text(json.dumps(res, indent=1) + "\n")
+    (C.RESULTS / "robustness.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     print(f"robustness: {time.time() - t0:.0f}s")
     return res
 
@@ -387,5 +387,5 @@ def render(r: dict) -> str:
 
 def write(d: Data) -> dict:
     r = run(d)
-    (C.RESULTS / "ROBUSTNESS.md").write_text(render(r))
+    (C.RESULTS / "ROBUSTNESS.md").write_text(render(r), encoding="utf-8")
     return r

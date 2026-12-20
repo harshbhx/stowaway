@@ -27,7 +27,7 @@ BATCH = 5000
 
 
 def _q(path: Path) -> str:
-    return (C.QUERIES / path).read_text() if isinstance(path, str) else path.read_text()
+    return (C.QUERIES / path).read_text(encoding="utf-8") if isinstance(path, str) else path.read_text(encoding="utf-8")
 
 
 def capsule_years() -> list[int]:

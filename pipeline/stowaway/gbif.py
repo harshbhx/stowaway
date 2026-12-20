@@ -78,14 +78,14 @@ def _fetch(key: str) -> list[tuple[str, int]] | None:
 def fetch(d: Data, workers: int = 4) -> None:
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     donefile = CHECKED
-    done: set[str] = set(donefile.read_text().split()) if donefile.exists() else set()
+    done: set[str] = set(donefile.read_text(encoding="utf-8").split()) if donefile.exists() else set()
     if CACHE.exists():
         # A run that was stopped can leave rows for a species it never finished: keep finished species only.
-        with open(CACHE) as f:
+        with open(CACHE, encoding="utf-8") as f:
             rows = [r for r in csv.reader(f)][1:]
         kept = [r for r in rows if len(r) == 3 and r[0] in done]
         if len(kept) != len(rows):
-            with open(CACHE, "w", newline="") as f:
+            with open(CACHE, "w", newline="", encoding="utf-8") as f:
                 csv.writer(f).writerows([["gbifKey", "iso2", "records"], *kept])
     # ask about the species nearest the top of a list first, so a run that is cut short covers what matters most
     rank: dict[str, int] = {}
@@ -96,7 +96,7 @@ def fetch(d: Data, workers: int = 4) -> None:
     keys = sorted(rank, key=lambda k: (rank[k], k))
     print(f"GBIF: {len(keys)} species to fetch ({len(done)} cached); {sum(r <= 60 for r in rank.values())} of them in a top 60", flush=True)
     new = not CACHE.exists()
-    with open(CACHE, "a", newline="") as f, open(donefile, "a") as df, ThreadPoolExecutor(workers) as pool:
+    with open(CACHE, "a", newline="", encoding="utf-8") as f, open(donefile, "a", encoding="utf-8") as df, ThreadPoolExecutor(workers) as pool:
         w = csv.writer(f)
         if new:
             w.writerow(["gbifKey", "iso2", "records"])
@@ -117,7 +117,7 @@ def fetch(d: Data, workers: int = 4) -> None:
 
 def coverage(d: Data) -> dict[str, dict]:
     """How much of each rank band GBIF has been asked about: {"top20": {"species": n, "checked": m}, ...}."""
-    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()
+    asked = set(CHECKED.read_text(encoding="utf-8").split()) if CHECKED.exists() else set()
     rank: dict[str, int] = {}
     for i, r in best_rank_today(d).items():
         k = d.taxa.gbif.iloc[i]
@@ -130,7 +130,7 @@ def coverage(d: Data) -> dict[str, dict]:
 
 def write_meta(d: Data) -> dict:
     """Record what the cache holds. Call after a fetch, complete or cut short."""
-    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()
+    asked = set(CHECKED.read_text(encoding="utf-8").split()) if CHECKED.exists() else set()
     meta = {
         "source": "GBIF occurrence search API, facet=country", "url": "https://api.gbif.org/v1/occurrence/search",
         "fetchedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
@@ -138,17 +138,17 @@ def write_meta(d: Data) -> dict:
         "coverage": coverage(d),
         "citation": "GBIF.org, GBIF Occurrence Search (counts by country), accessed on the fetch date. https://www.gbif.org",
     }
-    META.write_text(json.dumps(meta, indent=1) + "\n")
+    META.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     return meta
 
 
 def sanitize() -> int:
     """Drop cached rows of species whose fetch never finished. Returns the number of rows kept."""
-    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()
-    with open(CACHE) as f:
+    asked = set(CHECKED.read_text(encoding="utf-8").split()) if CHECKED.exists() else set()
+    with open(CACHE, encoding="utf-8") as f:
         rows = [r for r in csv.reader(f)][1:]
     kept = [r for r in rows if len(r) == 3 and r[0] in asked and r[2].isdigit()]
-    with open(CACHE, "w", newline="") as f:
+    with open(CACHE, "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows([["gbifKey", "iso2", "records"], *kept])
     return len(kept)
 
@@ -169,12 +169,12 @@ def checked_taxa(d: Data) -> list[int]:
     """Taxon.id of every species GBIF was asked about (so 'no records' can be told from 'not asked')."""
     if not CHECKED.exists():
         return []
-    keys = set(CHECKED.read_text().split())
+    keys = set(CHECKED.read_text(encoding="utf-8").split())
     return [int(t.id) for t in d.taxa.itertuples() if t.gbif in keys]
 
 
 def evidence_meta() -> dict:
-    return json.loads(META.read_text()) if META.exists() else {}
+    return json.loads(META.read_text(encoding="utf-8")) if META.exists() else {}
 
 
 def load_presence(d: Data) -> list[dict]:
@@ -182,13 +182,13 @@ def load_presence(d: Data) -> list[dict]:
     if not CACHE.exists():
         return []
     region_of = region_map(d)
-    asked = set(CHECKED.read_text().split()) if CHECKED.exists() else set()   # rows of an unfinished species are ignored
+    asked = set(CHECKED.read_text(encoding="utf-8").split()) if CHECKED.exists() else set()   # rows of an unfinished species are ignored
     taxa_of: dict[str, list[int]] = {}
     for t in d.taxa.itertuples():
         if t.gbif:
             taxa_of.setdefault(t.gbif, []).append(int(t.id))
     rows = []
-    with open(CACHE) as f:
+    with open(CACHE, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if row["gbifKey"] not in asked or not (row["records"] or "").isdigit():
                 continue
@@ -260,12 +260,12 @@ def fetch_names(d: Data, workers: int = 6) -> None:
     NAMES.parent.mkdir(parents=True, exist_ok=True)
     done: set[str] = set()
     if NAMES.exists():
-        with open(NAMES) as f:
+        with open(NAMES, encoding="utf-8") as f:
             done = {row["gbifKey"] for row in csv.DictReader(f)}
     keys = sorted({d.taxa.gbif.iloc[i] for i in candidates_any_year(d)} - {""} - done)
     print(f"GBIF names: {len(keys)} species to fetch ({len(done)} cached)", flush=True)
     new = not NAMES.exists()
-    with open(NAMES, "a", newline="") as f, ThreadPoolExecutor(workers) as pool:
+    with open(NAMES, "a", newline="", encoding="utf-8") as f, ThreadPoolExecutor(workers) as pool:
         w = csv.writer(f)
         if new:
             w.writerow(["gbifKey", "common"])
@@ -294,7 +294,7 @@ def load_names(d: Data) -> dict[int, str]:
         return {}
     over = {int(t.id): NAME_OVERRIDES[t.name] for t in d.taxa.itertuples() if t.name in NAME_OVERRIDES}
     by_key = {}
-    with open(NAMES) as f:
+    with open(NAMES, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if row["common"]:
                 by_key[row["gbifKey"]] = row["common"]

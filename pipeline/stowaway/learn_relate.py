@@ -14,7 +14,7 @@ LEARN = C.QUERIES / "learn"
 
 
 def statements(name: str) -> list[str]:
-    text = "\n".join(l for l in (LEARN / name).read_text().splitlines() if not l.strip().startswith("//"))
+    text = "\n".join(l for l in (LEARN / name).read_text(encoding="utf-8").splitlines() if not l.strip().startswith("//"))
     return [s.strip() for s in text.split(";") if s.strip()]
 
 

@@ -24,7 +24,7 @@ from . import gbif_accepted
 
 
 def _land_path() -> str:
-    gj = json.loads((C.RAW / "ne_110m_land.geojson").read_text())
+    gj = json.loads((C.RAW / "ne_110m_land.geojson").read_text(encoding="utf-8"))
     parts = []
 
     def ring(coords):
@@ -74,7 +74,7 @@ def run() -> None:
         # [taxon index, region index, year], sorted by taxon so the loader can group them
         "records": sorted([[tix[r["t"]], rix[r["p"]], int(r["y"])] for r in recs]),
     }
-    (out / "core.json").write_text(json.dumps(core, separators=(",", ":"), ensure_ascii=False))
+    (out / "core.json").write_text(json.dumps(core, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
     for c in capsules:
         T = c["year"]
@@ -83,13 +83,13 @@ def run() -> None:
                  {"T": T})
         routes = [[rix[r["a"]], rix[r["b"]], C.GROUP_ORDER.index(r["g"]), r["q"], int(r["m"]), int(r["e"])]
                   for r in rows]
-        (out / f"routes-{T}.json").write_text(json.dumps({"asOf": T, "routes": routes}, separators=(",", ":")))
+        (out / f"routes-{T}.json").write_text(json.dumps({"asOf": T, "routes": routes}, separators=(",", ":")), encoding="utf-8")
 
     gen = q("""MATCH (t:Taxon)-[:RECORDED_IN]->(p) WITH t, count(p) AS n WHERE n >= 2
                RETURN t.id AS id, t.genome AS g""")
     genome = {"dim": 24, "rows": [[tix[r["id"]], [round(float(x), 3) for x in (r["g"].values if hasattr(r["g"], "values") else r["g"])]]
                                   for r in gen]}
-    (out / "genome.json").write_text(json.dumps(genome, separators=(",", ":")))
+    (out / "genome.json").write_text(json.dumps(genome, separators=(",", ":")), encoding="utf-8")
     # GBIF evidence for Today's lists, loaded by the browser only when Today is opened
     seen = q("MATCH (t:Taxon)-[s:SEEN_IN]->(r:Region) RETURN t.id AS t, r.id AS r, s.records AS n")
     ev = q("MATCH (e:Evidence) RETURN e.source AS source, e.kind AS kind, e.url AS url, e.fetchedAt AS fetchedAt, "
@@ -105,31 +105,31 @@ def run() -> None:
         "corrected": corrected,
         "checked": [tix[t["id"]] for t in taxa if t["checked"]],
         "scoped": sorted(rix[i] for i in scoped),
-    }, separators=(",", ":")))
+    }, separators=(",", ":")), encoding="utf-8")
     counts = {r["id"]: r["n"] for r in q("MATCH (p:Region)<-[r:RECORDED_IN]-() RETURN p.id AS id, count(r) AS n")}
     places = [{"id": r["id"], "name": r["name"], "subregion": r["sub"], "continent": r["cont"], "lat": round(r["lat"], 2),
                "lon": round(r["lon"], 2), "iso2": r["iso2"], "records": counts.get(r["id"], 0),
                "gbif": r["id"] in scoped} for r in regions]
-    (out / "places.json").write_text(json.dumps(sorted(places, key=lambda p: p["name"]), separators=(",", ":"), ensure_ascii=False))
-    (out / "map.json").write_text(json.dumps({"viewBox": "0 0 1000 500", "land": _land_path()}))
+    (out / "places.json").write_text(json.dumps(sorted(places, key=lambda p: p["name"]), separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    (out / "map.json").write_text(json.dumps({"viewBox": "0 0 1000 500", "land": _land_path()}), encoding="utf-8")
     shutil.copy(C.RESULTS / "scorecard.json", out / "scorecard.json")
     if (C.RESULTS / "robustness.json").exists():
-        rb = json.loads((C.RESULTS / "robustness.json").read_text())
+        rb = json.loads((C.RESULTS / "robustness.json").read_text(encoding="utf-8"))
         for y in rb["uncertainty"].values():
             y.pop("perPlace", None)
-        (out / "robustness.json").write_text(json.dumps(rb, separators=(",", ":")))
+        (out / "robustness.json").write_text(json.dumps(rb, separators=(",", ":")), encoding="utf-8")
     fc = C.RESULTS / "forecasts-2023.json"
     if fc.exists():
-        doc = json.loads(fc.read_text())
+        doc = json.loads(fc.read_text(encoding="utf-8"))
         (out / "forecast.json").write_text(json.dumps({
             "sha256": hashlib.sha256(fc.read_bytes()).hexdigest(), "sealedOn": doc["sealedOn"], "window": doc["window"],
             "lists": len(doc["lists"]), "picks": sum(len(l["picks"]) for l in doc["lists"]),
             "places": len({l["place"] for l in doc["lists"]}), "store": doc["store"]["sha256"],
-        }, indent=1))
+        }, indent=1), encoding="utf-8")
     manifest = {"sha256": core["store"]["sha256"], "builtAt": core["store"]["builtAt"],
                 "capsules": [c["year"] for c in capsules],
                 "counts": {"places": len(regions), "species": len(taxa), "records": len(recs)}}
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     conn.close()
     sizes = {p.name: p.stat().st_size for p in sorted(out.iterdir())}
     print("exported:", {k: f"{v / 1e6:.2f} MB" for k, v in sizes.items()},

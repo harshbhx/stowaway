@@ -59,13 +59,13 @@ def _cached(kind: str, key: str, url: str, get: Callable[[str], dict | None] = _
     path = RAW / kind / f"{key}.json"
     if path.exists():
         try:
-            return json.loads(path.read_text())
+            return json.loads(path.read_text(encoding="utf-8"))
         except ValueError:   # a run cut short in mid-write: ask again
             pass
     body = get(url.format(key=key))
     if body is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(body, separators=(",", ":")))
+        path.write_text(json.dumps(body, separators=(",", ":")), encoding="utf-8")
     return body
 
 
@@ -152,9 +152,9 @@ def read_store() -> tuple[list[dict], dict[str, int]]:
 
 def read_counts() -> dict[str, dict[str, int]]:
     """GBIF key -> iso2 -> records, from the cache the store was built from (finished keys only)."""
-    asked = set(CHECKED.read_text().split())
+    asked = set(CHECKED.read_text(encoding="utf-8").split())
     out: dict[str, dict[str, int]] = {}
-    with open(COUNTS) as f:
+    with open(COUNTS, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if row["gbifKey"] in asked and (row["records"] or "").isdigit():
                 out.setdefault(row["gbifKey"], {})[row["iso2"]] = int(row["records"])
@@ -181,14 +181,14 @@ def run(workers: int = 4) -> dict:
         print(f"  {len(report['unknownKeys'])} keys unknown to GBIF (404), kept", flush=True)
     if report["unresolvedKeys"] or report["factsFailed"]:
         doc["counts"]["factsFailed"] = len(report["factsFailed"])
-    OUT.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+    OUT.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print("  " + json.dumps(doc["counts"]), flush=True)
     return doc
 
 
 def load() -> dict:
     """The committed correction file, or an empty one."""
-    return json.loads(OUT.read_text()) if OUT.exists() else {"setAside": {}, "records": {}, "remapped": {}}
+    return json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"setAside": {}, "records": {}, "remapped": {}}
 
 
 def pairs(doc: dict | None = None) -> list[tuple[int, int, int]]:

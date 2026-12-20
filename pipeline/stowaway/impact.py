@@ -25,7 +25,7 @@ def run(d: Data) -> dict:
     card = json.loads((C.RESULTS / "scorecard.json").read_text(encoding="utf-8"))
     names = gbif.load_names(d)
     sci = dict(zip(d.taxa.id.astype(int), d.taxa.name))
-    reveal = (C.QUERIES / "reveal.cypher").read_text()
+    reveal = (C.QUERIES / "reveal.cypher").read_text(encoding="utf-8")
     full = relate.connect(str(C.DATA / "stowaway.rl"), read_only=True)
     years, all_species, total = {}, set(), 0
     for T in C.TEST_YEARS:

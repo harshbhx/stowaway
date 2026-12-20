@@ -9,9 +9,16 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # everything the image is built from: the server and the agent, engine and helpers it bundles (pnpm build:mcp),
+    # the queries it inlines, and the graph files stage.sh copies in
     paths:
       - deploy/mcp/**
       - apps/web/src/mcp/**
+      - apps/web/src/agent/**
+      - apps/web/src/engine/**
+      - apps/web/src/lib/**
+      - queries/**
+      - apps/web/public/graph/**
       - .github/workflows/mcp-deploy.yml
 
 permissions:

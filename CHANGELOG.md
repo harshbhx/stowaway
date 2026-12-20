@@ -2,6 +2,13 @@
 
 ## Unreleased (v4)
 
+- **20 December 2026.**
+  - **Fixed: the read-only check could be fooled by a URL in a string.** The console, `run_cypher` and profiling run only statements that pass it, and any `//` inside a string (every URL) hid the rest of the line from it, so `WITH 'https://example.org' AS u CREATE (:X {u: u})` passed as a read and wrote. On the hosted MCP server every client shares one graph. It also let `CALL db.createLabel(...)` and other write procedures through. `src/engine/readOnly.ts` now reads strings, quoted names and comments the way Relate does and allows only procedures Relate lists as reads, checked against `SHOW PROCEDURES` in the parity tests. The MCP deploy now runs when the agent, engine, helpers, queries or graph files it bundles change, not only `src/mcp/`.
+  - Each page gives its own canonical address; every page used to name the start page's. Added `robots.txt`, a sitemap built at build time (the public pages and every docs page) and a web app manifest, so the site can be added to a home screen as an app; a browser test covers all four.
+  - Static files carry `X-Content-Type-Options: nosniff`, a referrer policy and a Permissions-Policy that turns off the camera, microphone, location, payments and USB.
+  - The pipeline reads and writes every text file as UTF-8 instead of the platform's default (cp1252 on most Windows set-ups, where accented species names would fail or come out garbled); output on Linux is unchanged, `stowaway verify` still passes, and a test catches a new read or write without it.
+  - Tests for the Worker's router. AGENTS.md and the Worker's header list all five of its routes (the feeds and `/mcp` were missing); `/llms.txt` and the npm package's README now lead with the hosted MCP server and `npx -y stowaway-mcp`.
+
 - **After the hackathon (19 December 2026).** The version that was judged is commit [`2cbe178`](https://github.com/harshbhx/stowaway/tree/2cbe178), the last before the deadline; the README and AGENTS.md now say so, and no longer call the repository frozen. Changed since:
   - The Species page's search box finds names with accents ("flavescence dorée", "Forsskål"). It split words at the accent, and Relate's full-text index keeps those words whole, so both found nothing.
   - On Ask, Claude putting its answer's components in a mistaken call to a tool named `a2ui` no longer shows as a refused lookup; it is told where the components go and carries on.

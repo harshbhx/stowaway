@@ -29,7 +29,8 @@ Data: FirstRecords v4.0 (Seebens & Renard Truong 2026, doi:10.5281/zenodo.187598
 
 ## For agents
 
-- MCP server (stdio), 14 tools (find_place, find_species, watch_list, where_next, how_it_could_get_here, route_evidence, what_arrived, run_cypher, what_if, add_to_shortlist, remove_from_shortlist, view_shortlist, export_csv, open_view), 2 prompts, 2 resources: \`git clone ${REPO} && cd stowaway && pnpm install && pnpm build:mcp\`, then run \`node apps/web/dist-mcp/main.js\`. Setup for Claude Code, Claude Desktop and Cursor: ${SITE}/docs/agents
+- MCP server, hosted: \`${SITE}/mcp\` (Streamable HTTP, read-only, no sign-in, nothing kept between requests). Claude Code: \`claude mcp add --transport http stowaway ${SITE}/mcp\`. 14 tools (find_place, find_species, watch_list, where_next, how_it_could_get_here, route_evidence, what_arrived, run_cypher, what_if, add_to_shortlist, remove_from_shortlist, view_shortlist, export_csv, open_view), 2 prompts, 2 resources. Setup for every client: ${SITE}/docs/agents
+- The same server on your machine, over stdio, with the graph inside: \`npx -y stowaway-mcp\` (Node.js 22.18 or later), or from source: \`git clone ${REPO} && cd stowaway && pnpm install && pnpm build:mcp\`, then \`node apps/web/dist-mcp/main.js\`
 - Relate's own MCP server on a sealed past graph (it knows nothing after its year): \`relate serve --mcp stdio --database data/capsules/2000.rl --read-only\`
 - Every Cypher query: ${REPO}/tree/main/queries
 - [places.json](${SITE}/graph/places.json): every place's id, name, region and ISO code.

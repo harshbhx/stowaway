@@ -262,10 +262,5 @@ export function stats(exec: Exec): { nodes: number; relationships: number } {
   return { nodes: n.n, relationships: r.n };
 }
 
-const WRITE = /\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD\s+CSV|CALL\s+db\.(create|drop))\b/i;
-
-/** The console accepts read queries only; the what-if writes inside a single statement on purpose. */
-export function isReadOnly(text: string): boolean {
-  const stripped = text.replace(/\/\/.*$/gm, "").replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''");
-  return !WRITE.test(stripped);
-}
+// The console, run_cypher and profiling accept reads only (readOnly.ts); the what-if writes inside a single statement on purpose.
+export { isReadOnly } from "./readOnly";

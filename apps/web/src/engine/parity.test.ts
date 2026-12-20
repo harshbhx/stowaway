@@ -12,6 +12,7 @@ import schemaGraph from "@queries/graph/schema.cypher?raw";
 import indexes from "@queries/indexes.cypher?raw";
 import constraints from "@queries/constraints.cypher?raw";
 import { collectGraph, type Collected } from "../ui/graph/model";
+import { READ_PROCEDURES } from "./readOnly";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const pub = `${root}apps/web/public/graph/`;
@@ -144,6 +145,24 @@ describe("browser graph", () => {
     expect(isReadOnly("MATCH (n) RETURN n LIMIT 5")).toBe(true);
     expect(isReadOnly("MATCH (n) DETACH DELETE n")).toBe(false);
     expect(isReadOnly("MATCH (n {name: 'CREATE'}) RETURN n")).toBe(true);
+  });
+
+  // readOnly.ts names the procedures it allows; Relate says which are reads. They must agree.
+  it("allows exactly the procedures Relate lists as reads", () => {
+    const procs = exec("SHOW PROCEDURES YIELD name, mode RETURN name, mode").rows as { name: string; mode: string }[];
+    expect(procs.length).toBeGreaterThan(10);
+    for (const p of procs) {
+      const allowed = isReadOnly(`CALL ${p.name}()`);
+      if (p.mode === "READ") expect(allowed, p.name).toBe(true);
+      if (p.mode === "WRITE") expect(allowed, p.name).toBe(false);
+    }
+    const known = new Set(procs.map((p) => p.name.toLowerCase()));
+    for (const name of READ_PROCEDURES) expect(known.has(name), name).toBe(true);
+  });
+
+  it("every query the site runs passes as a read, except the two that write and undo their write", () => {
+    const writes = new Set(["whatif", "close_route"]);
+    for (const [name, text] of Object.entries(QUERIES)) expect(isReadOnly(text), name).toBe(!writes.has(name));
   });
 });
 

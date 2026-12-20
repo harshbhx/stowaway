@@ -10,6 +10,8 @@ Needs Node.js 22.18 or later and up to about 430 MB of memory while it runs. The
 
 ## Add it to your client
 
+**Nothing to install:** the same server is hosted at `https://stowaway.byharsh.cv/mcp` (Streamable HTTP, read-only, no sign-in). In Claude Code: `claude mcp add --transport http stowaway https://stowaway.byharsh.cv/mcp`; in claude.ai and Claude Desktop, add it as a custom connector. The rest of this section runs it on your own machine.
+
 **Claude Code**
 
 ```sh
@@ -62,6 +64,10 @@ The server also offers two prompts, `watch_briefing` (a one-page briefing for a 
 --graph-dir DIR    another exported graph (default: the one in this package)
 --shortlist FILE   where the shortlist is kept (default: $STOWAWAY_SHORTLIST or ~/.stowaway/shortlist.json)
 --query-timeout S  stop a query that runs longer than S seconds and reload the graph (default: 30; or $STOWAWAY_QUERY_TIMEOUT)
+--http             serve Streamable HTTP at /mcp instead of stdio: stateless, no shortlist file or trail;
+                   GET /health answers 200 once the whole graph is loaded
+--port N           the HTTP port (default: 8080)
+--host ADDR        the address to listen on (default: 127.0.0.1)
 --version          the package version
 --help             this, and the server's own help
 ```

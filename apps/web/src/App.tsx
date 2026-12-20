@@ -13,6 +13,7 @@ import { Booted } from "./lib/boot";
 import { HomePlaceProvider } from "./lib/place";
 import { TODAY } from "./lib/lists";
 import { listPath } from "./lib/share-page";
+import { canonicalUrl, pageName } from "./lib/pageHead";
 import { Landing } from "./pages/Landing";
 import { preloadPagesWith } from "./lib/warm";
 
@@ -62,17 +63,24 @@ function PageFallback() {
   );
 }
 
-const TITLES: Record<string, string> = {
-  "/judges": "For judges", "/scorecard": "The scorecard", "/engine": "The engine room", "/dashboard": "Overview", "/map": "Map of routes", "/routes": "Map of routes",
-  "/watch": "Watch list", "/species": "Follow a species", "/ask": "Ask the agent", "/shortlist": "Shortlist", "/trail": "The agent's trail", "/bulletin": "Watch bulletin",
-};
 const HOME_TITLE = document.title;
-/** Each page names itself in the tab and in history ("Watch list · STOWAWAY"); the start page keeps the full line. */
+/** Each page names itself in the tab and in history ("Watch list · STOWAWAY"), and gives its own canonical address. */
 function PageTitle() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const name = pathname === "/" ? null : TITLES[pathname.replace(/\/$/, "")] ?? (pathname.startsWith("/s/") ? "Watch list" : "Page not found");
+    const name = pageName(pathname);
     document.title = name ? `${name} · STOWAWAY` : HOME_TITLE;
+    const href = canonicalUrl(pathname);
+    let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!href) link?.remove();
+    else {
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "canonical";
+        document.head.append(link);
+      }
+      link.href = href;
+    }
   }, [pathname]);
   return null;
 }

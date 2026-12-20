@@ -1,0 +1,16 @@
+{
+  "name": "STOWAWAY",
+  "short_name": "STOWAWAY",
+  "description": "Which invasive species reaches your country next? A Relate graph of first records of foreign species, graded against the ten years that followed.",
+  "id": "/",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#010102",
+  "theme_color": "#010102",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/brand/favicon/favicon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/brand/favicon/favicon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

@@ -1,8 +1,10 @@
-// The live site's Worker. Cloudflare serves every file in apps/web/dist directly; only /api/* runs this
-// (wrangler.jsonc: assets.run_worker_first). There are four routes: /api/claude (claude.ts), Claude on the site's key,
-// and /api/pulse (pulse.ts), a few anonymous weekly counts, both keeping what they keep in the KV namespace PULSE; and
-// /api/live-score (live.ts), which only reads the daily early-signals value from the same namespace.
-// It also passes /mcp, the public MCP endpoint, unchanged to the Worker "stowaway-mcp" (deploy/mcp) over a service binding.
+// The live site's Worker. Cloudflare serves every file in apps/web/dist directly; only /api/*, /feeds/* and /mcp run
+// this (wrangler.jsonc: assets.run_worker_first). The site's own API is three routes: /api/claude (claude.ts), Claude
+// on the site's key, and /api/pulse (pulse.ts), a few anonymous weekly counts, both keeping what they keep in the KV
+// namespace PULSE; and /api/live-score (live.ts), which only reads the daily early-signals value from the same
+// namespace. /feeds/<place id>.xml and /feeds/all.xml (feeds.ts) are Atom feeds built from that value. /mcp, the
+// public MCP endpoint, goes unchanged to the Worker "stowaway-mcp" (deploy/mcp) over a service binding.
+// src/lib/workerRoutes.test.ts tests the routing.
 import { handleClaude, type ClaudeEnv } from "./claude";
 import { feedScope, handleFeed } from "./feeds";
 import { handleLive } from "./live";
